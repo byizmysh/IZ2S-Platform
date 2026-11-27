@@ -75,6 +75,16 @@ static u32 run_menu(bool import){
         ('static int add_packages(IzLocalAdd *message) {\n',
          '''static bool startup_import_pending;
 
+bool iz2_menu_audit_enabled(void) {
+    return access("sdmc:/iz2s/menu-idle-diagnostics.flag", F_OK) == 0;
+}
+
+void iz2_menu_audit_report(unsigned polls, unsigned draws, unsigned input,
+                           unsigned animation, unsigned transition, unsigned scene) {
+    fprintf(stderr,"IZLAUNCHER_MENU_IDLE polls=%u draws=%u input=%u animation=%u transition=%u scene=%u\\n",
+            polls,draws,input,animation,transition,scene);
+}
+
 bool iz2_startup_import_if_idle(void) {
     if(!startup_import_pending||!iz2_first_frame_tick||
        armGetSystemTick()-iz2_first_frame_tick<armNsToTicks(UINT64_C(500000000))||
@@ -186,7 +196,13 @@ static u64 run_launcher(IzContext*c,bool snapshot_prepared);
 u64 iz_run(IzContext*c){return run_launcher(c,false);}
 u64 iz_run_with_menu_snapshot(IzContext*c){return run_launcher(c,true);}
 static u64 run_launcher(IzContext*c,bool snapshot_prepared){
- Iz2MenuIdle menu_idle={0};'''),
+ Iz2MenuIdle menu_idle={0};
+#ifdef IZ_OUNCE_PRESENTATION
+ bool audit_checked=false;
+ unsigned audit_windows=0, audit_polls=0, audit_draws=0;
+ unsigned audit_input=0, audit_animation=0, audit_transition=0, audit_scene=0;
+ u64 audit_start=0;
+#endif'''),
         (''' memcpy((void*)(uintptr_t)c->snapshot,(void*)(uintptr_t)c->controls,c->controls_bytes);
  int sd_page=0,requested_page=0,picker_open=0;
 ''', ''' // Catalog publication reads the previous menu epoch from controls.
@@ -195,11 +211,35 @@ static u64 run_launcher(IzContext*c,bool snapshot_prepared){
  else memcpy((void*)(uintptr_t)c->snapshot,(void*)(uintptr_t)c->controls,c->controls_bytes);
  int sd_page=0,requested_page=0,picker_open=0;
 '''),
+        ('static u32 input_at(IzContext*c,u8*controls,u64*previous,u64*first_release,u32 sdk_epoch){',
+         'static u32 input_masked_at(IzContext*c,u8*controls,u64*previous,u64*first_release,u32 sdk_epoch,u64 sources){'),
+        (' memset(raw,0,sizeof raw);CALL(c,F_PAD_HANDHELD,raw[0],&handheld,0,0,0,0,0,0);\n'
+         ' for(u32 player=0;player<8;player++)for(unsigned kind=0;kind<4;kind++)CALL(c,kinds[kind],raw[1+player*4+kind],&player,0,0,0,0,0,0);',
+         ''' memset(raw,0,sizeof raw);
+ if(sources&1)CALL(c,F_PAD_HANDHELD,raw[0],&handheld,0,0,0,0,0,0);
+ for(u32 player=0;player<8;player++){
+  const unsigned first=1+player*4;
+  const unsigned styles=(sources>>first)&15u;
+  for(unsigned kind=0;kind<4;kind++)
+   if(styles&(1u<<kind))CALL(c,kinds[kind],raw[first+kind],&player,0,0,0,0,0,0);
+ }'''),
+        ('static u32 input(IzContext*c,u64*previous,u64*first_release){return input_at(c,(void*)(uintptr_t)c->controls,previous,first_release,sdkm_epoch(c));}',
+         '''static u32 input_at(IzContext*c,u8*controls,u64*previous,u64*first_release,u32 sdk_epoch){
+ return input_masked_at(c,controls,previous,first_release,sdk_epoch,(UINT64_C(1)<<33)-1);
+}'''),
         ('u32 exit=input(c,&previous,&first_release);\n',
-         '''u32 exit=input(c,&previous,&first_release);
+         '''const u32 previous_touches=GET(controls,136);
+  u64 sources=IZ2_MENU_ALL_PAD_SOURCES;
+#ifdef IZ_OUNCE_PRESENTATION
+  if(menu_idle.drew_idle&&!c->active&&!c->host_mode&&!GET(controls,0x700004))
+   sources=iz2_menu_pad_sources();
+#endif
+  u32 exit=input_masked_at(c,controls,&previous,&first_release,sdkm_epoch(c),sources);
   int32_t menu_axes[4];
   memcpy(menu_axes, controls+16, sizeof menu_axes);
-  const bool menu_input = iz2_menu_input_active(WG(controls,8), GET(controls,136), menu_axes);
+  const u32 touches=GET(controls,136);
+  const bool menu_input = iz2_menu_input_active(WG(controls,8), touches, menu_axes) ||
+      (previous_touches && !touches);
   const u64 menu_tick = WG(controls,0x700d70);
   const bool menu_had_app = c->active != 0;
   const u32 menu_epoch = GET(controls,108);
@@ -222,6 +262,9 @@ static u64 run_launcher(IzContext*c,bool snapshot_prepared){
         ('extern void iz_ounce_activity_publish(u8 *controls,u8 *snapshot);\n',
          'extern void iz_ounce_activity_publish(u8 *controls,u8 *snapshot);\n'
          'extern bool iz2_menu_status_publish(u8 *controls,u8 *snapshot,_Bool menu_owned);\n'
+         'extern u64 iz2_menu_pad_sources(void);\n'
+         'extern bool iz2_menu_audit_enabled(void);\n'
+         'extern void iz2_menu_audit_report(unsigned,unsigned,unsigned,unsigned,unsigned,unsigned);\n'
          'extern void iz2_lifecycle_trace(const IzContext *c,const char *phase,u32 result);\n'
          'extern void iz2_menu_cache_retire(void);\n'
          'extern void iz2_startup_catalog_ready(void);\nextern void iz2_startup_frame(u64 frames);\n'
@@ -270,13 +313,16 @@ static u64 run_launcher(IzContext*c,bool snapshot_prepared){
        progress_phase>=1 && progress_phase<=7) ||
       (GET(controls,toast)==0x495a4e31u && (GET(controls,toast+16) ||
        GET(controls,toast+4)!=GET(controls,toast+12)));
-  const bool quiet_menu = !presentation_paused && !menu_had_app && !c->active && !c->host_mode &&
-      !held && !picker_open && !GET(controls,0x700004) && !GET(controls,800) &&
+  const bool menu_owned = !presentation_paused && !menu_had_app && !c->active && !c->host_mode && !held;
+  const bool live_scene = GET(controls,0x700004) != 0;
+  const bool transition = GET(controls,836) || GET(controls,944) || GET(controls,960) ||
+      GET(controls,964) || GET(controls,1012) || menu_epoch!=GET(controls,108);
+#ifdef IZ_OUNCE_PRESENTATION
+  const bool artwork_idle = menu_owned && !live_scene && !picker_open && !GET(controls,800) &&
       !GET(controls,884) && !GET(controls,940) && !GET(controls,944) &&
       !GET(controls,964) && !GET(controls,1012) && !menu_animating &&
       menu_epoch==GET(controls,108);
-#ifdef IZ_OUNCE_PRESENTATION
-  if(artwork.pending&&quiet_menu&&!menu_input&&!stopping(c)&&!GET(controls,92)&&
+  if(artwork.pending&&artwork_idle&&!menu_input&&!stopping(c)&&!GET(controls,92)&&
      !__atomic_load_n(&c->rescan,__ATOMIC_ACQUIRE)&&!iz_ounce_apps_refresh_pending()){
    if(iz2_menu_artwork_step(fs,apps,&artwork,controls)){
     menu_redraw=true;
@@ -285,16 +331,42 @@ static u64 run_launcher(IzContext*c,bool snapshot_prepared){
    if(c->poisoned){rc=0xe001;break;}
   }
 #endif
-  const bool draw = iz2_menu_draw(&menu_idle, menu_tick, c->tick_hz, quiet_menu,
-                                 menu_input, menu_redraw);
+  /* Static confirmations, search, the picker and previews can wait for
+   * input. Live scenes and frame-driven work keep their existing cadence. */
+  const bool draw = iz2_menu_draw(&menu_idle, menu_tick, c->tick_hz,
+      menu_owned && !live_scene && !transition && !menu_animating, menu_input, menu_redraw);
   if(presentation_paused||!draw)CALL(c,F_SLEEP,IZ2_MENU_IDLE_POLL_NS,0,0,0,0,0,0,0);
   else{rc=present(c,c->active?gpu.commands:c->menu_commands);if(rc){c->poisoned=1;break;}if(c->active)sdkm_frame(c);}
   if(draw)c->frames++;
 #ifdef IZ_OUNCE_PRESENTATION
+  if(menu_owned && !audit_checked && c->frames>120){
+   audit_checked=true;
+   audit_windows=iz2_menu_audit_enabled()?6:0;
+   audit_start=menu_tick;
+  }
+  if(audit_windows){
+   if(menu_owned){
+    audit_polls++;
+    audit_draws+=draw;
+    audit_input+=menu_input;
+    audit_animation+=menu_animating;
+    audit_transition+=transition;
+    audit_scene+=live_scene;
+   }
+   if(menu_tick<audit_start){
+    audit_start=menu_tick;
+   }else if(c->tick_hz && menu_tick-audit_start>=UINT64_C(10)*c->tick_hz){
+    if(audit_polls)iz2_menu_audit_report(audit_polls,audit_draws,audit_input,
+                                         audit_animation,audit_transition,audit_scene);
+    audit_windows--;
+    audit_start=menu_tick;
+    audit_polls=audit_draws=audit_input=audit_animation=audit_transition=audit_scene=0;
+   }
+  }
   if(draw&&!presentation_paused&&!c->active&&!held){
    iz2_startup_frame(c->frames);
    artwork.presented=true;
-   if(quiet_menu&&!menu_input&&iz2_startup_import_if_idle())
+   if(artwork_idle&&!menu_input&&iz2_startup_import_if_idle())
     __atomic_store_n(&c->rescan,1,__ATOMIC_RELEASE);
   }
 #endif
@@ -387,7 +459,22 @@ def integrate_platform(source):
          ''),
         ('static u64 pad_sample(u32 id,u64 output,u64 selected){',
          'static IzServiceFunction pad_readers[SB4_PAD_STYLES];\n'
-         'static u64 pad_sample(IzServiceFunction fn,u64 output,u64 selected){'),
+         '''#include "menu-idle.h"
+
+u64 iz2_menu_pad_sources(void){
+    static const uint32_t styles[] = {
+        HidNpadStyleTag_NpadFullKey, HidNpadStyleTag_NpadJoyDual,
+        HidNpadStyleTag_NpadJoyLeft, HidNpadStyleTag_NpadJoyRight,
+    };
+    /* Sample handheld during attachment changes. Keep the original sweep
+     * for player slots reporting an unusual style. */
+    u64 sources = 1;
+    for(unsigned player=0; player<8; ++player)
+        sources |= iz2_menu_player_sources(player,hidGetNpadStyleSet(player),styles);
+    return sources;
+}
+
+static u64 pad_sample(IzServiceFunction fn,u64 output,u64 selected){'''),
         ('    IzServiceFunction fn=iz_service_target(iz_ounce_services(),id);\n', ''),
         ('''CALLBACK(pad_handheld){return pad_sample(4845408,a,b);}
 CALLBACK(pad_full){return pad_sample(4845184,a,b);}
@@ -439,6 +526,7 @@ def compile_platform(link_step, work, env):
     patched = work / 'platform.c'
     patched.write_text(integrate_platform(source.read_text()))
     output = work / 'ounce-platform.o'
+    args.extend(['-I', str(STATUS_HEADER.parent)])
     args[source_index] = str(patched)
     args[output_index] = str(output)
     args[dependency_index] = str(output.with_suffix('.d'))

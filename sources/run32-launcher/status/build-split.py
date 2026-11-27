@@ -75,8 +75,8 @@ static void sdk_input(IzContext*c''')
  IzSplitSelection split_selection = {0};
  bool split_enabled = false;
  u64 split_last_buttons = 0, split_consumed = 0;''')
-    source = replace_once(source, 'u32 exit=input(c,&previous,&first_release);',
-        '''u32 exit=input(c,&previous,&first_release);
+    source = replace_once(source, 'u32 exit=input_masked_at(c,controls,&previous,&first_release,sdkm_epoch(c),sources);',
+        '''u32 exit=input_masked_at(c,controls,&previous,&first_release,sdkm_epoch(c),sources);
   const u64 split_old_buttons = split_last_buttons;
   const u64 split_buttons = split_last_buttons = WG(controls,8);
   split_consumed &= split_buttons;''')

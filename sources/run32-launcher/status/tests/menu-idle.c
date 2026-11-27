@@ -14,7 +14,8 @@ int main(void)
     const uint64_t quiet_at = HZ * IZ2_MENU_IDLE_SECONDS;
     for (uint64_t tick = quiet_at; tick < quiet_at + 10 * HZ; tick += POLL)
         draws += iz2_menu_draw(&idle, tick, HZ, true, false, false);
-    assert(draws == 10);
+    assert(draws == 10 * IZ2_MENU_IDLE_HZ);
+    assert(HZ / IZ2_MENU_IDLE_HZ + POLL < HZ / 2);
 
     const uint64_t changed_at = quiet_at + 10 * HZ - POLL;
     assert(iz2_menu_draw(&idle, changed_at, HZ, true, false, true));
@@ -28,10 +29,21 @@ int main(void)
     assert(iz2_menu_draw(&idle, wake_at + POLL, HZ, true, false, false));
 
     assert(iz2_menu_input_active(0, 1, axes));
-    axes[1] = -IZ2_MENU_STICK_WAKE - 1;
+    axes[2] = 32767;
+    assert(!iz2_menu_input_active(0, 0, axes));
+    axes[1] = -9500;
+    assert(!iz2_menu_input_active(0, 0, axes));
+    axes[0] = 8000;
+    axes[1] = -8000;
     assert(iz2_menu_input_active(0, 0, axes));
     assert(iz2_menu_draw(&idle, wake_at + 2 * HZ, HZ, false, false, false));
     assert(iz2_menu_draw(&idle, wake_at + 3 * HZ, HZ, true, false, false));
     assert(iz2_menu_draw(&idle, 1, HZ, true, false, false));
-    puts("PASS: 10 idle frames in 600 input polls; immediate refresh for input, status and busy screens");
+    const uint32_t styles[] = {1, 4, 8, 16};
+    assert(iz2_menu_player_sources(7,0,styles)==0);
+    assert(iz2_menu_player_sources(0,1,styles)==UINT64_C(2));
+    assert(iz2_menu_player_sources(7,16,styles)==(UINT64_C(1)<<32));
+    assert(iz2_menu_player_sources(2,4|8,styles)==(UINT64_C(6)<<9));
+    assert(iz2_menu_player_sources(4,1u<<29,styles)==(UINT64_C(15)<<17));
+    puts("PASS: 40 idle frames in 600 polls, immediate redraw, stick wake, controller style fallback");
 }

@@ -1,6 +1,6 @@
 {
   "format": "iz2s.run32-component-validation.v1",
-  "revision": "IZ2S-0.3.5",
+  "revision": "IZ2S-0.3.5-MenuIdle-1",
   "consoleLaunchVerified": false,
   "crashFixConfirmedOnConsole": false,
   "nativeReproducedTwice": false,
@@ -13,12 +13,12 @@
       "sha256": "6664c889f26ecf204c2cc31cf9e6558869f9a358d47ad17835639e11f75a340c"
     },
     "game/main": {
-      "bytes": 19452420,
-      "sha256": "52c685fa50a4b5abe5e403f7e4edb4dcdcf789241939e8b39c29dbdffe6417ef"
+      "bytes": 19452142,
+      "sha256": "506ef4f33cc31f529800055194e2a25db199e063020915724980cdc0ed995c2f"
     },
     "game/exefs.nsp": {
-      "bytes": 19454355,
-      "sha256": "4e0909f3784a3c3ace854271cc8c529c7e0117ad12fb77787b4a469c295583b3"
+      "bytes": 19454067,
+      "sha256": "449af03cfffadeee7ee9412350760451df5c6148f84d32a0d7007d8898d615bb"
     },
     "iz2s/izlauncher.iza": {
       "bytes": 907576,

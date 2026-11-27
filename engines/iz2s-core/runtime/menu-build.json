@@ -165,15 +165,15 @@
     "sources/run32-launcher/status/tests/split-layout.c": "610ab0ba3b6f9e01e5bda5f24d67f83fb7ff2a9a0c109501111ec0ad8113a519",
     "sources/run32-launcher/native/font.c": "04ccd266928df0278c806b61c7f64308523ae8567db4dfa5a9724d8eb22cb2a2",
     "sources/run32-launcher/native/split-compositor.h": "8cd2dec3386ca14f0c3ae616c5fd23a12c199631d6e0a66d199432bcc5a36611",
-    "sources/run32-launcher/status/tests/menu-idle.c": "527388daf308e9d988524ea5fc409b739c9268097942fdf3d35f05fe29b23015",
+    "sources/run32-launcher/status/tests/menu-idle.c": "32c88edddf5194bdf5841fdf69febd5b3544c7822c1c97f8fd7abd91d970494a",
     "sources/run32-launcher/status/menu-status.h": "0fe74bcffb42578ffa0b1750cbb9bdc899fa4bac38d8d0e9d9c199824fc48a79",
-    "sources/run32-launcher/status/build-split.py": "0e076a765f7e527351732bfdc0b626d13a0279884966557059f027eac081794e",
+    "sources/run32-launcher/status/build-split.py": "f0a3b4f2eff5d5d1bcc205f62e18cee8559c9e05a09e256b2c41a1f30149399f",
     "sources/run32-launcher/status/tests/split-launcher.c": "02056bff65b31dd7f8d8274b2ad1cd20c1e51224b68b4358a8064881461b5ad0",
     "sources/run32-launcher/native/split-audio.c": "2850c26c797df6a157ad6ff32fd3c1ec5b814f8a7855e7f6f61dbdfb693c19f3",
     "sources/run32-launcher/status/tests/split-compositor.c": "02a88e684b0be401011a59a8c9ec91e4d6ddd8b84a5ff26a929307548962f51e",
-    "sources/run32-launcher/status/menu-idle.h": "08b2a7091c1f78558c7987fffd2496ed0848fce336809c86850fe5013f97c919",
+    "sources/run32-launcher/status/menu-idle.h": "d8fca75450874ed0247b4b9c656aeee47795ebf6b9b4d07bbbfc408457399b8d",
     "sources/run32-launcher/native/split-audio.h": "cb488a52659a3e3d15a0f4a705a082301dff76042b861da96ca63865c90280d7",
-    "sources/run32-launcher/status/build-homebrew.py": "723a837d4f54e05a9ef3c8effda855e452087953dff43b3c0d2a03816c38a43b",
+    "sources/run32-launcher/status/build-homebrew.py": "413cb0bd75d126a268858c5287d4190488bea12d82ebb39cecf7d0ef8891ab81",
     "sources/run32-launcher/native/split-mode.h": "93e8f29f1c0a3fb21de5c47bb97078a131cdbcbdc44d3125e6c2b264c7485877",
     "sources/run32-launcher/status/tests/pipeline-cache.c": "aa8da7211dbc698ceac066fe46463b8f7d55235685df6ad1c049aac36c4f30f9",
     "sources/run32-launcher/status/tests/status.c": "81108450111a7e539a6fc413e027f98f40c14eeb9744bc4fcb3f8ffbb768d0bd",
@@ -283,16 +283,16 @@
     "sources/nro-runtime-stage2/README.txt": "18f5e70b6aeca054a06ad7f37ff3529d2796aa5e2a0f03de7ca0adc04c778565",
     "sources/run32-launcher/status/menu-artwork.h": "142f145b9165b3fff4d9d1069bf049d930b6a640be044850775d6260ea4b9232",
     "sources/run32-launcher/status/tests/menu-artwork.c": "b7f58ba748168361307e7a75f0e64909c41d3dad064c3693521107fb71513694",
-    "sources/run32-launcher/status/menu-startup-build.json": "7f3476cee64203018f0f684c4a75c281eab2f7a8602d929bb90c90252b23e930"
+    "sources/run32-launcher/status/menu-startup-build.json": "49a1e00abce2012d60ac3af340c99a8817b24ed13283901917d41d1550ea1808"
   },
   "outputs": {
-    "engines/iz2s-core/runtime/package/game/main": "52c685fa50a4b5abe5e403f7e4edb4dcdcf789241939e8b39c29dbdffe6417ef",
+    "engines/iz2s-core/runtime/package/game/main": "506ef4f33cc31f529800055194e2a25db199e063020915724980cdc0ed995c2f",
     "engines/iz2s-core/runtime/package/iz2s/izlauncher.iza": "d7d356746e1b7661e467a33719fe8e4a2707e3e06c035d58ca7f607cd63ef4a7",
     "engines/iz2s-core/runtime/package/iz2s/izlauncher.romfs": "a62414cd775f524e1032e1a7899eb81ddc169f225dd4ce2ba50933a6ec393868",
-    "engines/iz2s-core/runtime/package/game/exefs.nsp": "4e0909f3784a3c3ace854271cc8c529c7e0117ad12fb77787b4a469c295583b3",
+    "engines/iz2s-core/runtime/package/game/exefs.nsp": "449af03cfffadeee7ee9412350760451df5c6148f84d32a0d7007d8898d615bb",
     "engines/iz2s-core/runtime/package/ro/main": "6664c889f26ecf204c2cc31cf9e6558869f9a358d47ad17835639e11f75a340c"
   },
-  "componentRevision": "IZ2S-0.3.5",
+  "componentRevision": "IZ2S-0.3.5-MenuIdle-1",
   "baseMenuId": "d93be0d07903c6806d8d8a73a0601f96",
   "validation": "engines/iz2s-core/runtime/run32-component-validation.json"
 }

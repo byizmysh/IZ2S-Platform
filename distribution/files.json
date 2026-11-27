@@ -2599,12 +2599,12 @@
     },
     "engines/iz2s-core/runtime/manifest.json": {
       "bytes": 11490,
-      "sha256": "dff2e656ace29d1bcfe5fb9cd7b8a1a01f9071b79ac8f4c8a623fb8a8119e740",
+      "sha256": "aabde5850e794fe7719dc93badf20afc24ba909616237cf0bfc7fe8c10e3ad68",
       "executable": false
     },
     "engines/iz2s-core/runtime/menu-build.json": {
-      "bytes": 35783,
-      "sha256": "9852d9b5cb4aa518fa61ddf9440e48050a88d7c9c8194600874e30613ff2580c",
+      "bytes": 35794,
+      "sha256": "9451b890de895f0fb155f3aa8d669311c99ea059ead9ed99e06e4c578e332916",
       "executable": false
     },
     "engines/iz2s-core/runtime/nro-icon-runtime-build.json": {
@@ -2614,7 +2614,7 @@
     },
     "engines/iz2s-core/runtime/package-manifest.json": {
       "bytes": 9530,
-      "sha256": "62ad7584f647429e3ea4235700be54d54a7a144285b326967689575da6c890f3",
+      "sha256": "96ad46161a7f36cc8b7082aab843f6b6e2ec887599c71818ac1d1f9fa7de801c",
       "executable": false
     },
     "engines/iz2s-core/runtime/package/bootstrap.bin": {
@@ -2628,13 +2628,13 @@
       "executable": false
     },
     "engines/iz2s-core/runtime/package/game/exefs.nsp": {
-      "bytes": 19454355,
-      "sha256": "4e0909f3784a3c3ace854271cc8c529c7e0117ad12fb77787b4a469c295583b3",
+      "bytes": 19454067,
+      "sha256": "449af03cfffadeee7ee9412350760451df5c6148f84d32a0d7007d8898d615bb",
       "executable": false
     },
     "engines/iz2s-core/runtime/package/game/main": {
-      "bytes": 19452420,
-      "sha256": "52c685fa50a4b5abe5e403f7e4edb4dcdcf789241939e8b39c29dbdffe6417ef",
+      "bytes": 19452142,
+      "sha256": "506ef4f33cc31f529800055194e2a25db199e063020915724980cdc0ed995c2f",
       "executable": false
     },
     "engines/iz2s-core/runtime/package/game/main.npdm": {
@@ -2863,13 +2863,13 @@
       "executable": false
     },
     "engines/iz2s-core/runtime/provenance.json": {
-      "bytes": 15994,
-      "sha256": "1b08048e7dd3af5aa8788bc5a67f740d13084d7f1a5012fd783b1cdfb9c8c784",
+      "bytes": 16263,
+      "sha256": "56127d33afbc7f8fb4d0a0c7d5449797fbdac84f7b1c9f3f19b22ea4e15fcc22",
       "executable": false
     },
     "engines/iz2s-core/runtime/run32-component-validation.json": {
-      "bytes": 2533,
-      "sha256": "2ce03ea52b76cbb1d4f8ed288a3fc61dd48ac3cbfd0813b4f5ecda92249da5ab",
+      "bytes": 2544,
+      "sha256": "837370b0b411696d8a6a25e374478fbd1ec816047066f10ccad4a09fbedc5785",
       "executable": false
     },
     "engines/iz2s-core/runtime/sd-layout.json": {
@@ -134448,18 +134448,18 @@
       "executable": false
     },
     "sources/run32-launcher/status/build-homebrew.py": {
-      "bytes": 38837,
-      "sha256": "723a837d4f54e05a9ef3c8effda855e452087953dff43b3c0d2a03816c38a43b",
+      "bytes": 43059,
+      "sha256": "413cb0bd75d126a268858c5287d4190488bea12d82ebb39cecf7d0ef8891ab81",
       "executable": false
     },
     "sources/run32-launcher/status/build-split.py": {
-      "bytes": 15858,
-      "sha256": "0e076a765f7e527351732bfdc0b626d13a0279884966557059f027eac081794e",
+      "bytes": 15940,
+      "sha256": "f0a3b4f2eff5d5d1bcc205f62e18cee8559c9e05a09e256b2c41a1f30149399f",
       "executable": false
     },
     "sources/run32-launcher/status/menu-idle.h": {
-      "bytes": 1374,
-      "sha256": "08b2a7091c1f78558c7987fffd2496ed0848fce336809c86850fe5013f97c919",
+      "bytes": 2152,
+      "sha256": "d8fca75450874ed0247b4b9c656aeee47795ebf6b9b4d07bbbfc408457399b8d",
       "executable": false
     },
     "sources/run32-launcher/status/menu-lifecycle.h": {
@@ -134493,8 +134493,8 @@
       "executable": false
     },
     "sources/run32-launcher/status/tests/menu-idle.c": {
-      "bytes": 1595,
-      "sha256": "527388daf308e9d988524ea5fc409b739c9268097942fdf3d35f05fe29b23015",
+      "bytes": 2172,
+      "sha256": "32c88edddf5194bdf5841fdf69febd5b3544c7822c1c97f8fd7abd91d970494a",
       "executable": false
     },
     "sources/run32-launcher/status/tests/pipeline-cache.c": {
@@ -135388,8 +135388,8 @@
       "executable": false
     },
     "sources/run32-launcher/status/menu-startup-build.json": {
-      "bytes": 38966,
-      "sha256": "7f3476cee64203018f0f684c4a75c281eab2f7a8602d929bb90c90252b23e930",
+      "bytes": 20434,
+      "sha256": "49a1e00abce2012d60ac3af340c99a8817b24ed13283901917d41d1550ea1808",
       "executable": false
     },
     "sources/run32-launcher/status/tests/menu-artwork.c": {
