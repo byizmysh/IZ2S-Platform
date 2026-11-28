@@ -3,13 +3,13 @@
   "files": [
     {
       "path": "menu-build.json",
-      "bytes": 35794,
-      "sha256": "9451b890de895f0fb155f3aa8d669311c99ea059ead9ed99e06e4c578e332916"
+      "bytes": 35798,
+      "sha256": "0e5bbb17cc3e0838b363088433da57360b74fcdca1f7fe88925a99d263b71700"
     },
     {
       "path": "package-manifest.json",
       "bytes": 9530,
-      "sha256": "96ad46161a7f36cc8b7082aab843f6b6e2ec887599c71818ac1d1f9fa7de801c"
+      "sha256": "5a0feb90a2baba146fa37478c8d5803ead762c639bf6dcf5ebc9c2dfd57d2456"
     },
     {
       "path": "package/bootstrap.bin",
@@ -23,13 +23,13 @@
     },
     {
       "path": "package/game/exefs.nsp",
-      "bytes": 19454067,
-      "sha256": "449af03cfffadeee7ee9412350760451df5c6148f84d32a0d7007d8898d615bb"
+      "bytes": 19454547,
+      "sha256": "ca4dd469dd026bfa3f3340d0ba920194116b8ee97eac07d8e312ea347fcb60c4"
     },
     {
       "path": "package/game/main",
-      "bytes": 19452142,
-      "sha256": "506ef4f33cc31f529800055194e2a25db199e063020915724980cdc0ed995c2f"
+      "bytes": 19452615,
+      "sha256": "f9bfc91e0cf4e5dab7154cdd4b902432d7e8dccaa45d5e0f0647c04e6e940f78"
     },
     {
       "path": "package/iz2s/izlauncher.iza",
@@ -328,13 +328,13 @@
     },
     {
       "path": "provenance.json",
-      "bytes": 16263,
-      "sha256": "56127d33afbc7f8fb4d0a0c7d5449797fbdac84f7b1c9f3f19b22ea4e15fcc22"
+      "bytes": 16473,
+      "sha256": "17cb129f7f4026bc0ee7a3779e8283192bdcebc75ab696d952e403213d8daa6f"
     },
     {
       "path": "run32-component-validation.json",
-      "bytes": 2544,
-      "sha256": "837370b0b411696d8a6a25e374478fbd1ec816047066f10ccad4a09fbedc5785"
+      "bytes": 2548,
+      "sha256": "5570f4828a9d5ca62abd0512abae9ee7d135719f1b0ec6eb3069e94c9d1461e0"
     },
     {
       "path": "sd-layout.json",

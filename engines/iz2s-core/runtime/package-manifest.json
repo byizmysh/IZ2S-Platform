@@ -11,13 +11,13 @@
   },
   {
     "path": "game/exefs.nsp",
-    "bytes": 19454067,
-    "sha256": "449af03cfffadeee7ee9412350760451df5c6148f84d32a0d7007d8898d615bb"
+    "bytes": 19454547,
+    "sha256": "ca4dd469dd026bfa3f3340d0ba920194116b8ee97eac07d8e312ea347fcb60c4"
   },
   {
     "path": "game/main",
-    "bytes": 19452142,
-    "sha256": "506ef4f33cc31f529800055194e2a25db199e063020915724980cdc0ed995c2f"
+    "bytes": 19452615,
+    "sha256": "f9bfc91e0cf4e5dab7154cdd4b902432d7e8dccaa45d5e0f0647c04e6e940f78"
   },
   {
     "path": "iz2s/izlauncher.iza",

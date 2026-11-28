@@ -72,6 +72,17 @@ static u32 run_menu(bool import){
          '    extern void iz_ounce_apps_invalidate(void);\n'
          '    iz_ounce_apps_invalidate();\n'
          '    c->platform_apps=iz_ounce_apps_page;c->platform_select=select_program;\n'),
+        ('bool iz_ounce_add_ftp_tick(IzLocalAdd *message,bool requested,bool can_open){\n',
+         '''bool iz_ounce_add_ftp_tick(IzLocalAdd *message,bool requested,bool can_open,bool after_first_frame){
+    static bool autostart_pending=true;
+'''),
+        ('    bool toggle=requested&&(was_running||can_open);\n',
+         '''    const bool automatic=autostart_pending&&after_first_frame&&can_open;
+    const bool manual=requested&&(was_running||can_open);
+    if(automatic||manual)autostart_pending=false;
+    const bool toggle=manual||(automatic&&!was_running);
+'''),
+        ('    iz_ounce_add_ftp_tick(add,false,false);\n', '    iz_ounce_add_ftp_tick(add,false,false,false);\n'),
         ('static int add_packages(IzLocalAdd *message) {\n',
          '''static bool startup_import_pending;
 
@@ -289,6 +300,15 @@ static u64 run_launcher(IzContext*c,bool snapshot_prepared){
         ('   if(store_changed||ftp_changed||pc_changed)\n',
          '   menu_redraw = store_changed||ftp_changed||pc_changed;\n'
          '   if(menu_redraw)\n'),
+        ('extern bool iz_ounce_add_ftp_tick(IzLocalAdd *message,bool requested,bool can_open);\n',
+         'extern bool iz_ounce_add_ftp_tick(IzLocalAdd *message,bool requested,bool can_open,bool after_first_frame);\n'),
+        ('   bool ftp_changed=iz_ounce_add_ftp_tick(message,ftp_request&&!pc_request,ftp_available);\n',
+         '''   // Open sockets after presenting the menu. Leave explicit shortcuts
+   // and application launch requests ahead of the automatic attempt.
+   const bool ftp_autostart_ready=artwork.presented&&!menu_input&&!c->host_mode&&
+       !c->host_launch&&!stopping(c);
+   bool ftp_changed=iz_ounce_add_ftp_tick(message,ftp_request&&!pc_request,ftp_available,ftp_autostart_ready);
+'''),
         ('   char remove_id[48];\n',
          '''   if(c->platform_apps&&!c->host_mode&&iz_ounce_apps_refresh_pending())
     __atomic_store_n(&c->rescan,1,__ATOMIC_RELEASE);

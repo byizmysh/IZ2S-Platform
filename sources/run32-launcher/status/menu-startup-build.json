@@ -1,10 +1,10 @@
 {
   "release": "0.3.5",
-  "scope": "menu idle scheduling with the same native NRO host objects",
+  "scope": "FTP autostart with the same native NRO host objects",
   "nativeMenu": {
     "sources": {
-      "status/build-homebrew.py": "413cb0bd75d126a268858c5287d4190488bea12d82ebb39cecf7d0ef8891ab81",
-      "status/build-split.py": "f0a3b4f2eff5d5d1bcc205f62e18cee8559c9e05a09e256b2c41a1f30149399f",
+      "status/build-homebrew.py": "1978a1d133273c21c70b0cb209fc7078ac39aaa314d875dc2c6fd1f20b17ad77",
+      "status/build-split.py": "1ecc3df971640b3e54543f338043d4e9159aa2d95a4739f4d7cff1557cb514f9",
       "status/run32-system-status.patch": "9130a2dc67b9677519b68033ca2b636aa18e3b2a537167602ac0a61ec6b2f765",
       "status/package-split.py": "408eae4fc3e66666bd55762bd5fc55c15fde5fda9f176256fdfa699938fd03a3",
       "status/app-versions-0.34.json": "a390ce452dfd4bc17abadb5208ae1a3a00d0f3816d030fa546aec9ee6f2f1236",
@@ -12,7 +12,7 @@
       "status/menu-versions.h": "a98cf5df9abb142a52af8ce6398ed8f37b61713ec8f8cd7d8cfa0cc519ea51a5",
       "status/menu-status.h": "0fe74bcffb42578ffa0b1750cbb9bdc899fa4bac38d8d0e9d9c199824fc48a79",
       "status/baseline-menu-build.json": "954507528cfe158dcdc54e919b094a747ac101857eeef870df044f4f5e5fef64",
-      "status/menu-startup-build.json": "7f3476cee64203018f0f684c4a75c281eab2f7a8602d929bb90c90252b23e930",
+      "status/menu-startup-build.json": "49a1e00abce2012d60ac3af340c99a8817b24ed13283901917d41d1550ea1808",
       "status/menu-artwork.h": "142f145b9165b3fff4d9d1069bf049d930b6a640be044850775d6260ea4b9232",
       "status/menu-nro-result.h": "6d96e8fef5f269ba9ef8ec485dabbac20616caee1aca0762896c4a9ceeb389d9",
       "status/menu-idle.h": "d8fca75450874ed0247b4b9c656aeee47795ebf6b9b4d07bbbfc408457399b8d",
@@ -52,17 +52,17 @@
     },
     "generatedBuilder": {
       "path": "status/build-homebrew-split.py",
-      "sha256": "f5a2ae25992006023d4fa2858cbbe690bc1ff5bd04e46597f062520db8bea18c"
+      "sha256": "0889362b3ecec40e805da7216988841dfaca34559e88e84260684d43235c6f47"
     },
     "fontSha256": "b5d64817b6331723b5e59eaaa6db90057cbed58e9733f65687f110638192359f",
-    "menuSha256": "761ddbc7e9be1b67645488b6e5c908698ccc2eaf126d9137ec02a67259bce777",
+    "menuSha256": "123d4e844508c6e8519c56cafe88144ee0285999e2cf724aa8a629efbd8d1b5a",
     "appVersionTableSha256": "97bf633bce8b35fc86c8216e0c3381691658675401c9c50135dd67f8bc2e692f",
     "ouncevk": {
-      "path": "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-menu-idle/source/sources/ouncevk-stage1/libouncevk.a",
+      "path": "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-ftp-autostart/source/sources/ouncevk-stage1/libouncevk.a",
       "sha256": "60e878512e57624480d2c073568d95fdec1cc60dadc48770429062b20bb60359"
     },
     "appVersions": {
-      "path": "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-menu-idle/source/sources/run32-launcher/status/app-versions-0.34.json",
+      "path": "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-ftp-autostart/source/sources/run32-launcher/status/app-versions-0.34.json",
       "sha256": "a390ce452dfd4bc17abadb5208ae1a3a00d0f3816d030fa546aec9ee6f2f1236"
     }
   },
@@ -368,15 +368,15 @@
     },
     "menu": {
       "bytes": 37494784,
-      "sha256": "1c4d37c584eb9893b235c4224a13fb4a5c14c9299c5f1504cd1d0f25a2e5ebd9"
+      "sha256": "b8f1bd71eecf1b6b935de5109123dd5e72835ebcf9ebc02c3212cfd9c23d9c8e"
     },
     "ro": {
       "bytes": 29164,
       "sha256": "6664c889f26ecf204c2cc31cf9e6558869f9a358d47ad17835639e11f75a340c"
     },
     "main": {
-      "bytes": 19452142,
-      "sha256": "506ef4f33cc31f529800055194e2a25db199e063020915724980cdc0ed995c2f"
+      "bytes": 19452615,
+      "sha256": "f9bfc91e0cf4e5dab7154cdd4b902432d7e8dccaa45d5e0f0647c04e6e940f78"
     },
     "commands": [
       [
@@ -386,9 +386,9 @@
         "-ffixed-x18",
         "-fPIE",
         "-c",
-        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-menu-idle/runtime-build/loader/builtin_runtime.S",
+        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-ftp-autostart/runtime-build/loader/builtin_runtime.S",
         "-o",
-        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-menu-idle/runtime-build/loader/builtin_runtime.o"
+        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-ftp-autostart/runtime-build/loader/builtin_runtime.o"
       ],
       [
         "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/devkitA64/bin/aarch64-none-elf-g++",
@@ -397,7 +397,7 @@
         "-ffixed-x18",
         "-fPIE",
         "-specs=/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/switch.specs",
-        "-Wl,--gc-sections,-Map,/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-menu-idle/runtime-build/loader/main.map",
+        "-Wl,--gc-sections,-Map,/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-ftp-autostart/runtime-build/loader/main.map",
         "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/clean_main.o",
         "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/config.o",
         "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/cycle.o",
@@ -405,19 +405,19 @@
         "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/builtin_image.o",
         "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/dynlink.o",
         "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/entry.o",
-        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-menu-idle/runtime-build/loader/builtin_runtime.o",
+        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-ftp-autostart/runtime-build/loader/builtin_runtime.o",
         "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/libounce/lib/libounce_core.a",
         "-o",
-        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-menu-idle/runtime-build/loader/main.elf"
+        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-ftp-autostart/runtime-build/loader/main.elf"
       ],
       [
         "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/tools/bin/elf2nso",
-        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-menu-idle/runtime-build/loader/main.elf",
-        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-menu-idle/runtime-build/loader/main"
+        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-ftp-autostart/runtime-build/loader/main.elf",
+        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-ftp-autostart/runtime-build/loader/main"
       ]
     ],
     "reusedPreviousHostObjects": true,
-    "previousHostSha256": "52c685fa50a4b5abe5e403f7e4edb4dcdcf789241939e8b39c29dbdffe6417ef"
+    "previousHostSha256": "506ef4f33cc31f529800055194e2a25db199e063020915724980cdc0ed995c2f"
   },
   "segments": [
     {
@@ -428,7 +428,7 @@
     {
       "memoryOffset": 90112,
       "bytes": 37514020,
-      "sha256": "3e91d5fcf427033a35ecf15fbfd353ce6831faf9b5a93f9b14ec1a1707412166"
+      "sha256": "3a5ee1c32ab68facc0ba0c77e633eaaef2f5343a24a2d290f3e9ca6499dc31fa"
     },
     {
       "memoryOffset": 37605376,
