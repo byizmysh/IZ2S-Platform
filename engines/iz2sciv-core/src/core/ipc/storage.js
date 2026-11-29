@@ -117,6 +117,6 @@ function ipcStorageInvalidate(storageHandle, offset, size) {
     write32(pkt + 0x20n, 2n);                    // operation = 2 (invalidate)
     write64(pkt + 0x28n, BigInt(offset));         // offset
     write64(pkt + 0x30n, BigInt(size));           // size
-    sendIPC(storageHandle, pkt);
-    return cmifReply(pkt).result;
+    var transport = Number(sendIPC(storageHandle, pkt)) >>> 0;
+    return transport || cmifReply(pkt).result;
 }

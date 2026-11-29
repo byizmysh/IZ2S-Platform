@@ -25,6 +25,14 @@ function fixture({keysReady=false,importError='',preview=false,link=null,ftp=nul
  ui.render(state);
  return {ui,state,calls,api:context.IZ2S_IZ2SCIV,$:id=>elements.get('iz2sciv-'+id)};
 }
+test('LayeredFS reports stay historical, render as text, and are read only by button',async()=>{
+ const f=fixture({initial:{layeredFsReports:{readAt:'2026-11-29',reports:[{path:'/status',text:'<b>LayeredFS: on</b>'},{path:'/probe',error:'550 inaccessible'}]}}});
+ assert.match(f.$('layeredfs-read-at').textContent,/live readiness is unknown/);
+ assert.match(f.$('layeredfs-report-text').textContent,/<b>LayeredFS: on<\/b>/);
+ assert.equal(f.calls.length,0);
+ await f.$('layeredfs-reports').click();assert.equal(f.calls[0].action,'layeredfs-reports');
+ const preview=fixture({preview:true});await preview.$('layeredfs-reports').click();assert.equal(preview.calls.length,0);
+});
 test('PC action advances only when keys, tools, permissions and selected radio are ready',()=>{
  const f=fixture(),s=f.state.iz2sciv;
  assert.equal(f.api.pcAction(s),'keys');s.setup.keysReady=true;s.setup.dependenciesReady=false;

@@ -119,7 +119,7 @@
     },
     "version": "0.3.5",
     "panelVersion": "0.34",
-    "revision": "IZ2S-0.3.5-LayeredFS-system-1",
+    "revision": "IZ2S-0.3.5-LayeredFS-system-2",
     "packagedMenuId": "c8a2b8a350412aa8275d9b88f1062060",
     "componentValidation": "runtime/run32-component-validation.json",
     "consoleLaunchVerified": false,
@@ -157,7 +157,7 @@
     "buildRecord": "runtime/system-build.json",
     "consoleVerified": false,
     "layeredFsIncluded": true,
-    "bootRevision": "iz2s-0.3.5-layeredfs-1",
+    "bootRevision": "iz2s-0.3.5-layeredfs-2",
     "requiresMatchingLaunchSave": true
   }
 }

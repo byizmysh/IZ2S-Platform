@@ -2801,5 +2801,11 @@
   "The other PC Link service is still stopping. Try again.": "El otro servicio de PC Link todavía se está deteniendo. Vuelve a intentarlo.",
   "Pause PC Link before changing its settings.": "Pausa PC Link antes de cambiar sus ajustes.",
   "PC Link setup is already running.": "Ya se está configurando PC Link.",
-  "When upgrading from the published 0.3.4 package to 0.3.5, use the complete SD kit and install a matching launch save: the RO component has changed. Later menu-only updates can reuse a compatible save.": "Al pasar del paquete 0.3.4 publicado a 0.3.5, utiliza el paquete SD completo e instala un archivo de guardado de inicio compatible: el componente RO ha cambiado. Las actualizaciones posteriores que solo cambien el menú pueden reutilizar un archivo de guardado compatible."
+  "When upgrading from the published 0.3.4 package to 0.3.5, use the complete SD kit and install a matching launch save: the RO component has changed. Later menu-only updates can reuse a compatible save.": "Al pasar del paquete 0.3.4 publicado a 0.3.5, utiliza el paquete SD completo e instala un archivo de guardado de inicio compatible: el componente RO ha cambiado. Las actualizaciones posteriores que solo cambien el menú pueden reutilizar un archivo de guardado compatible.",
+  "LayeredFS diagnostics": "Diagnóstico de LayeredFS",
+  "LayeredFS runs on the console. No LayeredFS server is needed on this PC.": "LayeredFS se ejecuta en la consola. Este PC no necesita un servidor LayeredFS.",
+  "Open FTP in IZ2S, then read the saved reports. They may belong to an earlier console boot and do not confirm live readiness. For a live check, run layeredfs-status.nro on the console.": "Activa FTP en IZ2S y lee los informes guardados. Pueden ser de un arranque anterior y no confirman el estado actual. Para comprobarlo, ejecuta layeredfs-status.nro en la consola.",
+  "Read saved LayeredFS reports": "Leer informes guardados de LayeredFS",
+  "Saved reports; live readiness is unknown.": "Informes guardados; se desconoce el estado actual.",
+  "Reports have not been read.": "No se han leído los informes."
 }

@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -39,6 +40,11 @@ def main():
         inputs[(HERE / name).relative_to(ROOT).as_posix()] = identity(data)
     for name in ['build.py', 'upstream-files.json', 'iz2s-path-overrides.json']:
         inputs[(HERE / name).relative_to(ROOT).as_posix()] = identity((HERE / name).read_bytes())
+    revision_path = 'engines/iz2sciv-core/boot-revision.json'
+    revision_bytes = (ROOT / revision_path).read_bytes()
+    revision = json.loads(revision_bytes)['revision']
+    assert re.fullmatch(r'[a-z0-9][a-z0-9.-]{0,63}', revision), revision
+    inputs[revision_path] = identity(revision_bytes)
     output.mkdir(parents=True)
     source = output / 'source'
     for entry in upstream['files']:
@@ -59,7 +65,7 @@ def main():
     record = {
         'format': 'iz2s.system-build.v1', 'upstreamCommit': upstream['commit'],
         'upstreamTag': upstream['tag'], 'baseCommit': '239cd43de9b435ddd076e01cd4ce129b1918cf69',
-        'bootRevision': 'iz2s-0.3.5-layeredfs-1', 'consoleVerified': False,
+        'bootRevision': revision, 'consoleVerified': False,
         'compiler': subprocess.check_output([str(compiler), '--version'], text=True).splitlines()[0],
         'sdkFiles': dependencies, 'inputs': inputs, 'outputs': {}, 'residentImages': {},
     }

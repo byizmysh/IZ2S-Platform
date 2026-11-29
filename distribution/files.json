@@ -2394,7 +2394,7 @@
     },
     "distribution/profile.json": {
       "bytes": 968,
-      "sha256": "5b6cbd9f95af9632f18dda8c770f3b6884cf2cfedebeb8e73fc9af005f6c8a2b",
+      "sha256": "bd0fab0d35ac78d17298f6e9db7067a9d7763642ec287eb106b295054b4787ca",
       "executable": false
     },
     "distribution/release.py": {
@@ -2599,7 +2599,7 @@
     },
     "engines/iz2s-core/runtime/manifest.json": {
       "bytes": 11644,
-      "sha256": "d670cf09af5113e929860320392bee6da99449e81e9e8d689563757cd3116754",
+      "sha256": "9eb8776ccda21c804a8b1ed4da12228989ad528c6de31ca0653aac5707137173",
       "executable": false
     },
     "engines/iz2s-core/runtime/menu-build.json": {
@@ -2864,7 +2864,7 @@
     },
     "engines/iz2s-core/runtime/provenance.json": {
       "bytes": 17214,
-      "sha256": "2489fa5b5ce8715451284df5739f9ca1003f811038061e9340c6849457352c04",
+      "sha256": "a230508c686c81472cc60dd974985834329e40d95b82d8fae25ac5a77bfee531",
       "executable": false
     },
     "engines/iz2s-core/runtime/run32-component-validation.json": {
@@ -3174,7 +3174,7 @@
     },
     "engines/iz2sciv-core/boot-revision.json": {
       "bytes": 43,
-      "sha256": "b9a087bce4c94c1684275c98732cf1b14e9b6dacb8be2a7726ac7dcc1a054176",
+      "sha256": "4edc870f6e170d243f1c1ef6a8bfead33d8f445b6e4441eb6359aab2ae7c7335",
       "executable": false
     },
     "engines/iz2sciv-core/engine.json": {
@@ -3323,8 +3323,8 @@
       "executable": false
     },
     "engines/iz2sciv-core/session.cjs": {
-      "bytes": 17789,
-      "sha256": "74b71e2a5362caf3b95937bac52919083b7e263af5ca0d79cbb101e7465a5484",
+      "bytes": 18636,
+      "sha256": "8a4a22f2f33f2a5195954eef4a90a462bee92b824c06f92033bf53e06dd50067",
       "executable": false
     },
     "engines/iz2sciv-core/src/chain-sd.mjs": {
@@ -3428,8 +3428,8 @@
       "executable": false
     },
     "engines/iz2sciv-core/src/core/ipc/storage.js": {
-      "bytes": 5565,
-      "sha256": "9a0d0a3b841233f4ac74a949d528294dea04f2e94a88e8a3217fdbd11c2e1f18",
+      "bytes": 5608,
+      "sha256": "87e3eb401cfba9ae16cc719b1980c64fdce1035d185b9bc0e66684ea8593bd28",
       "executable": false
     },
     "engines/iz2sciv-core/src/core/ipc/transport.js": {
@@ -3533,8 +3533,8 @@
       "executable": false
     },
     "engines/iz2sciv-core/src/iz2s.js": {
-      "bytes": 12487,
-      "sha256": "ae989b064293b1ccc330e51e4778fb92d4e7a8a91654513bb786e3f2bf134640",
+      "bytes": 13979,
+      "sha256": "afdbb90dfda5e5b2a7283af47050c7d4e7d9f9587a55e759e3be4fc631873777",
       "executable": false
     },
     "engines/iz2sciv-core/src/kaihen.js": {
@@ -3548,8 +3548,8 @@
       "executable": false
     },
     "engines/iz2sciv-core/src/kaihen/bootstrap.mjs": {
-      "bytes": 14310,
-      "sha256": "14fab523da81e94f567f7eaea969fef62057b594d5f247a5066a3db834a0987a",
+      "bytes": 14980,
+      "sha256": "6815ca6c648b8dc9c59adbede3f8b4bf5f175911779d4eb6e6bce2018a92cf36",
       "executable": false
     },
     "engines/iz2sciv-core/src/kaihen/codefs.mjs": {
@@ -3603,8 +3603,8 @@
       "executable": false
     },
     "engines/iz2sciv-core/src/kaihen/ro.mjs": {
-      "bytes": 9556,
-      "sha256": "dabbb05db68bd840ca2ebf3e474ad8b3fbf5c4187202c7d103c9c012a2954702",
+      "bytes": 10285,
+      "sha256": "e9d88bdccd07c6220e3db936de350455b924b8f49ae1ee325dbc680ff4866063",
       "executable": false
     },
     "engines/iz2sciv-core/src/kaihen/sdcard.mjs": {
@@ -3778,13 +3778,13 @@
       "executable": false
     },
     "engines/iz2sciv-core/tools/session.test.cjs": {
-      "bytes": 8906,
-      "sha256": "aff8cbb187813193fbb6000e9a04a986bce36c59866518ea5bc0128342336dee",
+      "bytes": 9870,
+      "sha256": "0dc891ad5a7896c7d53c0aca93775d5c539a99df5123f4b89f74f4f95a8fad47",
       "executable": false
     },
     "engines/iz2sciv-core/tools/ui.test.cjs": {
-      "bytes": 22624,
-      "sha256": "fee6f0734a6b74a4fda3fb170c1264aa33b421ef5766099f5b3f75ef485adc3e",
+      "bytes": 23301,
+      "sha256": "3c4cc57c2c546d11d3dd54ca2087d054aefa5b7f9b4458bb611aa8c5a0ff0455",
       "executable": false
     },
     "engines/iz2sciv-network/IZ2S-ADAPTATION.md": {
@@ -4858,8 +4858,8 @@
       "executable": true
     },
     "language/en/ui.json": {
-      "bytes": 256113,
-      "sha256": "72f55049fb9072d606acb7522c14908008d8ed9804315a251e63b329b25c7e41",
+      "bytes": 256917,
+      "sha256": "b3b14a8b36396c4412418bd789fbac93225026883424115d769931da6aa9dcc4",
       "executable": false
     },
     "language/error-text.js": {
@@ -4868,8 +4868,8 @@
       "executable": false
     },
     "language/es/ui.json": {
-      "bytes": 265426,
-      "sha256": "55a0c3e8880c1a4395eca5d4eb40e4c8e00d06dada00970e3cb5441f41f29a48",
+      "bytes": 266255,
+      "sha256": "46ac3d988acb09e6d38628636ac6f7be2ca17dbe86822ac9b404fe435332f372",
       "executable": false
     },
     "language/fonts.py": {
@@ -4948,8 +4948,8 @@
       "executable": false
     },
     "language/ru/ui.json": {
-      "bytes": 398228,
-      "sha256": "650f86b5e040c2516796b353ae463471c8b8c093a37757b5e1c1388db2370289",
+      "bytes": 399339,
+      "sha256": "0f1d039572ea970355458d8dc8acbfddd6146b3aad6a2db6bf7f2fb1c5ec5afe",
       "executable": false
     },
     "language/runtime.js": {
@@ -4973,8 +4973,8 @@
       "executable": false
     },
     "language/zh/ui.json": {
-      "bytes": 242974,
-      "sha256": "28fd625d77141ffc1f51c69cbdc3a9c46345eb959cfafe72a036097bcf4dc10e",
+      "bytes": 243786,
+      "sha256": "4d9ac0c19068c2733e0af54ec90ff0135ff84c39a09b28272c46968f3571e3d8",
       "executable": false
     },
     "modules/BlitBun/COPYRIGHT": {
@@ -6729,7 +6729,7 @@
     },
     "panel/profile.json": {
       "bytes": 230,
-      "sha256": "b9c59967a51ecf585032742b4b5a7bca78163e7cf2416ea4194515c4f1b6700b",
+      "sha256": "5b6abb5f6ef78074d9a33a96a5b150aa4da1f20e6d79acb6d32307c2e78fc5a6",
       "executable": false
     },
     "panel/ui/app.js": {
@@ -6753,13 +6753,13 @@
       "executable": false
     },
     "panel/ui/iz2sciv.js": {
-      "bytes": 36502,
-      "sha256": "57bf402d190649f12a3fd4848d7b0149f3b68b8ea380f80be0ab3a28c0d10354",
+      "bytes": 36977,
+      "sha256": "2440bffeac10ba9f8edf1c57c9541cd4a5a01dd2332a42aa7633cead92dde0f7",
       "executable": false
     },
     "panel/ui/panel.html": {
-      "bytes": 43689,
-      "sha256": "d458ddc7cda68b0116c22ad70a8fadd1f4d34b160a0d2bc9be4d531dbe0b5881",
+      "bytes": 44381,
+      "sha256": "e9a866aef5251003ec3b04aa4bd8a13f451eaa97dd306eac70e336ce7e78f71a",
       "executable": false
     },
     "panel/ui/presentation.js": {
@@ -135408,8 +135408,8 @@
       "executable": false
     },
     "tools/layeredfs/README.ru.md": {
-      "bytes": 14026,
-      "sha256": "d190841859ecf06b4644d555c9818eb232dea3421d0ceb22878359b1ac873cd9",
+      "bytes": 15401,
+      "sha256": "e742527d918fc90ddaafc073dabe5febe9f48b53013620a5e91479a531c8b0a4",
       "executable": false
     },
     "tools/layeredfs/bin/layeredfs-status.nro": {
@@ -135488,8 +135488,8 @@
       "executable": false
     },
     "engines/iz2s-core/runtime/system-build.json": {
-      "bytes": 89051,
-      "sha256": "11f25ab9939d43026771d81e26d5f92d815eab7732d91895264c2a2abe2db6dc",
+      "bytes": 89168,
+      "sha256": "b715023ed377d9eab04e92adf15e225fdcb2cbb1e636ecf755a753fa1d6db956",
       "executable": false
     },
     "sources/layeredfs-stage3/.gitignore": {
@@ -135508,8 +135508,8 @@
       "executable": false
     },
     "sources/layeredfs-stage3/README-IZ2S.txt": {
-      "bytes": 2456,
-      "sha256": "9f59a32d27bdfd85599465a7cf53e5da8ee59551b403a151eb4c5d8a709bc44a",
+      "bytes": 2669,
+      "sha256": "76b57a871f7ff202662d6e897f61df639deb0d9f1d9ab7550489c60491bc89f7",
       "executable": false
     },
     "sources/layeredfs-stage3/README.md": {
@@ -135558,8 +135558,8 @@
       "executable": false
     },
     "sources/layeredfs-stage3/build.py": {
-      "bytes": 3872,
-      "sha256": "48cc6003a02ec8daed8bc4db50695adc72aab05b9c818ad8eb786b0870e8ccce",
+      "bytes": 4165,
+      "sha256": "8e2b094275649a400e0b6d9e46bd1546fe8274c8dfca611fb26b98bf9af913b4",
       "executable": false
     },
     "sources/layeredfs-stage3/common/code_mount_request.hpp": {
@@ -136555,6 +136555,21 @@
     "sources/layeredfs-stage3/verify.cjs": {
       "bytes": 1890,
       "sha256": "d1c19522fb0e292701f02335ba0b961862b8294af43b56db0ef52317754cface",
+      "executable": false
+    },
+    "engines/iz2sciv-core/tools/bootstrap-lifetime.test.mjs": {
+      "bytes": 8591,
+      "sha256": "764b6acc1aa899416087d1ae02f26c39894218e27d5341ec74d1096eaa133450",
+      "executable": false
+    },
+    "tools/layeredfs/read-reports.py": {
+      "bytes": 2205,
+      "sha256": "3e6d44f8bd6d8ce73cc689a0e76976e08f7f25e1758564c6192ce2388765999b",
+      "executable": false
+    },
+    "tools/layeredfs/tests/test_reports.py": {
+      "bytes": 2342,
+      "sha256": "01cf425db181ea5106b18052e5348b7ec155bc397519c775a6847d94e0b43cae",
       "executable": false
     }
   }

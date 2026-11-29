@@ -1,4 +1,4 @@
-IZ2S LayeredFS system candidate 1 — 2026-11-29
+IZ2S LayeredFS system candidate 2 — 2026-11-29
 
 Base: 239cd43de9b435ddd076e01cd4ce129b1918cf69
 Upstream: ouncebrew/kaihen tag 20261128.1
@@ -27,8 +27,11 @@ remain byte-identical. system-build.json binds the three new native outputs,
 all source inputs and every preserved package file. distribution/verify.cjs
 checks this in addition to the unchanged menu source binding and runtime hashes.
 The boot ABI is unchanged; all three fixed boot-anchor hashes change. Matching
-launch save required: boot revision iz2s-0.3.5-layeredfs-1. Old saves must refuse
-the new anchors. No console validation or fix for 2162-0002/Load Game is claimed.
+launch save required: boot revision iz2s-0.3.5-layeredfs-2. Saves from 239cd43d
+must refuse the new anchors. System-1 native outputs reproduce byte for byte;
+revision 2 updates the saved JS ownership guard and progress diagnostics. Its
+new save is required to use those JS changes, not to change the native ABI.
+No console validation or fix for 2162-0002/Load Game is claimed.
 
 Tests (LIBOUNCE points to libounce-nx/nx with host-test TLS headers):
 LIBOUNCE=/path/to/libounce/nx sh sources/layeredfs-stage3/hen/test.sh

@@ -87,6 +87,7 @@ globalThis.IZ2S_IZ2SCIV={setupStep(current){
   finally{posting=false;render(snapshot);}
  }
  for(const action of ['refresh','find-addresses','auto-host','restore-network'])$(action).onclick=()=>execute(action);
+ $('layeredfs-reports').onclick=()=>execute('layeredfs-reports');
  $('windows-refresh').onclick=()=>execute('wifi-status');
  $('windows-report').onclick=()=>{if(!$('windows-report').disabled)return downloadWifiReport(current.windowsWifi);};
  $('windows-find').onclick=()=>{if(!$('windows-find').disabled)return execute('check-loader');};
@@ -201,6 +202,11 @@ globalThis.IZ2S_IZ2SCIV={setupStep(current){
   const serverOffline=isUnavailable();
   const working=posting||keyLoading||resettingSession||current.busy||isPanelBusy();
   const locked=working||state.preview||serverOffline,setup=current.setup||{};
+  $('layeredfs-reports').disabled=locked;
+  const layeredReport=state.preview?null:current.layeredFsReports;
+  text('layeredfs-read-at',layeredReport?'Saved reports; live readiness is unknown.':'Reports have not been read.');
+  $('layeredfs-report-text').textContent=layeredReport?
+   layeredReport.readAt+'\n\n'+layeredReport.reports.map(row=>row.path+'\n'+(row.text??row.error??row.state)).join('\n\n'):'';
   const operationStamp=JSON.stringify([current.id,current.phase,current.busy]);
   if(stamp!==operationStamp){
    stamp=operationStamp;

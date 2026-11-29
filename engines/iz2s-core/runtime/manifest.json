@@ -329,7 +329,7 @@
     {
       "path": "provenance.json",
       "bytes": 17214,
-      "sha256": "2489fa5b5ce8715451284df5739f9ca1003f811038061e9340c6849457352c04"
+      "sha256": "a230508c686c81472cc60dd974985834329e40d95b82d8fae25ac5a77bfee531"
     },
     {
       "path": "run32-component-validation.json",
@@ -343,8 +343,8 @@
     },
     {
       "path": "system-build.json",
-      "bytes": 89051,
-      "sha256": "11f25ab9939d43026771d81e26d5f92d815eab7732d91895264c2a2abe2db6dc"
+      "bytes": 89168,
+      "sha256": "b715023ed377d9eab04e92adf15e225fdcb2cbb1e636ecf755a753fa1d6db956"
     }
   ]
 }

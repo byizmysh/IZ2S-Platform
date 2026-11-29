@@ -26,6 +26,16 @@ import {CORE_PACKAGE_PATH, SD_MANIFEST} from "../iz2s-runtime.mjs";
 
 const ARG_BYTES = 432;
 
+function startupRecord(address) {
+    const bytes = readNative(address + 408n, 24);
+    return {
+        operation: readU32LE(bytes, 0), result: readU32LE(bytes, 4),
+        pid: readU64LE(bytes, 8).toString(),
+        gateRestoreResult: readU32LE(bytes, 16),
+        channelRestoreResult: readU32LE(bytes, 20)
+    };
+}
+
 function hexToBytes(text) {
     const out = [];
     for (let i = 0; i + 1 < text.length; i += 2)
@@ -159,9 +169,21 @@ export async function runBootstrap(context, options = {}) {
         }
     }
 
+    let lastOperation = -1;
     const result = await runNroOnRawThread(context, image, argsAddress,
         args.bytes, {
             waitMs: options.waitMs || 90000,
+            observe: async () => {
+                const progress = startupRecord(argsAddress);
+                context.bootstrapProgress = progress;
+                if (progress.operation !== lastOperation) {
+                    lastOperation = progress.operation;
+                    // Use the existing logger, without the stage logger's
+                    // extra frame delay. This is a progress hint, not Ready.
+                    await runtime.log("IZ2SCiv: bootstrap progress operation=" +
+                        progress.operation + " result=" + hex(progress.result));
+                }
+            },
             patchArgs: async (address, destination) => {
                 // The ldr:ro session handle joins late; the adapter lives at
                 // entry + adapterOffset inside the mapped image.
@@ -173,14 +195,7 @@ export async function runBootstrap(context, options = {}) {
         });
     // The bootstrap published its record at args+408 — read it BEFORE any
     // return-value check so a failure names the failing operation.
-    const recordBytes = readNative(argsAddress + 408n, 24);
-    const record = {
-        operation: readU32LE(recordBytes, 0),
-        result: readU32LE(recordBytes, 4),
-        pid: readU64LE(recordBytes, 8).toString(),
-        gateRestoreResult: readU32LE(recordBytes, 16),
-        channelRestoreResult: readU32LE(recordBytes, 20)
-    };
+    const record = startupRecord(argsAddress);
     // Author parity (start-hen.cjs:176): the bootstrap's readiness export
     // closes only after the NRO completes.
     if (context.bootstrapReadiness) {

@@ -2868,5 +2868,11 @@
   "The other PC Link service is still stopping. Try again.": "The other PC Link service is still stopping. Try again.",
   "Pause PC Link before changing its settings.": "Pause PC Link before changing its settings.",
   "PC Link setup is already running.": "PC Link setup is already running.",
-  "When upgrading from the published 0.3.4 package to 0.3.5, use the complete SD kit and install a matching launch save: the RO component has changed. Later menu-only updates can reuse a compatible save.": "When upgrading from the published 0.3.4 package to 0.3.5, use the complete SD kit and install a matching launch save: the RO component has changed. Later menu-only updates can reuse a compatible save."
+  "When upgrading from the published 0.3.4 package to 0.3.5, use the complete SD kit and install a matching launch save: the RO component has changed. Later menu-only updates can reuse a compatible save.": "When upgrading from the published 0.3.4 package to 0.3.5, use the complete SD kit and install a matching launch save: the RO component has changed. Later menu-only updates can reuse a compatible save.",
+  "LayeredFS diagnostics": "LayeredFS diagnostics",
+  "LayeredFS runs on the console. No LayeredFS server is needed on this PC.": "LayeredFS runs on the console. No LayeredFS server is needed on this PC.",
+  "Open FTP in IZ2S, then read the saved reports. They may belong to an earlier console boot and do not confirm live readiness. For a live check, run layeredfs-status.nro on the console.": "Open FTP in IZ2S, then read the saved reports. They may belong to an earlier console boot and do not confirm live readiness. For a live check, run layeredfs-status.nro on the console.",
+  "Read saved LayeredFS reports": "Read saved LayeredFS reports",
+  "Saved reports; live readiness is unknown.": "Saved reports; live readiness is unknown.",
+  "Reports have not been read.": "Reports have not been read."
 }

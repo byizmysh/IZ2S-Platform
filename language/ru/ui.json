@@ -3075,5 +3075,11 @@
   "The other PC Link service is still stopping. Try again.": "Другая служба PC Link ещё останавливается. Попробуйте снова.",
   "Pause PC Link before changing its settings.": "Приостановите PC Link перед изменением его настроек.",
   "PC Link setup is already running.": "Настройка PC Link уже выполняется.",
-  "When upgrading from the published 0.3.4 package to 0.3.5, use the complete SD kit and install a matching launch save: the RO component has changed. Later menu-only updates can reuse a compatible save.": "При переходе с опубликованной 0.3.4 на 0.3.5 используйте полный комплект SD и установите соответствующее сохранение: компонент RO изменился. Последующие обновления только меню могут использовать совместимое сохранение."
+  "When upgrading from the published 0.3.4 package to 0.3.5, use the complete SD kit and install a matching launch save: the RO component has changed. Later menu-only updates can reuse a compatible save.": "При переходе с опубликованной 0.3.4 на 0.3.5 используйте полный комплект SD и установите соответствующее сохранение: компонент RO изменился. Последующие обновления только меню могут использовать совместимое сохранение.",
+  "LayeredFS diagnostics": "Диагностика LayeredFS",
+  "LayeredFS runs on the console. No LayeredFS server is needed on this PC.": "LayeredFS работает на консоли. Отдельный сервер LayeredFS на ПК не нужен.",
+  "Open FTP in IZ2S, then read the saved reports. They may belong to an earlier console boot and do not confirm live readiness. For a live check, run layeredfs-status.nro on the console.": "Включите FTP в IZ2S и прочитайте сохранённые отчёты. Они могут относиться к предыдущему запуску консоли и не подтверждают готовность сейчас. Для текущей проверки запустите layeredfs-status.nro на консоли.",
+  "Read saved LayeredFS reports": "Прочитать отчёты LayeredFS",
+  "Saved reports; live readiness is unknown.": "Сохранённые отчёты; текущая готовность неизвестна.",
+  "Reports have not been read.": "Отчёты ещё не прочитаны."
 }

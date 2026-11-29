@@ -192,6 +192,9 @@ export async function runNroOnRawThread(context, imageBytes, argsAddress,
         slots, 0n, entry, argsAddress);
     check(Number(createRc) >>> 0 === 0,
         "pthread_create failed: " + hex(createRc));
+    // Creation succeeded even if the returned tag cannot be decoded. Keep
+    // ownership visible to the caller before any later validation can throw.
+    context.bootstrapThread = {started: true, exited: false, joined: false};
     const thread = Number(runtime.read64(slots));
     check(Number.isSafeInteger(thread) && thread > 0 && thread < 2 ** 39 &&
         (thread & 7) === 7,
@@ -200,12 +203,21 @@ export async function runNroOnRawThread(context, imageBytes, argsAddress,
 
     // Poll the untagged tryWait until the bootstrap thread exits.
     const deadline = Date.now() + (options.waitMs || 90000);
+    let nextObservation = 0;
     for (;;) {
         const state = Number(call_rop(
             sdk_base + BigInt(PTHREAD_CODE.tryWait.offset),
             BigInt(waitable), 0n, 0n)) >>> 0;
+        if (options.observe && (Date.now() >= nextObservation || state !== 0)) {
+            nextObservation = Date.now() + 250;
+            try { await options.observe(); }
+            catch (error) {
+                // Diagnostics must not abandon a running native thread.
+                context.bootstrapObservationError = String(error?.message || error);
+            }
+        }
         check(state === 0 || state === 1, "unexpected SDK thread state: " + state);
-        if (state === 1) break;
+        if (state === 1) { context.bootstrapThread.exited = true; break; }
         check(Date.now() < deadline, "bootstrap thread did not exit in time");
         await runtime.waitMs(10);
     }
@@ -213,6 +225,7 @@ export async function runNroOnRawThread(context, imageBytes, argsAddress,
     const joinRc = call_rop(sdk_base + BigInt(PTHREAD_CODE.join.offset),
         BigInt(thread), returnSlot, 0n);
     check(Number(joinRc) >>> 0 === 0, "pthread_join failed: " + hex(joinRc));
+    context.bootstrapThread.joined = true;
     const returned = Number(runtime.read64(returnSlot));
 
     unloadNro(context, destination);

@@ -2801,5 +2801,11 @@
   "The other PC Link service is still stopping. Try again.": "另一 PC Link 服务仍在停止。请重试。",
   "Pause PC Link before changing its settings.": "更改设置前，请先暂停 PC Link。",
   "PC Link setup is already running.": "PC Link 配置正在进行。",
-  "When upgrading from the published 0.3.4 package to 0.3.5, use the complete SD kit and install a matching launch save: the RO component has changed. Later menu-only updates can reuse a compatible save.": "从已发布的 0.3.4 升级到 0.3.5 时，请使用完整的 SD 包并安装匹配的启动存档，因为 RO 组件已更改。之后仅更新菜单时，可以继续使用兼容的存档。"
+  "When upgrading from the published 0.3.4 package to 0.3.5, use the complete SD kit and install a matching launch save: the RO component has changed. Later menu-only updates can reuse a compatible save.": "从已发布的 0.3.4 升级到 0.3.5 时，请使用完整的 SD 包并安装匹配的启动存档，因为 RO 组件已更改。之后仅更新菜单时，可以继续使用兼容的存档。",
+  "LayeredFS diagnostics": "LayeredFS 诊断",
+  "LayeredFS runs on the console. No LayeredFS server is needed on this PC.": "LayeredFS 在主机上运行，电脑无需运行 LayeredFS 服务器。",
+  "Open FTP in IZ2S, then read the saved reports. They may belong to an earlier console boot and do not confirm live readiness. For a live check, run layeredfs-status.nro on the console.": "在 IZ2S 中开启 FTP，然后读取已保存的报告。报告可能来自之前的启动，不能证明当前已就绪。请在主机上运行 layeredfs-status.nro 检查当前状态。",
+  "Read saved LayeredFS reports": "读取已保存的 LayeredFS 报告",
+  "Saved reports; live readiness is unknown.": "已保存的报告；当前就绪状态未知。",
+  "Reports have not been read.": "尚未读取报告。"
 }

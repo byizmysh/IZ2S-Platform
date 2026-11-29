@@ -3,7 +3,7 @@
   "upstreamCommit": "455b5ac3810d0eae2316472a84b724f68d19a90b",
   "upstreamTag": "20261128.1",
   "baseCommit": "239cd43de9b435ddd076e01cd4ce129b1918cf69",
-  "bootRevision": "iz2s-0.3.5-layeredfs-1",
+  "bootRevision": "iz2s-0.3.5-layeredfs-2",
   "consoleVerified": false,
   "compiler": "aarch64-none-elf-g++ (devkitA64) 15.2.0",
   "sdkFiles": {
@@ -1866,8 +1866,8 @@
       "sha256": "846732467f7d7aa9ed281f870fd810ff1670cffdd422637c2b7ed20e15dfff1a"
     },
     "sources/layeredfs-stage3/build.py": {
-      "bytes": 3872,
-      "sha256": "48cc6003a02ec8daed8bc4db50695adc72aab05b9c818ad8eb786b0870e8ccce"
+      "bytes": 4165,
+      "sha256": "8e2b094275649a400e0b6d9e46bd1546fe8274c8dfca611fb26b98bf9af913b4"
     },
     "sources/layeredfs-stage3/upstream-files.json": {
       "bytes": 33555,
@@ -1876,6 +1876,10 @@
     "sources/layeredfs-stage3/iz2s-path-overrides.json": {
       "bytes": 436,
       "sha256": "8ebe987e5aec0a12377bbe81a4e2a46645e2bbb43d28f9f26f6d759582bd0bf9"
+    },
+    "engines/iz2sciv-core/boot-revision.json": {
+      "bytes": 43,
+      "sha256": "4edc870f6e170d243f1c1ef6a8bfead33d8f445b6e4441eb6359aab2ae7c7335"
     }
   },
   "outputs": {
@@ -2143,6 +2147,5 @@
       "bytes": 480,
       "sha256": "2b030f0000bdd5a46123ddf3406fab15666de2dbacc6c1006e9d0904b8db3c92"
     }
-  },
-  "twoIndependentBuildsIdentical": true
+  }
 }

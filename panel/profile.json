@@ -3,7 +3,7 @@
   "release": "0.3.5",
   "consoleHost": "127.0.0.1",
   "consolePort": 39380,
-  "panelPort": 39535,
+  "panelPort": 39536,
   "deviceFolder": "/opt/iz2s/arm-input",
   "consoleAddress": "",
   "identity": "Created by IZMYSH (@byizmysh)"

@@ -150,7 +150,7 @@ function create(options) {
       await loaded;
       if(preview)throw Error('Preview cannot send commands or change console files.');
       const command=body.action;
-      if(!['reset-connection','refresh','import-keys','configure','prepare','permissions','confirm-sd','start','check-loader','install','launch','check-launcher','find-addresses','select-host','auto-host','restore-network','wifi-status','wifi-restart'].includes(command))throw Error('Unknown IZ2SCiv action');
+      if(!['reset-connection','refresh','import-keys','configure','prepare','permissions','confirm-sd','start','check-loader','install','launch','check-launcher','layeredfs-reports','find-addresses','select-host','auto-host','restore-network','wifi-status','wifi-restart'].includes(command))throw Error('Unknown IZ2SCiv action');
       if(command==='wifi-status'){await refreshWifi(true);return {ok:true};}
       if(command==='wifi-restart'&&platform!=='win32')throw Error('Windows Wi-Fi control is only available on Windows.');
       if(platform==='win32'&&['start','prepare','permissions'].includes(command))throw Error('Native Windows LDN delivery is not available. Restarting Wi-Fi does not install the loader. Open Awaiting payload using a supported initial loader first.');
@@ -178,6 +178,7 @@ function create(options) {
       if(command==='launch'&&body.freshBoot!==true)throw Error('Confirm a fresh console boot before launching IZ2S.');
       if(['start','install','launch'].includes(command)&&!saved.sdReady)throw Error('Copy the SD archive and confirm it in step 1 first.');
       interrupted=false;operationProgress=null;signal=new AbortController();saved.busy=true;saved.phase=command;saved.lastAction=command;delete saved.error;
+      if(command==='layeredfs-reports')delete saved.layeredFsReports;
       if(['select-host','find-addresses'].includes(command)){saved.selectedHost='';foundHosts=[];addressOptions=[];}
       saved.id=randomUUID();events.length=0;
       const attempt={id:saved.id,upstream:true,loaderId:'iz2sciv-core',kind:'iz2sciv',status:'starting',created:new Date().toISOString()};
@@ -207,6 +208,16 @@ function create(options) {
           await run('pkexec',['setcap','cap_net_admin,cap_net_raw=ep',helper]);
           await ldn.refresh(true);
           if(!(await ldn.snapshot()).civswitchLdn.setup.capabilitiesReady)throw Error('Network permissions were not granted.');
+        } else if(command==='layeredfs-reports'){
+          // Explicit button only: no discovery scan, periodic polling or SD walk.
+          const hint=await require('../iz2s-core/tools/ftp-connect.cjs').credentials(saved.host||undefined);
+          assertRunning();
+          const output=await run(options.python||require('../../core/platform/python.cjs').command(root,{platform}),
+            [path.join(root,'tools/layeredfs/read-reports.py'),hint.host]);
+          const report=JSON.parse(output);
+          if(report.format!=='iz2s.layeredfs.saved-reports.v1'||report.liveReadiness!=='unknown'||
+             !Array.isArray(report.reports)||report.reports.length!==2)throw Error('Invalid LayeredFS report');
+          saved.layeredFsReports=report;
         } else if(command==='check-launcher'){
           const host=await ftpHost();assertRunning();
           await run(options.python||require('../../core/platform/python.cjs').command(root,{platform}),[path.join(folder,'tools/prepare-sd.py'),host,'--verify-only'],'IZ2SCIV_SD_VERIFIED');

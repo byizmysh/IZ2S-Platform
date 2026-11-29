@@ -3,7 +3,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
 const {EventEmitter}=require('node:events'),{PassThrough}=require('node:stream');
 const {create}=require('../session.cjs');
-async function fixture(t,{badConnection=false,badRecheck=false,badMarker=false,hold='',delayInstall=false}={}){
+async function fixture(t,{badConnection=false,badRecheck=false,badMarker=false,hold='',delayInstall=false,layeredReport}={}){
  const root=await fs.mkdtemp(path.join(os.tmpdir(),'iz2sciv-flow-'));t.after(()=>fs.rm(root,{recursive:true,force:true}));
  const runtimeDir=path.join(root,'engines/iz2s-core/runtime');await fs.mkdir(runtimeDir,{recursive:true});
  const records=['bootstrap.bin','ro/main','core/main','game/main','iz2s/izlauncher.iza','iz2s/izlauncher.romfs'].map((path,i)=>({path,bytes:100+i,sha256:String(i).repeat(64)}));
@@ -22,13 +22,26 @@ async function fixture(t,{badConnection=false,badRecheck=false,badMarker=false,h
   spawns.push({program,args});const p=new EventEmitter();p.stdout=new PassThrough();p.stderr=new PassThrough();
   let closed=false;const finish=(code,text='')=>{if(closed)return;closed=true;p.stdout.write(text);p.emit('close',code);};
   p.kill=()=>{setImmediate(()=>finish(143));return true;};
-  installRelease=()=>finish(0,badMarker?'Disconnected before acknowledgement':'Installed. Restart the game, then open Load Game menu.');
+  installRelease=()=>finish(0,args[0].endsWith('read-reports.py')?JSON.stringify(layeredReport):
+   badMarker?'Disconnected before acknowledgement':'Installed. Restart the game, then open Load Game menu.');
   if(!delayInstall)setImmediate(installRelease);return p;
  };
  const session=create({root,ldn,launch,addressOptions:async()=>[]});
  await session.action({action:'confirm-sd',copied:true});
  return {session,calls,spawns,release,root,records,writeRecords,writeBootRevision,finishInstall:()=>installRelease?.(),start:()=>session.action({action:'start',confirm:true,installAfterSuccess:true}),result:async()=>{await session.waitForOperation();return (await session.snapshot()).iz2sciv;}};
 }
+test('LayeredFS reports require an explicit action; reading them cannot attest live readiness',async t=>{
+ const report={format:'iz2s.layeredfs.saved-reports.v1',liveReadiness:'unknown',readAt:'2026-11-29',reports:[{text:'LayeredFS: on'},{text:'{"ready":true}'}]};
+ const f=await fixture(t,{layeredReport:report});
+ await f.session.action({action:'select-host',host:'10.42.0.20'});await f.result();
+ for(let i=0;i<3;i++)await f.session.snapshot();
+ assert.equal(f.spawns.length,0);
+ await f.session.action({action:'layeredfs-reports'});const s=await f.result();
+ assert.equal(s.phase,'layeredfs-reports-done');assert.deepEqual(s.layeredFsReports,report);
+ assert.equal(s.installed,false);assert.equal(f.spawns.length,1);
+ assert(f.spawns[0].args[0].endsWith('tools/layeredfs/read-reports.py'));
+ for(let i=0;i<3;i++)await f.session.snapshot();assert.equal(f.spawns.length,1);
+});
 test('one connect action rechecks the loader and installs exactly once',async t=>{
  const f=await fixture(t);await f.start();const s=await f.result();
  assert.deepEqual(f.calls.map(x=>x.action),['start','check-loader']);assert.equal(f.calls[0].installAfterSuccess,false);

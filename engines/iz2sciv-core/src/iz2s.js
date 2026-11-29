@@ -181,6 +181,19 @@ export async function run() {
         await khLog("completed stages: " + stages.join(" > "));
         throw error;
     } finally {
+        // A timeout, invalid thread tag, failed join or invalid startup record
+        // does not prove that native users of these sessions have stopped.
+        // Do not invalidate their storage or close their borrowed handles.
+        // The launch ledger already prevents retrying on this console boot.
+        const nativeOwnershipPending = context.bootstrapThread?.started &&
+            !context.henStartup;
+        if (nativeOwnershipPending) {
+            try {
+                await khLog("Native bootstrap ownership unresolved; resources retained. " +
+                    "Fully restart the console before retrying. Last operation=" +
+                    (context.bootstrapProgress?.operation ?? "unknown"));
+            } catch (_) { /* preserve the original launch error */ }
+        }
         // Retire the IStorage cache alias so stale heap pointers don't
         // persist in the BC save.  Every writeFs call during the chain
         // wrote heap-targeted bytes into the dirty buffer via
@@ -192,15 +205,20 @@ export async function run() {
         // cache first drops the dirty buffer entries so the subsequent
         // write bypasses the alias and reaches the backing store.
         try {
-            if (context.candidateHandle) {
-                runtime.ipcStorageInvalidate(
+            if (context.candidateHandle && !nativeOwnershipPending) {
+                const invalidateResult = runtime.ipcStorageInvalidate(
                     context.candidateHandle, 0, 0x8000);
+                check(invalidateResult === 0,
+                    "RETIRE invalidate failed: " + hex(invalidateResult));
 
                 const retireBuf = runtime.allocPage(0x1000);
                 for (let i = 0; i < 16; i++)
                     runtime.write8(retireBuf + BigInt(i), 0x42n);
-                runtime.ipcStorageWrite(
+                const retired = runtime.ipcStorageWrite(
                     context.candidateHandle, 0n, retireBuf, 16);
+                check(retired.transport === 0 && retired.error === 0,
+                    "RETIRE write failed: tx=" + hex(retired.transport ?? 0xffffffff) +
+                    " rc=" + hex(retired.error ?? 0xffffffff));
 
                 const saveMount = runtime.openMount("save");
                 if (saveMount && saveMount.handle) {
@@ -208,6 +226,9 @@ export async function run() {
                     const commitReply = cmifSend(saveMount.handle,
                         {pkt, cmd: 10, input: [], rawWords: 8});
                     closeHandle(saveMount.handle);
+                    check(commitReply.transport === 0 && commitReply.result === 0,
+                        "RETIRE commit failed: tx=" + hex(commitReply.transport ?? 0xffffffff) +
+                        " rc=" + hex(commitReply.result ?? 0xffffffff));
                     await khLog("RETIRE: cache invalidated + " +
                         "alias neutralised tx=" +
                         hex(commitReply.transport || 0) +
@@ -221,7 +242,7 @@ export async function run() {
             } catch (_) { /* silent */ }
         }
         
-        if (!context.henStartup) {
+        if (!context.henStartup && !nativeOwnershipPending) {
             // Failed run: release every tracked handle (reverse order) so the
             // boot stays reusable — leaked sm/pm sessions otherwise exhaust
             // service quotas within a few attempts on the same boot.
