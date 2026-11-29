@@ -59,6 +59,20 @@ for (const name of Object.keys(policy.FIXED_FILES)) {
     });
 }
 
+test('239cd43d launch-save anchors reject each LayeredFS system component', () => {
+    const base = {
+        bootstrap: {size: 28040, sha256: 'c809d6cf1578fb2c9fa706c897847558b47c30943188cb9ccb405abce2b9e1e6'},
+        ro: {size: 29164, sha256: '6664c889f26ecf204c2cc31cf9e6558869f9a358d47ad17835639e11f75a340c'},
+        core: {size: 78761, sha256: 'd8163aaaf979089becfadc67713d31d63f9cf4d5ff430bc211064c99bbf7bd6c'}
+    };
+    for (const [name, anchor] of Object.entries(base)) {
+        const f = fixture(), oldSave = structuredClone(runtime.manifest);
+        oldSave[name] = {...oldSave[name], ...anchor};
+        assert.throws(() => f.verify(oldSave), /boot core (size mismatch|SHA-256)/);
+        assert.equal(f.open.size, 0);
+    }
+});
+
 for (const name of ['game', 'launcher', 'resources']) {
     test(name + ': missing or truncated file fails before launch, closing handles', () => {
         const f = fixture(), p = runtime.manifest[name].path;

@@ -1,6 +1,6 @@
 'use strict';
 // Bind the optional status executable to its own sources, without changing
-// the boot/runtime manifests or accepting new system components.
+// the boot/runtime manifests. System components have their own stage-3 verifier.
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -26,7 +26,7 @@ async function verify(root = __dirname) {
   const metadata = await require('../../engines/iz2s-core/tools/nro-package.cjs')
     .metadata(nro.length, (at, size) => nro.subarray(at, at + size));
   assert.equal(metadata.version, '0.1.0');
-  return {verified: true, bytes: nro.length, consoleVerified: false, systemIntegration: false};
+  return {verified: true, bytes: nro.length, consoleVerified: false, probeInstallsSystem: false};
 }
 module.exports = {verify};
 if (require.main === module) verify().then(result => console.log(JSON.stringify(result)))

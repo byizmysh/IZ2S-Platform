@@ -1,0 +1,15 @@
+/* SPDX-License-Identifier: ISC
+ * Copyright 2026 OunceHEN contributors
+ *
+ * FS heap layout for the mapped resident. Keep this header usable by both
+ * the C++ installer and the AArch64 probe assembly.
+ */
+#pragma once
+
+#define LAYEREDFS_RESIDENT_PAGE_SIZE     0x1000
+#ifndef LAYEREDFS_RESIDENT_CODE_SIZE
+#define LAYEREDFS_RESIDENT_CODE_SIZE     0x4000
+#endif
+#define LAYEREDFS_RESIDENT_DATA_OFFSET   LAYEREDFS_RESIDENT_CODE_SIZE
+#define LAYEREDFS_RESIDENT_CONTROL_OFFSET (LAYEREDFS_RESIDENT_DATA_OFFSET + LAYEREDFS_RESIDENT_PAGE_SIZE)
+#define LAYEREDFS_RESIDENT_VERSION_OFFSET (LAYEREDFS_RESIDENT_CONTROL_OFFSET + LAYEREDFS_RESIDENT_PAGE_SIZE)

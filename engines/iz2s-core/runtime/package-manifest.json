@@ -1,13 +1,13 @@
 [
   {
     "path": "bootstrap.bin",
-    "bytes": 28040,
-    "sha256": "c809d6cf1578fb2c9fa706c897847558b47c30943188cb9ccb405abce2b9e1e6"
+    "bytes": 28048,
+    "sha256": "857e54575aaf64b6140a145e62e338474cdbd1a52a448aae72a8624036800cc8"
   },
   {
     "path": "core/main",
-    "bytes": 78761,
-    "sha256": "d8163aaaf979089becfadc67713d31d63f9cf4d5ff430bc211064c99bbf7bd6c"
+    "bytes": 215168,
+    "sha256": "6799b1209dc3f27d11256d7b3373bfd61d0c9ec996f7e3674fad15dd5f519974"
   },
   {
     "path": "game/exefs.nsp",
@@ -236,8 +236,8 @@
   },
   {
     "path": "ro/main",
-    "bytes": 29164,
-    "sha256": "6664c889f26ecf204c2cc31cf9e6558869f9a358d47ad17835639e11f75a340c"
+    "bytes": 40742,
+    "sha256": "afa004797e324c1551e65e494588505006981cb95d8b90fca99c7cbcf384bc9e"
   },
   {
     "path": "licenses/ouncevk/IZ2S-stage1.txt",

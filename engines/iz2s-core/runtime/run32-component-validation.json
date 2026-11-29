@@ -1,6 +1,6 @@
 {
   "format": "iz2s.run32-component-validation.v1",
-  "revision": "IZ2S-0.3.5-FtpAutostart-1",
+  "revision": "IZ2S-0.3.5-LayeredFS-system-1",
   "consoleLaunchVerified": false,
   "crashFixConfirmedOnConsole": false,
   "nativeReproducedTwice": false,
@@ -9,8 +9,8 @@
   "menuId": "c8a2b8a350412aa8275d9b88f1062060",
   "components": {
     "ro/main": {
-      "bytes": 29164,
-      "sha256": "6664c889f26ecf204c2cc31cf9e6558869f9a358d47ad17835639e11f75a340c"
+      "bytes": 40742,
+      "sha256": "afa004797e324c1551e65e494588505006981cb95d8b90fca99c7cbcf384bc9e"
     },
     "game/main": {
       "bytes": 19452615,
@@ -27,11 +27,19 @@
     "iz2s/izlauncher.romfs": {
       "bytes": 26734392,
       "sha256": "a62414cd775f524e1032e1a7899eb81ddc169f225dd4ce2ba50933a6ec393868"
+    },
+    "bootstrap.bin": {
+      "bytes": 28048,
+      "sha256": "857e54575aaf64b6140a145e62e338474cdbd1a52a448aae72a8624036800cc8"
+    },
+    "core/main": {
+      "bytes": 215168,
+      "sha256": "6799b1209dc3f27d11256d7b3373bfd61d0c9ec996f7e3674fad15dd5f519974"
     }
   },
-  "bootAnchorsUnchanged": true,
+  "bootAnchorsUnchanged": false,
   "gpuLifecycleHostTests": 8,
-  "bootRevision": "iz2s-0.3.4-ro2",
+  "bootRevision": "iz2s-0.3.5-layeredfs-1",
   "requiresMatchingLaunchSave": true,
   "sharedLibraries": [
     {
@@ -75,6 +83,8 @@
       "path": "iz2s/lib/libvulkan.so.1"
     }
   ],
-  "requiresNewLaunchSaveFromStage2": false,
-  "menuStartupTimingVerified": false
+  "requiresNewLaunchSaveFromStage2": true,
+  "menuStartupTimingVerified": false,
+  "systemBuild": "system-build.json",
+  "layeredFsIncluded": true
 }

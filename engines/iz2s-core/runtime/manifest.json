@@ -3,23 +3,23 @@
   "files": [
     {
       "path": "menu-build.json",
-      "bytes": 35798,
-      "sha256": "0e5bbb17cc3e0838b363088433da57360b74fcdca1f7fe88925a99d263b71700"
+      "bytes": 35681,
+      "sha256": "7ad7f6e735707bdde9d5f3654388a1b6f18f387df66fce7419b412ba11759f06"
     },
     {
       "path": "package-manifest.json",
-      "bytes": 9530,
-      "sha256": "5a0feb90a2baba146fa37478c8d5803ead762c639bf6dcf5ebc9c2dfd57d2456"
+      "bytes": 9531,
+      "sha256": "29f8c89aaa9684dc59d5ba5421e79ff5de84575871db651d758b9e789a8ed62e"
     },
     {
       "path": "package/bootstrap.bin",
-      "bytes": 28040,
-      "sha256": "c809d6cf1578fb2c9fa706c897847558b47c30943188cb9ccb405abce2b9e1e6"
+      "bytes": 28048,
+      "sha256": "857e54575aaf64b6140a145e62e338474cdbd1a52a448aae72a8624036800cc8"
     },
     {
       "path": "package/core/main",
-      "bytes": 78761,
-      "sha256": "d8163aaaf979089becfadc67713d31d63f9cf4d5ff430bc211064c99bbf7bd6c"
+      "bytes": 215168,
+      "sha256": "6799b1209dc3f27d11256d7b3373bfd61d0c9ec996f7e3674fad15dd5f519974"
     },
     {
       "path": "package/game/exefs.nsp",
@@ -323,23 +323,28 @@
     },
     {
       "path": "package/ro/main",
-      "bytes": 29164,
-      "sha256": "6664c889f26ecf204c2cc31cf9e6558869f9a358d47ad17835639e11f75a340c"
+      "bytes": 40742,
+      "sha256": "afa004797e324c1551e65e494588505006981cb95d8b90fca99c7cbcf384bc9e"
     },
     {
       "path": "provenance.json",
-      "bytes": 16473,
-      "sha256": "17cb129f7f4026bc0ee7a3779e8283192bdcebc75ab696d952e403213d8daa6f"
+      "bytes": 17214,
+      "sha256": "2489fa5b5ce8715451284df5739f9ca1003f811038061e9340c6849457352c04"
     },
     {
       "path": "run32-component-validation.json",
-      "bytes": 2548,
-      "sha256": "5570f4828a9d5ca62abd0512abae9ee7d135719f1b0ec6eb3069e94c9d1461e0"
+      "bytes": 2894,
+      "sha256": "ea5214c171ace1b88dbded1d91fabf4b84b84cc91756cd128aa8b60765388534"
     },
     {
       "path": "sd-layout.json",
-      "bytes": 1663,
-      "sha256": "4c5ed31d6cc69024f59bca00bf687df4140f5ed2364eb57375240913213251cd"
+      "bytes": 1671,
+      "sha256": "9b6deed35a5c96bc7b85b2a7a247f5aa04fe6ac53e7a4860a25b672439bab63e"
+    },
+    {
+      "path": "system-build.json",
+      "bytes": 89051,
+      "sha256": "11f25ab9939d43026771d81e26d5f92d815eab7732d91895264c2a2abe2db6dc"
     }
   ]
 }

@@ -57,6 +57,11 @@ export async function buildSdPackage() {
     if (provenance.launcher.splitUiFont === "DejaVu Sans Bold")
         entries.push({name: "iz2s/licenses/DejaVu-Split-UI.txt",
             bytes: await fs.readFile(path.resolve(engine, "../../language/fonts/LICENSE.txt"))});
+    if (provenance.systemRuntime?.layeredFsIncluded) {
+        await require("../../../sources/layeredfs-stage3/verify.cjs").verify(platform);
+        entries.push({name: "iz2s/README-LayeredFS.txt",
+            bytes: await fs.readFile(path.join(platform, "tools/layeredfs/README.ru.md"))});
+    }
     const applications = await buildSdApplications();
     entries.push(...applications.entries);
     entries.push({name: "iz2s/README-IZ2SCiv.txt", bytes: Buffer.from(
@@ -67,6 +72,9 @@ export async function buildSdPackage() {
         `PC panel ${profile.version}; launcher ${provenance.launcher.version}, ${provenance.launcher.revision}. The native launcher is embedded in game/main; no standalone IZ2S.nro is required.\n` +
         "Install the SD-flex launch save once. Later compatible game/main, izlauncher.iza and izlauncher.romfs updates only need the SD files.\n" +
         "A change to bootstrap.bin, ro/main, core/main or the boot ABI still requires a matching launch save.\n" +
+        (provenance.systemRuntime?.layeredFsIncluded ?
+        "This LayeredFS system candidate changes all three boot anchors: install a new matching launch save built by the same candidate panel. Old saves are incompatible.\n" +
+        "LayeredFS is built into HEN and starts automatically; mods use kaihen/contents/<program-id with last three digits 000>/. See README-LayeredFS.txt. Console validation is pending.\n" : "") +
         (declaredLibraries.length ? "The launch save must match the installed RO version. Updating only the menu does not change the boot compatibility contract.\n" +
         "Shared NRO libraries are in iz2s/lib and load on demand. IZA Split remains on the existing embedded runtime.\n" : "") +
         "Copy a complete verified update set; the boot header checks do not replace the package SHA-256 inventory.\n")});
@@ -76,6 +84,7 @@ export async function buildSdPackage() {
         panelVersion: profile.version, buildId: profile.buildId, launcherVersion: provenance.launcher.version,
         bootCompatibility: policy.compatibilityContract(records),
         revision: provenance.launcher.revision, menuId: provenance.launcher.packagedMenuId,
+        systemRuntime: provenance.systemRuntime,
         apps: applications.apps, files: contents
     }, null, 2) + "\n")});
     const bytes = archive.encode(entries);

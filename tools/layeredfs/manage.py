@@ -60,7 +60,7 @@ def bounded_text(path, limit=32768):
 def inspect(root, program_id=None):
     result = {
         'readiness': 'unknown-offline',
-        'packagedSystemSupportsLayeredFS': False,
+        'packagedSystemSupportsLayeredFS': True,
         'note': 'Files and saved reports cannot establish live readiness or game compatibility.',
         'disableRequestedForNextHenStart': safe_path(root, 'kaihen/layeredfs/disabled').exists(),
         'upstreamStatusTextHistorical': bounded_text(safe_path(root, 'kaihen/layeredfs/status.txt')),

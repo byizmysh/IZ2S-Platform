@@ -81,7 +81,8 @@
     "Menu-only startup update: defer remaining tile artwork until after first presentation; retain compatible Vulkan caches with shader-content keys and verified legacy fallback. Boot components, RO, NRO loader source, IZA shaders, ROMFS, shared libraries and applications are unchanged. Console timing pending.",
     "Release 0.3.5: synchronized public panel and launcher versions, centered five-character menu badge, retained deferred artwork/cache updates, unchanged NRO host code and GPU cleanup backports. Versioned binary awaits console validation.",
     "MenuIdle-1: allow static menu screens to idle, keep the render heartbeat within the input watchdog window, and skip unreported controller styles during idle. Application execution and boot anchors match the 0.3.5 baseline. Console validation pending.",
-    "FtpAutostart-1: attempt to start the standard local FTP service once after the first menu frame. Keep the existing manual toggle and shutdown path. Built from MenuIdle-1. Console validation pending."
+    "FtpAutostart-1: attempt to start the standard local FTP service once after the first menu frame. Keep the existing manual toggle and shutdown path. Built from MenuIdle-1. Console validation pending.",
+    "LayeredFS system candidate 1: source-built bootstrap, HEN with built-in FS resident and RO from Kaihen 20261128.1; IZ2S path overrides only. Menu/game/IZA/Split and eight shared libraries preserved byte-for-byte. Matching new launch save required; console unverified. See system-build.json."
   ],
   "launcher": {
     "entry": "runtime/package/iz2s/izlauncher.iza",
@@ -118,7 +119,7 @@
     },
     "version": "0.3.5",
     "panelVersion": "0.34",
-    "revision": "IZ2S-0.3.5-FtpAutostart-1",
+    "revision": "IZ2S-0.3.5-LayeredFS-system-1",
     "packagedMenuId": "c8a2b8a350412aa8275d9b88f1062060",
     "componentValidation": "runtime/run32-component-validation.json",
     "consoleLaunchVerified": false,
@@ -140,11 +141,23 @@
       "iz2s/lib/libstdc++.so.6",
       "iz2s/lib/libvulkan.so.1"
     ],
-    "menuStartupOptimized": true
+    "menuStartupOptimized": true,
+    "menuRevision": "IZ2S-0.3.5-FtpAutostart-1"
   },
   "pathBase": "engines/iz2s-core",
   "installerDirectory": "runtime/installer",
   "modifications": [
     "0.25: first-party engine ID, host APIs, state, UI and native SD paths renamed to IZ2S core. Original upstream attribution retained."
-  ]
+  ],
+  "systemRuntime": {
+    "upstream": "ouncebrew/kaihen",
+    "tag": "20261128.1",
+    "commit": "455b5ac3810d0eae2316472a84b724f68d19a90b",
+    "sourceDirectory": "sources/layeredfs-stage3",
+    "buildRecord": "runtime/system-build.json",
+    "consoleVerified": false,
+    "layeredFsIncluded": true,
+    "bootRevision": "iz2s-0.3.5-layeredfs-1",
+    "requiresMatchingLaunchSave": true
+  }
 }

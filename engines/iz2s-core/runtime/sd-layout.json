@@ -69,6 +69,6 @@
       "kind": "nso"
     }
   ],
-  "bootRevision": "iz2s-0.3.4-ro2",
+  "bootRevision": "iz2s-0.3.5-layeredfs-1",
   "requiresMatchingLaunchSave": true
 }

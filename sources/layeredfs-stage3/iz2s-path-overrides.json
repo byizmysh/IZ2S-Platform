@@ -1,0 +1,14 @@
+{
+  "bootstrap/source/main.cpp": {
+    "/kaihen/bin/hen/": "/iz2s/core/bin/core/",
+    "/kaihen/plugins": "/iz2s/core/plugins",
+    "/kaihen/plugin-packages": "/iz2s/core/plugin-packages",
+    "/kaihen/plugin-status.txt": "/iz2s/log/core/plugin-status.txt"
+  },
+  "bootstrap/source/policies.cpp": {
+    "/kaihen/bin/hen/": "/iz2s/core/bin/core/"
+  },
+  "hen/source/game_arm.cpp": {
+    "/kaihen/bin/game/": "/iz2s/core/bin/game/"
+  }
+}

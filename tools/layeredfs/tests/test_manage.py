@@ -40,7 +40,7 @@ class FileManagement(unittest.TestCase):
         with patch.object(m.os, 'walk', side_effect=AssertionError('No scan in status')):
             status = m.inspect(self.sd, self.id)
         self.assertEqual(status['readiness'], 'unknown-offline')
-        self.assertFalse(status['packagedSystemSupportsLayeredFS'])
+        self.assertTrue(status['packagedSystemSupportsLayeredFS'])
         self.assertEqual(status['entries']['romfs'], 'absent')
 
     def test_status_size_is_bounded(self):
