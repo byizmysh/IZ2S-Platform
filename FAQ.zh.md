@@ -34,7 +34,7 @@
 
 ## 8. 安装后如何启动？
 
-返回 HOME，按 X 关闭 Civilization VII，重新打开游戏并选择 Load Game，此时不要重启主机。按照面板提示等待 IZ2S CORE IS RUNNING，关闭 Civilization VII，然后按住 R 打开一款 Switch 2 游戏。必要时再重复一次按住 R 的启动操作。完整的错误处理与重试步骤见[安装指南](docs/INSTALLATION.md#4-launch-iz2s)。
+安装或替换启动存档后，请完整重启主机一次，然后打开 Civilization VII 并选择 Load Game。按照面板提示等待 IZ2S CORE IS RUNNING，通过 HOME → X 关闭 Civilization VII，然后按住 R 打开一款 Switch 2 游戏。必要时再重复一次按住 R 的启动操作。完整的错误处理与重试步骤见[安装指南](docs/INSTALLATION.md#4-launch-iz2s)。
 
 ## 9. 如何配置 PC Link 或 FTP？
 
@@ -49,3 +49,7 @@
 SD-flex：只需安装一次 SD-flex 启动存档。此后，兼容的启动器、菜单和 ROMFS 更新只需替换 SD 文件，文件大小可以变化。若 bootstrap、ro、core 或启动 ABI 改变，仍需安装对应存档。请复制经过完整校验的整套更新文件。
 
 在 0.3.5 中，其余卡片图像会在首帧显示后加载，新图形缓存按着色器内容匹配。着色器或驱动实际变化时仍需进行一次编译。从已发布的 0.3.4 升级时，由于 RO 组件已更改，需要完整且匹配的运行环境文件和启动存档。
+
+## LayeredFS
+
+启动修订版为 `iz2s-0.3.5-layeredfs-3`，已有的同版存档仍然兼容。出现 CORE IS RUNNING 后，通过 HOME → X 关闭 Civ7，不要再次重启。使用模组时正常启动游戏，不按 R；按住 R 启动 Switch 2 游戏会打开 IZ2S。SD 包包含 LayeredFS status 0.1.1，可手动检查 Ready/result。安装存档后不需要电脑服务器。已确认 Silksong Switch 2 的新增 RomFS 文件读取及 Super Animal Royale Switch 1 2.1.2 的启动视频替换；不代表所有游戏或模组均已验证。

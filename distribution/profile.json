@@ -49,5 +49,6 @@
     ]
   },
   "releaseTarget": "source",
-  "buildId": "iz2s-0.3.5-layeredfs-3"
+  "buildId": "iz2s-0.3.5-layeredfs-3",
+  "packageFlavor": "layeredfs-first-install"
 }

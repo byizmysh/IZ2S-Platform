@@ -12,7 +12,7 @@ The panel guides SD preparation, PC preparation, connection with automatic save 
 
 ## Release 0.3.5
 
-Download **`IZ2S-0.3.5-linux.zip`** for Linux x64 or ARM64. It contains both the PC installer and the matching SD archive with the console launcher, four applications and their licenses.
+Download **`IZ2S-0.3.5-LayeredFS-linux.zip`** for Linux x64 or ARM64. It contains both the PC installer and the matching SD archive with the console launcher, four applications and their licenses.
 
 0.3.5 adds deferred menu artwork, shader-content cache keys, safer GPU resource cleanup and on-demand NRO libraries. It also fixes the missing `send_js` dependency in the panel connection check. Both panel and launcher now display 0.3.5. See the [complete changes](RELEASE-NOTES.md).
 
@@ -28,7 +28,7 @@ Firmware, game edition and version are specific requirements; this release does 
 
 ## Start the PC panel
 
-Extract `IZ2S-0.3.5-linux.zip` on your PC and open the resulting `IZ2S-0.3.5-linux` folder. Run this command in that folder to install and open the panel:
+Extract `IZ2S-0.3.5-LayeredFS-linux.zip` on your PC and open the resulting `IZ2S-0.3.5-linux` folder. Run this command in that folder to install and open the panel:
 
 ```sh
 sh ./install.sh --launch
@@ -43,7 +43,7 @@ The normal panel address is `http://127.0.0.1:39535/`. Use the URL opened or pri
 1. **SD card:** find `iz2sciv-core-sd.zip` next to `install.sh` and extract its contents into the card root so you get `SD:/iz2s/`. If you need another copy, click **Download SD archive** in the panel. If updating older IZ2S, replace the matching files too. Keep the `Nintendo` folder, other applications, BIOS, games and saves. Safely eject the card.
 2. **Prepare PC:** complete the dependency, key and Wi-Fi checks shown by the panel.
 3. **Connect and install save:** reboot the console, select English, clear all Civilization VII saves for the selected profile if repeating the full procedure or switching from another loader, and create a fresh wireless lobby. Confirm readiness and press **Connect and install save** once. The panel restores PC Wi-Fi, checks the console loader and installs `IZ2SCIV.Civ7Save` automatically.
-4. **Launch IZ2S:** return to HOME, close Civilization VII with **X**, reopen it and select **Load Game**. Do not reboot the console at this point. After `IZ2S CORE IS RUNNING`, close Civilization VII and hold **R** while opening a Switch 2 game. Repeat that R-held launch once if needed.
+4. **Launch IZ2S:** after installing or replacing the launch save, fully restart the console once. Open Civilization VII and select **Load Game**. After `IZ2S CORE IS RUNNING`, close Civilization VII with **HOME → X** and hold **R** while opening a Switch 2 game. Repeat that R-held launch once if needed.
 
 ## Applications and controls
 
@@ -95,3 +95,11 @@ Packaging checks on a PC do not prove a console launch. The full native runtime 
 `LICENSE` and `COPYRIGHT` cover independently authored IZMYSH code under **GPL-2.0-or-later**. Explicit MIT components (including Foldrift and IZ2S Cheese), third-party code, fonts and prior grants retain their own licenses. This is not a blanket relicensing. See [LICENSE-SCOPE.md](LICENSE-SCOPE.md), [THIRD_PARTY.json](THIRD_PARTY.json), [AUTHORS.md](AUTHORS.md) and [LICENSES/INDEX.md](LICENSES/INDEX.md).
 
 The native runtime contains additional previously linked components, whose notices remain applicable. Their notices must be preserved. See [SOURCES.md](SOURCES.md) for the scope of the available native sources and [COMPATIBILITY.md](COMPATIBILITY.md) for platform support.
+
+## LayeredFS in this kit
+
+The verified system build is `iz2s-0.3.5-layeredfs-3`. Migration from published 0.3.5 or `239cd43d` needs the complete SD kit and its matching launch save. An existing LayeredFS 3 save stays compatible.
+
+After `CORE IS RUNNING`, close Civ7 with **HOME → X**. Hold **R** with a Switch 2 game for the launcher. Launch ordinary Switch 1 and Switch 2 games **without R** for mods. No PC server is needed after installation. **IZ2S LayeredFS status 0.1.1** is included for manual Ready/result checks.
+
+Console checks confirmed Ready, an added RomFS file in Silksong Switch 2, and a visible startup-video replacement in Super Animal Royale Switch 1 2.1.2. Other games, ExeFS, performance and the full Split regression remain outside these checks. Game-specific test mods are excluded from the installation kit.

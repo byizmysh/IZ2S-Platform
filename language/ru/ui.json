@@ -2799,7 +2799,7 @@
   "Waiting for IZ2s": "Ожидание IZ2s",
   "Open IZ2s and connect PC Link to this PC. For FTP, enable FTP on the console and use the FTP button.": "Откройте IZ2s и подключите PC Link к этому ПК. Для FTP включите FTP на консоли и нажмите кнопку FTP.",
   "Find the SD archive.": "Найдите архив для SD-карты.",
-  "After extracting IZ2S-0.3.5-linux.zip on your PC, find iz2sciv-core-sd.zip next to install.sh. Use the button below if you need another copy.": "Распакуйте IZ2S-0.3.5-linux.zip на ПК. Архив iz2sciv-core-sd.zip лежит рядом с install.sh. Если нужна ещё одна копия, скачайте её кнопкой ниже.",
+  "After extracting IZ2S-0.3.5-LayeredFS-linux.zip on your PC, find iz2sciv-core-sd.zip next to install.sh. Use the button below if you need another copy.": "Распакуйте IZ2S-0.3.5-LayeredFS-linux.zip на ПК. Архив iz2sciv-core-sd.zip лежит рядом с install.sh. Если нужна ещё одна копия, скачайте её кнопкой ниже.",
   "Extract to the SD card root.": "Распакуйте архив в корень SD-карты.",
   "The folder must be directly on the card:": "Папка должна находиться прямо на карте:",
   ", without an extra archive folder.": ", без дополнительной папки архива.",
@@ -3081,5 +3081,12 @@
   "Open FTP in IZ2S, then read the saved reports. They may belong to an earlier console boot and do not confirm live readiness. For a live check, run layeredfs-status.nro on the console.": "Включите FTP в IZ2S и прочитайте сохранённые отчёты. Они могут относиться к предыдущему запуску консоли и не подтверждают готовность сейчас. Для текущей проверки запустите layeredfs-status.nro на консоли.",
   "Read saved LayeredFS reports": "Прочитать отчёты LayeredFS",
   "Saved reports; live readiness is unknown.": "Сохранённые отчёты; текущая готовность неизвестна.",
-  "Reports have not been read.": "Отчёты ещё не прочитаны."
+  "Reports have not been read.": "Отчёты ещё не прочитаны.",
+  "After installing or replacing the launch save, fully restart the console once. Then open Civilization VII and choose Load Game. For later starts, use the installed save.": "После установки или замены сохранения запуска один раз полностью перезагрузите консоль. Затем откройте Civilization VII и выберите Load Game. Для следующих запусков используйте установленное сохранение.",
+  "Close Civilization VII with HOME then X. Hold": "Закройте Civilization VII через HOME → X. Удерживайте",
+  "A black screen alone does not confirm success. Wait one minute, then try step 3. If IZ2S does not open, fully restart before retrying Load Game.": "Чёрный экран сам по себе не подтверждает успех. Подождите минуту и попробуйте шаг 3. Если IZ2S не откроется, полностью перезагрузите консоль перед повтором Load Game.",
+  "The matching save is installed. Fully restart the console once, then open Civilization VII and Load Game.": "Совместимое сохранение установлено. Один раз полностью перезагрузите консоль, затем откройте Civilization VII → Load Game.",
+  "For a live check, open IZ2S LayeredFS status 0.1.1 from the launcher. It is included on the SD card. Ready with result 0 confirms readiness, not a mod effect. Saved reports read over FTP may be from an earlier boot.": "Для живой проверки откройте IZ2S LayeredFS status 0.1.1 в лаунчере: приложение уже входит в комплект SD. Ready с result 0 подтверждает готовность среды, но не эффект мода. Отчёты, прочитанные по FTP, могут относиться к предыдущему запуску.",
+  "After CORE IS RUNNING, close Civilization VII with HOME then X. LayeredFS starts after Civ7 exits. Open ordinary games WITHOUT R to use mods; hold R with a Switch 2 game to open IZ2S. Do not restart after CORE IS RUNNING.": "После CORE IS RUNNING закройте Civilization VII через HOME → X. LayeredFS запускается после завершения Civ7. Обычные игры с модами открывайте БЕЗ R; R при запуске игры Switch 2 открывает IZ2S. После CORE IS RUNNING консоль не перезагружайте.",
+  "A black screen alone does not confirm success. Wait one minute, then try step 3. If IZ2S does not open, fully restart before retrying Load Game. On FAILED at stage, filesystem access unavailable or a freeze, fully restart the console before retrying Load Game.": "Чёрный экран сам по себе не подтверждает успех. Подождите минуту и попробуйте шаг 3. Если IZ2S не откроется, полностью перезагрузите консоль перед повтором Load Game. При FAILED at stage, filesystem access unavailable или зависании полностью перезагрузите консоль перед повтором Load Game."
 }

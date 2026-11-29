@@ -138,29 +138,34 @@ export async function prepare(panel, output) {
 
   await fs.mkdir(output); // A new kit must not silently overwrite an older one.
   const files = {
-    'IZ2S-RUN33-SD.zip': sd.bytes,
+    'iz2sciv-core-sd.zip': sd.bytes,
     'IZ2SCIV.Civ7Save': save,
     'INSTALL.txt': Buffer.from(
-      'IZ2S RUN33 - ' + metadata.revision + '\n\n' +
+      'IZ2S 0.3.5 with LayeredFS - ' + metadata.revision + '\n\n' +
       'Launch save revision: ' + built.image.bootRevision + '\n\n' +
       '1. Back up the existing iz2s folder before replacing files.\n' +
-      '2. Extract IZ2S-RUN33-SD.zip to the SD card root and merge iz2s.\n' +
+      '2. Extract iz2sciv-core-sd.zip to the SD card root and merge iz2s.\n' +
       '   Preserve Nintendo and other files not supplied by this archive.\n' +
       '3. Safely eject the SD card and insert it into the console.\n' +
-      '4. Open the RUN33 panel from ' + panel + '/start.sh.\n' +
+      '4. Open the matching IZ2S panel with start.sh in its extracted folder.\n' +
       '   Install the current launch save when the panel requests an update.\n' +
       '   Later compatible launcher/menu/ROMFS updates only require copying their SD files.\n' +
       '   Changes to the saved boot script, bootstrap.bin, ro/main, core/main or boot ABI\n' +
       '   require a new save. Copying SD files by FTP cannot update game savedata.\n' +
-      '5. Follow the panel instructions for HOME, X and Load Game.\n\n' +
+      '5. After installing/replacing the save, fully restart the console once.\n' +
+      '   Civ7 > Load Game > CORE IS RUNNING > HOME > X. Do not reboot after CORE.\n' +
+      '   Hold R with a Switch 2 game to open IZ2S; normal games with mods launch WITHOUT R.\n' +
+      '   Open LayeredFS status 0.1.1 for Ready/result; verify a mod by its actual effect.\n\n' +
       'IZ2SCIV.Civ7Save is a separate export of the same generated launch save.\n' +
       'It is not an SD-root file. The panel installs it into the game save storage.\n' +
       'Do not copy it into Nintendo or delete your personal game saves.\n\n' +
       'Compatible IZA applications can use Split. NRO applications remain fullscreen.\n' +
-      'See README-RUN33.md for the current controls.\n' +
+      'See docs/INSTALLATION.md and tools/layeredfs/README.ru.md for the current instructions.\n' +
       'The archive contains IZ2S Cheese, IZPSX, Foldrift and NX2 BreRUN with their licences.\n\n' +
-      'Local archive and save compatibility have been checked. Actual Load Game,\n' +
-      'R launch and simultaneous native app execution require console testing.\n')
+      'Local archive and save compatibility have been checked. The underlying system-3\n' +
+      'runtime was tested on console: startup, LayeredFS Ready, an added Silksong S2 RomFS\n' +
+      'file, and a visible startup-video mod in Super Animal Royale Switch 1 2.1.2.\n' +
+      'This exported kit is not itself a new console installation or a full regression test.\n')
   };
   const report = {
     format: 'iz2s.install-kit.v1', revision: metadata.revision, panel,

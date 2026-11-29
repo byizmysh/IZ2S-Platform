@@ -6,7 +6,7 @@ This guide follows the panel's four installation steps. Use panel 0.3.5 and the 
 
 ## 1. SD card
 
-Extract `IZ2S-0.3.5-linux.zip` on your PC. Inside the extracted `IZ2S-0.3.5-linux` folder, run `sh ./install.sh --launch` to install and open the panel. The same folder contains `iz2sciv-core-sd.zip` next to `install.sh`.
+Extract `IZ2S-0.3.5-LayeredFS-linux.zip` on your PC. Inside the extracted `IZ2S-0.3.5-linux` folder, run `sh ./install.sh --launch` to install and open the panel. The same folder contains `iz2sciv-core-sd.zip` next to `install.sh`.
 
 Back up any files you will replace. Extract the contents of **`iz2sciv-core-sd.zip`** into the card root so the `iz2s` folder sits directly at `SD:/iz2s/`. If you need a fresh copy of the SD ZIP, use **Download SD archive** in step 1 of the panel.
 
@@ -38,9 +38,9 @@ If save installation fails after connection succeeds, use the offered retry acti
 
 ## 4. Launch IZ2S
 
-Return to **HOME**, close Civilization VII with **X**, reopen Civilization VII, then choose **Load Game**. **Do not reboot the console at this point.**
+After installing or replacing the launch save, **fully restart the console once**, then open Civilization VII and choose **Load Game**. On later boots, reuse the installed compatible save.
 
-Wait for **IZ2S CORE IS RUNNING**. The screen may turn black; allow about a minute before continuing as directed by the panel. Close Civilization VII normally, then hold **R** while opening a Switch 2 game. If the first attempt records the game's launch policy without opening IZ2S, repeat the R-held launch once.
+Wait for **IZ2S CORE IS RUNNING**. A black screen alone does not confirm success; allow about a minute before trying the next step. If IZ2S does not open, fully restart before another Load Game attempt. Close Civilization VII with **HOME → X** so HEN can prepare LayeredFS. Do not reboot after this point. Hold **R** while opening a Switch 2 game. If the first attempt records the game's launch policy without opening IZ2S, repeat the R-held launch once.
 
 If the console reports FAILED, filesystem access is unavailable, or the attempt freezes, fully reboot and retry the launch procedure. If it fails more than seven times, repeat the full installation procedure. A persistent `sd-verify` failure requires matching SD files and a newly installed matching trigger save; do not disable integrity checks.
 
@@ -59,3 +59,11 @@ Install the new PC archive into a new folder. Back up replaced SD files on the P
 Install the SD-flex launch save once to replace the older exact-size policy. Subsequent compatible launcher (`game/main`), menu (`izlauncher.iza`) and ROMFS updates only require copying the complete verified update set to SD. A change to `bootstrap.bin`, `ro/main`, `core/main` or the boot ABI requires a matching launch save. PC-only documentation or layout changes do not require a new console save. See [compatibility](../COMPATIBILITY.md) for the distinction between package integrity and boot header checks.
 
 Keep the console's working shader cache. Cache replacement is fixed in this revision, and validation remains tied to the shader and driver. A first launch that legitimately needs a new cache can still take longer than a warm launch. PC verification does not measure the complete R-to-menu startup time.
+
+## LayeredFS in this kit
+
+The verified system build is `iz2s-0.3.5-layeredfs-3`. Migration from published 0.3.5 or `239cd43d` needs the complete SD kit and its matching launch save. An existing LayeredFS 3 save stays compatible.
+
+After `CORE IS RUNNING`, close Civ7 with **HOME → X**. Hold **R** with a Switch 2 game for the launcher. Launch ordinary Switch 1 and Switch 2 games **without R** for mods. No PC server is needed after installation. **IZ2S LayeredFS status 0.1.1** is included for manual Ready/result checks.
+
+Console checks confirmed Ready, an added RomFS file in Silksong Switch 2, and a visible startup-video replacement in Super Animal Royale Switch 1 2.1.2. Other games, ExeFS, performance and the full Split regression remain outside these checks. Game-specific test mods are excluded from the installation kit.

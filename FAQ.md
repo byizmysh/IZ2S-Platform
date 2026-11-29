@@ -34,7 +34,7 @@ Expand the IP settings directly under **Session status**. Search and check a pro
 
 ## 8. How do I launch after installation?
 
-Return to HOME, close Civilization VII with X, reopen it and choose Load Game without rebooting the console. Follow the panel until IZ2S CORE IS RUNNING, close Civilization VII, then hold R while opening a Switch 2 game. Repeat the R-held launch once if required. Full failure/retry instructions are in the [guide](docs/INSTALLATION.md#4-launch-iz2s).
+After installing or replacing the launch save, fully restart once, then open Civilization VII and choose Load Game. Follow the panel until IZ2S CORE IS RUNNING, close Civilization VII, then hold R while opening a Switch 2 game. Repeat the R-held launch once if required. Full failure/retry instructions are in the [guide](docs/INSTALLATION.md#4-launch-iz2s).
 
 ## 9. How do I configure PC Link or FTP?
 
@@ -49,3 +49,11 @@ A new shader/driver cache can require compilation. This revision fixes a cache-r
 SD-flex: install the SD-flex launch save once. Compatible launcher, menu and ROMFS updates then require only their SD files, even when sizes change. A changed bootstrap, ro, core or boot ABI still needs a matching save. Use complete verified update sets.
 
 In 0.3.5, other tile artwork is deferred until after the first frame and the new graphics cache is keyed by shader contents. A real shader or driver change still needs compilation once. When upgrading from the published 0.3.4 package, the changed RO component also requires a complete matching runtime set and launch save.
+
+## LayeredFS in this kit
+
+The verified system build is `iz2s-0.3.5-layeredfs-3`. Migration from published 0.3.5 or `239cd43d` needs the complete SD kit and its matching launch save. An existing LayeredFS 3 save stays compatible.
+
+After `CORE IS RUNNING`, close Civ7 with **HOME → X**. Hold **R** with a Switch 2 game for the launcher. Launch ordinary Switch 1 and Switch 2 games **without R** for mods. No PC server is needed after installation. **IZ2S LayeredFS status 0.1.1** is included for manual Ready/result checks.
+
+Console checks confirmed Ready, an added RomFS file in Silksong Switch 2, and a visible startup-video replacement in Super Animal Royale Switch 1 2.1.2. Other games, ExeFS, performance and the full Split regression remain outside these checks. Game-specific test mods are excluded from the installation kit.

@@ -1,0 +1,51 @@
+{
+  "dateMoscow": "2026-11-30",
+  "runtimeSourceCommit": "d4c4bebdec75f8e8e2b1baf3f7435fe5d26cd783",
+  "baselineCommit": "239cd43de9b435ddd076e01cd4ce129b1918cf69",
+  "kaihenRelease": "20261128.1",
+  "upstreamCommit": "455b5ac3810d0eae2316472a84b724f68d19a90b",
+  "bootRevision": "iz2s-0.3.5-layeredfs-3",
+  "runtimeSha256": {
+    "bootstrap.bin": "857e54575aaf64b6140a145e62e338474cdbd1a52a448aae72a8624036800cc8",
+    "ro/main": "afa004797e324c1551e65e494588505006981cb95d8b90fca99c7cbcf384bc9e",
+    "core/main": "ed729028a2937c380f13fe5163a7962d8c5dd538c09d2321552d5501156d6516",
+    "game/main": "f9bfc91e0cf4e5dab7154cdd4b902432d7e8dccaa45d5e0f0647c04e6e940f78",
+    "game/main.npdm": "03be52aef0d7f0cf3164fe984afd14468cbb9434c4585a7b5e3e03e58cb1e163",
+    "game/exefs.nsp": "ca4dd469dd026bfa3f3340d0ba920194116b8ee97eac07d8e312ea347fcb60c4",
+    "iz2s/izlauncher.iza": "d7d356746e1b7661e467a33719fe8e4a2707e3e06c035d58ca7f607cd63ef4a7",
+    "iz2s/izlauncher.romfs": "a62414cd775f524e1032e1a7899eb81ddc169f225dd4ce2ba50933a6ec393868"
+  },
+  "console": {
+    "coreStartup": true,
+    "matchingSaveInstalled": true,
+    "layeredFsReady": true,
+    "protocol": 13,
+    "singleAddedRomfsFile": {
+      "programId": "040013c00e930000",
+      "probeVersion": "0.1.1",
+      "result": "PASS",
+      "freshJsonVerified": true
+    },
+    "visibleGameMod": {
+      "title": "Super Animal Royale",
+      "platform": "Switch 1 game on Switch 2",
+      "version": "2.1.2",
+      "programId": "0100db3011e8c000",
+      "normalLaunchWithoutR": true,
+      "effect": "IZ2S LAYEREDFS TEST startup video",
+      "userConfirmed": true,
+      "setupVersion": "0.1.3",
+      "sha256": "c9d222833b37282f463904e3a51eef70dd862c3ea2aff4d785bc945d956c3b7a"
+    }
+  },
+  "unverified": [
+    "Visible Silksong introductory-video replacement",
+    "Other game versions and mods",
+    "ExeFS game mods",
+    "Full repeated cold-start / IZA / Split IZPSX + IZtwiNS2 / HOME-X / PC Link regression",
+    "Startup timing, memory and background activity compared with 239cd43d",
+    "Fresh installation using this exact repackaged kit"
+  ],
+  "saveReplacementRequiredForExistingSystem3": false,
+  "savedDataWrittenByPackaging": false
+}

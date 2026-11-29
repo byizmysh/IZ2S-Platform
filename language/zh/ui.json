@@ -2406,7 +2406,7 @@
   "5. Launch IZ2S": "5. 启动 IZ2S",
   "Prepare the IZ2S SD card": "准备 IZ2S 的 SD 卡",
   "Find the SD archive.": "找到 SD 卡压缩包。",
-  "After extracting IZ2S-0.3.5-linux.zip on your PC, find iz2sciv-core-sd.zip next to install.sh. Use the button below if you need another copy.": "在电脑上解压 IZ2S-0.3.5-linux.zip。iz2sciv-core-sd.zip 就在 install.sh 旁边。如需另一份副本，请点击下方按钮。",
+  "After extracting IZ2S-0.3.5-LayeredFS-linux.zip on your PC, find iz2sciv-core-sd.zip next to install.sh. Use the button below if you need another copy.": "在电脑上解压 IZ2S-0.3.5-LayeredFS-linux.zip。iz2sciv-core-sd.zip 就在 install.sh 旁边。如需另一份副本，请点击下方按钮。",
   "Extract to the SD card root.": "将文件解压到 SD 卡根目录。",
   "The folder must be directly on the card:": "文件夹必须直接位于卡的根目录：",
   ", without an extra archive folder.": "，不要再套一层压缩包文件夹。",
@@ -2807,5 +2807,12 @@
   "Open FTP in IZ2S, then read the saved reports. They may belong to an earlier console boot and do not confirm live readiness. For a live check, run layeredfs-status.nro on the console.": "在 IZ2S 中开启 FTP，然后读取已保存的报告。报告可能来自之前的启动，不能证明当前已就绪。请在主机上运行 layeredfs-status.nro 检查当前状态。",
   "Read saved LayeredFS reports": "读取已保存的 LayeredFS 报告",
   "Saved reports; live readiness is unknown.": "已保存的报告；当前就绪状态未知。",
-  "Reports have not been read.": "尚未读取报告。"
+  "Reports have not been read.": "尚未读取报告。",
+  "After installing or replacing the launch save, fully restart the console once. Then open Civilization VII and choose Load Game. For later starts, use the installed save.": "安装或替换启动存档后，请完整重启主机一次。然后打开 Civilization VII 并选择 Load Game。之后启动时使用已安装的存档。",
+  "Close Civilization VII with HOME then X. Hold": "通过 HOME 再按 X 关闭 Civilization VII。按住",
+  "A black screen alone does not confirm success. Wait one minute, then try step 3. If IZ2S does not open, fully restart before retrying Load Game.": "黑屏本身不代表成功。等待一分钟后尝试步骤 3。如果 IZ2S 未打开，请完整重启主机后再尝试 Load Game。",
+  "The matching save is installed. Fully restart the console once, then open Civilization VII and Load Game.": "已安装匹配的存档。请完整重启主机一次，然后打开 Civilization VII → Load Game。",
+  "For a live check, open IZ2S LayeredFS status 0.1.1 from the launcher. It is included on the SD card. Ready with result 0 confirms readiness, not a mod effect. Saved reports read over FTP may be from an earlier boot.": "要检查实时状态，请在启动器中打开 IZ2S LayeredFS status 0.1.1，SD 包已包含此程序。Ready 且 result 为 0 表示环境就绪，但不证明模组已生效。通过 FTP 读取的报告可能来自上一次启动。",
+  "After CORE IS RUNNING, close Civilization VII with HOME then X. LayeredFS starts after Civ7 exits. Open ordinary games WITHOUT R to use mods; hold R with a Switch 2 game to open IZ2S. Do not restart after CORE IS RUNNING.": "出现 CORE IS RUNNING 后，通过 HOME 再按 X 关闭 Civilization VII。Civ7 退出后 LayeredFS 才会启动。使用模组时正常启动游戏，不按 R；按住 R 启动 Switch 2 游戏会打开 IZ2S。出现 CORE IS RUNNING 后不要重启主机。",
+  "A black screen alone does not confirm success. Wait one minute, then try step 3. If IZ2S does not open, fully restart before retrying Load Game. On FAILED at stage, filesystem access unavailable or a freeze, fully restart the console before retrying Load Game.": "黑屏本身不代表成功。等待一分钟后尝试步骤 3。如果 IZ2S 未打开，请完整重启主机后再尝试 Load Game。 如果出现 FAILED at stage、filesystem access unavailable 或卡死，请完整重启后再尝试 Load Game。"
 }

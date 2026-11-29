@@ -57,24 +57,35 @@ export async function buildSdPackage() {
     if (provenance.launcher.splitUiFont === "DejaVu Sans Bold")
         entries.push({name: "iz2s/licenses/DejaVu-Split-UI.txt",
             bytes: await fs.readFile(path.resolve(engine, "../../language/fonts/LICENSE.txt"))});
+    const diagnostics = [];
     if (provenance.systemRuntime?.layeredFsIncluded) {
         await require("../../../sources/layeredfs-stage3/verify.cjs").verify(platform);
+        await require("../../../tools/layeredfs/verify.cjs").verify(path.join(platform, "tools/layeredfs"));
         entries.push({name: "iz2s/README-LayeredFS.txt",
             bytes: await fs.readFile(path.join(platform, "tools/layeredfs/README.ru.md"))});
+        const bytes = await fs.readFile(path.join(platform, "tools/layeredfs/bin/layeredfs-status.nro"));
+        const probePath = "iz2s/modules/layeredfs-status/launcher.nro";
+        entries.push({name: probePath, bytes});
+        entries.push({name: "iz2s/licenses/layeredfs-status-GPL-2.0.txt",
+            bytes: await fs.readFile(path.join(platform, "LICENSE"))});
+        diagnostics.push({id: "layeredfs-status", version: "0.1.1", path: probePath,
+            bytes: bytes.length, sha256: archive.sha(bytes), automaticStart: false});
     }
     const applications = await buildSdApplications();
     entries.push(...applications.entries);
     entries.push({name: "iz2s/README-IZ2SCiv.txt", bytes: Buffer.from(
         "Extract the contents of the ZIP to the root of the SD card. If the iz2s folder already exists, merge the folders\n" +
         "and replace matching files from the archive. Keep all other applications.\n" +
-        "Included apps: IZ2S Cheese, IZPSX, Foldrift, and NX2 BreRUN.\n" +
+        "Included apps: IZ2S Cheese, IZPSX, Foldrift, and NX2 BreRUN; LayeredFS status is available for an on-demand check.\n" +
         "Insert the SD card back into the powered-off console.\n" +
         `PC panel ${profile.version}; launcher ${provenance.launcher.version}, ${provenance.launcher.revision}. The native launcher is embedded in game/main; no standalone IZ2S.nro is required.\n` +
         "Install the SD-flex launch save once. Later compatible game/main, izlauncher.iza and izlauncher.romfs updates only need the SD files.\n" +
         "A change to bootstrap.bin, ro/main, core/main or the boot ABI still requires a matching launch save.\n" +
         (provenance.systemRuntime?.layeredFsIncluded ?
-        "This LayeredFS system candidate requires a new matching launch save built by the same candidate panel. Old saves are incompatible.\n" +
-        "After CORE IS RUNNING, close Civ7 with HOME then X. HEN then initializes LayeredFS automatically; mods use kaihen/contents/<program-id with last three digits 000>/. See README-LayeredFS.txt. Console validation is pending.\n" : "") +
+        "First installation or migration from pre-LayeredFS IZ2S requires the matching launch save from this panel. An existing iz2s-0.3.5-layeredfs-3 save remains compatible.\n" +
+        "After installing/replacing the save, fully restart once, then open Civ7 and Load Game. After CORE IS RUNNING, close Civ7 with HOME then X; do not reboot again. HEN then initializes LayeredFS.\n" +
+        "Hold R with a Switch 2 game to open IZ2S. Launch ordinary Switch 1 or Switch 2 games WITHOUT R for mods. No PC server is needed after save installation.\n" +
+        "Mods use kaihen/contents/<actual program ID with last three digits 000>/romfs/. LayeredFS status 0.1.1 checks live readiness; Ready alone does not prove a mod's effect. See README-LayeredFS.txt for verified scope.\n" : "") +
         (declaredLibraries.length ? "The launch save must match the installed RO version. Updating only the menu does not change the boot compatibility contract.\n" +
         "Shared NRO libraries are in iz2s/lib and load on demand. IZA Split remains on the existing embedded runtime.\n" : "") +
         "Copy a complete verified update set; the boot header checks do not replace the package SHA-256 inventory.\n")});
@@ -85,7 +96,7 @@ export async function buildSdPackage() {
         bootCompatibility: policy.compatibilityContract(records),
         revision: provenance.launcher.revision, menuId: provenance.launcher.packagedMenuId,
         systemRuntime: provenance.systemRuntime,
-        apps: applications.apps, files: contents
+        apps: applications.apps, diagnostics, files: contents
     }, null, 2) + "\n")});
     const bytes = archive.encode(entries);
     return {filename: FILENAME, bytes, sha256: archive.sha(bytes)};

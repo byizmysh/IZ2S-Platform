@@ -1,3 +1,13 @@
+# Local LayeredFS installation kit — 2026-11-30
+
+The primary Linux installer now ships the console-tested IZ2S system-3 runtime based on Kaihen 20261128.1, a matching launch save generator and the complete SD kit. The included LayeredFS status 0.1.1 NRO runs only when selected. Installation guidance distinguishes the one full reboot after save installation from HOME → X after CORE IS RUNNING, and ordinary game launches without R from R-held launcher entry.
+
+Runtime binaries and boot revision `iz2s-0.3.5-layeredfs-3` are byte-identical to the console-tested d4c4bebd build. Existing matching saves remain compatible. Migration from published 0.3.5 or 239cd43d requires this complete SD kit and its matching save. The eight shared libraries remain unchanged and load on demand.
+
+Console evidence covers startup, LayeredFS Ready, an added RomFS file in Silksong Switch 2 and a visible startup-video mod in Super Animal Royale Switch 1 2.1.2. Other games/mods, ExeFS, performance comparisons and full IZA/Split/PC Link regression are not claimed. Game-specific test mods and setup tools are excluded. See `docs/LAYEREDFS-VALIDATION.json` for scope. This kit has not been published to GitHub.
+
+---
+
 # IZ2S 0.3.5
 
 IZ2S 0.3.5 updates the PC panel and console launcher together. It improves menu startup, makes graphics resource cleanup more robust, adds on-demand shared libraries for compatible NRO applications, and fixes the PC connection check that could stop with `ModuleNotFoundError: No module named 'send_js'`.

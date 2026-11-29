@@ -34,7 +34,7 @@ Abre los ajustes de IP justo debajo de **Estado de la sesión**. Busca y verific
 
 ## 8. ¿Cómo inicio después de instalar?
 
-Vuelve a HOME, cierra Civilization VII con X, abre el juego de nuevo y elige Load Game sin reiniciar la consola. Sigue las indicaciones hasta IZ2S CORE IS RUNNING, cierra Civilization VII y mantén R al abrir un juego de Switch 2. Repite una vez el inicio con R si hace falta. Los pasos completos de recuperación están en la [guía](docs/INSTALLATION.md#4-launch-iz2s).
+Después de instalar o sustituir el guardado, reinicia completamente la consola una vez, abre Civilization VII y elige Load Game. Sigue las indicaciones hasta IZ2S CORE IS RUNNING, cierra Civilization VII con HOME → X y mantén R al abrir un juego de Switch 2. Repite una vez el inicio con R si hace falta. Los pasos completos de recuperación están en la [guía](docs/INSTALLATION.md#4-launch-iz2s).
 
 ## 9. ¿Cómo configuro PC Link o FTP?
 
@@ -49,3 +49,7 @@ Una caché nueva de shaders o del controlador puede necesitar compilación. Esta
 SD-flex: instala una vez la partida de inicio SD-flex. Después, las actualizaciones compatibles del lanzador, menú y ROMFS solo requieren sustituir sus archivos SD, aunque cambien de tamaño. Los cambios de bootstrap, ro, core o de la ABI de arranque siguen requiriendo una partida correspondiente. Copia siempre el conjunto completo y verificado de actualización.
 
 En 0.3.5, el resto de las imágenes de las tarjetas se carga después del primer fotograma y la nueva caché gráfica se vincula al contenido de los shaders. Un cambio real de shaders o controlador sigue requiriendo una compilación inicial. Al actualizar desde la versión 0.3.4 publicada, el componente RO cambiado requiere el conjunto completo de archivos compatibles y su archivo de guardado de inicio.
+
+## LayeredFS
+
+La revisión de arranque es `iz2s-0.3.5-layeredfs-3`; un guardado de esa misma revisión sigue siendo compatible. Después de CORE IS RUNNING, cierra Civ7 con HOME → X sin reiniciar otra vez. Inicia los juegos normales con mods SIN R; R con un juego de Switch 2 abre IZ2S. El paquete SD incluye LayeredFS status 0.1.1 para comprobar Ready/result manualmente. No se requiere un servidor en el PC. Se confirmó un archivo RomFS añadido en Silksong Switch 2 y un vídeo de inicio modificado en Super Animal Royale Switch 1 2.1.2; no se han validado todos los juegos ni mods.

@@ -2406,7 +2406,7 @@
   "5. Launch IZ2S": "5. Iniciar IZ2S",
   "Prepare the IZ2S SD card": "Prepara la tarjeta SD de IZ2S",
   "Find the SD archive.": "Busca el archivo para la tarjeta SD.",
-  "After extracting IZ2S-0.3.5-linux.zip on your PC, find iz2sciv-core-sd.zip next to install.sh. Use the button below if you need another copy.": "Descomprime IZ2S-0.3.5-linux.zip en el PC. Encontrarás iz2sciv-core-sd.zip junto a install.sh. Si necesitas otra copia, usa el botón de abajo.",
+  "After extracting IZ2S-0.3.5-LayeredFS-linux.zip on your PC, find iz2sciv-core-sd.zip next to install.sh. Use the button below if you need another copy.": "Descomprime IZ2S-0.3.5-LayeredFS-linux.zip en el PC. Encontrarás iz2sciv-core-sd.zip junto a install.sh. Si necesitas otra copia, usa el botón de abajo.",
   "Extract to the SD card root.": "Descomprime el ZIP en la raíz de la tarjeta SD.",
   "The folder must be directly on the card:": "La carpeta debe estar en la raíz de la tarjeta:",
   ", without an extra archive folder.": ", sin una carpeta adicional.",
@@ -2807,5 +2807,12 @@
   "Open FTP in IZ2S, then read the saved reports. They may belong to an earlier console boot and do not confirm live readiness. For a live check, run layeredfs-status.nro on the console.": "Activa FTP en IZ2S y lee los informes guardados. Pueden ser de un arranque anterior y no confirman el estado actual. Para comprobarlo, ejecuta layeredfs-status.nro en la consola.",
   "Read saved LayeredFS reports": "Leer informes guardados de LayeredFS",
   "Saved reports; live readiness is unknown.": "Informes guardados; se desconoce el estado actual.",
-  "Reports have not been read.": "No se han leído los informes."
+  "Reports have not been read.": "No se han leído los informes.",
+  "After installing or replacing the launch save, fully restart the console once. Then open Civilization VII and choose Load Game. For later starts, use the installed save.": "Después de instalar o sustituir el guardado de inicio, reinicia completamente la consola una vez. Abre Civilization VII y elige Load Game. En los siguientes inicios, utiliza el guardado instalado.",
+  "Close Civilization VII with HOME then X. Hold": "Cierra Civilization VII con HOME y luego X. Mantén pulsado",
+  "A black screen alone does not confirm success. Wait one minute, then try step 3. If IZ2S does not open, fully restart before retrying Load Game.": "Una pantalla negra no confirma el éxito. Espera un minuto y prueba el paso 3. Si IZ2S no se abre, reinicia completamente antes de repetir Load Game.",
+  "The matching save is installed. Fully restart the console once, then open Civilization VII and Load Game.": "El guardado compatible está instalado. Reinicia completamente la consola una vez y abre Civilization VII → Load Game.",
+  "For a live check, open IZ2S LayeredFS status 0.1.1 from the launcher. It is included on the SD card. Ready with result 0 confirms readiness, not a mod effect. Saved reports read over FTP may be from an earlier boot.": "Para comprobar el estado actual, abre IZ2S LayeredFS status 0.1.1 en el lanzador; se incluye en la SD. Ready con result 0 confirma disponibilidad, pero no el efecto de un mod. Los informes leídos por FTP pueden ser de un inicio anterior.",
+  "After CORE IS RUNNING, close Civilization VII with HOME then X. LayeredFS starts after Civ7 exits. Open ordinary games WITHOUT R to use mods; hold R with a Switch 2 game to open IZ2S. Do not restart after CORE IS RUNNING.": "Después de CORE IS RUNNING, cierra Civilization VII con HOME y X. LayeredFS se inicia al cerrar Civ7. Abre los juegos normales SIN R para usar mods; mantén R al iniciar un juego de Switch 2 para abrir IZ2S. No reinicies después de CORE IS RUNNING.",
+  "A black screen alone does not confirm success. Wait one minute, then try step 3. If IZ2S does not open, fully restart before retrying Load Game. On FAILED at stage, filesystem access unavailable or a freeze, fully restart the console before retrying Load Game.": "Una pantalla negra no confirma el éxito. Espera un minuto y prueba el paso 3. Si IZ2S no se abre, reinicia completamente antes de repetir Load Game. Si aparece FAILED at stage, filesystem access unavailable o se bloquea, reinicia completamente antes de repetir Load Game."
 }

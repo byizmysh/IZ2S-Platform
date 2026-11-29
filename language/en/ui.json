@@ -2589,7 +2589,7 @@
   "Waiting for IZ2s": "Waiting for IZ2s",
   "Open IZ2s and connect PC Link to this PC. For FTP, enable FTP on the console and use the FTP button.": "Open IZ2s and connect PC Link to this PC. For FTP, enable FTP on the console and use the FTP button.",
   "Find the SD archive.": "Find the SD archive.",
-  "After extracting IZ2S-0.3.5-linux.zip on your PC, find iz2sciv-core-sd.zip next to install.sh. Use the button below if you need another copy.": "After extracting IZ2S-0.3.5-linux.zip on your PC, find iz2sciv-core-sd.zip next to install.sh. Use the button below if you need another copy.",
+  "After extracting IZ2S-0.3.5-LayeredFS-linux.zip on your PC, find iz2sciv-core-sd.zip next to install.sh. Use the button below if you need another copy.": "After extracting IZ2S-0.3.5-LayeredFS-linux.zip on your PC, find iz2sciv-core-sd.zip next to install.sh. Use the button below if you need another copy.",
   "Extract to the SD card root.": "Extract to the SD card root.",
   "The folder must be directly on the card:": "The folder must be directly on the card:",
   ", without an extra archive folder.": ", without an extra archive folder.",
@@ -2874,5 +2874,12 @@
   "Open FTP in IZ2S, then read the saved reports. They may belong to an earlier console boot and do not confirm live readiness. For a live check, run layeredfs-status.nro on the console.": "Open FTP in IZ2S, then read the saved reports. They may belong to an earlier console boot and do not confirm live readiness. For a live check, run layeredfs-status.nro on the console.",
   "Read saved LayeredFS reports": "Read saved LayeredFS reports",
   "Saved reports; live readiness is unknown.": "Saved reports; live readiness is unknown.",
-  "Reports have not been read.": "Reports have not been read."
+  "Reports have not been read.": "Reports have not been read.",
+  "After installing or replacing the launch save, fully restart the console once. Then open Civilization VII and choose Load Game. For later starts, use the installed save.": "After installing or replacing the launch save, fully restart the console once. Then open Civilization VII and choose Load Game. For later starts, use the installed save.",
+  "Close Civilization VII with HOME then X. Hold": "Close Civilization VII with HOME then X. Hold",
+  "A black screen alone does not confirm success. Wait one minute, then try step 3. If IZ2S does not open, fully restart before retrying Load Game.": "A black screen alone does not confirm success. Wait one minute, then try step 3. If IZ2S does not open, fully restart before retrying Load Game.",
+  "The matching save is installed. Fully restart the console once, then open Civilization VII and Load Game.": "The matching save is installed. Fully restart the console once, then open Civilization VII and Load Game.",
+  "For a live check, open IZ2S LayeredFS status 0.1.1 from the launcher. It is included on the SD card. Ready with result 0 confirms readiness, not a mod effect. Saved reports read over FTP may be from an earlier boot.": "For a live check, open IZ2S LayeredFS status 0.1.1 from the launcher. It is included on the SD card. Ready with result 0 confirms readiness, not a mod effect. Saved reports read over FTP may be from an earlier boot.",
+  "After CORE IS RUNNING, close Civilization VII with HOME then X. LayeredFS starts after Civ7 exits. Open ordinary games WITHOUT R to use mods; hold R with a Switch 2 game to open IZ2S. Do not restart after CORE IS RUNNING.": "After CORE IS RUNNING, close Civilization VII with HOME then X. LayeredFS starts after Civ7 exits. Open ordinary games WITHOUT R to use mods; hold R with a Switch 2 game to open IZ2S. Do not restart after CORE IS RUNNING.",
+  "A black screen alone does not confirm success. Wait one minute, then try step 3. If IZ2S does not open, fully restart before retrying Load Game. On FAILED at stage, filesystem access unavailable or a freeze, fully restart the console before retrying Load Game.": "A black screen alone does not confirm success. Wait one minute, then try step 3. If IZ2S does not open, fully restart before retrying Load Game. On FAILED at stage, filesystem access unavailable or a freeze, fully restart the console before retrying Load Game."
 }

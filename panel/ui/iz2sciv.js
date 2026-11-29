@@ -258,7 +258,7 @@ globalThis.IZ2S_IZ2SCIV={setupStep(current){
   $('launch-instructions').hidden=saveUpdateRequired;
   $('launch-guide').hidden=saveUpdateRequired;
   $('restart-help').hidden=saveUpdateRequired;
-  text('launch-note',installationComplete?'Connection and save installation are complete. Open Load Game now.':view==='run'?'Open Load Game using the save already installed on the console.':'Install the save first, then follow these launch instructions.');
+  text('launch-note',installationComplete?'The matching save is installed. Fully restart the console once, then open Civilization VII and Load Game.':view==='run'?'Open Load Game using the save already installed on the console.':'Install the save first, then follow these launch instructions.');
   $('restart-run').hidden=false;
   $('restart-run').disabled=working||serverOffline;
   $('previous-launcher').hidden=view==='run';

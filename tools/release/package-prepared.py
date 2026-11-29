@@ -41,7 +41,10 @@ def main():
     forbidden=[p for p in files if any(x in p.relative_to(stage).parts for x in ['.git','.versions','.venv','.local-setup','__pycache__','test-data']) or p.suffix.lower() in ['.core','.log','.key','.pem','.pyc','.exe','.dll','.cmd','.vbs'] or p.name.lower() in ['prod.keys','title.keys','.env']]
     if forbidden:raise RuntimeError('Private/generated files or Windows executables in Linux tree: '+str(forbidden[0].relative_to(stage)))
     sd=out/SD_NAME
-    archive=out/(stage.name+'.zip')
+    archive_name=stage.name
+    if profile.get('packageFlavor')=='layeredfs-first-install':
+        archive_name='IZ2S-'+profile['version']+'-LayeredFS-linux'
+    archive=out/(archive_name+'.zip')
     if sd.exists() or archive.exists():
         raise RuntimeError('Archive already exists; use a fresh workspace')
     subprocess.run(['node','--input-type=module','-e',
