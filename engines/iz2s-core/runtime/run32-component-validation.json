@@ -1,6 +1,6 @@
 {
   "format": "iz2s.run32-component-validation.v1",
-  "revision": "IZ2S-0.3.5-LayeredFS-system-1",
+  "revision": "IZ2S-0.3.5-LayeredFS-system-3",
   "consoleLaunchVerified": false,
   "crashFixConfirmedOnConsole": false,
   "nativeReproducedTwice": false,
@@ -33,13 +33,13 @@
       "sha256": "857e54575aaf64b6140a145e62e338474cdbd1a52a448aae72a8624036800cc8"
     },
     "core/main": {
-      "bytes": 215168,
-      "sha256": "6799b1209dc3f27d11256d7b3373bfd61d0c9ec996f7e3674fad15dd5f519974"
+      "bytes": 215558,
+      "sha256": "ed729028a2937c380f13fe5163a7962d8c5dd538c09d2321552d5501156d6516"
     }
   },
   "bootAnchorsUnchanged": false,
   "gpuLifecycleHostTests": 8,
-  "bootRevision": "iz2s-0.3.5-layeredfs-1",
+  "bootRevision": "iz2s-0.3.5-layeredfs-3",
   "requiresMatchingLaunchSave": true,
   "sharedLibraries": [
     {

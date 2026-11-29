@@ -2394,7 +2394,7 @@
     },
     "distribution/profile.json": {
       "bytes": 968,
-      "sha256": "bd0fab0d35ac78d17298f6e9db7067a9d7763642ec287eb106b295054b4787ca",
+      "sha256": "5a55d8643cf7760a0bffe786f68400322f9b0eab2e4b9ab7697561294d980512",
       "executable": false
     },
     "distribution/release.py": {
@@ -2599,7 +2599,7 @@
     },
     "engines/iz2s-core/runtime/manifest.json": {
       "bytes": 11644,
-      "sha256": "9eb8776ccda21c804a8b1ed4da12228989ad528c6de31ca0653aac5707137173",
+      "sha256": "8e9a535ced1ab6ae8a810d30ad4a86b5ee27b5c170cd38ddf1d4c1b300fd2ffb",
       "executable": false
     },
     "engines/iz2s-core/runtime/menu-build.json": {
@@ -2614,7 +2614,7 @@
     },
     "engines/iz2s-core/runtime/package-manifest.json": {
       "bytes": 9531,
-      "sha256": "29f8c89aaa9684dc59d5ba5421e79ff5de84575871db651d758b9e789a8ed62e",
+      "sha256": "fedd6d1ddb8c13d0190931c23ec36ff8e2497e55a610030e1621417d4cab9734",
       "executable": false
     },
     "engines/iz2s-core/runtime/package/bootstrap.bin": {
@@ -2623,8 +2623,8 @@
       "executable": false
     },
     "engines/iz2s-core/runtime/package/core/main": {
-      "bytes": 215168,
-      "sha256": "6799b1209dc3f27d11256d7b3373bfd61d0c9ec996f7e3674fad15dd5f519974",
+      "bytes": 215558,
+      "sha256": "ed729028a2937c380f13fe5163a7962d8c5dd538c09d2321552d5501156d6516",
       "executable": false
     },
     "engines/iz2s-core/runtime/package/game/exefs.nsp": {
@@ -2863,18 +2863,18 @@
       "executable": false
     },
     "engines/iz2s-core/runtime/provenance.json": {
-      "bytes": 17214,
-      "sha256": "a230508c686c81472cc60dd974985834329e40d95b82d8fae25ac5a77bfee531",
+      "bytes": 17561,
+      "sha256": "a242467b7cb98c884aa93366414d7608a548e7720ebd1c430ea293293521c834",
       "executable": false
     },
     "engines/iz2s-core/runtime/run32-component-validation.json": {
       "bytes": 2894,
-      "sha256": "ea5214c171ace1b88dbded1d91fabf4b84b84cc91756cd128aa8b60765388534",
+      "sha256": "97511b74971ecd11136f849478852729a71572ab3ad3e3a41da015c70640b7d1",
       "executable": false
     },
     "engines/iz2s-core/runtime/sd-layout.json": {
       "bytes": 1671,
-      "sha256": "9b6deed35a5c96bc7b85b2a7a247f5aa04fe6ac53e7a4860a25b672439bab63e",
+      "sha256": "fb6088946b36eb7ff9cc97f80614b2f34c22efb9019ecb2df59241e74ca23c4e",
       "executable": false
     },
     "engines/iz2s-core/runtime/store-icons-runtime-build.json": {
@@ -3174,7 +3174,7 @@
     },
     "engines/iz2sciv-core/boot-revision.json": {
       "bytes": 43,
-      "sha256": "4edc870f6e170d243f1c1ef6a8bfead33d8f445b6e4441eb6359aab2ae7c7335",
+      "sha256": "f1d313d006025dd14b2fb6d9d6cfa8e03f9f82c1a35b3bca24c4446dad131a34",
       "executable": false
     },
     "engines/iz2sciv-core/engine.json": {
@@ -3533,8 +3533,8 @@
       "executable": false
     },
     "engines/iz2sciv-core/src/iz2s.js": {
-      "bytes": 13979,
-      "sha256": "afdbb90dfda5e5b2a7283af47050c7d4e7d9f9587a55e759e3be4fc631873777",
+      "bytes": 14159,
+      "sha256": "c5176021713900a382ff3c8853b4be6ad812812066f2c086fef0b5ebd0bccbd9",
       "executable": false
     },
     "engines/iz2sciv-core/src/kaihen.js": {
@@ -3763,8 +3763,8 @@
       "executable": false
     },
     "engines/iz2sciv-core/tools/sd-package.mjs": {
-      "bytes": 7823,
-      "sha256": "d4f84c1abb071b245cb456e107dcec605c36287e0f4a8b6597f9fc730e69ea3e",
+      "bytes": 7836,
+      "sha256": "38be08183dc50e637f32e0eef6d34d97523ee8aea652c7789036247cd32bbf51",
       "executable": false
     },
     "engines/iz2sciv-core/tools/sd-verify.test.mjs": {
@@ -135408,8 +135408,8 @@
       "executable": false
     },
     "tools/layeredfs/README.ru.md": {
-      "bytes": 16293,
-      "sha256": "2c6df315156471c2788fca776a37fc2c09573e4b96a4a395cc15d6e87641d185",
+      "bytes": 18667,
+      "sha256": "ab7a771df7e0c38fc5cef9cf3d84c4b5a18d507371ff678c9d6ab2891b37d1b0",
       "executable": false
     },
     "tools/layeredfs/bin/layeredfs-status.nro": {
@@ -135488,8 +135488,8 @@
       "executable": false
     },
     "engines/iz2s-core/runtime/system-build.json": {
-      "bytes": 89168,
-      "sha256": "b715023ed377d9eab04e92adf15e225fdcb2cbb1e636ecf755a753fa1d6db956",
+      "bytes": 89558,
+      "sha256": "b6fe54c76334a492d53806a7aed3f0d5e1248af7e5df5c0b4262d7b29637c487",
       "executable": false
     },
     "sources/layeredfs-stage3/.gitignore": {
@@ -135558,8 +135558,8 @@
       "executable": false
     },
     "sources/layeredfs-stage3/build.py": {
-      "bytes": 4165,
-      "sha256": "8e2b094275649a400e0b6d9e46bd1546fe8274c8dfca611fb26b98bf9af913b4",
+      "bytes": 4971,
+      "sha256": "77956e683acd074b52f19663f94620335cbe8f9bfe861afc7aa69b8b7d2d39a5",
       "executable": false
     },
     "sources/layeredfs-stage3/common/code_mount_request.hpp": {
@@ -135673,13 +135673,13 @@
       "executable": false
     },
     "sources/layeredfs-stage3/hen/source/game_arm.cpp": {
-      "bytes": 26368,
-      "sha256": "86c7c108c816645278b73b6a9e8438e36b1b5943cf7a21df8b45324c1a329538",
+      "bytes": 27380,
+      "sha256": "b9f7d6f94eed36d976c1bba81513e53406aed6da1d769f7e31e129498bbb5975",
       "executable": false
     },
     "sources/layeredfs-stage3/hen/source/game_arm.hpp": {
-      "bytes": 5016,
-      "sha256": "73621263bd3c8aaa10900f5a5d6b1dc131e5b1775bdcc61db059878006ad4320",
+      "bytes": 5090,
+      "sha256": "97d8c30a9ee05ae57c35bc3a3ef64e64ac8eaee0878fc80fb7a30f039a56a409",
       "executable": false
     },
     "sources/layeredfs-stage3/hen/source/game_trace.hpp": {
@@ -135798,8 +135798,8 @@
       "executable": false
     },
     "sources/layeredfs-stage3/hen/source/server.cpp": {
-      "bytes": 22015,
-      "sha256": "348c52d70661c354cbb4e16afde6339a172aa99f3c1b4716e5424ff4a9235324",
+      "bytes": 22050,
+      "sha256": "5c97f3c08d003def9db3912b26e9e4e9e60976379db7d4bd7325d0e4d9e435e5",
       "executable": false
     },
     "sources/layeredfs-stage3/hen/source/server.hpp": {
@@ -136558,8 +136558,8 @@
       "executable": false
     },
     "engines/iz2sciv-core/tools/bootstrap-lifetime.test.mjs": {
-      "bytes": 8591,
-      "sha256": "764b6acc1aa899416087d1ae02f26c39894218e27d5341ec74d1096eaa133450",
+      "bytes": 8795,
+      "sha256": "b576a358a005bb964d4ed4020ad5899dc180dbafe9e1a52205e958fca13e7ed3",
       "executable": false
     },
     "tools/layeredfs/read-reports.py": {
@@ -136580,6 +136580,21 @@
     "tools/layeredfs/tests/report_store_test.c": {
       "bytes": 3267,
       "sha256": "c3693f39b128af74b9a83c9a76bde81e4c9b0d71db9f7a488dae5ec53f2e4b5e",
+      "executable": false
+    },
+    "sources/layeredfs-stage3/hen/source/bootstrap_barrier.hpp": {
+      "bytes": 1368,
+      "sha256": "5ff1800ee32739e2ba188691c8d4e2f116b2b20fa85db6ebac6177887709994e",
+      "executable": false
+    },
+    "sources/layeredfs-stage3/iz2s-local-overrides.json": {
+      "bytes": 2681,
+      "sha256": "631adde985d24a2df5f777b14c2a40f7e2e1cc43d9f3b60a7bc6c64a2bb85434",
+      "executable": false
+    },
+    "tools/layeredfs/tests/bootstrap_barrier_test.cpp": {
+      "bytes": 2166,
+      "sha256": "4e3d89c7bb349201673188c4e3bcc090d9250280d388e22c6d63e3e73af985bc",
       "executable": false
     }
   }

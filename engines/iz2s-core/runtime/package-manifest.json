@@ -6,8 +6,8 @@
   },
   {
     "path": "core/main",
-    "bytes": 215168,
-    "sha256": "6799b1209dc3f27d11256d7b3373bfd61d0c9ec996f7e3674fad15dd5f519974"
+    "bytes": 215558,
+    "sha256": "ed729028a2937c380f13fe5163a7962d8c5dd538c09d2321552d5501156d6516"
   },
   {
     "path": "game/exefs.nsp",

@@ -82,7 +82,8 @@
     "Release 0.3.5: synchronized public panel and launcher versions, centered five-character menu badge, retained deferred artwork/cache updates, unchanged NRO host code and GPU cleanup backports. Versioned binary awaits console validation.",
     "MenuIdle-1: allow static menu screens to idle, keep the render heartbeat within the input watchdog window, and skip unreported controller styles during idle. Application execution and boot anchors match the 0.3.5 baseline. Console validation pending.",
     "FtpAutostart-1: attempt to start the standard local FTP service once after the first menu frame. Keep the existing manual toggle and shutdown path. Built from MenuIdle-1. Console validation pending.",
-    "LayeredFS system candidate 1: source-built bootstrap, HEN with built-in FS resident and RO from Kaihen 20261128.1; IZ2S path overrides only. Menu/game/IZA/Split and eight shared libraries preserved byte-for-byte. Matching new launch save required; console unverified. See system-build.json."
+    "LayeredFS system candidate 1: source-built bootstrap, HEN with built-in FS resident and RO from Kaihen 20261128.1; IZ2S path overrides only. Menu/game/IZA/Split and eight shared libraries preserved byte-for-byte. Matching new launch save required; console unverified. See system-build.json.",
+    "System 3: JS transfers retained channel ownership without invalidation; HEN waits for the acquisition process to exit before LayeredFS or R arming. Exact local overrides qualify against upstream SHA. New matching save required. Console verification pending."
   ],
   "launcher": {
     "entry": "runtime/package/iz2s/izlauncher.iza",
@@ -119,7 +120,7 @@
     },
     "version": "0.3.5",
     "panelVersion": "0.34",
-    "revision": "IZ2S-0.3.5-LayeredFS-system-2",
+    "revision": "IZ2S-0.3.5-LayeredFS-system-3",
     "packagedMenuId": "c8a2b8a350412aa8275d9b88f1062060",
     "componentValidation": "runtime/run32-component-validation.json",
     "consoleLaunchVerified": false,
@@ -157,7 +158,8 @@
     "buildRecord": "runtime/system-build.json",
     "consoleVerified": false,
     "layeredFsIncluded": true,
-    "bootRevision": "iz2s-0.3.5-layeredfs-2",
-    "requiresMatchingLaunchSave": true
+    "bootRevision": "iz2s-0.3.5-layeredfs-3",
+    "requiresMatchingLaunchSave": true,
+    "integrationOverrides": "sources/layeredfs-stage3/iz2s-local-overrides.json"
   }
 }

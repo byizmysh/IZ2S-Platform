@@ -167,7 +167,8 @@ Result GameArm::start(Handle filesystem_root, Handle bootstrap_process) {
     }
     R_TRY(initializeInput());
     filesystem_root_ = filesystem_root;
-    svcCloseHandle(bootstrap_process);
+    bootstrap_barrier_.adopt(bootstrap_process);
+    trace_.write(GameTracePoint_WaitBridgeExit);
     started_ = true;
     state_ = State::OpenPackage;
     status_.phase = HenGamePhase_OpeningPackage;
@@ -184,7 +185,8 @@ Result GameArm::setLayeredFsBindingTable(u64 address) {
 }
 
 bool GameArm::canInstallLayeredFs() const {
-    return started_ && memory_ && state_ == State::WaitForInput;
+    return started_ && memory_ && state_ == State::WaitForInput &&
+        !bootstrap_barrier_.pending();
 }
 
 Handle GameArm::filesystemProcessHandle() const {
@@ -241,6 +243,21 @@ void GameArm::fault(Result result) {
 }
 
 void GameArm::step() {
+    // Restore a pending Loader receipt as before, but do not arm a new game
+    // or install LayeredFS while the acquisition application still runs.
+    if (started_ && state_ != State::Fault && bootstrap_barrier_.pending()) {
+        const Result result = bootstrap_barrier_.poll(
+            armGetSystemTick(), armNsToTicks(250000000));
+        if (R_FAILED(result)) { fault(result); return; }
+        if (!bootstrap_barrier_.pending()) {
+            trace_.write(GameTracePoint_BridgeExited);
+            if (state_ == State::WaitForInput)
+                status_.phase = HenGamePhase_WaitingForGame;
+            // Yield one existing-loop pass: LayeredFS must see the newly
+            // opened barrier before an already-held R can park Loader.
+            return;
+        }
+    }
     Result rc = 0;
     switch (state_) {
     case State::Inactive:
@@ -340,11 +357,13 @@ Result GameArm::openPackage() {
         return 0;
     }
     state_ = State::WaitForInput;
-    status_.phase = HenGamePhase_WaitingForGame;
+    status_.phase = bootstrap_barrier_.pending()
+        ? HenGamePhase_WaitingForBridgeExit : HenGamePhase_WaitingForGame;
     return 0;
 }
 
 Result GameArm::waitForInput() {
+    if (bootstrap_barrier_.pending()) return 0;
     if (sampleR() != InputChoice::Pressed) {
         return 0;
     }

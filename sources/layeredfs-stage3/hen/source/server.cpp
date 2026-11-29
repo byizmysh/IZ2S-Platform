@@ -455,7 +455,7 @@ void HenServer::serveHomebrewCommand(const ReceivedRequest& request, u32 index,
 //-----------------------------------------------------------------------------
 
 /// Starts game arming on a clone of HEN's FS root. The game arm closes the
-/// bootstrap's process handle once it has started.
+/// bootstrap's process handle after it signals; no LayeredFS or R arming before then.
 Result HenServer::startGameArm(Handle bootstrap_process) {
     Handle root = INVALID_HANDLE;
     Result rc = cmifCloneCurrentObject(fs_root_, &root);

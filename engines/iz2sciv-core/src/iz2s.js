@@ -166,9 +166,11 @@ export async function run() {
         });
         await stage("bootstrap", () => runBootstrap(context));
 
+        await khLog("Native handoff verified; HEN owns the retained memory channel.");
         await khLog("=== IZ2S CORE IS RUNNING ===");
         await khLog("Close Civilization VII normally; hold R while opening " +
             "a Switch 2 game; repeat once if needed. IZ2s opens /iz2s/izlauncher.iza.");
+        await khLog("LayeredFS initializes after Civilization VII closes; CORE alone does not confirm mods are ready.");
         stageDone("complete", {ok: true});
 
     } catch (error) {
@@ -194,18 +196,15 @@ export async function run() {
                     (context.bootstrapProgress?.operation ?? "unknown"));
             } catch (_) { /* preserve the original launch error */ }
         }
-        // Retire the IStorage cache alias so stale heap pointers don't
-        // persist in the BC save.  Every writeFs call during the chain
-        // wrote heap-targeted bytes into the dirty buffer via
-        // write-through; intermediate commits (donor, cleanupDonor)
-        // flushed them to NAND.
-        //
-        // A plain ipcStorageWrite at offset 0 goes through the alias
-        // and lands in the heap, not the save. Invalidating the I/O
-        // cache first drops the dirty buffer entries so the subsequent
-        // write bypasses the alias and reaches the backing store.
+        // The successful native handoff transfers the retained IStorage to
+        // HEN. LayeredFS uses that same FS object for its entire lifetime,
+        // including later view publication and donor cleanup. A copied kernel
+        // handle does not create an independent cache. Never invalidate or
+        // overwrite it here, or commit a save through it after ownership moves.
+        // Preserve the existing best-effort retirement only for failures known
+        // to precede native ownership. Unknown ownership also keeps it alive.
         try {
-            if (context.candidateHandle && !nativeOwnershipPending) {
+            if (context.candidateHandle && !context.henStartup && !nativeOwnershipPending) {
                 const invalidateResult = runtime.ipcStorageInvalidate(
                     context.candidateHandle, 0, 0x8000);
                 check(invalidateResult === 0,

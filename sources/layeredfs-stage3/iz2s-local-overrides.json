@@ -1,0 +1,43 @@
+{
+  "format": "iz2s.upstream-overrides.v1",
+  "purpose": "Retain the transferred memory channel and wait for the acquisition process to exit before LayeredFS or R arming. Public protocol and native argument ABI stay unchanged.",
+  "edits": {
+    "hen/source/game_arm.hpp": [
+      {
+        "before": "#include \"game_trace.hpp\"",
+        "after": "#include \"game_trace.hpp\"\n#include \"bootstrap_barrier.hpp\""
+      },
+      {
+        "before": "    GameTrace trace_ = {};",
+        "after": "    GameTrace trace_ = {};\n    BootstrapBarrier bootstrap_barrier_;"
+      }
+    ],
+    "hen/source/game_arm.cpp": [
+      {
+        "before": "    svcCloseHandle(bootstrap_process);",
+        "after": "    bootstrap_barrier_.adopt(bootstrap_process);\n    trace_.write(GameTracePoint_WaitBridgeExit);"
+      },
+      {
+        "before": "    return started_ && memory_ && state_ == State::WaitForInput;",
+        "after": "    return started_ && memory_ && state_ == State::WaitForInput &&\n        !bootstrap_barrier_.pending();"
+      },
+      {
+        "before": "void GameArm::step() {\n    Result rc = 0;",
+        "after": "void GameArm::step() {\n    // Restore a pending Loader receipt as before, but do not arm a new game\n    // or install LayeredFS while the acquisition application still runs.\n    if (started_ && state_ != State::Fault && bootstrap_barrier_.pending()) {\n        const Result result = bootstrap_barrier_.poll(\n            armGetSystemTick(), armNsToTicks(250000000));\n        if (R_FAILED(result)) { fault(result); return; }\n        if (!bootstrap_barrier_.pending()) {\n            trace_.write(GameTracePoint_BridgeExited);\n            if (state_ == State::WaitForInput)\n                status_.phase = HenGamePhase_WaitingForGame;\n            // Yield one existing-loop pass: LayeredFS must see the newly\n            // opened barrier before an already-held R can park Loader.\n            return;\n        }\n    }\n    Result rc = 0;"
+      },
+      {
+        "before": "    status_.phase = HenGamePhase_WaitingForGame;\n    return 0;\n}\n\nResult GameArm::waitForInput() {",
+        "after": "    status_.phase = bootstrap_barrier_.pending()\n        ? HenGamePhase_WaitingForBridgeExit : HenGamePhase_WaitingForGame;\n    return 0;\n}\n\nResult GameArm::waitForInput() {\n    if (bootstrap_barrier_.pending()) return 0;"
+      }
+    ],
+    "hen/source/server.cpp": [
+      {
+        "before": "/// bootstrap's process handle once it has started.",
+        "after": "/// bootstrap's process handle after it signals; no LayeredFS or R arming before then."
+      }
+    ]
+  },
+  "addedFiles": [
+    "hen/source/bootstrap_barrier.hpp"
+  ]
+}

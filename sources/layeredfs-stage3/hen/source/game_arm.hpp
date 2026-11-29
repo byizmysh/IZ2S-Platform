@@ -7,6 +7,7 @@
 #include "../../common/package.hpp"
 #include "../../common/loader_gate.hpp"
 #include "game_trace.hpp"
+#include "bootstrap_barrier.hpp"
 
 using GameMemory = ounce::RetainedMemory<ounce::MemoryWriter::RoProcess>;
 using GameGate = ounce::LoaderGate<ounce::MemoryWriter::RoProcess>;
@@ -113,6 +114,7 @@ class GameArm {
     bool step_started_ = false;
     HenGameStatus status_ = {};
     GameTrace trace_ = {};
+    BootstrapBarrier bootstrap_barrier_;
     State state_ = State::Inactive;
     bool first_closed_ = false;
     bool input_ready_ = false;

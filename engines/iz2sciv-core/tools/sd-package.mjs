@@ -73,8 +73,8 @@ export async function buildSdPackage() {
         "Install the SD-flex launch save once. Later compatible game/main, izlauncher.iza and izlauncher.romfs updates only need the SD files.\n" +
         "A change to bootstrap.bin, ro/main, core/main or the boot ABI still requires a matching launch save.\n" +
         (provenance.systemRuntime?.layeredFsIncluded ?
-        "This LayeredFS system candidate changes all three boot anchors: install a new matching launch save built by the same candidate panel. Old saves are incompatible.\n" +
-        "LayeredFS is built into HEN and starts automatically; mods use kaihen/contents/<program-id with last three digits 000>/. See README-LayeredFS.txt. Console validation is pending.\n" : "") +
+        "This LayeredFS system candidate requires a new matching launch save built by the same candidate panel. Old saves are incompatible.\n" +
+        "After CORE IS RUNNING, close Civ7 with HOME then X. HEN then initializes LayeredFS automatically; mods use kaihen/contents/<program-id with last three digits 000>/. See README-LayeredFS.txt. Console validation is pending.\n" : "") +
         (declaredLibraries.length ? "The launch save must match the installed RO version. Updating only the menu does not change the boot compatibility contract.\n" +
         "Shared NRO libraries are in iz2s/lib and load on demand. IZA Split remains on the existing embedded runtime.\n" : "") +
         "Copy a complete verified update set; the boot header checks do not replace the package SHA-256 inventory.\n")});

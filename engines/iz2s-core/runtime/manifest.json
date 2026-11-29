@@ -9,7 +9,7 @@
     {
       "path": "package-manifest.json",
       "bytes": 9531,
-      "sha256": "29f8c89aaa9684dc59d5ba5421e79ff5de84575871db651d758b9e789a8ed62e"
+      "sha256": "fedd6d1ddb8c13d0190931c23ec36ff8e2497e55a610030e1621417d4cab9734"
     },
     {
       "path": "package/bootstrap.bin",
@@ -18,8 +18,8 @@
     },
     {
       "path": "package/core/main",
-      "bytes": 215168,
-      "sha256": "6799b1209dc3f27d11256d7b3373bfd61d0c9ec996f7e3674fad15dd5f519974"
+      "bytes": 215558,
+      "sha256": "ed729028a2937c380f13fe5163a7962d8c5dd538c09d2321552d5501156d6516"
     },
     {
       "path": "package/game/exefs.nsp",
@@ -328,23 +328,23 @@
     },
     {
       "path": "provenance.json",
-      "bytes": 17214,
-      "sha256": "a230508c686c81472cc60dd974985834329e40d95b82d8fae25ac5a77bfee531"
+      "bytes": 17561,
+      "sha256": "a242467b7cb98c884aa93366414d7608a548e7720ebd1c430ea293293521c834"
     },
     {
       "path": "run32-component-validation.json",
       "bytes": 2894,
-      "sha256": "ea5214c171ace1b88dbded1d91fabf4b84b84cc91756cd128aa8b60765388534"
+      "sha256": "97511b74971ecd11136f849478852729a71572ab3ad3e3a41da015c70640b7d1"
     },
     {
       "path": "sd-layout.json",
       "bytes": 1671,
-      "sha256": "9b6deed35a5c96bc7b85b2a7a247f5aa04fe6ac53e7a4860a25b672439bab63e"
+      "sha256": "fb6088946b36eb7ff9cc97f80614b2f34c22efb9019ecb2df59241e74ca23c4e"
     },
     {
       "path": "system-build.json",
-      "bytes": 89168,
-      "sha256": "b715023ed377d9eab04e92adf15e225fdcb2cbb1e636ecf755a753fa1d6db956"
+      "bytes": 89558,
+      "sha256": "b6fe54c76334a492d53806a7aed3f0d5e1248af7e5df5c0b4262d7b29637c487"
     }
   ]
 }

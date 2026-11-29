@@ -131,7 +131,11 @@ test('outer cleanup retains borrowed resources until native handoff is validated
             globals[name]=async()=>{};
         const c=vm.createContext(globals);vm.runInContext(source,c);
         if(mode==='success')await c.run();else await assert.rejects(c.run(),new RegExp(mode));
-        assert.equal(events.some(([op])=>op==='retire'), ['before-thread','invalidate-failed','write-failed','success'].includes(mode),mode);
+        assert.equal(events.some(([op])=>op==='retire'), ['before-thread','invalidate-failed','write-failed'].includes(mode),mode);
+        if(mode==='success') {
+            assert.equal(events.some(([op])=>['retire','write','mount'].includes(op)),false);
+            assert.equal(events.some(([op,id])=>op==='close'&&id===99),false);
+        }
         assert.equal(events.some(([op,id])=>op==='close'&&id===11),['before-thread','invalidate-failed','write-failed'].includes(mode),mode);
         if(mode==='invalidate-failed')assert.equal(events.some(([op])=>op==='write'),false);
         if(['invalidate-failed','write-failed'].includes(mode))assert.equal(events.some(([op])=>op==='mount'),false);
