@@ -9,11 +9,11 @@ IZ2S combines a PC setup panel and a console application launcher for **Nintendo
 The panel guides SD preparation, PC preparation, connection with automatic save installation, and launch. Once IZ2S is running, PC Link connects the application library and FTP provides file access.
 
 
-## Release 0.3.6
+## Release 0.4.0
 
-Download **`IZ2S-0.3.6-linux.zip`** for Linux x64 or ARM64. It contains both the PC installer and the matching SD archive with the console launcher, four applications and their licenses.
+Download **`IZ2S-0.4.0-linux.zip`** for Linux x64 or ARM64. It contains both the PC installer and the matching SD archive with the console launcher, four applications and their licenses.
 
-0.3.6 includes the verified LayeredFS 3 system runtime, a matching first-install flow and manual LayeredFS diagnostics. Panel and menu display 0.3.6. Deferred artwork, shader-cache validation, GPU cleanup and on-demand NRO libraries are retained. See the [complete changes](RELEASE-NOTES.md).
+0.4.0 includes the verified LayeredFS 3 system runtime, a matching first-install flow and manual LayeredFS diagnostics. Panel and menu display 0.4.0. Deferred artwork, shader-cache validation, GPU cleanup and on-demand NRO libraries are retained. See the [complete changes](RELEASE-NOTES.md).
 
 ## Requirements
 
@@ -27,13 +27,13 @@ Firmware, game edition and version are specific requirements; this release does 
 
 ## Start the PC panel
 
-Extract `IZ2S-0.3.6-linux.zip` on your PC and open the resulting `IZ2S-0.3.6-linux` folder. Run this command in that folder to install and open the panel:
+Extract `IZ2S-0.4.0-linux.zip` on your PC and open the resulting `IZ2S-0.4.0-linux` folder. Run this command in that folder to install and open the panel:
 
 ```sh
 sh ./install.sh --launch
 ```
 
-The installer verifies the files, prepares dependencies, creates an application-menu shortcut and launches the panel. It prints the installed directory, normally under `~/.local/share/iz2s-platform/releases/`. Package installation may require your password. Later, use the **IZ2S 0.3.6** shortcut or run `./start.sh` in the installed folder.
+The installer verifies the files, prepares dependencies, creates an application-menu shortcut and launches the panel. It prints the installed directory, normally under `~/.local/share/iz2s-platform/releases/`. Package installation may require your password. Later, use the **IZ2S 0.4.0** shortcut or run `./start.sh` in the installed folder.
 
 The normal panel address is `http://127.0.0.1:39535/`. Use the URL opened or printed by the launcher, which includes local session authorization. Preview is available with `./preview.sh` or `node start.cjs --preview --no-open`; it opens a separate temporary port and disables console actions.
 
@@ -103,4 +103,4 @@ After `CORE IS RUNNING`, close Civ7 with **HOME → X**. Hold **R** with a Switc
 
 Console checks confirmed Ready, an added RomFS file in Silksong Switch 2, and a visible startup-video replacement in Super Animal Royale Switch 1 2.1.2. Other games, ExeFS, performance and the full Split regression remain outside these checks. Game-specific test mods are excluded from the installation kit.
 
-The 0.3.6 menu fragment was rebuilt for its version label and may compile a new cache once. This exact package/menu still needs a console run; native system binaries are retained from the tested LayeredFS 3 build.
+The 0.4.0 menu fragment was rebuilt for its version label and may compile a new cache once. This exact package/menu still needs a console run; native system binaries are retained from the tested LayeredFS 3 build.

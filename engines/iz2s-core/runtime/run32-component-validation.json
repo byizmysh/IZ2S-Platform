@@ -1,12 +1,12 @@
 {
   "format": "iz2s.run32-component-validation.v1",
-  "revision": "IZ2S-0.3.6",
+  "revision": "IZ2S-0.4.0",
   "consoleLaunchVerified": false,
   "crashFixConfirmedOnConsole": false,
   "nativeReproducedTwice": false,
   "npdmUnchanged": true,
   "standaloneNroDistributed": false,
-  "menuId": "91f821c6e8be5008780a4abcecadde5d",
+  "menuId": "dbe8a97f7eb21db119d3183ae33840ff",
   "components": {
     "ro/main": {
       "bytes": 40742,
@@ -22,7 +22,7 @@
     },
     "iz2s/izlauncher.iza": {
       "bytes": 907576,
-      "sha256": "57bc7f271f66d85c713a260b308f53a214321aa05e33ee4ff92aefade69203b3"
+      "sha256": "360566315ea4c55f2f94a11c4d2cdf02ca9f2297183ee4cd873f98bf65693aaf"
     },
     "iz2s/izlauncher.romfs": {
       "bytes": 26734392,
@@ -87,7 +87,7 @@
   "menuStartupTimingVerified": false,
   "systemBuild": "system-build.json",
   "layeredFsIncluded": true,
-  "bootAnchorComparison": "66646db60d0e06434330ed10bd80766b31a9fe95",
+  "bootAnchorComparison": "46c347a357db7514a4760d4353a2287314774edd",
   "requiresNewLaunchSaveFromSystem3": false,
-  "menuVersionRebuild": "sources/run32-launcher/status/release-0.3.6.json"
+  "menuVersionRebuild": "sources/run32-launcher/status/release-0.4.0.json"
 }

@@ -1,6 +1,6 @@
 {
   "format": "iz2s.menu-build.v1",
-  "menuId": "91f821c6e8be5008780a4abcecadde5d",
+  "menuId": "dbe8a97f7eb21db119d3183ae33840ff",
   "runtimeBuildId": "run25-r939-13d8a39196ae388e",
   "inputs": {
     "engines/iz2s-core/source/izlauncher/legacy/native/abi.h": "8b6f4eee8758f23400c5e3047e77036ce5323b4262993cb6de83c50cf539a60f",
@@ -125,7 +125,7 @@
     "sources/run32-launcher/shaders/pc-screen.glsl": "4671d51d618f14a8a2ab85d541c2a28cb1b9a5fed3a8025c849f5d5ccb995237",
     "sources/run32-launcher/shaders/resilience-draw.glsl": "744f30260edd9ccc0040959355163ebb27a969144bab4bdb90adc104b6360736",
     "sources/run32-launcher/shaders/resilience.glsl": "c6a9a495dff8534b79afb1697326a480674687a661df01ea14d4a8a69e523ee3",
-    "sources/run32-launcher/shaders/run10-chrome.glsl": "812c778781603223c910e202b416b6a369a95819ae603a2f80142f08f62a092b",
+    "sources/run32-launcher/shaders/run10-chrome.glsl": "f235fc662cb76c5c154d5a9e64b9b2dc1aaf2ea8c2672639cab4615faf664f53",
     "sources/run32-launcher/shaders/tiny-calc-draw.glsl": "415fae0c61c485a7fba03bbee5be5541867f2000c710420c894e57acf71ebee4",
     "sources/run32-launcher/shaders/tiny-calc-input.glsl": "fb853f560899f52593f042923dffad36e6a3cc2d51b613b4fc6bf9b101cf7778",
     "sources/run32-launcher/shaders/tiny-calc-number.glsl": "e8e6e54668b385ccdfb8176a4e8653d9025f838f5945dc2d0801507cb23104e5",
@@ -284,16 +284,16 @@
     "sources/run32-launcher/status/menu-artwork.h": "142f145b9165b3fff4d9d1069bf049d930b6a640be044850775d6260ea4b9232",
     "sources/run32-launcher/status/tests/menu-artwork.c": "b7f58ba748168361307e7a75f0e64909c41d3dad064c3693521107fb71513694",
     "sources/run32-launcher/status/menu-startup-build.json": "92a5ed0bc56cc7d8b0923aa75fca96570b3e1272abd3a7caad09ac392e0725c1",
-    "sources/run32-launcher/status/release-0.3.6.json": "39d156f6e463b41874e36a7ea6ca616b68004ef2113bcc96c28406e9326ba9a8"
+    "sources/run32-launcher/status/release-0.4.0.json": "531f08413b7ebade5634f05304d1dbd61b447260fb1fa02b78aca23eb4c8d65c"
   },
   "outputs": {
     "engines/iz2s-core/runtime/package/game/main": "f9bfc91e0cf4e5dab7154cdd4b902432d7e8dccaa45d5e0f0647c04e6e940f78",
-    "engines/iz2s-core/runtime/package/iz2s/izlauncher.iza": "57bc7f271f66d85c713a260b308f53a214321aa05e33ee4ff92aefade69203b3",
+    "engines/iz2s-core/runtime/package/iz2s/izlauncher.iza": "360566315ea4c55f2f94a11c4d2cdf02ca9f2297183ee4cd873f98bf65693aaf",
     "engines/iz2s-core/runtime/package/iz2s/izlauncher.romfs": "a62414cd775f524e1032e1a7899eb81ddc169f225dd4ce2ba50933a6ec393868",
     "engines/iz2s-core/runtime/package/game/exefs.nsp": "ca4dd469dd026bfa3f3340d0ba920194116b8ee97eac07d8e312ea347fcb60c4"
   },
-  "componentRevision": "IZ2S-0.3.6",
+  "componentRevision": "IZ2S-0.4.0",
   "baseMenuId": "d93be0d07903c6806d8d8a73a0601f96",
   "validation": "engines/iz2s-core/runtime/run32-component-validation.json",
-  "versionedMenuBuild": "sources/run32-launcher/status/release-0.3.6.json"
+  "versionedMenuBuild": "sources/run32-launcher/status/release-0.4.0.json"
 }

@@ -23,13 +23,13 @@
       "executable": false
     },
     "BUILDING.md": {
-      "bytes": 3103,
-      "sha256": "e6253cd0d6b50f6d035f0061604798a334daa05e3f851efd9e2c79d1364aa59b",
+      "bytes": 3458,
+      "sha256": "5df6f0d74dfcfb389bb66f17fdab43f08689df1992f0d7c3345149bc90c1c6b8",
       "executable": false
     },
     "COMPATIBILITY.md": {
       "bytes": 4516,
-      "sha256": "d1fdf5f18ff7d965fd060674d6d901d8ce08390aa6cd6a42b8e0f3d722de2350",
+      "sha256": "c27f5bda598cadee1b7e8a3703acd015b5756046aa6975f959b33e08b35287ac",
       "executable": false
     },
     "COPYRIGHT": {
@@ -39,22 +39,22 @@
     },
     "FAQ.es.md": {
       "bytes": 5815,
-      "sha256": "70801702e54afb07c1c8cbe53860158e4abfafa1a2ef624b4c5b661ae340fde8",
+      "sha256": "c57128d2be481f337fb057dce2a0c89368551971968a20dcb90e70f917b2fa7d",
       "executable": false
     },
     "FAQ.md": {
       "bytes": 5548,
-      "sha256": "17b36ca61ace0d4dd55d0310f3579bf116b68b5d19262b7f9bc31cf7be95c802",
+      "sha256": "b241edc10c32e03dd2dcb4ef76f790ee2744a59a4f07671017c48b831e6fb38e",
       "executable": false
     },
     "FAQ.ru.md": {
       "bytes": 9134,
-      "sha256": "4c2bcda0a534e5d2adc400f313cb2d988e2283e7ebee468aee77ec125532a670",
+      "sha256": "dce61c140cf42e1d011e485b9f65e0437dddd2e3e2e6d8fb270dc5ab88a09999",
       "executable": false
     },
     "FAQ.zh.md": {
       "bytes": 4988,
-      "sha256": "25dd67998c9abf594320a99870498f79036eeb82ec5833ceb7960d9522f78001",
+      "sha256": "220a5a7e3b3eb99510e2c2f87e9cb65624b5433752487ba1bb3294e2946b25fd",
       "executable": false
     },
     "Install-Linux.desktop": {
@@ -274,22 +274,22 @@
     },
     "README.md": {
       "bytes": 11871,
-      "sha256": "a6c1cb04433b238b3d53cd24ccfc6663597e1a065eaf090fc4436b88a1b8baee",
+      "sha256": "c781582bc780f944b5a0d4911baf4e49595e9444e56eb4ea2be11a0f4dbb8fc6",
       "executable": false
     },
     "README.ru.md": {
       "bytes": 9510,
-      "sha256": "4f5099383897f558bd35f3e621898da3e4441be2aba1d3bfebc89352f68f6aae",
+      "sha256": "15362da23bbf4e26f991a05600d9654d28299775b3cba8bd2d6e04675bfb9ac2",
       "executable": false
     },
     "RELEASE-NOTES.md": {
       "bytes": 11882,
-      "sha256": "57c9a92e3e16e3b69d2b01b63f8171fcc8f48a4a49bcaa4b17190a9e875e06a1",
+      "sha256": "c8178f575cf62b7a2e767d34c706c36055a0dd9ecdd017ff25d17ee047262871",
       "executable": false
     },
     "SOURCES.md": {
       "bytes": 4521,
-      "sha256": "6a6ea340058267a2175382a18886d30349a72091c13e5c7bc2f98d5977df6b7d",
+      "sha256": "b4f85cb4dc9450b59cfcedf5e31b376cc96e1a20317fff85226ef816d198ee26",
       "executable": false
     },
     "SUPPORT.md": {
@@ -299,7 +299,7 @@
     },
     "THIRD_PARTY.json": {
       "bytes": 5921,
-      "sha256": "10eeaa518fcca63fa2fbe499bfcc6538056c82e0fcc2b231cfd144e186470f5e",
+      "sha256": "62e02ddaa7c1cf7762b1918696b5995b4636b9a0f43417684bcda0aad9dac4e4",
       "executable": false
     },
     "core/archive.cjs": {
@@ -2364,7 +2364,7 @@
     },
     "desktop/install.cjs": {
       "bytes": 2623,
-      "sha256": "842435ac9995cdd9bc445ecada8b10bce0e03159fe16a867da6557d325c18182",
+      "sha256": "e9d8071fa4585f9157943c11bf865f51daf77db308d368cbfcad79e7f640c8b6",
       "executable": false
     },
     "desktop/iz2s.ico": {
@@ -2394,7 +2394,7 @@
     },
     "distribution/profile.json": {
       "bytes": 977,
-      "sha256": "45d8c4a8c578bdfb351d1655200c5b839717732739c6b58469b85c2c744d837e",
+      "sha256": "6df6425dcc547f26f987abf19f25e78b7869d153336683e667f03e3f29ed3ec3",
       "executable": false
     },
     "distribution/release.py": {
@@ -2439,12 +2439,12 @@
     },
     "docs/INSTALLATION.md": {
       "bytes": 8348,
-      "sha256": "b882ef0c9ec984f637e2be30cc049acb368d898ff0dbefed6e54968dc2ccb676",
+      "sha256": "f1f374755f0694ce90294025eb559727d0145e1bb87ca607be401bb1b62ed502",
       "executable": false
     },
     "docs/INSTALLATION.ru.md": {
       "bytes": 13787,
-      "sha256": "fcb8b8a71bef46e85f4c7d50d4d3238dd3212d9ee02552bcb81c47d6ae3ebe45",
+      "sha256": "625716ffc3985a0da3dcafe561d2ed2cb4df3518d1d0b2c17c3f88fe18217574",
       "executable": false
     },
     "docs/VALIDATION-0.3.2.md": {
@@ -2599,12 +2599,12 @@
     },
     "engines/iz2s-core/runtime/manifest.json": {
       "bytes": 11644,
-      "sha256": "40c518cf9c65af80a21413a9efbd0909f12f00a1c77a68e15c2dbfe48af03f9e",
+      "sha256": "93200ff258612f7d317987908d753b670c974b7d65ef1ca6ff8ec3989d260cd7",
       "executable": false
     },
     "engines/iz2s-core/runtime/menu-build.json": {
       "bytes": 35866,
-      "sha256": "208cf723063613e99efca169ebb90043db37dd4806c48ca88a84c986e58d9cff",
+      "sha256": "bf1042701f115355643fb186edfd7fbc0b735ed947e0ef71d70e6f34c886d4dd",
       "executable": false
     },
     "engines/iz2s-core/runtime/nro-icon-runtime-build.json": {
@@ -2614,7 +2614,7 @@
     },
     "engines/iz2s-core/runtime/package-manifest.json": {
       "bytes": 9531,
-      "sha256": "cbf46fce14e740349ac82e86251ddee451cb9d12eab782f2d4f84fb62c8daaf1",
+      "sha256": "f99e09cba8937a69fbb2c04f6624a90ce8c23311dd5ddff9de0bae2d0b28f4a7",
       "executable": false
     },
     "engines/iz2s-core/runtime/package/bootstrap.bin": {
@@ -2644,7 +2644,7 @@
     },
     "engines/iz2s-core/runtime/package/iz2s/izlauncher.iza": {
       "bytes": 907576,
-      "sha256": "57bc7f271f66d85c713a260b308f53a214321aa05e33ee4ff92aefade69203b3",
+      "sha256": "360566315ea4c55f2f94a11c4d2cdf02ca9f2297183ee4cd873f98bf65693aaf",
       "executable": false
     },
     "engines/iz2s-core/runtime/package/iz2s/izlauncher.romfs": {
@@ -2864,12 +2864,12 @@
     },
     "engines/iz2s-core/runtime/provenance.json": {
       "bytes": 17863,
-      "sha256": "daa1131445e28c9afbde2f58980f535cd584021379f6d00fa4b2ad73f83cb447",
+      "sha256": "2cfcd4c3c9d7dd662e9a7bbd7a0ab3fe7beccc5c1d528c36044f90afa78fa8e3",
       "executable": false
     },
     "engines/iz2s-core/runtime/run32-component-validation.json": {
       "bytes": 3065,
-      "sha256": "bc774f5bc269eff0dc9511580d87fd3637a42cf60e45f3db48708b265b56076b",
+      "sha256": "66558e83a4b07e4e3bbf75e089b479627a92a9267042b24f8fe1b0592780a170",
       "executable": false
     },
     "engines/iz2s-core/runtime/sd-layout.json": {
@@ -3159,7 +3159,7 @@
     },
     "engines/iz2sciv-core/README.md": {
       "bytes": 5082,
-      "sha256": "f25880dab822397cfe9575fae300a07ae46cf76a0a6d3c73e70e88117b5fa5c1",
+      "sha256": "c993b46bdecd1468fd8b01868643352b895627cf846ab33e7c2604dbded47dfa",
       "executable": false
     },
     "engines/iz2sciv-core/THIRD_PARTY_NOTICES.md": {
@@ -4859,7 +4859,7 @@
     },
     "language/en/ui.json": {
       "bytes": 259279,
-      "sha256": "7fe1889bbf167c1785c88b1e7268e633f926b12697a29fc6acc294aba1ea613b",
+      "sha256": "4889716a4c22eeb0ff329ebe636c83618b2fa8ad12de7beaa31013ee794ffdfa",
       "executable": false
     },
     "language/error-text.js": {
@@ -4869,7 +4869,7 @@
     },
     "language/es/ui.json": {
       "bytes": 268697,
-      "sha256": "8e043250474898a970337c565bc262f0b203808b90b691e7b95470bb18a2fd0d",
+      "sha256": "e6601286fae3be38eea765f031136d51503d647097e8587f13f1a2d69f83215f",
       "executable": false
     },
     "language/fonts.py": {
@@ -4949,7 +4949,7 @@
     },
     "language/ru/ui.json": {
       "bytes": 402647,
-      "sha256": "522f07e7d209a6c28abb632f91fe8ce7769909d72a8a7ac642cf4255d6aa9cbd",
+      "sha256": "298cd8b34c8147a6c6682ec1b0be849ed470c44a539516d00f018c8cc637375b",
       "executable": false
     },
     "language/runtime.js": {
@@ -4974,7 +4974,7 @@
     },
     "language/zh/ui.json": {
       "bytes": 246164,
-      "sha256": "0e1a472f3efbfe20158e812727cd75486a49d94ad7e70163683eceb1fdc3e5b2",
+      "sha256": "d65f2f4b20a1ffe9cbdf3bd1feaa6181e4f1d9dea039ae8c75019c3188788ce8",
       "executable": false
     },
     "modules/BlitBun/COPYRIGHT": {
@@ -6699,7 +6699,7 @@
     },
     "package.json": {
       "bytes": 461,
-      "sha256": "371b9ab19b0480d286819e204394f6c9d124ef974c20f97a1264e14218e8f13d",
+      "sha256": "a0a4c52e4ae791cc0f1348343aef3145b3373d838d6fcbea844527259afee189",
       "executable": false
     },
     "panel/blitbun-browser.cjs": {
@@ -6729,7 +6729,7 @@
     },
     "panel/profile.json": {
       "bytes": 230,
-      "sha256": "86dabecbb47c01d712fc3962f10bb225ee33606975fca2cf332fe3cfa8678692",
+      "sha256": "6b0a6373e07061cc61094a4f0fabb10e5ef87155e85199ea1663eee864ebbd8b",
       "executable": false
     },
     "panel/ui/app.js": {
@@ -6759,7 +6759,7 @@
     },
     "panel/ui/panel.html": {
       "bytes": 44666,
-      "sha256": "ea79cb3adb1949797e7f4b97b91d844c3ed4514e293e260b5507628ebfe8487a",
+      "sha256": "011524fcc3fdf10f0fca02e2fb0240f60a0bbd30e0981070b3f7405af89ffbd9",
       "executable": false
     },
     "panel/ui/presentation.js": {
@@ -134419,7 +134419,7 @@
     },
     "sources/run32-launcher/shaders/run10-chrome.glsl": {
       "bytes": 9700,
-      "sha256": "812c778781603223c910e202b416b6a369a95819ae603a2f80142f08f62a092b",
+      "sha256": "f235fc662cb76c5c154d5a9e64b9b2dc1aaf2ea8c2672639cab4615faf664f53",
       "executable": false
     },
     "sources/run32-launcher/shaders/tiny-calc-draw.glsl": {
@@ -134689,7 +134689,7 @@
     },
     "tests/release/sd-kit.test.cjs": {
       "bytes": 7740,
-      "sha256": "425953c92309a277e28d7c0867d377e13c949fffe7f91992d2cf97d9e0b1dd0d",
+      "sha256": "7f3fcf3f8a0f01d00a80894cbe8ea1f5057bdaaf120d1e223198cc347c912f3b",
       "executable": false
     },
     "tests/release/stability-defaults.test.cjs": {
@@ -134819,7 +134819,7 @@
     },
     "tools/prepare-install-kit.mjs": {
       "bytes": 10991,
-      "sha256": "26a76e8140c69a43635f9a500ad58f0b7474b641ce8c834474e55860fdbaa1b6",
+      "sha256": "6430fe3941e57e43838d0340ad385b8651c2ca2753f71aba91fd657c6ca3d4fa",
       "executable": false
     },
     "tools/prepare-install-kit.test.mjs": {
@@ -135404,7 +135404,7 @@
     },
     "tools/layeredfs/README.ru.md": {
       "bytes": 18440,
-      "sha256": "0835ec59925b76e4419531ad4de84387b8d66a159bed88fd0105bd83f812de61",
+      "sha256": "36095444daa393fb3324d32607e13ac59f8e10fcb41b891ec95c20011da7a3bf",
       "executable": false
     },
     "tools/layeredfs/bin/layeredfs-status.nro": {
@@ -135484,7 +135484,7 @@
     },
     "engines/iz2s-core/runtime/system-build.json": {
       "bytes": 90043,
-      "sha256": "80013b3c36d5e4a713064423334ffd813a113d150cafbefd325b777498b12b12",
+      "sha256": "455ced690203eb13b8a2ffd174e6785a49ee224eff455a31500bb6afab23fcb3",
       "executable": false
     },
     "sources/layeredfs-stage3/.gitignore": {
@@ -136594,17 +136594,17 @@
     },
     "docs/LAYEREDFS-VALIDATION.json": {
       "bytes": 2467,
-      "sha256": "3569f743a86be5c9999419abe7ec1b4f81532df2ea9a8091449dc40d843517cf",
+      "sha256": "625f06d4fe0fe656d6aa9f2b25076112fecc7af57fdf29fda3eecbbdc78fe414",
       "executable": false
     },
-    "README-0.3.6.txt": {
+    "README-0.4.0.txt": {
       "bytes": 839,
-      "sha256": "0ef6cb8a6dd7027c339477fb63d82f222c95768f1ccf603c532207352c2506e0",
+      "sha256": "328a50abcb5f6878333a43a5437f45be0e91b545c5ffde844015cdb5a7bd8322",
       "executable": false
     },
-    "sources/run32-launcher/status/release-0.3.6.json": {
-      "bytes": 1857,
-      "sha256": "39d156f6e463b41874e36a7ea6ca616b68004ef2113bcc96c28406e9326ba9a8",
+    "sources/run32-launcher/status/release-0.4.0.json": {
+      "bytes": 1858,
+      "sha256": "531f08413b7ebade5634f05304d1dbd61b447260fb1fa02b78aca23eb4c8d65c",
       "executable": false
     }
   }

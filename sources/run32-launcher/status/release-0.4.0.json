@@ -1,15 +1,15 @@
 {
   "format": "iz2s.menu-version-rebuild.v1",
-  "release": "0.3.6",
-  "baseSourceCommit": "66646db60d0e06434330ed10bd80766b31a9fe95",
-  "change": "Visible menu version 0.3.5 to 0.3.6; fragment shader only",
+  "release": "0.4.0",
+  "baseSourceCommit": "46c347a357db7514a4760d4353a2287314774edd",
+  "change": "Update visible menu version to 0.4.0; fragment shader only",
   "before": {
     "bytes": 907576,
-    "sha256": "d7d356746e1b7661e467a33719fe8e4a2707e3e06c035d58ca7f607cd63ef4a7"
+    "sha256": "57bc7f271f66d85c713a260b308f53a214321aa05e33ee4ff92aefade69203b3"
   },
   "after": {
     "bytes": 907576,
-    "sha256": "57bc7f271f66d85c713a260b308f53a214321aa05e33ee4ff92aefade69203b3"
+    "sha256": "360566315ea4c55f2f94a11c4d2cdf02ca9f2297183ee4cd873f98bf65693aaf"
   },
   "changedSections": [
     "fragment"
@@ -31,7 +31,7 @@
     },
     "sources/run32-launcher/shaders/run10-chrome.glsl": {
       "bytes": 9700,
-      "sha256": "812c778781603223c910e202b416b6a369a95819ae603a2f80142f08f62a092b"
+      "sha256": "f235fc662cb76c5c154d5a9e64b9b2dc1aaf2ea8c2672639cab4615faf664f53"
     }
   }
 }

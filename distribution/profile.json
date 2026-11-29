@@ -1,7 +1,7 @@
 {
   "id": "iz2s-platform",
   "repository": "https://github.com/byizmysh/IZ2S-Platform",
-  "version": "0.3.6",
+  "version": "0.4.0",
   "shells": [
     "izlauncher"
   ],
@@ -41,7 +41,7 @@
   "directComponents": [
     "iz2sciv-core"
   ],
-  "edition": "0.3.6",
+  "edition": "0.4.0",
   "gameSupport": {
     "civilization7": [
       "linux-x64",
@@ -49,6 +49,6 @@
     ]
   },
   "releaseTarget": "source",
-  "buildId": "iz2s-0.3.6",
+  "buildId": "iz2s-0.4.0",
   "packageFlavor": "standard"
 }

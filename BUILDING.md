@@ -1,4 +1,4 @@
-# Build and verify IZ2S for Civilization VII 0.3.6
+# Build and verify IZ2S for Civilization VII 0.4.0
 
 This release targets **native Linux x64 / ARM64 only**. Use Node.js 24 and Python 3 for development checks. Component-local production JavaScript dependencies are included. The Git checkout retains application development sources and omits the large runtime binaries included in the Linux installation archive.
 
@@ -13,6 +13,14 @@ node --test engines/iz2sciv-core/tools/session.test.cjs engines/iz2sciv-core/too
 ```
 
 The CI workflow also runs the Civ7-only navigation, save handling, UI and process/session lifecycle tests. These checks do not contact a console. The verifier checks recorded files, native build input/output bindings, descriptors, seven PC library modules, child-process resources and the four-app SD package. Tests preserve the selected IZA/companion bytes, including the recorded IZPS2 local overlay, reject malformed bundles and check every SD manifest entry and the stability default flag in the separate IZPS2 export.
+
+Before running `tools/prepare-install-kit.test.mjs`, regenerate the matching SD and persistent image from the current runtime. The test deliberately rejects stale generated files from an earlier release:
+
+```sh
+IZ2S_KIT_CHECK=$(mktemp -d)
+node tools/prepare-install-kit.mjs "$PWD" "$IZ2S_KIT_CHECK/kit"
+node --test tools/prepare-install-kit.test.mjs
+```
 
 ## Build the SD archive
 
@@ -29,7 +37,7 @@ This writes `engines/iz2sciv-core/dist/iz2sciv-core-sd.zip` and prints its SHA-2
 Prepare a separate workspace containing only:
 
 ```text
-staging/IZ2S-0.3.6-linux/
+staging/IZ2S-0.4.0-linux/
 ```
 
 Use a verified complete release tree, not an installed user's folder. Root `data/` and `dist/` must be empty. No keys, pairing, console caches, logs or old sessions belong in staging. The profile's `releaseTarget` is `linux`; Windows installation files and executables must be absent.

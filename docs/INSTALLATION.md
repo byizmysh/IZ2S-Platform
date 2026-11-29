@@ -2,11 +2,11 @@
 
 [Русский](INSTALLATION.ru.md) · [Requirements and PC installation](../README.md#requirements)
 
-This guide follows the panel's four installation steps. Use panel and menu 0.3.6 from the complete `IZ2S-0.3.6` package. The internal boot revision remains `iz2s-0.3.5-layeredfs-3` for save compatibility. Initial LDN delivery requires native Linux, a compatible Wi-Fi radio and your own Switch 1 keys. The target is Switch 2 firmware **23.0.1** and the **Nintendo Switch 1 cartridge of Civilization VII 1.0.0**.
+This guide follows the panel's four installation steps. Use panel and menu 0.4.0 from the complete `IZ2S-0.4.0` package. The internal boot revision remains `iz2s-0.3.5-layeredfs-3` for save compatibility. Initial LDN delivery requires native Linux, a compatible Wi-Fi radio and your own Switch 1 keys. The target is Switch 2 firmware **23.0.1** and the **Nintendo Switch 1 cartridge of Civilization VII 1.0.0**.
 
 ## 1. SD card
 
-Extract `IZ2S-0.3.6-linux.zip` on your PC. Inside the extracted `IZ2S-0.3.6-linux` folder, run `sh ./install.sh --launch` to install and open the panel. The same folder contains `iz2sciv-core-sd.zip` next to `install.sh`.
+Extract `IZ2S-0.4.0-linux.zip` on your PC. Inside the extracted `IZ2S-0.4.0-linux` folder, run `sh ./install.sh --launch` to install and open the panel. The same folder contains `iz2sciv-core-sd.zip` next to `install.sh`.
 
 Back up any files you will replace. Extract the contents of **`iz2sciv-core-sd.zip`** into the card root so the `iz2s` folder sits directly at `SD:/iz2s/`. If you need a fresh copy of the SD ZIP, use **Download SD archive** in step 1 of the panel.
 
@@ -68,4 +68,4 @@ After `CORE IS RUNNING`, close Civ7 with **HOME → X**. Hold **R** with a Switc
 
 Console checks confirmed Ready, an added RomFS file in Silksong Switch 2, and a visible startup-video replacement in Super Animal Royale Switch 1 2.1.2. Other games, ExeFS, performance and the full Split regression remain outside these checks. Game-specific test mods are excluded from the installation kit.
 
-The 0.3.6 menu fragment was rebuilt for its version label and may compile a new cache once. This exact package/menu still needs a console run; native system binaries are retained from the tested LayeredFS 3 build.
+The 0.4.0 menu fragment was rebuilt for its version label and may compile a new cache once. This exact package/menu still needs a console run; native system binaries are retained from the tested LayeredFS 3 build.

@@ -48,8 +48,8 @@
   ],
   "saveReplacementRequiredForExistingSystem3": false,
   "savedDataWrittenByPackaging": false,
-  "evidenceScope": "Console evidence is for the prior LayeredFS 3 runtime; the 0.3.6 menu rebuild has not run on console.",
-  "release": "0.3.6",
+  "evidenceScope": "Console evidence is for the prior LayeredFS 3 runtime; the 0.4.0 menu rebuild has not run on console.",
+  "release": "0.4.0",
   "menuRebuildConsoleVerified": false,
-  "menuRebuildRecord": "sources/run32-launcher/status/release-0.3.6.json"
+  "menuRebuildRecord": "sources/run32-launcher/status/release-0.4.0.json"
 }
