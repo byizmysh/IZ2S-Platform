@@ -31,6 +31,12 @@ test('LayeredFS reports stay historical, render as text, and are read only by bu
  assert.match(f.$('layeredfs-report-text').textContent,/<b>LayeredFS: on<\/b>/);
  assert.equal(f.calls.length,0);
  await f.$('layeredfs-reports').click();assert.equal(f.calls[0].action,'layeredfs-reports');
+ f.$('view-run').click();
+ Object.assign(f.state.iz2sciv,{id:'reports',phase:'layeredfs-reports',busy:true});f.ui.render(f.state);
+ assert.equal(f.$('stage-5').hidden,false,'reading reports must keep the launch view visible');
+ assert.equal(f.$('layeredfs-reports').disabled,true);
+ Object.assign(f.state.iz2sciv,{phase:'layeredfs-reports-done',busy:false});f.ui.render(f.state);
+ assert.equal(f.$('stage-5').hidden,false);
  const preview=fixture({preview:true});await preview.$('layeredfs-reports').click();assert.equal(preview.calls.length,0);
 });
 test('PC action advances only when keys, tools, permissions and selected radio are ready',()=>{

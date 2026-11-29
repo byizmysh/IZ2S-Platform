@@ -210,8 +210,9 @@ globalThis.IZ2S_IZ2SCIV={setupStep(current){
   const operationStamp=JSON.stringify([current.id,current.phase,current.busy]);
   if(stamp!==operationStamp){
    stamp=operationStamp;
-   if(wasInitialized&&(current.busy||['start-done','check-loader-done','find-addresses-done','select-host-done'].includes(current.phase)))freshRun=false;
-   const next=current.busy?globalThis.IZ2S_IZ2SCIV.setupStep(current):
+   const readingLayeredReports=current.phase==='layeredfs-reports';
+   if(wasInitialized&&((current.busy&&!readingLayeredReports)||['start-done','check-loader-done','find-addresses-done','select-host-done'].includes(current.phase)))freshRun=false;
+   const next=current.busy?(readingLayeredReports?null:globalThis.IZ2S_IZ2SCIV.setupStep(current)):
     {'confirm-sd-done':2,'start-done':current.loaderReady?4:3,'check-loader-done':current.loaderReady?4:3,'find-addresses-done':current.loaderReady?4:3,'select-host-done':current.loaderReady?4:3,'install-done':current.installed?5:4}[current.phase];
    if(next&&!freshRun&&!restored){step=next;if([3,4].includes(next))view='setup';}
    if(current.error&&step>=3&&current.networkRestored)$('network').open=true;

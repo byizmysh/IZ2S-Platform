@@ -3783,8 +3783,8 @@
       "executable": false
     },
     "engines/iz2sciv-core/tools/ui.test.cjs": {
-      "bytes": 23301,
-      "sha256": "3c4cc57c2c546d11d3dd54ca2087d054aefa5b7f9b4458bb611aa8c5a0ff0455",
+      "bytes": 23725,
+      "sha256": "ec38c521720a004375d54d86ef8ea2bc92b9305dd0a64318102320c4de1a9ecd",
       "executable": false
     },
     "engines/iz2sciv-network/IZ2S-ADAPTATION.md": {
@@ -6753,8 +6753,8 @@
       "executable": false
     },
     "panel/ui/iz2sciv.js": {
-      "bytes": 36977,
-      "sha256": "2440bffeac10ba9f8edf1c57c9541cd4a5a01dd2332a42aa7633cead92dde0f7",
+      "bytes": 37100,
+      "sha256": "02769b3ccffa3e5b44ae2891e38422429ae485ba84a1ea33669a555e8519dc17",
       "executable": false
     },
     "panel/ui/panel.html": {
