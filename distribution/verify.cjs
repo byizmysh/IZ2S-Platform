@@ -11,6 +11,7 @@ async function verify(){
  for(const shell of profile.shells)require('../core/session/runtime-check.cjs').verify(root,shell);
  require('../core/console/sd-launcher/check.cjs').verifyRuntime();
  const core=await require('../engines/iz2s-core/runtime.cjs').verify();
+ await require('../tools/layeredfs/verify.cjs').verify();
  // Bind the native menu and shaders to the sources used for this release.
  // Updating only a distribution checksum must not bless a stale executable.
  const menuBuild=JSON.parse(await fs.readFile(path.join(root,'engines/iz2s-core/runtime/menu-build.json')));

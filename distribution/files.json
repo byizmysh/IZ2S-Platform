@@ -2428,8 +2428,8 @@
       "executable": false
     },
     "distribution/verify.cjs": {
-      "bytes": 5497,
-      "sha256": "c39ad919980a47c61aee8c4737a79a921b22c3a9d46a425d85a36d2fd009fd4c",
+      "bytes": 5555,
+      "sha256": "3d90115946f2e5e25531b588bd78aacf13dd00c7cbf4e68ed84834078a48eb6a",
       "executable": false
     },
     "docs/APPLICATIONS.md": {
@@ -135405,6 +135405,86 @@
     "docs/images/iz2s-panel-0.3.5.png": {
       "bytes": 156581,
       "sha256": "6ea7090d5981959373b5e1a88a3ff46b737cc116e43603b8969953a912240476",
+      "executable": false
+    },
+    "tools/layeredfs/README.ru.md": {
+      "bytes": 10578,
+      "sha256": "b95db6baf42d368778fb77598b49e8eab11d50961662cd74ca3aef1c9b79c595",
+      "executable": false
+    },
+    "tools/layeredfs/bin/layeredfs-status.nro": {
+      "bytes": 348216,
+      "sha256": "f7e74f56416c9f8a184ab416397d8d89c35196a336776f8251df62e687f11e63",
+      "executable": false
+    },
+    "tools/layeredfs/manage.py": {
+      "bytes": 13393,
+      "sha256": "6772db63650c86dd9ad8c84d7676430ae01eeb902df5720f8b59118e8a540549",
+      "executable": false
+    },
+    "tools/layeredfs/probe-build.json": {
+      "bytes": 4854,
+      "sha256": "4e0398ff909a4792f45bb0f1fa9cecc26aa0a22a32603a455d93ef71580b38bf",
+      "executable": false
+    },
+    "tools/layeredfs/probe/KAIHEN-ISC-LICENSE": {
+      "bytes": 737,
+      "sha256": "dd76999221b671901d57147c9b917237f63a131af5822496845f9878a3fd6b6e",
+      "executable": false
+    },
+    "tools/layeredfs/probe/build.py": {
+      "bytes": 2532,
+      "sha256": "bf746f92edaa24a4f4721564602f0b1d61007fe92b0ebabec1e1da1e318896e5",
+      "executable": false
+    },
+    "tools/layeredfs/probe/include/kaihen.h": {
+      "bytes": 7723,
+      "sha256": "9135836dac33e290b6f532544d65473ae8b9166028f556b69d872dd8383a49f0",
+      "executable": false
+    },
+    "tools/layeredfs/probe/include/kaihen/protocol.h": {
+      "bytes": 7822,
+      "sha256": "1c7605a727a04155b39c1c5c73930f8a9270d758c1508f2987001f79984a0a8e",
+      "executable": false
+    },
+    "tools/layeredfs/probe/main.c": {
+      "bytes": 4429,
+      "sha256": "72caab279ad9f432998fc7edd65ba0948ef7b22fc5305cdf072176a491ea9129",
+      "executable": false
+    },
+    "tools/layeredfs/probe/status.h": {
+      "bytes": 2166,
+      "sha256": "7744287103781cc6845b9f64f200452113caf539018fe6b671f2d08126c317a5",
+      "executable": false
+    },
+    "tools/layeredfs/tests/status_test.c": {
+      "bytes": 2424,
+      "sha256": "a41bc5c8f2e5e0a50cec5f011c6c28871dcba2a9c3050f62f2a601f89ca1bfa6",
+      "executable": false
+    },
+    "tools/layeredfs/tests/stubs/kaihen.h": {
+      "bytes": 479,
+      "sha256": "34a9a03bc7595f646e59eb41ab48d366de0e37023140afde65af8084ca88e7f6",
+      "executable": false
+    },
+    "tools/layeredfs/tests/stubs/switch/types.h": {
+      "bytes": 97,
+      "sha256": "74b57d8fb746ec7559f183d2d5017052ca2fcc739c4352160e80d609276d1aa7",
+      "executable": false
+    },
+    "tools/layeredfs/tests/test_manage.py": {
+      "bytes": 6712,
+      "sha256": "5bd79b84ee2caf9618a41e23eefb06d836dbc12db739e701af7e16780beed618",
+      "executable": false
+    },
+    "tools/layeredfs/tests/verify.test.cjs": {
+      "bytes": 1105,
+      "sha256": "c399f66ee69733c1de28020d3e09651359fc498a99fd7407e6132d4b646e7a30",
+      "executable": false
+    },
+    "tools/layeredfs/verify.cjs": {
+      "bytes": 1951,
+      "sha256": "27979e0d2b4c34bc23a29a7f0e0b0f2ab2f74e4405974cc4b7a2c8d8b9a9b7cd",
       "executable": false
     }
   }

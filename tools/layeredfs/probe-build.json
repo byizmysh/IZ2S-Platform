@@ -1,0 +1,106 @@
+{
+  "format": "iz2s.layeredfs.probe-build.v1",
+  "consoleVerified": false,
+  "upstreamCommit": "455b5ac3810d0eae2316472a84b724f68d19a90b",
+  "sourceFiles": {
+    "KAIHEN-ISC-LICENSE": {
+      "bytes": 737,
+      "sha256": "dd76999221b671901d57147c9b917237f63a131af5822496845f9878a3fd6b6e"
+    },
+    "build.py": {
+      "bytes": 2532,
+      "sha256": "bf746f92edaa24a4f4721564602f0b1d61007fe92b0ebabec1e1da1e318896e5"
+    },
+    "include/kaihen/protocol.h": {
+      "bytes": 7822,
+      "sha256": "1c7605a727a04155b39c1c5c73930f8a9270d758c1508f2987001f79984a0a8e"
+    },
+    "include/kaihen.h": {
+      "bytes": 7723,
+      "sha256": "9135836dac33e290b6f532544d65473ae8b9166028f556b69d872dd8383a49f0"
+    },
+    "main.c": {
+      "bytes": 4429,
+      "sha256": "72caab279ad9f432998fc7edd65ba0948ef7b22fc5305cdf072176a491ea9129"
+    },
+    "status.h": {
+      "bytes": 2166,
+      "sha256": "7744287103781cc6845b9f64f200452113caf539018fe6b671f2d08126c317a5"
+    }
+  },
+  "toolchain": {
+    "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/libounce/lib/libounce.a": {
+      "bytes": 31118374,
+      "sha256": "ed0b8d95a10f4f595129ff1ba29d1ea3cb109fbdd55105552bd6f059af8940da"
+    },
+    "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/libounce/switch.specs": {
+      "bytes": 272,
+      "sha256": "d2b3eade111d8067e9b5b7382c58ff7ff40aef2d3bd6db9c520673b7f8e4310a"
+    },
+    "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/libounce/switch.ld": {
+      "bytes": 5617,
+      "sha256": "253e3ea34d4d5df97a4a26c9e8f35f598060095365ce078c219e17cb28a95f7f"
+    },
+    "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/libounce/switch2_cpu.mk": {
+      "bytes": 897,
+      "sha256": "08a2c090a8b2e45c923ac50fe55b30466b2c90efb5868f56df7a4009d911d48c"
+    },
+    "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/devkitA64/bin/aarch64-none-elf-gcc": {
+      "bytes": 2005696,
+      "sha256": "9504c291350607593defc0bf3d042d5ed5eb61668d2ca0b22594f7174d952a4b"
+    },
+    "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/tools/bin/elf2nro": {
+      "bytes": 22816,
+      "sha256": "12b7ccce83dd233987f141f2d7a6618422983fe04b896f539d0047300424e83d"
+    },
+    "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/tools/bin/nacptool": {
+      "bytes": 14464,
+      "sha256": "4ceb33ac75ec139723548d71414bd517892023f36639f537514f1c7e4dfc1721"
+    }
+  },
+  "commands": [
+    [
+      "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/devkitA64/bin/aarch64-none-elf-gcc",
+      "-mcpu=cortex-a78c+crypto",
+      "-mtp=soft",
+      "-fPIE",
+      "-std=gnu11",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-D__SWITCH__",
+      "-D__SWITCH2__",
+      "-I/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/libounce/include",
+      "-I/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-ftp-autostart/source/tools/layeredfs/probe/include",
+      "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-ftp-autostart/source/tools/layeredfs/probe/main.c",
+      "-specs=/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-LayeredFS-20261128.1/candidate/probe-build/switch.specs",
+      "-Wl,--gc-sections,-Map,/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-LayeredFS-20261128.1/candidate/probe-build/probe.map",
+      "-L/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/libounce/lib",
+      "-lounce",
+      "-lm",
+      "-o",
+      "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-LayeredFS-20261128.1/candidate/probe-build/probe.elf"
+    ],
+    [
+      "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/tools/bin/nacptool",
+      "--create",
+      "IZ2S LayeredFS status",
+      "IZ2S",
+      "0.1.0",
+      "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-LayeredFS-20261128.1/candidate/probe-build/probe.nacp"
+    ],
+    [
+      "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/tools/bin/elf2nro",
+      "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-LayeredFS-20261128.1/candidate/probe-build/probe.elf",
+      "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-LayeredFS-20261128.1/candidate/probe-build/layeredfs-status.nro",
+      "--nacp=/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-LayeredFS-20261128.1/candidate/probe-build/probe.nacp"
+    ]
+  ],
+  "output": {
+    "bytes": 348216,
+    "sha256": "f7e74f56416c9f8a184ab416397d8d89c35196a336776f8251df62e687f11e63"
+  }
+}
