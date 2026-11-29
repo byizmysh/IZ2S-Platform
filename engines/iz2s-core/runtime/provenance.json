@@ -83,7 +83,8 @@
     "MenuIdle-1: allow static menu screens to idle, keep the render heartbeat within the input watchdog window, and skip unreported controller styles during idle. Application execution and boot anchors match the 0.3.5 baseline. Console validation pending.",
     "FtpAutostart-1: attempt to start the standard local FTP service once after the first menu frame. Keep the existing manual toggle and shutdown path. Built from MenuIdle-1. Console validation pending.",
     "LayeredFS system candidate 1: source-built bootstrap, HEN with built-in FS resident and RO from Kaihen 20261128.1; IZ2S path overrides only. Menu/game/IZA/Split and eight shared libraries preserved byte-for-byte. Matching new launch save required; console unverified. See system-build.json.",
-    "System 3: JS transfers retained channel ownership without invalidation; HEN waits for the acquisition process to exit before LayeredFS or R arming. Exact local overrides qualify against upstream SHA. New matching save required. Console verification pending."
+    "System 3: JS transfers retained channel ownership without invalidation; HEN waits for the acquisition process to exit before LayeredFS or R arming. Exact local overrides qualify against upstream SHA. New matching save required. Console verification pending.",
+    "0.3.6: release the verified LayeredFS 3 system with panel/menu version 0.3.6. Recompile only the menu fragment for its version label; native host, IZA ABI/native sections, ROMFS, boot anchors and eight shared libraries remain unchanged. New menu awaits console validation."
   ],
   "launcher": {
     "entry": "runtime/package/iz2s/izlauncher.iza",
@@ -118,10 +119,10 @@
       "ftp": "L + R3",
       "ftpPort": 1425
     },
-    "version": "0.3.5",
-    "panelVersion": "0.34",
-    "revision": "IZ2S-0.3.5-LayeredFS-system-3",
-    "packagedMenuId": "c8a2b8a350412aa8275d9b88f1062060",
+    "version": "0.3.6",
+    "panelVersion": "0.3.6",
+    "revision": "IZ2S-0.3.6",
+    "packagedMenuId": "91f821c6e8be5008780a4abcecadde5d",
     "componentValidation": "runtime/run32-component-validation.json",
     "consoleLaunchVerified": false,
     "standaloneNroDistributed": false,
@@ -143,7 +144,8 @@
       "iz2s/lib/libvulkan.so.1"
     ],
     "menuStartupOptimized": true,
-    "menuRevision": "IZ2S-0.3.5-FtpAutostart-1"
+    "menuRevision": "IZ2S-0.3.6",
+    "nativeHostRevision": "IZ2S-0.3.5-FtpAutostart-1"
   },
   "pathBase": "engines/iz2s-core",
   "installerDirectory": "runtime/installer",

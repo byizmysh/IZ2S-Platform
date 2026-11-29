@@ -141,7 +141,7 @@ export async function prepare(panel, output) {
     'iz2sciv-core-sd.zip': sd.bytes,
     'IZ2SCIV.Civ7Save': save,
     'INSTALL.txt': Buffer.from(
-      'IZ2S 0.3.5 with LayeredFS - ' + metadata.revision + '\n\n' +
+      'IZ2S 0.3.6 with LayeredFS - ' + metadata.revision + '\n\n' +
       'Launch save revision: ' + built.image.bootRevision + '\n\n' +
       '1. Back up the existing iz2s folder before replacing files.\n' +
       '2. Extract iz2sciv-core-sd.zip to the SD card root and merge iz2s.\n' +

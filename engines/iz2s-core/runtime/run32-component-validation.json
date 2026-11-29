@@ -1,12 +1,12 @@
 {
   "format": "iz2s.run32-component-validation.v1",
-  "revision": "IZ2S-0.3.5-LayeredFS-system-3",
+  "revision": "IZ2S-0.3.6",
   "consoleLaunchVerified": false,
   "crashFixConfirmedOnConsole": false,
   "nativeReproducedTwice": false,
   "npdmUnchanged": true,
   "standaloneNroDistributed": false,
-  "menuId": "c8a2b8a350412aa8275d9b88f1062060",
+  "menuId": "91f821c6e8be5008780a4abcecadde5d",
   "components": {
     "ro/main": {
       "bytes": 40742,
@@ -22,7 +22,7 @@
     },
     "iz2s/izlauncher.iza": {
       "bytes": 907576,
-      "sha256": "d7d356746e1b7661e467a33719fe8e4a2707e3e06c035d58ca7f607cd63ef4a7"
+      "sha256": "57bc7f271f66d85c713a260b308f53a214321aa05e33ee4ff92aefade69203b3"
     },
     "iz2s/izlauncher.romfs": {
       "bytes": 26734392,
@@ -37,7 +37,7 @@
       "sha256": "ed729028a2937c380f13fe5163a7962d8c5dd538c09d2321552d5501156d6516"
     }
   },
-  "bootAnchorsUnchanged": false,
+  "bootAnchorsUnchanged": true,
   "gpuLifecycleHostTests": 8,
   "bootRevision": "iz2s-0.3.5-layeredfs-3",
   "requiresMatchingLaunchSave": true,
@@ -86,5 +86,8 @@
   "requiresNewLaunchSaveFromStage2": true,
   "menuStartupTimingVerified": false,
   "systemBuild": "system-build.json",
-  "layeredFsIncluded": true
+  "layeredFsIncluded": true,
+  "bootAnchorComparison": "66646db60d0e06434330ed10bd80766b31a9fe95",
+  "requiresNewLaunchSaveFromSystem3": false,
+  "menuVersionRebuild": "sources/run32-launcher/status/release-0.3.6.json"
 }

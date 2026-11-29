@@ -1925,7 +1925,7 @@
     },
     "engines/iz2s-core/runtime/package/iz2s/izlauncher.iza": {
       "bytes": 907576,
-      "sha256": "d7d356746e1b7661e467a33719fe8e4a2707e3e06c035d58ca7f607cd63ef4a7"
+      "sha256": "57bc7f271f66d85c713a260b308f53a214321aa05e33ee4ff92aefade69203b3"
     },
     "engines/iz2s-core/runtime/package/iz2s/izlauncher.romfs": {
       "bytes": 26734392,
@@ -2156,5 +2156,17 @@
       "sha256": "2b030f0000bdd5a46123ddf3406fab15666de2dbacc6c1006e9d0904b8db3c92"
     }
   },
-  "twoIndependentBuildsIdentical": true
+  "twoIndependentBuildsIdentical": true,
+  "versionedMenuReplacement": {
+    "record": "sources/run32-launcher/status/release-0.3.6.json",
+    "previous": {
+      "bytes": 907576,
+      "sha256": "d7d356746e1b7661e467a33719fe8e4a2707e3e06c035d58ca7f607cd63ef4a7"
+    },
+    "current": {
+      "bytes": 907576,
+      "sha256": "57bc7f271f66d85c713a260b308f53a214321aa05e33ee4ff92aefade69203b3"
+    },
+    "note": "Only this menu artifact was rebuilt after the system integration; native inputs and outputs are unchanged."
+  }
 }

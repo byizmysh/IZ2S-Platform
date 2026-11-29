@@ -3,13 +3,13 @@
   "files": [
     {
       "path": "menu-build.json",
-      "bytes": 35681,
-      "sha256": "7ad7f6e735707bdde9d5f3654388a1b6f18f387df66fce7419b412ba11759f06"
+      "bytes": 35866,
+      "sha256": "208cf723063613e99efca169ebb90043db37dd4806c48ca88a84c986e58d9cff"
     },
     {
       "path": "package-manifest.json",
       "bytes": 9531,
-      "sha256": "fedd6d1ddb8c13d0190931c23ec36ff8e2497e55a610030e1621417d4cab9734"
+      "sha256": "cbf46fce14e740349ac82e86251ddee451cb9d12eab782f2d4f84fb62c8daaf1"
     },
     {
       "path": "package/bootstrap.bin",
@@ -34,7 +34,7 @@
     {
       "path": "package/iz2s/izlauncher.iza",
       "bytes": 907576,
-      "sha256": "d7d356746e1b7661e467a33719fe8e4a2707e3e06c035d58ca7f607cd63ef4a7"
+      "sha256": "57bc7f271f66d85c713a260b308f53a214321aa05e33ee4ff92aefade69203b3"
     },
     {
       "path": "package/iz2s/izlauncher.romfs",
@@ -328,13 +328,13 @@
     },
     {
       "path": "provenance.json",
-      "bytes": 17561,
-      "sha256": "a242467b7cb98c884aa93366414d7608a548e7720ebd1c430ea293293521c834"
+      "bytes": 17863,
+      "sha256": "daa1131445e28c9afbde2f58980f535cd584021379f6d00fa4b2ad73f83cb447"
     },
     {
       "path": "run32-component-validation.json",
-      "bytes": 2894,
-      "sha256": "97511b74971ecd11136f849478852729a71572ab3ad3e3a41da015c70640b7d1"
+      "bytes": 3065,
+      "sha256": "bc774f5bc269eff0dc9511580d87fd3637a42cf60e45f3db48708b265b56076b"
     },
     {
       "path": "sd-layout.json",
@@ -343,8 +343,8 @@
     },
     {
       "path": "system-build.json",
-      "bytes": 89558,
-      "sha256": "b6fe54c76334a492d53806a7aed3f0d5e1248af7e5df5c0b4262d7b29637c487"
+      "bytes": 90043,
+      "sha256": "80013b3c36d5e4a713064423334ffd813a113d150cafbefd325b777498b12b12"
     }
   ]
 }

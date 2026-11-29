@@ -1,7 +1,7 @@
 {
   "id": "iz2s-platform",
   "repository": "https://github.com/byizmysh/IZ2S-Platform",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "shells": [
     "izlauncher"
   ],
@@ -37,11 +37,11 @@
     "linux-arm64"
   ],
   "experimentalInstallerPlatforms": [],
-  "publicationStatus": "local-release-candidate",
+  "publicationStatus": "local-release",
   "directComponents": [
     "iz2sciv-core"
   ],
-  "edition": "0.3.5",
+  "edition": "0.3.6",
   "gameSupport": {
     "civilization7": [
       "linux-x64",
@@ -49,6 +49,6 @@
     ]
   },
   "releaseTarget": "source",
-  "buildId": "iz2s-0.3.5-layeredfs-3",
-  "packageFlavor": "layeredfs-first-install"
+  "buildId": "iz2s-0.3.6",
+  "packageFlavor": "standard"
 }

@@ -1,6 +1,6 @@
 # Source layout and notices
 
-The root tree contains the 0.3.5 Civilization VII PC panel, runtime JavaScript, installers, descriptors, resources and retained native source files. Production JavaScript dependencies remain next to their owning components, with their licenses. Application development sources excluded from the end-user installers are under `sources/applications/`.
+The root tree contains the 0.3.6 Civilization VII PC panel, runtime JavaScript, installers, descriptors, resources and retained native source files. Production JavaScript dependencies remain next to their owning components, with their licenses. Application development sources excluded from the end-user installers are under `sources/applications/`.
 
 `sources/izpsx/`, `sources/izps2/` and `sources/applications/iz2s-cheese/` retain the published source trees for IZPSX 0.5.3, IZPS2 0.5.0 and IZ2S Cheese 0.8.7, including original authors, licenses, dependencies and build records. Exact upstream tags and downloaded archive checksums are recorded in `distribution/application-origins.json`. IZPSX and Cheese prebuilt launchers and companions retain the official IZA bytes. IZPS2 uses the explicitly recorded recorded stability overlay; its hashes and retained diagnostics are recorded in distribution/application-origins.json. The module catalog's shader/native sections and icon are extracted from those same images for library metadata.
 
@@ -21,3 +21,7 @@ See [LICENSE-SCOPE.md](LICENSE-SCOPE.md), [AUTHORS.md](AUTHORS.md), [THIRD_PARTY
 `sources/nro-runtime-stage2/` contains the integrated RO, homebrew loader and dynamic-link support, upstream attribution, library identities and host tests. `sources/run32-launcher/status/menu-startup-build.json` records the final 0.3.5 menu and runtime builds. Earlier build records remain as provenance for their named revisions.
 
 `sources/ouncevk-stage1/` contains the six applied graphics cleanup patches, original commit attribution, the static archive used for IZA, input hashes and host cleanup tests. `sources/nro-runtime-stage2/shared-libraries.json` lists the eight unmodified shared libraries from KaiHEN 20261127.1. Their license texts are under `engines/iz2s-core/runtime/package/licenses/`, including the GCC Runtime Library Exception and the shared OunceVK notices. These added records do not remove the complete-runtime rebuild limitations stated above.
+
+## Release 0.3.6
+
+`sources/layeredfs-stage3/` contains the Kaihen 20261128.1 integration and explicit IZ2S overrides; its system build inputs/outputs remain unchanged. The new version-badge fragment is built with `sources/run32-launcher/build.cjs`; `sources/run32-launcher/status/release-0.3.6.json` records the shader rebuild and preserved IZA/native sections. Historical 0.3.5 build records continue to describe the retained native host. The boot revision intentionally stays `iz2s-0.3.5-layeredfs-3`. This is not a full native runtime rebuild.
