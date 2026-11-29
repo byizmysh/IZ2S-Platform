@@ -24,7 +24,7 @@ commands = [
      '-D__SWITCH__', '-D__SWITCH2__', '-I'+str(lib/'include'), '-I'+str(src/'include'),
      src/'main.c', '-specs='+str(spec), '-Wl,--gc-sections,-Map,'+str(out/'probe.map'),
      '-L'+str(lib/'lib'), '-lounce', '-lm', '-o', out/'probe.elf'],
-    [sdk/'tools/bin/nacptool', '--create', 'IZ2S LayeredFS status', 'IZ2S', '0.1.0', out/'probe.nacp'],
+    [sdk/'tools/bin/nacptool', '--create', 'IZ2S LayeredFS status', 'IZ2S', '0.1.1', out/'probe.nacp'],
     [sdk/'tools/bin/elf2nro', out/'probe.elf', out/'layeredfs-status.nro', '--nacp='+str(out/'probe.nacp')],
 ]
 for command in commands:

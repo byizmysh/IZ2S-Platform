@@ -4,19 +4,24 @@
 #include <stdio.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <string.h>
 #include "status.h"
+#include "report-store.h"
 
-static bool write_report(const IzLayeredFsSnapshot *s) {
+static IzReportSaveResult write_report(const IzLayeredFsSnapshot *s) {
     const char *tmp = "sdmc:/iz2s/layeredfs/probe-status.json.tmp";
     const char *dest = "sdmc:/iz2s/layeredfs/probe-status.json";
-    mkdir("sdmc:/iz2s", 0777);
-    mkdir("sdmc:/iz2s/layeredfs", 0777);
+    const char *previous = "sdmc:/iz2s/layeredfs/probe-status.json.previous";
+    if (mkdir("sdmc:/iz2s", 0777) != 0 && errno != EEXIST)
+        return izReportError("create iz2s directory", errno);
+    if (mkdir("sdmc:/iz2s/layeredfs", 0777) != 0 && errno != EEXIST)
+        return izReportError("create report directory", errno);
     FILE *f = fopen(tmp, "w");
-    if (!f) return false;
+    if (!f) return izReportError("open temporary report", errno);
     // A stored snapshot has no boot freshness guarantee. Do not export any
     // system memory addresses from the status union.
     fprintf(f, "{\n  \"format\":\"iz2s.layeredfs.snapshot.v1\",\n"
-        "  \"probeVersion\":\"0.1.0\",\n  \"historicalOnly\":true,\n"
+        "  \"probeVersion\":\"0.1.1\",\n  \"historicalOnly\":true,\n"
         "  \"stateAtCapture\":\"%s\",\n  \"readyAtCapture\":%s,\n"
         "  \"capturedSystemTick\":\"%" PRIu64 "\",\n"
         "  \"protocol\":%u,\n  \"sessionResult\":%u,\n"
@@ -39,20 +44,20 @@ static bool write_report(const IzLayeredFsSnapshot *s) {
         s->launch_queried ? "true" : "false", s->launch_rc,
         s->launch.program_id, s->launch.program_id & ~UINT64_C(0xfff),
         s->launch.overlay_result, s->launch.overlay_files, s->launch.overlay_published);
-    bool ok = !ferror(f);
-    if (fflush(f) != 0) ok = false;
-    if (fsync(fileno(f)) != 0) ok = false;
-    if (fclose(f) != 0) ok = false;
-    if (ok && rename(tmp, dest) == 0) return true;
-    remove(tmp);
-    // An older report, if retained, remains explicitly historical.
-    return false;
+    IzReportSaveResult result = ferror(f) ? izReportError("write report", errno) :
+        (IzReportSaveResult){.ok = true};
+    if (fflush(f) != 0 && result.ok) result = izReportError("flush report", errno);
+    if (fsync(fileno(f)) != 0 && result.ok) result = izReportError("sync report", errno);
+    if (fclose(f) != 0 && result.ok) result = izReportError("close report", errno);
+    if (result.ok) result = izReportPublish(tmp, dest, previous);
+    if (!result.ok) remove(tmp);
+    return result;
 }
 
 static void show(void) {
     const IzLayeredFsSnapshot s = izLayeredFsQuery();
     consoleClear();
-    printf("IZ2S LayeredFS status 0.1.0\n\n");
+    printf("IZ2S LayeredFS status 0.1.1\n\n");
     printf("Live API state: %s\n", s.state);
     printf("HEN protocol: %u (supported: %u)\n", s.hen.protocol_version, HEN_PROTOCOL_VERSION);
     printf("Environment ready at query: %s\n", s.ready ? "YES" : "NO / unavailable");
@@ -69,7 +74,15 @@ static void show(void) {
     }
     printf("\nReady does not prove that a game's mod was applied.\n");
     printf("This tool does not install LayeredFS.\n");
-    printf("Snapshot save: %s\n", write_report(&s) ? "OK (historical only)" : "FAILED (old report may remain)");
+    const IzReportSaveResult saved = write_report(&s);
+    if (saved.ok) {
+        printf("Snapshot save: OK (historical only)\n");
+    } else {
+        printf("Snapshot save: FAILED at %s\n", saved.stage);
+        printf("errno=%d (%s)\n", saved.error, strerror(saved.error));
+        if (saved.restore_error)
+            printf("Restore errno=%d; old snapshot is .previous\n", saved.restore_error);
+    }
     printf("SD:/iz2s/layeredfs/probe-status.json\n\n");
     printf("X: query again   PLUS/B: return to IZ2S\n");
 }

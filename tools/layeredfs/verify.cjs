@@ -25,7 +25,7 @@ async function verify(root = __dirname) {
   assert.equal(nro.subarray(nro.readUInt32LE(24), nro.readUInt32LE(24) + 4).toString(), 'ASET');
   const metadata = await require('../../engines/iz2s-core/tools/nro-package.cjs')
     .metadata(nro.length, (at, size) => nro.subarray(at, at + size));
-  assert.equal(metadata.version, '0.1.0');
+  assert.equal(metadata.version, '0.1.1');
   return {verified: true, bytes: nro.length, consoleVerified: false, probeInstallsSystem: false};
 }
 module.exports = {verify};

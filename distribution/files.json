@@ -135408,13 +135408,13 @@
       "executable": false
     },
     "tools/layeredfs/README.ru.md": {
-      "bytes": 15401,
-      "sha256": "e742527d918fc90ddaafc073dabe5febe9f48b53013620a5e91479a531c8b0a4",
+      "bytes": 16293,
+      "sha256": "2c6df315156471c2788fca776a37fc2c09573e4b96a4a395cc15d6e87641d185",
       "executable": false
     },
     "tools/layeredfs/bin/layeredfs-status.nro": {
       "bytes": 348216,
-      "sha256": "f7e74f56416c9f8a184ab416397d8d89c35196a336776f8251df62e687f11e63",
+      "sha256": "e3ad756a0464ba7dc9a35808971c35905deaa93525070fcf21be73e4bdece4d2",
       "executable": false
     },
     "tools/layeredfs/manage.py": {
@@ -135423,8 +135423,8 @@
       "executable": false
     },
     "tools/layeredfs/probe-build.json": {
-      "bytes": 4854,
-      "sha256": "4e0398ff909a4792f45bb0f1fa9cecc26aa0a22a32603a455d93ef71580b38bf",
+      "bytes": 4968,
+      "sha256": "a42defe74960fc49168aacc3d01661a373af45f1191cf193a6c4b868e4a35cab",
       "executable": false
     },
     "tools/layeredfs/probe/KAIHEN-ISC-LICENSE": {
@@ -135434,7 +135434,7 @@
     },
     "tools/layeredfs/probe/build.py": {
       "bytes": 2532,
-      "sha256": "bf746f92edaa24a4f4721564602f0b1d61007fe92b0ebabec1e1da1e318896e5",
+      "sha256": "224ba072c2407fb57b432a304c5e60fec0568ea63042efa8a2ec382f815d6482",
       "executable": false
     },
     "tools/layeredfs/probe/include/kaihen.h": {
@@ -135448,8 +135448,8 @@
       "executable": false
     },
     "tools/layeredfs/probe/main.c": {
-      "bytes": 4429,
-      "sha256": "72caab279ad9f432998fc7edd65ba0948ef7b22fc5305cdf072176a491ea9129",
+      "bytes": 5289,
+      "sha256": "ff5938a4c3e220d6326409d66959fd30e91e8750bfc15cafb169562b79c0a4a7",
       "executable": false
     },
     "tools/layeredfs/probe/status.h": {
@@ -135484,7 +135484,7 @@
     },
     "tools/layeredfs/verify.cjs": {
       "bytes": 1969,
-      "sha256": "56bf436b5dc1e1ee094576bcd8ee7bdd9ab9ad8bd309a238329d91cf7b1fa09e",
+      "sha256": "00f22ba7872883bd3acbb446d066a24ba9d891e89e63b0af0f1ed9d6f370641a",
       "executable": false
     },
     "engines/iz2s-core/runtime/system-build.json": {
@@ -136570,6 +136570,16 @@
     "tools/layeredfs/tests/test_reports.py": {
       "bytes": 2342,
       "sha256": "01cf425db181ea5106b18052e5348b7ec155bc397519c775a6847d94e0b43cae",
+      "executable": false
+    },
+    "tools/layeredfs/probe/report-store.h": {
+      "bytes": 1999,
+      "sha256": "34de242b2ae916c59e74ed8c04de80a11e00b86c3a5eccf17ad34c1e13fd89a8",
+      "executable": false
+    },
+    "tools/layeredfs/tests/report_store_test.c": {
+      "bytes": 3267,
+      "sha256": "c3693f39b128af74b9a83c9a76bde81e4c9b0d71db9f7a488dae5ec53f2e4b5e",
       "executable": false
     }
   }
