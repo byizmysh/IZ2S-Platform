@@ -1,0 +1,24 @@
+{
+  "format": "iz2s.component-provenance.v1",
+  "version": "0.8.1",
+  "input": "outputs/NX2-BreRun-v0.8.1/nx2-brerun-v0.8.1.nro",
+  "bytes": 47435692,
+  "sha256": "af09df94da316ac7fdda8e853e1bd9489d47c92df1276bcbe7cf6b22dcfefdb2",
+  "inputZip": {
+    "name": "nx2-brerun-v0.8.1.zip",
+    "sha256": "ea037bfd3075c710e09d71b094fe70aada1e2710e7189f68e2aa911ed110d9fa"
+  },
+  "sdPath": "iz2s/modules/nx2-brerun/launcher.nro",
+  "binaryModified": false,
+  "consoleFileMatch": "Read-only FTP audit 20261130T001516Z: /switch/nx2-brerun/nx2-brerun.nro",
+  "buildSourceDirectory": "modules/nx2-brerun-layeredfs",
+  "buildSourceCommit": null,
+  "sourceLimitation": "The local source checkout has uncommitted changes; no immutable source snapshot was recorded with this input. Its current HEAD is not asserted to reproduce the binary.",
+  "publicReleaseVerified": false,
+  "consoleLaunchAtPackagedPathVerified": false,
+  "licenses": [
+    "LICENSE",
+    "LICENSE-NX-BreRun",
+    "LICENSE-SeedSwap"
+  ]
+}

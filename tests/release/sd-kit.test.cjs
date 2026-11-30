@@ -57,7 +57,7 @@ test('Civ7 ZIP is a complete four-app SD tree with verified resources and origin
  for(const app of manifest.apps){
   if(app.id==='nx2-brerun'){
    assert.equal(app.format,'.nro');
-   assert.equal(app.version,'0.7.0');
+   assert.equal(app.version,'0.8.1');
    const bytes=files.get(app.path+'launcher.nro');
    const metadata=await require('../../engines/iz2s-core/tools/nro-package.cjs').metadata(bytes.length,(at,size)=>bytes.subarray(at,at+size));
    assert.equal(metadata.version,app.version);
@@ -66,6 +66,8 @@ test('Civ7 ZIP is a complete four-app SD tree with verified resources and origin
    assert.equal(archive.sha(bytes),release.sha256);
    assert.deepEqual(app.launcher,{bytes:release.bytes,sha256:release.sha256});
    assert(files.has('iz2s/licenses/applications/nx2-brerun/LICENSE'));
+   assert(files.has('iz2s/licenses/applications/nx2-brerun/LICENSE-NX-BreRun'));
+   assert(files.has('iz2s/licenses/applications/nx2-brerun/LICENSE-SeedSwap'));
    const checked=archive.inspect(await fs.readFile(path.join(root,'modules/NX2BreRUN/nx2-brerun.module.zip')));
    const scratch=await fs.mkdtemp(path.join(os.tmpdir(),'iz2s-nro-test-'));
    try{

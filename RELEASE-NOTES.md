@@ -2,6 +2,7 @@
 
 IZ2S 0.4.0 brings the verified LayeredFS 3 system integration into one primary Linux installer with a complete SD kit and a matching launch-save generator. The native runtime comes from d4c4bebd; panel and visible menu versions are now 0.4.0. Only the menu fragment shader was rebuilt for its version badge. Native host, other IZA sections, ROMFS, bootstrap, RO, core and eight shared libraries are unchanged.
 
+- Bundles NX2 BreRUN 0.8.1 from the verified local build at `iz2s/modules/nx2-brerun/launcher.nro`; the PC library and App Store use those same checked bytes. Its three license notices are retained. No GitHub 0.8.1 publication is implied.
 - LayeredFS starts after Civ7 is fully closed with HOME → X. Ordinary Switch 1 and Switch 2 games with mods launch without R; R with a Switch 2 game opens IZ2S. No separate LayeredFS server on the PC is required.
 - The standard SD kit excludes the optional LayeredFS status NRO and its separate license file. The built-in system LayeredFS remains unchanged. Game-specific test mods and their setup tools are excluded.
 - First installation or migration from pre-LayeredFS IZ2S needs this SD kit and its matching save. An existing `iz2s-0.3.5-layeredfs-3` save stays compatible; the boot revision intentionally remains unchanged.

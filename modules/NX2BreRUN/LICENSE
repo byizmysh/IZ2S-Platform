@@ -375,3 +375,12 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+LayeredFS integration
+
+The archive reader and LayeredFS runner under src/layered/upstream are
+derived from Olmectron's nx2-flow v0.3.2 (31751b7). The nx2-flow menu
+sources carry GPL-2.0-or-later notices. Its shared lfs_core.h and
+lfs_donor.h are derived from nx2-layered and covered by the Olmectron
+MIT notice above. The runtime additions under src/runtime-upstream and
+the two NUP helpers originate from nx2-flow's MIT-licensed loader.

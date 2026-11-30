@@ -9,6 +9,21 @@ const release = id => Object.hasOwn(releases,id) ? releases[id] : undefined;
 async function download(id, {request=fetch, signal=AbortSignal.timeout(90000)} = {}) {
   const row = release(id);
   if (!row) return null;
+  // Local, unpublished module builds use the same immutable input as the SD kit.
+  // Keep this allowlist narrow; do not turn catalog paths into arbitrary reads.
+  if (row.localPath) {
+    if (id !== 'nx2-brerun' || row.localPath !== 'modules/NX2BreRUN/switch/launcher.nro' ||
+        !/^nx2-brerun-v[0-9.]+\.nro$/.test(row.name) ||
+        !Number.isSafeInteger(row.bytes) || row.bytes <= 0 || row.bytes > 64 * 1024 * 1024 ||
+        !/^[a-f0-9]{64}$/.test(row.sha256))
+      throw Error('Invalid bundled App Store metadata.');
+    signal.throwIfAborted();
+    const file = require('node:path').resolve(__dirname, '../..', row.localPath);
+    const bytes = await require('node:fs/promises').readFile(file, {signal});
+    if (bytes.length !== row.bytes || createHash('sha256').update(bytes).digest('hex') !== row.sha256)
+      throw Error('The bundled application failed its SHA-256 check.');
+    return {name: row.name, bytes};
+  }
   const source = new URL(row.asset);
   const assetPath = /^\/byizmysh\/[a-z0-9_-]+\/releases\/download\/[a-z0-9._-]+\/([a-z0-9][a-z0-9.-]*\.(?:iza|nro))$/i;
   const name = assetPath.exec(source.pathname)?.[1];

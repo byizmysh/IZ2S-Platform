@@ -53,9 +53,9 @@
     {
       "id": "nx2-brerun",
       "name": "NX2 BreRUN",
-      "version": "0.7.0",
+      "version": "0.8.1",
       "author": "IZMYSH and nx2-relink contributors",
-      "license": "See modules/NX2BreRUN/LICENSE"
+      "license": "See modules/NX2BreRUN/LICENSE, LICENSE-NX-BreRun and LICENSE-SeedSwap"
     }
   ],
   "licenseIndex": "LICENSES/INDEX.md",
