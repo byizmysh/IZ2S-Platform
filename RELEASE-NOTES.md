@@ -2,6 +2,13 @@
 
 IZ2S 0.4.0 updates the PC panel and console launcher together. It integrates LayeredFS, includes NX2 BreRUN 0.8.14 and provides the matching SD files inside the Linux installer.
 
+## LayeredFS
+
+- Integrated the LayeredFS system environment based on **Kaihen 20261128.1**.
+- After **Civ7 → Load Game → IZ2S CORE IS RUNNING**, close Civilization VII with **HOME → X**. LayeredFS becomes available after Civ7 has fully closed.
+- Hold **R** while launching a Switch 2 game to open IZ2S. Launch ordinary Switch 1 and Switch 2 games **without R** for mods. The environment identifies the launched game; mod files must still match that game and version.
+- LayeredFS runs on the console. No separate PC server or continuously open panel is required after installation. After a full console restart, activate the environment through Load Game again.
+
 ## PC panel
 
 - Updated the panel, browser title, application-menu shortcut, package metadata and visible console menu to **0.4.0**. The panel uses local port **39540**.
@@ -9,13 +16,6 @@ IZ2S 0.4.0 updates the PC panel and console launcher together. It integrates Lay
 - The installation flow uses a launch save matched to the included runtime. Instructions distinguish the full restart after save installation from **HOME → X** after activation through Load Game.
 - Opening the PC panel again closes its previous session and starts a fresh one.
 - The installer contains no preinstalled PC modules. NX2 BreRUN 0.8.14 is stored once, inside the SD archive; on-demand export uses that verified copy. Connection checks, cancellation handling, FTP and PC Link are retained. Their protocols and ports are unchanged; use one active PC Link instance per PC.
-
-## LayeredFS
-
-- Integrated the LayeredFS system environment based on **Kaihen 20261128.1**.
-- After **Civ7 → Load Game → IZ2S CORE IS RUNNING**, close Civilization VII with **HOME → X**. LayeredFS becomes available after Civ7 has fully closed.
-- Hold **R** while launching a Switch 2 game to open IZ2S. Launch ordinary Switch 1 and Switch 2 games **without R** for mods. The environment identifies the launched game; mod files must still match that game and version.
-- LayeredFS runs on the console. No separate PC server or continuously open panel is required after installation. After a full console restart, activate the environment through Load Game again.
 
 ## Menu startup and graphics cache
 

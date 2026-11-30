@@ -8,8 +8,8 @@
       "executable": false
     },
     ".github/workflows/package.yml": {
-      "bytes": 1318,
-      "sha256": "a92936c8f6627db3d203bb6fcc3f3c4526096771f8cacf1e998b786f4518bdc9",
+      "bytes": 2335,
+      "sha256": "035460c6b6e17644cfd33a57f470eca49ab5b92c2f66672f77df3b995d8f20b6",
       "executable": false
     },
     ".gitignore": {
@@ -23,8 +23,8 @@
       "executable": false
     },
     "BUILDING.md": {
-      "bytes": 3458,
-      "sha256": "5df6f0d74dfcfb389bb66f17fdab43f08689df1992f0d7c3345149bc90c1c6b8",
+      "bytes": 4367,
+      "sha256": "d0b1a5f18e77158be29506da4e5cca9b4034e37d66075f91d1e3a3e9d8a14eff",
       "executable": false
     },
     "COMPATIBILITY.md": {
@@ -278,23 +278,23 @@
       "executable": false
     },
     "README.md": {
-      "bytes": 11732,
-      "sha256": "7594da31874674f8281ea65123467dfa940feee75b73616a4122acf60068a6a1",
+      "bytes": 8886,
+      "sha256": "5e4e186ba76103dbf3be92cf8fda12de5e13e978951e5f2b7c306713a64ee58c",
       "executable": false
     },
     "README.ru.md": {
-      "bytes": 9315,
-      "sha256": "8246086667f45b78fd0fbe5a63dd89b0890d3a637e32ffbaa587ab0ef5d0079d",
+      "bytes": 13770,
+      "sha256": "eab7d5f9c336bb9d9170265398f479824ac62a96a174641af7b2a561768d21aa",
       "executable": false
     },
     "RELEASE-NOTES.md": {
       "bytes": 10729,
-      "sha256": "c9c1665b97b52dc01f2ab666ebb31a17473e5a8e9173337c01ae1ed1e9552efb",
+      "sha256": "326905aeec813e00c28d8f843fa4271b7b5847cb6ef6990682bb6fd0b0091dc9",
       "executable": false
     },
     "SOURCES.md": {
-      "bytes": 5312,
-      "sha256": "74afb055de7af1e2eab2b915bf3c369e9e1e433932f3e2f5ba0cba76dba3d035",
+      "bytes": 5293,
+      "sha256": "9cc649acf9bffaf0d14b8b34908ab1b00b9768148e8ba4c1cd66123525cde9fa",
       "executable": false
     },
     "SUPPORT.md": {
@@ -2403,8 +2403,8 @@
       "executable": false
     },
     "distribution/profile.json": {
-      "bytes": 977,
-      "sha256": "6df6425dcc547f26f987abf19f25e78b7869d153336683e667f03e3f29ed3ec3",
+      "bytes": 973,
+      "sha256": "9bd80076e2be0c31b979e93e11309d6d248f245b6ceeda0c3bdc8fe5b59aa31f",
       "executable": false
     },
     "distribution/release.py": {
@@ -136351,11 +136351,6 @@
       "bytes": 2573,
       "sha256": "11e8e473281e48b59c677a645a1bb0e81d1b930fa255aa15e89050509ed3cf38",
       "executable": false
-    },
-    "start-0.3.0.sh": {
-      "bytes": 66,
-      "sha256": "d78add5f14d132056a2aa0389fb086a04fa368d7bca55231fb3f41c794d21fd9",
-      "executable": true
     },
     "start.cjs": {
       "bytes": 6314,

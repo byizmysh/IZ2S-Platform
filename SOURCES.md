@@ -28,4 +28,4 @@ See [LICENSE-SCOPE.md](LICENSE-SCOPE.md), [AUTHORS.md](AUTHORS.md), [THIRD_PARTY
 
 ## Bundled NX2 BreRUN 0.8.14
 
-The unmodified local NRO and its three license notices come from the recorded 0.8.14 ZIP. `modules/NX2BreRUN/PROVENANCE.json` in the source archive (or `LICENSES/applications/NX2BreRUN/PROVENANCE.json` in the Linux installer) binds both inputs by SHA-256. Its build checkout contains uncommitted changes and no immutable source snapshot accompanied this binary; the present checkout HEAD is not claimed as its exact build source. Full corresponding-source and rebuild verification for this component remain pending before publication.
+The unmodified local NRO and its three license notices come from the recorded 0.8.14 ZIP. `modules/NX2BreRUN/PROVENANCE.json` in the source archive (or `LICENSES/applications/NX2BreRUN/PROVENANCE.json` in the Linux installer) binds both inputs by SHA-256. Its build checkout contains uncommitted changes and no immutable source snapshot accompanied this binary; the present checkout HEAD is not claimed as its exact build source. Full corresponding-source and rebuild verification for this component remain pending.

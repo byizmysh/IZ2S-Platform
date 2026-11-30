@@ -17,10 +17,24 @@ jobs:
       - name: Verify source snapshot and runtime resources
         run: npm run check
       - name: Verify application exports and Civ7 SD archive
-        run: node --test tests/release/sd-kit.test.cjs tests/release/stability-defaults.test.cjs tests/release/repository-apps.test.cjs tests/release/loader-probe.test.cjs
+        run: node --test tests/release/sd-kit.test.cjs tests/release/stability-defaults.test.cjs tests/release/repository-apps.test.cjs tests/release/loader-probe.test.cjs tests/release/bundled-sd.test.cjs tests/release/panel-restart.test.cjs
       - name: Verify Civ7 session and runtime compatibility
         run: node --test engines/iz2sciv-core/tools/session.test.cjs engines/iz2sciv-core/tools/iz2s.test.mjs engines/iz2sciv-core/tools/persist-verification.test.mjs
       - name: Verify Civ7 UI, save handling and host lifecycle
         run: node --test --test-timeout=15000 distribution/civ7-navigation.test.cjs core/platform/stop-process.test.cjs panel/controller-lifecycle.test.cjs engines/iz2sciv-core/session-lifecycle.test.cjs engines/iz2sciv-core/tools/save-install.test.cjs engines/iz2sciv-core/tools/ui.test.cjs
       - name: Verify PC Link ownership
         run: node --test engines/iz2s-core/tools/pc-link-service.test.cjs
+      - name: Verify bootstrap lifetime and SD compatibility checks
+        run: node --test engines/iz2sciv-core/tools/bootstrap-lifetime.test.mjs engines/iz2sciv-core/tools/sd-verify.test.mjs
+      - name: Prepare and verify the matching installation kit
+        run: |
+          node tools/prepare-install-kit.mjs "$PWD" "$RUNNER_TEMP/iz2s-kit"
+          node --test tools/prepare-install-kit.test.mjs
+      - name: Package and verify the installer without PC modules
+        run: |
+          python3 tools/release/compact-linux.py --source "$PWD" --sd "$RUNNER_TEMP/iz2s-kit/iz2sciv-core-sd.zip" --output "$RUNNER_TEMP/IZ2S-0.4.0-linux.zip" --report "$RUNNER_TEMP/iz2s-package.json"
+          python3 -m zipfile -e "$RUNNER_TEMP/IZ2S-0.4.0-linux.zip" "$RUNNER_TEMP/iz2s-extracted"
+          cd "$RUNNER_TEMP/iz2s-extracted/IZ2S-0.4.0-linux"
+          test ! -e modules
+          test ! -e sources/izps2
+          node distribution/verify.cjs

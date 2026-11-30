@@ -1,6 +1,6 @@
 # Build and verify IZ2S for Civilization VII 0.4.0
 
-This release targets **native Linux x64 / ARM64 only**. Use Node.js 24 and Python 3 for development checks. Component-local production JavaScript dependencies are included. The Git checkout retains application development sources and omits the large runtime binaries included in the Linux installation archive.
+This release targets **native Linux x64 / ARM64 only**. Use Node.js 24 and Python 3 for development checks. The Git checkout contains the verified runtime binaries, component-local production JavaScript dependencies and application build inputs. Unlike the end-user installer, it retains `modules/` and `sources/izps2/` for development and export tests.
 
 This workflow packages existing compatible native components. A complete native rebuild is not claimed; see [SOURCES.md](SOURCES.md).
 
@@ -8,11 +8,11 @@ This workflow packages existing compatible native components. A complete native 
 
 ```sh
 npm run check
-node --test tests/release/sd-kit.test.cjs tests/release/stability-defaults.test.cjs tests/release/repository-apps.test.cjs
+node --test tests/release/sd-kit.test.cjs tests/release/stability-defaults.test.cjs tests/release/repository-apps.test.cjs tests/release/bundled-sd.test.cjs tests/release/panel-restart.test.cjs
 node --test engines/iz2sciv-core/tools/session.test.cjs engines/iz2sciv-core/tools/iz2s.test.mjs engines/iz2sciv-core/tools/persist-verification.test.mjs
 ```
 
-The CI workflow also runs the Civ7-only navigation, save handling, UI and process/session lifecycle tests. These checks do not contact a console. The verifier checks recorded files, native build input/output bindings, descriptors, seven PC library modules, child-process resources and the four-app SD package. Tests preserve the selected IZA/companion bytes, including the recorded IZPS2 local overlay, reject malformed bundles and check every SD manifest entry and the stability default flag in the separate IZPS2 export.
+The CI workflow also checks Civ7 navigation, save handling, UI, process/session lifecycle, SD validation and the compact Linux package. These checks do not contact a console. The source verifier checks recorded files, native build input/output bindings, descriptors, seven development module fixtures, child-process resources and the four-app SD package. The installer verifier checks the same runtime and SD application bindings with no preinstalled PC modules. Tests reject malformed bundles and changed hashes, preserve the selected IZA/companion bytes, and retain the IZPS2 stability policy in the separate development export.
 
 Before running `tools/prepare-install-kit.test.mjs`, regenerate the matching SD and persistent image from the current runtime. The test deliberately rejects stale generated files from an earlier release:
 
@@ -34,20 +34,22 @@ This writes `engines/iz2sciv-core/dist/iz2sciv-core-sd.zip` and prints its SHA-2
 
 ## Package the Linux installer
 
-Prepare a separate workspace containing only:
-
-```text
-staging/IZ2S-0.4.0-linux/
-```
-
-Use a verified complete release tree, not an installed user's folder. Root `data/` and `dist/` must be empty. No keys, pairing, console caches, logs or old sessions belong in staging. The profile's `releaseTarget` is `linux`; Windows installation files and executables must be absent.
-
-Run from the source checkout:
+Run from a verified source checkout. Keep the output outside it and use a new output path:
 
 ```sh
-python3 tools/release/package-prepared.py --workspace /absolute/path/to/release-workspace
+IZ2S_PACKAGE_OUT=$(mktemp -d)
+node tools/prepare-install-kit.mjs "$PWD" "$IZ2S_PACKAGE_OUT/kit"
+python3 tools/release/compact-linux.py \
+  --source "$PWD" \
+  --sd "$IZ2S_PACKAGE_OUT/kit/iz2sciv-core-sd.zip" \
+  --output "$IZ2S_PACKAGE_OUT/IZ2S-0.4.0-linux.zip" \
+  --report "$IZ2S_PACKAGE_OUT/package.json"
 ```
 
-The tool checks the exact allowed inventory, builds the SD ZIP and places it next to `install.sh` in the Linux ZIP. It writes the two verified ZIPs and their SHA-256 checksums under `archives/`. It refuses existing output archives. Hash updates are a deliberate release step after provenance and compatibility review; the tool never changes hashes to bypass failures.
+The packager verifies the inventory and every SD member, excludes all PC modules and the IZPS2 development tree, and embeds the complete SD ZIP next to `install.sh`. It retains license notices and relocates the seven hash-bound menu source inputs to `sources/menu-inputs/`; it does not weaken their build bindings. It checks every completed ZIP member and its executable mode. The report contains the final SHA-256 and the excluded file list.
 
-A source snapshot alone does not contain all inputs needed to reconstruct the complete host package or native runtime. See `distribution/application-origins.json`, native provenance and [SOURCES.md](SOURCES.md). Local packaging does not publish to GitHub or verify a console launch. ARM64 host execution must be tested separately from x64 packaging.
+Extract the resulting ZIP, preserve its executable permissions, and run `node distribution/verify.cjs` in the extracted directory. Test `install.sh` into a fresh directory before distributing a candidate. The application library should be empty until a PC module is installed separately; SD export and launch-save preparation must work without recreating `modules/`.
+
+No keys, pairing, console caches, logs or old sessions belong in release archives. Hash updates remain a deliberate step after checking provenance and compatibility. The published 0.4.0 archives retain their original bytes; later README and repository-maintenance changes are not silent replacements of those downloads.
+
+Packaging uses the retained native binaries. A source snapshot alone does not contain all inputs needed for a complete native rebuild. See `distribution/application-origins.json`, native provenance and [SOURCES.md](SOURCES.md). Local packaging does not publish to GitHub or verify a console launch. ARM64 host execution must be tested separately from x64 packaging.
