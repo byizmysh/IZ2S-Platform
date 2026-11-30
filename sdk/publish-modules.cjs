@@ -3,7 +3,11 @@ const fs = require('node:fs/promises'), path = require('node:path'), archive = r
 async function publish(root) {
   const result = { updated: [], errors: [] };
   const directory = path.join(root, 'modules');
-  for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
+  const entries=await fs.readdir(directory, { withFileTypes: true }).catch(error=>{
+    if(error.code==='ENOENT')return [];
+    throw error;
+  });
+  for (const entry of entries) {
     if (!entry.isDirectory()) continue;
     const folder = path.join(directory, entry.name);
     if (!await fs.access(path.join(folder, 'module.json')).then(() => true, () => false)) continue;

@@ -1,12 +1,10 @@
 # Application storage and updates
 
-The SD kit includes IZ2S Cheese 0.8.7, IZPSX 0.5.3, Foldrift 0.3.3, and NX2 BreRUN 0.8.14. The PC library offers IZPS2 0.5.0, Book Reader 0.1.0 and BlitBun 1.15.8 separately.
+The SD kit includes IZ2S Cheese 0.8.7, IZPSX 0.5.3, Foldrift 0.3.3, and NX2 BreRUN 0.8.14. Extract `iz2sciv-core-sd.zip` into the SD root to install them. The PC panel starts with no preinstalled modules. IZPS2, Book Reader and BlitBun are separate applications.
 
-Install through App library or its SD export action. A downloaded package can contain executable companions: do not rename the whole package to `launcher.iza`. Keep manifests, signatures, `.izdata` resources and licenses. The usual entry is `SD:/iz2s/modules/<id>/launcher.iza`; Foldrift uses the folder `foldrift`.
+Keep manifests, signatures, `.izdata` resources and licenses with each application. Do not rename a complete package to `launcher.iza`. The usual entry is `SD:/iz2s/modules/<id>/launcher.iza`; Foldrift uses the folder `foldrift`, and NX2 BreRUN uses `launcher.nro`.
 
-The BlitBun PC media host requires Linux. Native capture uses FFmpeg, X11/XWayland and PulseAudio/PipeWire; browser sharing requires the browser's explicit selection. Book Reader imports TXT/EPUB through its panel settings. IZ2S Cheese uses its own catalog and download interface.
-
-In the PC library, **Download from repository** downloads the verified GitHub release asset for IZ2S Cheese, IZPSX, IZPS2, BlitBun or NX2 BreRUN. **Download .iza** or **Download .nro** exports the local copy. Use the local IZPS2 export for the IZ2S stability build. The launcher App Store over PC Link fetches a release when it matches the local package byte for byte and uses the local copy if the network download is unavailable.
+PC Link and the PC application library remain available for modules you install separately. They do not need copies of the four bundled SD applications to prepare the SD card. IZ2S Cheese uses its own catalog and download interface.
 
 Before updating, back up replaced files and preserve application settings, BIOS, games and saves. Neither BIOS nor game images are supplied.
 

@@ -13,6 +13,41 @@ export const APP_IDS = Object.freeze(['iz2s-cheese', 'izpsx', 'iz-file-deck', 'n
 
 export async function buildSdApplications(base = root) {
     const profile = JSON.parse(await fs.readFile(path.join(base, 'distribution/profile.json'), 'utf8'));
+    if (profile.moduleDirectories.length === 0) {
+        const bundled = await require('../../../core/packages/bundled-sd.cjs').read(base);
+        if (!bundled) throw Error('Missing bundled SD applications');
+        const apps = bundled.manifest.apps;
+        if (JSON.stringify(apps.map(app => app.id)) !== JSON.stringify(APP_IDS))
+            throw Error('Bundled SD application set differs');
+        const nro = require('../../iz2s-core/tools/nro-package.cjs');
+        const iza = require('../../../core/console/sd-launcher/package.cjs');
+        const assets = require('../../../core/console/sd-launcher/assets.cjs');
+        for (const app of apps) {
+            const expectedPath = storage.paths(app.id).path.slice(1) + '/';
+            if (app.path !== expectedPath) throw Error('Bundled SD application path differs');
+            const program = bundled.files.get(app.path + (app.format === '.nro' ? 'launcher.nro' : 'launcher.iza'));
+            if (!program || program.length !== app.launcher.bytes || archive.sha(program) !== app.launcher.sha256)
+                throw Error('Bundled SD application SHA-256 differs');
+            if (app.format === '.nro') {
+                const metadata = await nro.metadata(program.length, (at, size) => program.subarray(at, at + size));
+                if (!nro.switch2Program(program) || metadata.version !== app.version)
+                    throw Error('Bundled NRO ABI or version differs');
+            } else {
+                const header = iza.decode(program);
+                if (header.id !== app.id) throw Error('Bundled IZA identity differs');
+                const binding = JSON.parse(bundled.files.get(app.path + 'sd-bundle.json'));
+                assets.verifyBinding(header, binding.assets);
+                for (const asset of binding.assets) {
+                    const data = bundled.files.get(app.path + asset.path);
+                    if (!data || data.length !== asset.bytes || archive.sha(data) !== asset.sha256)
+                        throw Error('Bundled IZA companion differs');
+                }
+            }
+        }
+        const entries = bundled.entries.filter(file => file.name.startsWith('iz2s/licenses/applications/') ||
+            apps.some(app => file.name.startsWith(app.path)));
+        return {apps, entries};
+    }
     const selected = new Map();
     for (const directory of profile.moduleDirectories) {
         if (!/^[A-Za-z0-9][A-Za-z0-9-]{0,63}$/.test(directory)) throw Error('Invalid bundled module directory');

@@ -272,24 +272,29 @@
       "sha256": "f566e3edf9b63612136e69c84ddccf64e2253d85014f132631f0c654e82e6edb",
       "executable": false
     },
+    "README-0.4.0.txt": {
+      "bytes": 813,
+      "sha256": "417769e6580d93e461bf8d464a67b752431284a5e0c9e5a6224827e87532c072",
+      "executable": false
+    },
     "README.md": {
-      "bytes": 11659,
-      "sha256": "62debd65f327a0849c25d8862b3528df5e00b5f6443ff16d313f8331579dbaa2",
+      "bytes": 11732,
+      "sha256": "7594da31874674f8281ea65123467dfa940feee75b73616a4122acf60068a6a1",
       "executable": false
     },
     "README.ru.md": {
-      "bytes": 9092,
-      "sha256": "2686b60a18ec888c8c219f5705b7701338286a7e70476269b8479ed7db07b9f5",
+      "bytes": 9315,
+      "sha256": "8246086667f45b78fd0fbe5a63dd89b0890d3a637e32ffbaa587ab0ef5d0079d",
       "executable": false
     },
     "RELEASE-NOTES.md": {
-      "bytes": 10645,
-      "sha256": "860ee679ae8c0dc45ac6d68102364071dc285567ccbb9f9e2eb206b19a28cc24",
+      "bytes": 10729,
+      "sha256": "c9c1665b97b52dc01f2ab666ebb31a17473e5a8e9173337c01ae1ed1e9552efb",
       "executable": false
     },
     "SOURCES.md": {
-      "bytes": 4987,
-      "sha256": "765e58012b773b1b32aa39305708c11aaba2eaf6778f2237fdbc69744a9b5894",
+      "bytes": 5312,
+      "sha256": "74afb055de7af1e2eab2b915bf3c369e9e1e433932f3e2f5ba0cba76dba3d035",
       "executable": false
     },
     "SUPPORT.md": {
@@ -1497,6 +1502,11 @@
       "sha256": "8c7f9442a79d8dc74d91a1cdcbdde4e474c6c4498d5dd08a94acb7af6a895aad",
       "executable": false
     },
+    "core/packages/bundled-sd.cjs": {
+      "bytes": 1791,
+      "sha256": "38d603833060b9180ba86f2cd7728ad415a93a6ca006112e5d785a1b10fba97d",
+      "executable": false
+    },
     "core/packages/capsule.cjs": {
       "bytes": 5793,
       "sha256": "f4874105082f95b9fc04eb8845c99c54a0f4e719cedd1ad3a32dcb35ea283fac",
@@ -1558,8 +1568,8 @@
       "executable": false
     },
     "core/packages/repository-apps.cjs": {
-      "bytes": 3274,
-      "sha256": "67e4b79cf72312f889de6dd69da03ba0dc59851f27bbfd1583d278f48ea99d90",
+      "bytes": 3629,
+      "sha256": "9f4a139fa6237374aa5e1b19122aa42a234ee052efadf76235fcba03034036d3",
       "executable": false
     },
     "core/packages/repository.cjs": {
@@ -2318,8 +2328,8 @@
       "executable": false
     },
     "core/session/runtime-files.json": {
-      "bytes": 22356,
-      "sha256": "ae8085f19510f38a81df5107e0fb7974088ff27b8e5a98609e6d4e4f588f52de",
+      "bytes": 22391,
+      "sha256": "faa733bbfeebf7f101c3daadc13759f938a4f90a0e7929bcf8d13492655f402b",
       "executable": false
     },
     "core/session/save-program.cjs": {
@@ -2428,13 +2438,13 @@
       "executable": false
     },
     "distribution/verify.cjs": {
-      "bytes": 5626,
-      "sha256": "fe3008576a1f92383077da960c2966ca7fbe1c22e19ba734bfdb5abb5ad0b045",
+      "bytes": 5800,
+      "sha256": "e69dbf4ce8d31275685d99880cd214eaac5e7b863dfc780e84f72a7074803be8",
       "executable": false
     },
     "docs/APPLICATIONS.md": {
-      "bytes": 2484,
-      "sha256": "2eadca85270dbd7769472da74d5d849ad04218620ecf900f9f1872cda5975eb5",
+      "bytes": 2041,
+      "sha256": "45ff327700a90faf907b9ab034008f3ed41967fada56fcd69829d0de6bb7d69a",
       "executable": false
     },
     "docs/INSTALLATION.md": {
@@ -2445,6 +2455,11 @@
     "docs/INSTALLATION.ru.md": {
       "bytes": 12558,
       "sha256": "83f590fe13ae601cce26789a12f9bbe9ab2a6da457beeae3d28616130a0783da",
+      "executable": false
+    },
+    "docs/LAYEREDFS-VALIDATION.json": {
+      "bytes": 2467,
+      "sha256": "625f06d4fe0fe656d6aa9f2b25076112fecc7af57fdf29fda3eecbbdc78fe414",
       "executable": false
     },
     "docs/VALIDATION-0.3.2.md": {
@@ -2470,6 +2485,11 @@
     "docs/images/iz2s-panel-0.3.4.png": {
       "bytes": 129924,
       "sha256": "ea6d5f131ccdbe8a23ecb775b92f15272abcb90258b7dce0ad4928a542c4a13e",
+      "executable": false
+    },
+    "docs/images/iz2s-panel-0.3.5.png": {
+      "bytes": 156581,
+      "sha256": "6ea7090d5981959373b5e1a88a3ff46b737cc116e43603b8969953a912240476",
       "executable": false
     },
     "engines/common.cjs": {
@@ -2652,6 +2672,46 @@
       "sha256": "a62414cd775f524e1032e1a7899eb81ddc169f225dd4ce2ba50933a6ec393868",
       "executable": false
     },
+    "engines/iz2s-core/runtime/package/iz2s/lib/libEGL.so.1": {
+      "bytes": 12288,
+      "sha256": "02df70d8d7d7a5d150de2fb72455fe04fab0bb2f7451e6606f4da2c31e1e3120",
+      "executable": false
+    },
+    "engines/iz2s-core/runtime/package/iz2s/lib/libGL.so.1": {
+      "bytes": 12288,
+      "sha256": "66d8131cdbea276cfd1147a6a9ee7cc6f918bda7249c2b43b5beb3f63b3856ae",
+      "executable": false
+    },
+    "engines/iz2s-core/runtime/package/iz2s/lib/libGLESv2.so.2": {
+      "bytes": 12288,
+      "sha256": "a55d9de52f315899143cd5d8c8ff785ac16a31aef68ccc6942c4065264d2bdc2",
+      "executable": false
+    },
+    "engines/iz2s-core/runtime/package/iz2s/lib/libounce.so.1": {
+      "bytes": 2355200,
+      "sha256": "8b69349df178a1861d782a47aabfc7668cbc32e2f7a0061783e1fe641b94e881",
+      "executable": false
+    },
+    "engines/iz2s-core/runtime/package/iz2s/lib/libouncevk-gl.so.1": {
+      "bytes": 12644352,
+      "sha256": "65b927e5f5117450690f7d7c09ceafa939486ac935a22d79e349028098168f4b",
+      "executable": false
+    },
+    "engines/iz2s-core/runtime/package/iz2s/lib/libouncevk.so.1": {
+      "bytes": 9277440,
+      "sha256": "9bc713564fbcf8b26cb0ff3733996d989b864d519e1c9ac05a3256fc0af664fb",
+      "executable": false
+    },
+    "engines/iz2s-core/runtime/package/iz2s/lib/libstdc++.so.6": {
+      "bytes": 2756608,
+      "sha256": "559276ade71fcec0a6f72304871d8774843448aec1154465132efb3318117c8c",
+      "executable": false
+    },
+    "engines/iz2s-core/runtime/package/iz2s/lib/libvulkan.so.1": {
+      "bytes": 12288,
+      "sha256": "93f7b556817df5f7b0aa0a32a75aabd923a907714d82b3ae85a12c4f70ca67c0",
+      "executable": false
+    },
     "engines/iz2s-core/runtime/package/iz2s/modules/foldrift/launcher.iza": {
       "bytes": 278156,
       "sha256": "27a71ee6ef7e3004eb152d732fba73a8814b21e036a7aeb50dc25871fd8c3b5d",
@@ -2660,6 +2720,11 @@
     "engines/iz2s-core/runtime/package/iz2s/modules/foldrift/launcher.iza.sig": {
       "bytes": 64,
       "sha256": "8362eb08a0104a44af5519555058b132cccdcbf24f8bfa30779a65f244087369",
+      "executable": false
+    },
+    "engines/iz2s-core/runtime/package/licenses/IZ2S-NRO-runtime-stage2.txt": {
+      "bytes": 480,
+      "sha256": "2b030f0000bdd5a46123ddf3406fab15666de2dbacc6c1006e9d0904b8db3c92",
       "executable": false
     },
     "engines/iz2s-core/runtime/package/licenses/Octicons-MIT.txt": {
@@ -2752,6 +2817,16 @@
       "sha256": "16d9daaafbf63a31a5bdc91d4600972548fef5aaa1244202393288dbd079c49a",
       "executable": false
     },
+    "engines/iz2s-core/runtime/package/licenses/libstdc++-GCC-runtime-exception.txt": {
+      "bytes": 3324,
+      "sha256": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74",
+      "executable": false
+    },
+    "engines/iz2s-core/runtime/package/licenses/libstdc++-GPL-3.0.txt": {
+      "bytes": 35147,
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+      "executable": false
+    },
     "engines/iz2s-core/runtime/package/licenses/libvorbis-BSD.txt": {
       "bytes": 1470,
       "sha256": "ec1815db59fcd302846df949d7424876cb2e2dc5ed1606c5fb0b36787b1cf43a",
@@ -2810,6 +2885,26 @@
     "engines/iz2s-core/runtime/package/licenses/ounceshell-GPL-3.0.txt": {
       "bytes": 34915,
       "sha256": "cc8d9e517e07489053ef15db5bf78652b30c0490b85fa9d670eb301fe0b10bd5",
+      "executable": false
+    },
+    "engines/iz2s-core/runtime/package/licenses/ouncevk-shared/README.md": {
+      "bytes": 5437,
+      "sha256": "e402176ce55904b11aedb2c10eac1e1955a9a8a78e5b8e12785c4b19a6b9e1ab",
+      "executable": false
+    },
+    "engines/iz2s-core/runtime/package/licenses/ouncevk-shared/mesa-license.rst": {
+      "bytes": 1816,
+      "sha256": "0d1a0472ecc81830e75c20d59b0ea02841e3db21255e0ebad97ab682c54d6615",
+      "executable": false
+    },
+    "engines/iz2s-core/runtime/package/licenses/ouncevk-shared/zlib-license.txt": {
+      "bytes": 1646,
+      "sha256": "807c3a7dd7f6203b3dae80e28c3064f231c333685488541825b040081087fc4d",
+      "executable": false
+    },
+    "engines/iz2s-core/runtime/package/licenses/ouncevk/IZ2S-stage1.txt": {
+      "bytes": 385,
+      "sha256": "bacdf67f7686ecd85883010e053691eb59f904a4c00aba5ef9e81ced56bc94a7",
       "executable": false
     },
     "engines/iz2s-core/runtime/package/licenses/ouncevk/README.md": {
@@ -2890,6 +2985,11 @@
     "engines/iz2s-core/runtime/store-services-runtime-build.json": {
       "bytes": 1500,
       "sha256": "286c4e61d0254a49b4077a2538223f287ccbf3cdae38954ad6ab72e96c6e343d",
+      "executable": false
+    },
+    "engines/iz2s-core/runtime/system-build.json": {
+      "bytes": 90043,
+      "sha256": "455ced690203eb13b8a2ffd174e6785a49ee224eff455a31500bb6afab23fcb3",
       "executable": false
     },
     "engines/iz2s-core/sd-compat.cjs": {
@@ -3682,6 +3782,11 @@
       "sha256": "457f556f8f5679bfb2e6adc5a18b745990e9937d894af1f9eded19a70f3fb9f5",
       "executable": false
     },
+    "engines/iz2sciv-core/tools/bootstrap-lifetime.test.mjs": {
+      "bytes": 8795,
+      "sha256": "b576a358a005bb964d4ed4020ad5899dc180dbafe9e1a52205e958fca13e7ed3",
+      "executable": false
+    },
     "engines/iz2sciv-core/tools/build.mjs": {
       "bytes": 842,
       "sha256": "b7d22241340f2e6139183bb5650ebb713c393ec267e2508714db032a7aa49283",
@@ -3758,13 +3863,13 @@
       "executable": false
     },
     "engines/iz2sciv-core/tools/sd-apps.mjs": {
-      "bytes": 3575,
-      "sha256": "7740b9ac634d18db49a7f8a10d9e01c4d09b5901a01a10b2daa370ab246d9924",
+      "bytes": 5890,
+      "sha256": "fae0777702bcc16b31561d93df6683e40035c1967f3e9b4ec9a2900bd1f14397",
       "executable": false
     },
     "engines/iz2sciv-core/tools/sd-package.mjs": {
-      "bytes": 7636,
-      "sha256": "2845387748a6e069585bc2eb0193d40d9a35ac2c02950e8af1d34de60fe27997",
+      "bytes": 8054,
+      "sha256": "adac92f0348918cfd139a6bf364d24dce8cb81333fe43bb62ac2939b5f7c7527",
       "executable": false
     },
     "engines/iz2sciv-core/tools/sd-verify.test.mjs": {
@@ -6547,6 +6652,21 @@
       "sha256": "a9b0b94b60ffd3c124750736f1c8bf71ea413c4b2f9f0c03adb735bb40ae40d5",
       "executable": false
     },
+    "modules/NX2BreRUN/LICENSE-NX-BreRun": {
+      "bytes": 19640,
+      "sha256": "50a94d68eb7bdbd8a24877784578b6bb878d533af17c59a8082f8377993f466c",
+      "executable": false
+    },
+    "modules/NX2BreRUN/LICENSE-SeedSwap": {
+      "bytes": 18092,
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+      "executable": false
+    },
+    "modules/NX2BreRUN/PROVENANCE.json": {
+      "bytes": 928,
+      "sha256": "00412bb817803197e30cb3d2a88d2bc7f494c953adccf502702da6519c563d72",
+      "executable": false
+    },
     "modules/NX2BreRUN/README.md": {
       "bytes": 500,
       "sha256": "3edc142b85c4e603f29021c2b1d815ab01768af8c53016c357168717127e4c66",
@@ -6923,8 +7043,8 @@
       "executable": false
     },
     "sdk/publish-modules.cjs": {
-      "bytes": 1957,
-      "sha256": "67ddc2e6b8918cafe68d8c91c4c1a7a815c9554e0d8f12ef3e78a151390065e3",
+      "bytes": 2059,
+      "sha256": "1bafa183d9a12762a77c4c823c4d8be235ee7e11e863bb4a279653e0f94311b9",
       "executable": false
     },
     "sdk/runtime-assets.cjs": {
@@ -133777,1716 +133897,6 @@
       "sha256": "693ab2301357d547c57611b68b47532cff3b2880ea1626606d3160664250ba5a",
       "executable": false
     },
-    "sources/native-cheese/build.py": {
-      "bytes": 4975,
-      "sha256": "e3406ce18dca94812ea31e5181ca8b14aa8d55e71e16ea6c919f47036ee3f7a4",
-      "executable": false
-    },
-    "sources/native-cheese/source/basic-launcher/nro-format.c": {
-      "bytes": 1658,
-      "sha256": "bc22b4eb81df5353b6e23e2a073b8c4d359350f33196edb3bdccd71898e12e1f",
-      "executable": false
-    },
-    "sources/native-cheese/source/basic-launcher/nro-format.h": {
-      "bytes": 339,
-      "sha256": "5f8181aec2b89ff6b6c3f0fbf82128a5707d018c4feca90ecfb96182bb54a5a0",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/instructions/checkpoint.h": {
-      "bytes": 598,
-      "sha256": "eeae1b0c45ea45bd13ab01dac4f13528d229cde6c94f9fb39c6afad5430243e2",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/native/abi.h": {
-      "bytes": 13369,
-      "sha256": "e4f431305293f076a1ad395e6b11314361d369f2cdc4179911c699a98b7d47bb",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/native/checkpoint-runtime.inc": {
-      "bytes": 18293,
-      "sha256": "c90a173bb54ab210a72b3952bd1a2c3f85c1628dfef9fe53d38592cd5e33705b",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/native/checkpoint.h": {
-      "bytes": 13389,
-      "sha256": "30a8e9b271f16f4aa6cdc4bb4b80f1309235de5f35b6f71f36fc45dd3963c8e3",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/native/crc-table.inc": {
-      "bytes": 12832,
-      "sha256": "7d79996ace23fbbc748ae800a7b79d608e5c38f56be7bb786712a558460d84d1",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/native/directory.h": {
-      "bytes": 1292,
-      "sha256": "ff710587a7ff531a26c0c8641e785ce3920d319542df912d7b8bba9c96b1583e",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/native/host-files.h": {
-      "bytes": 5327,
-      "sha256": "935c7252a0cdf7913ad6a8d9b6a3f28fe56f47ad29606e23dcceac5dd332bc64",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/native/host-frames.h": {
-      "bytes": 3681,
-      "sha256": "9a0243d8cb43f345457d460181b6d00c6701a91fb501cb2d6bb0ffa3d9dd37ff",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/native/host-input.h": {
-      "bytes": 924,
-      "sha256": "bf3f9245540b22ac38c1d112d76f8ccfefe1c139ef5a8eae803daf415a0b93ad",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/native/host-mapper.h": {
-      "bytes": 649,
-      "sha256": "0020c3e71bb767fb24f6c15b45a311147f55ea288a7b67be1c2d23baa739795d",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/native/host-rpc.h": {
-      "bytes": 15669,
-      "sha256": "b0db8595900375821538a8a278343214825084f8d3a7c0ad62aeaebc2559ca3e",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/native/host-sdk.h": {
-      "bytes": 987,
-      "sha256": "b8a7773ee00c5bd1f5c6e1f29a788dfb39926bb71cda91b6f4faf222c3b34b96",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/native/host-udp.h": {
-      "bytes": 4559,
-      "sha256": "5b22ba76507c2ff160580f1064253d768ca7d661d2141e4f74c60c02d3d872ac",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/native/launcher.c": {
-      "bytes": 68407,
-      "sha256": "c471804994404d3f5c203740140fe73539a2ace517f2fcf6e80fee6847243c0c",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/native/native-app.h": {
-      "bytes": 69,
-      "sha256": "1d145ffedab78fb2799d49ac18876bcb677ba7781637cc1ff460aa3e2af2e609",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/native/sdk-haptics.h": {
-      "bytes": 5381,
-      "sha256": "ed24e91cf293e1adf0d6513aba4f6196f9f67e0c855c49bd49e5037dcddc1a65",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/native/sdk-mailbox.h": {
-      "bytes": 6741,
-      "sha256": "b6010bec15f509f1e3f5ffcb731e64563f14747355c6c9cbb0c88cb084b9781f",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/native/sdk-services.h": {
-      "bytes": 3173,
-      "sha256": "bd5e090e2963bd61d8a507298cf678a3e942fd910f4f63d62a0c052bb17cb514",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/native/service-bridge.h": {
-      "bytes": 133,
-      "sha256": "88a9b811f7b16c3c3dcafc0dd3ab55f3a2c3d04f5aaee7dd44059ca3b27692c6",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/ps2/application.h": {
-      "bytes": 2358,
-      "sha256": "385866a68749cdd581392c224aeb829829ab624234b6f51822026bec7eb4b8bf",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/ps2/av.h": {
-      "bytes": 1320,
-      "sha256": "0745eb7f9c2ee3abf158b2fd17c6bc28b51b434e6fae5ccfd00e42ea69644288",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/ps2/execution-internal.h": {
-      "bytes": 451,
-      "sha256": "26e38083b83064acbd5aade7263ba28a5123f1657b9a5292fe25459fe2c906f6",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/ps2/execution-profile.h": {
-      "bytes": 2227,
-      "sha256": "372df9eab05ea199e4beca45fcf92375632fab73f1cfcd0d14fb817a83bcc7eb",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/ps2/execution.h": {
-      "bytes": 1518,
-      "sha256": "b5daff2051e2bdf8f4e84fbfac3c2a43c761473a1c1daa930cf97bb912bbb1b5",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/ps2/gpu-profile.h": {
-      "bytes": 1830,
-      "sha256": "c6bd2be2625830b652dab2638150680da1d53503d24635d48db38b5cb053fd71",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/ps2/jit-shadow.h": {
-      "bytes": 2213,
-      "sha256": "ce7028233dfe95e0d68ee2759a0f79b8372a4a2e3ab3c0fe060e2893e775901c",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/ps2/launch.h": {
-      "bytes": 2018,
-      "sha256": "74f7a82fc6315a0870ef85c9afe7d48a600597df7e860297cdc85768e9ab2288",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/ps2/memory.h": {
-      "bytes": 2062,
-      "sha256": "03b8c9e091d9bd396c17d7a249a651ce92dfa4d290a0adb00a7e12bf2e3b7bc5",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/ps2/receipt-json.h": {
-      "bytes": 572,
-      "sha256": "f9383c0dd6df4a7a4b71c1c8f4ea485819c2a44cb900b8fdf336aaf948fd0166",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/ps2/receipts.h": {
-      "bytes": 2905,
-      "sha256": "a92f5110697ec91ef3689e47c019aba9204b11c34a60cd1f84a3fd191374d8fe",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/ps2/sdk-jit-shadow.h": {
-      "bytes": 481,
-      "sha256": "ba2b181e42056be292e9fba120f11557683bd3f595c1de5e4c84c3d2f3e2ffeb",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/ps2/sdk-memory.h": {
-      "bytes": 554,
-      "sha256": "1c224a0bfcb657232465a17a2d7a1103f2e95cbe522df4dff3890f35536c8904",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/ps2/sdk-profile.h": {
-      "bytes": 1750,
-      "sha256": "9ec4db1c7bcd365cdcacb3f336193abe6ac1cc1bb07e5eac723237389b51c5a3",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/ps2/sdk-storage-profile.h": {
-      "bytes": 671,
-      "sha256": "6ac3b462e43979bf3924edc85f1e3a1d14e949b7152e109774891767065428d0",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/ps2/sdk-storage.h": {
-      "bytes": 431,
-      "sha256": "cdb4a6f0ab523128964d70d634a449aec46d62c44164bbef800ddfb9fd800d11",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/ps2/sdk-video.h": {
-      "bytes": 675,
-      "sha256": "af55c43c315bf36095b0effb981b88cbf5540afa73fe4b13d8e854e8c7ca4632",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/ps2/startup.h": {
-      "bytes": 1900,
-      "sha256": "1e4e6dd23bb887697e7c13a7314b52b90895335193ad870a29f4fd9bafae4ae1",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/ps2/storage.h": {
-      "bytes": 1967,
-      "sha256": "230b84fe4c5c75c9c4dba463b99c5ddbc365489d96226a1a2bb6fd808a430eb4",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/ps2/video.h": {
-      "bytes": 2275,
-      "sha256": "0fca2624a94f37b673bfe2f839d6ab7049f9d63486699b5e763a704bae4e4a04",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/relocatable/address.h": {
-      "bytes": 1695,
-      "sha256": "5e55885d5c2208ae8000409e676a4f5d83cd1ad8a13b63e8b287c5193f97733d",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/relocatable/image.h": {
-      "bytes": 1950,
-      "sha256": "6b23e28f6e7aa779ff8c2114c6b07ed0d00883fc8dd9d125eddbc32fd2ff2f5a",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/legacy/relocatable/loader.h": {
-      "bytes": 2276,
-      "sha256": "ddb8f8f2904255deea99885d4f47526c1ca69984e44e167dab9790300b500704",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/ounce/apps.c": {
-      "bytes": 9891,
-      "sha256": "b72e77f207c5b53fd6958bb62550ddf6825d468e89ef83ba5f8082b90a638b41",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/ounce/apps.h": {
-      "bytes": 508,
-      "sha256": "57b2dc2c5dbd8301a5119d536719442b048da8563067783bd27fcae5f669efb3",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/ounce/audio.h": {
-      "bytes": 125,
-      "sha256": "fec3acdbfb57fed95129ca14c6715c57ba8e2211831eba379bfca4aabfe46a13",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/ounce/font-assets.h": {
-      "bytes": 162,
-      "sha256": "e374cd2404fcb811c09a52ce612353615c1acdc47f7f9a54cb58769a99d7da00",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/ounce/font.h": {
-      "bytes": 259,
-      "sha256": "bd61f465f6a57207595191550d489be36ef8cf2d8b07b2c827e2f68f55e15fc8",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/ounce/ftp-connect.h": {
-      "bytes": 215,
-      "sha256": "8c7dc88434cd27b976f70a542d1b912329b8349a1b06778cd733519eb0d545a7",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/ounce/import.h": {
-      "bytes": 1194,
-      "sha256": "71966c1a431115ae9c7e29ed5365d56ff8dc9539977bbb6d8275064604559da9",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/ounce/json.h": {
-      "bytes": 5947,
-      "sha256": "ac23660a0596292d4ad7ad797c8eca8c3d4256393eb88115475216c834c0f39f",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/ounce/menu-factory.h": {
-      "bytes": 145,
-      "sha256": "bdab4f992d0b07b1edb04b2a58bf8ff668563a26022b5495d0c21a5b5f4c74a5",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/ounce/menu-update.h": {
-      "bytes": 682,
-      "sha256": "351d01e0004ed2b213e9bab0dfc3f424be66e2e0339351e839a775f9437e3bc9",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/ounce/pc-audio.h": {
-      "bytes": 444,
-      "sha256": "0549029e62fda7f13ac1c755e8787efc57fe304c09f9d21320040f9635a54861",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/ounce/pc-files.h": {
-      "bytes": 691,
-      "sha256": "6117d03ea341b7a6f05f6654a1f462499190d249af9a2be765ea930641123b90",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/ounce/pc-link.h": {
-      "bytes": 1115,
-      "sha256": "6311d7e86ecace4272c94082e37e2aed8e15caf187f8380d7896d4db4f64ff9d",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/ounce/pc-video.h": {
-      "bytes": 1417,
-      "sha256": "fc3655a8b88741964a95f55d9c8d44798b1ee168e69c34ddf36c342f8f1ce099",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/ounce/platform.h": {
-      "bytes": 144,
-      "sha256": "6bfc9d2c2ad35dbdfe091566cdcc2e8fd28a9fc597ff76e5d6313c80f6ca18ea",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/ounce/services.h": {
-      "bytes": 223,
-      "sha256": "af9944d3d50b70ba949f105a13a72684a27e4ed4370e9e209ebc27a75488fe78",
-      "executable": false
-    },
-    "sources/native-cheese/source/izlauncher/ounce/vulkan-extra.h": {
-      "bytes": 409,
-      "sha256": "6c1c59625624e7dc267536d232670cbedea0b1bc50f01f70c382b865f521ca22",
-      "executable": false
-    },
-    "sources/native-cheese/store-loader.c": {
-      "bytes": 961,
-      "sha256": "a8af52e6368ee09f0df5bc08c59b8923df70e7ba19a96c7d01b26d16955ae377",
-      "executable": false
-    },
-    "sources/run32-launcher/BUILD-NOTES.txt": {
-      "bytes": 2122,
-      "sha256": "e35688adaf561f4ae801add6f49b138677f8806abcb8fcc9a4dfc136eb6d98b1",
-      "executable": false
-    },
-    "sources/run32-launcher/Octicons-LICENSE.txt": {
-      "bytes": 1068,
-      "sha256": "da259c8bd0de62713ccdcf88910aebca810644f98c2c912bad814fc79ea778df",
-      "executable": false
-    },
-    "sources/run32-launcher/build-romfs.py": {
-      "bytes": 2845,
-      "sha256": "a61b0e1c1ec7f1f1834f66fe9421c3208d3d5ed1e938b174a12124efeda6b1da",
-      "executable": false
-    },
-    "sources/run32-launcher/build.cjs": {
-      "bytes": 2716,
-      "sha256": "af7af086239a789abd0550a5060968ebfabf40a5891758c2044ee45d1d5f80e5",
-      "executable": false
-    },
-    "sources/run32-launcher/clock/menu-clock.h": {
-      "bytes": 1112,
-      "sha256": "72eacf9def079632372438e5355c6149f646cbcec620ea0365bc1058d09cc0a9",
-      "executable": false
-    },
-    "sources/run32-launcher/clock/run32-wall-clock.patch": {
-      "bytes": 1808,
-      "sha256": "705931905d958e9ec8511c5fc321ad50e945e133954319a988bce8eee982b019",
-      "executable": false
-    },
-    "sources/run32-launcher/native/apps.c": {
-      "bytes": 12458,
-      "sha256": "c34508cdbb6d2de177efa83dc1175ea66c6209bdb6cc59f0dbb16e3e92d9cb15",
-      "executable": false
-    },
-    "sources/run32-launcher/native/apps.h": {
-      "bytes": 717,
-      "sha256": "d95f07bacc7af19f14161a188086bc67d772300642f5c88bb1b5cbaee925a461",
-      "executable": false
-    },
-    "sources/run32-launcher/native/font.c": {
-      "bytes": 6603,
-      "sha256": "04ccd266928df0278c806b61c7f64308523ae8567db4dfa5a9724d8eb22cb2a2",
-      "executable": false
-    },
-    "sources/run32-launcher/native/ftp/LICENSE": {
-      "bytes": 1069,
-      "sha256": "5ca618cbc3309400c5a79ef5acb2a8467a5ae599ef23965738ffaba9522812ef",
-      "executable": false
-    },
-    "sources/run32-launcher/native/ftp/UPSTREAM": {
-      "bytes": 41,
-      "sha256": "dbc8c37714f67f2604264c9be21a506abf11b2a00ae3e5e415e51095e8045cd4",
-      "executable": false
-    },
-    "sources/run32-launcher/native/ftp/ftpsrv.c": {
-      "bytes": 67470,
-      "sha256": "a1f2d40c62e1186767c4467edb06213ab4c315d19793371b7cae14aaa25f59bd",
-      "executable": false
-    },
-    "sources/run32-launcher/native/ftp/ftpsrv.h": {
-      "bytes": 1942,
-      "sha256": "5f8b83e1f5e26c2a361355d78e703210e39a8db34cd70bfb0f6e0d2d0b6d8e93",
-      "executable": false
-    },
-    "sources/run32-launcher/native/ftp/ftpsrv_socket.h": {
-      "bytes": 2045,
-      "sha256": "83d0378579b4785b8ca63310f315825442356b54e33b674ee442257b3f4601b0",
-      "executable": false
-    },
-    "sources/run32-launcher/native/ftp/ftpsrv_vfs.h": {
-      "bytes": 2545,
-      "sha256": "e4dc5656126381dff99bbf083a3283d9e1ef999a6d0463985ef3ee98f57d1891",
-      "executable": false
-    },
-    "sources/run32-launcher/native/ftp/socket_unistd.h": {
-      "bytes": 8294,
-      "sha256": "8feff40cd004e18b81d90c3a6d7467384bc98c426064a5dd5ccb5adf84791add",
-      "executable": false
-    },
-    "sources/run32-launcher/native/ftp/vfs_sd.c": {
-      "bytes": 7607,
-      "sha256": "d59820f5e58df885a393f1d8935a3981df0a701d2b3658cf746e793b5ca28633",
-      "executable": false
-    },
-    "sources/run32-launcher/native/ftp/vfs_sd.h": {
-      "bytes": 478,
-      "sha256": "1f39e153821a3e3d420ffc63ba726c948420fcf327042bd569df680ec708d91b",
-      "executable": false
-    },
-    "sources/run32-launcher/native/split-audio-switch.c": {
-      "bytes": 4152,
-      "sha256": "ccb3b793e382523904b0fa6536aa3823208db00fcd25ae4509ba6be2d15ecbf0",
-      "executable": false
-    },
-    "sources/run32-launcher/native/split-audio.c": {
-      "bytes": 12852,
-      "sha256": "2850c26c797df6a157ad6ff32fd3c1ec5b814f8a7855e7f6f61dbdfb693c19f3",
-      "executable": false
-    },
-    "sources/run32-launcher/native/split-audio.h": {
-      "bytes": 1770,
-      "sha256": "cb488a52659a3e3d15a0f4a705a082301dff76042b861da96ca63865c90280d7",
-      "executable": false
-    },
-    "sources/run32-launcher/native/split-composite.frag": {
-      "bytes": 9007,
-      "sha256": "000ba13a879c1fa120252201b4322b06f6f4a1c19755ca4096b8da2d9a235b20",
-      "executable": false
-    },
-    "sources/run32-launcher/native/split-composite.vert": {
-      "bytes": 591,
-      "sha256": "5efb3a27b3a808fb110d6774ea389a5261fc20e43ec24b24914d8543fd8e2427",
-      "executable": false
-    },
-    "sources/run32-launcher/native/split-compositor.h": {
-      "bytes": 17946,
-      "sha256": "8cd2dec3386ca14f0c3ae616c5fd23a12c199631d6e0a66d199432bcc5a36611",
-      "executable": false
-    },
-    "sources/run32-launcher/native/split-input.h": {
-      "bytes": 10016,
-      "sha256": "20b09b6fe2a0a53c4edae4ef6668a1091a6969c6487d4b067fe95eb3e40e287b",
-      "executable": false
-    },
-    "sources/run32-launcher/native/split-layout.h": {
-      "bytes": 9191,
-      "sha256": "beda4836e791d096abb90dc1737712f09be71d113a018977b5e13b9f15cebacc",
-      "executable": false
-    },
-    "sources/run32-launcher/native/split-mode.h": {
-      "bytes": 22235,
-      "sha256": "93e8f29f1c0a3fb21de5c47bb97078a131cdbcbdc44d3125e6c2b264c7485877",
-      "executable": false
-    },
-    "sources/run32-launcher/native/split-windows.h": {
-      "bytes": 1493,
-      "sha256": "1d5094c564816fd1d5cb0a1a7c72ee94c5b9e7980a9bbd3c126ed911ba8cf813",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/abi.glsl": {
-      "bytes": 855,
-      "sha256": "155508e0e8345c26bd483b16bcf6605d27ff1c2a2e24fd8860ca9182dcb6a446",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/app-menu.glsl": {
-      "bytes": 4875,
-      "sha256": "750cc17d21c944c7af1703081d601dcf95d8c551a44a08b043695e857664ecda",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/app.comp": {
-      "bytes": 8026,
-      "sha256": "7988199a384abb2ae778573395abe99f78b42d0ae93f44a3a3aee23ea53134bc",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/app.frag": {
-      "bytes": 5926,
-      "sha256": "37fd8c4b935b450d13f2d95e05b4fca8cd84a12b3625d94aeebf7b1d71dc6ec0",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/app.vert": {
-      "bytes": 144,
-      "sha256": "7cc0effdbd4e1f49fedd369c01317576f9d81c0432b2637d9be8d990f719ddee",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/controller-hub-draw.glsl": {
-      "bytes": 7274,
-      "sha256": "8efcf169867bf9bc6d14a0a411ca136bf59ec9b9e72ea1b8d91d16bce55a354b",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/controller-hub-input.glsl": {
-      "bytes": 2542,
-      "sha256": "8d8788a0d6905058c2520b4c70842c4dacbc4ffed183adab184016f20ebd2280",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/controller-hub.glsl": {
-      "bytes": 1629,
-      "sha256": "89fd23fc51717cd81bff45c0f25e15755a0d6b7667fc1026563130e6c58d35ee",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/draw.glsl": {
-      "bytes": 783,
-      "sha256": "5613644bc9ed32ec7799a640da94a7b9a4827f10c3b8de8c1575345752cf6f91",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/features.glsl": {
-      "bytes": 64,
-      "sha256": "5da2752d8df3faa209b19249a69a54f5ff646b80da2df13e580151edb359f03e",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/focus-icons.glsl": {
-      "bytes": 859,
-      "sha256": "de576c3bf9fe9f7612c8cd3e93737629e4706618ce73197da5e01f03b44eecb4",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/focus-layout.glsl": {
-      "bytes": 1688,
-      "sha256": "1d494b5555eeb1ef2c5c981544a57f74555327c6054ab11b4f003835fef4432c",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/focus-library.glsl": {
-      "bytes": 2837,
-      "sha256": "59652aa6a5081e32e52e20bfec6c69a7a9901e0c8d5e4128a7eee8df1ed478f9",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/focus-light.glsl": {
-      "bytes": 1331,
-      "sha256": "5e3982f3f85fa358ffda67bfa504dc8a0b58b8c9faadc674780fe80be9b5b31f",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/focus-type.glsl": {
-      "bytes": 2421,
-      "sha256": "07683848b611a015965191411ddc0fc8d1ea3ffd4529dc058fd31cceacf68bac",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/focus-ui.glsl": {
-      "bytes": 3489,
-      "sha256": "def49075f6cd5c147a41ff0c265e6ccccedb1f609dd4fea79abc8a05243758f9",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/hb.glsl": {
-      "bytes": 6078,
-      "sha256": "0a39b938a4573b9401df95781050caf35269e8e0a7b62c7dedb1859f424adffb",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/iz-draw.glsl": {
-      "bytes": 857,
-      "sha256": "0230120ec4714a6e33c150668f52d68ff08eb6a50dea229e83d5a143a7e524bc",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/iz2-layout.glsl": {
-      "bytes": 5056,
-      "sha256": "6f7fedcfbde0966fcb872af8f4f1a0e615d9fe7762f6f1cd0816d6af608b9d75",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/iz2-menu.glsl": {
-      "bytes": 21212,
-      "sha256": "0bf172f201d9539256324643fe87df891ff590c0e45a7bc6e30dd66becd2af11",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/launcher-layout.glsl": {
-      "bytes": 420,
-      "sha256": "1393fb5d865e5e34a946c7d44ecc027263f86d2e7b7caaa6cfc92b4be8887817",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/launcher-state.glsl": {
-      "bytes": 81,
-      "sha256": "30bb5f155e0b13a157d9ca9e8a9f504b7bd442eea2f11a396f78fc4d687109f1",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/launcher-text.glsl": {
-      "bytes": 586,
-      "sha256": "cb1162a4786e8fefa87885323b50b21d8b1e1a15dd1b3b2ccf35f3285cb6387b",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/load-progress-draw.glsl": {
-      "bytes": 2859,
-      "sha256": "d43c3bab64f6d6316ebacd0d67145d256fea7b8837388179a1995d6a292fb5ef",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/load-progress-type.glsl": {
-      "bytes": 1664,
-      "sha256": "0b05af16cd8eb39482078f8c01d2cc8f979e7ae26ec803f7f14d86d966c70e93",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/load-progress.glsl": {
-      "bytes": 370,
-      "sha256": "8cfc80e31fe61d8b35f9381850fc56c24053ef55b9990957d398c281a31eb326",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/menu-install.glsl": {
-      "bytes": 10296,
-      "sha256": "f53a50261d22f393e3f863e6071a05dff14265e75a8a7a924ddbdd574fd18b28",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/menu-removal-draw.glsl": {
-      "bytes": 3248,
-      "sha256": "b9700788356460390c21d9248fed39242a1366c6bb9577756117ce175416327a",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/menu-removal.glsl": {
-      "bytes": 1332,
-      "sha256": "0cab79cfa735ff0f02c7d14659862020c9210f61c841af73a2f6e5bfed16fab5",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/mini-text.glsl": {
-      "bytes": 455,
-      "sha256": "95afb715a7b89be90a4fd442f169320b4bb3e9b18ec862a235a486c4f4c4e20a",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/nro-preview.glsl": {
-      "bytes": 2555,
-      "sha256": "6fe5f0ef7c29762b26d2200fb6f9fa291e24c7420f2de642f4db4a544fc51de7",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/pad-merge.glsl": {
-      "bytes": 1102,
-      "sha256": "fb4e2eaee045560e8e7d5686ffabf89f04eef8c2c06abc4345a84eeba1fc1f35",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/pc-screen-draw.glsl": {
-      "bytes": 7742,
-      "sha256": "10193c3d11893d5f47dcac4616749778f514c007a5570dcde17dd7c46e488449",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/pc-screen-input.glsl": {
-      "bytes": 7337,
-      "sha256": "fca850b948f23f097ac6ecfd032fabe94371313247332571ffe4b06062c09494",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/pc-screen.glsl": {
-      "bytes": 545,
-      "sha256": "4671d51d618f14a8a2ab85d541c2a28cb1b9a5fed3a8025c849f5d5ccb995237",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/resilience-draw.glsl": {
-      "bytes": 3088,
-      "sha256": "744f30260edd9ccc0040959355163ebb27a969144bab4bdb90adc104b6360736",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/resilience.glsl": {
-      "bytes": 6605,
-      "sha256": "c6a9a495dff8534b79afb1697326a480674687a661df01ea14d4a8a69e523ee3",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/run10-chrome.glsl": {
-      "bytes": 9700,
-      "sha256": "f235fc662cb76c5c154d5a9e64b9b2dc1aaf2ea8c2672639cab4615faf664f53",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/tiny-calc-draw.glsl": {
-      "bytes": 2521,
-      "sha256": "415fae0c61c485a7fba03bbee5be5541867f2000c710420c894e57acf71ebee4",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/tiny-calc-input.glsl": {
-      "bytes": 2237,
-      "sha256": "fb853f560899f52593f042923dffad36e6a3cc2d51b613b4fc6bf9b101cf7778",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/tiny-calc-number.glsl": {
-      "bytes": 6510,
-      "sha256": "e8e6e54668b385ccdfb8176a4e8653d9025f838f5945dc2d0801507cb23104e5",
-      "executable": false
-    },
-    "sources/run32-launcher/shaders/tiny-calc.glsl": {
-      "bytes": 916,
-      "sha256": "bfddeb5a28f432c6e7907fb58e2b3adac88d7c798cc754a650ae254203c71697",
-      "executable": false
-    },
-    "sources/run32-launcher/status/baseline-menu-build.json": {
-      "bytes": 10826,
-      "sha256": "954507528cfe158dcdc54e919b094a747ac101857eeef870df044f4f5e5fef64",
-      "executable": false
-    },
-    "sources/run32-launcher/status/build-homebrew.py": {
-      "bytes": 44463,
-      "sha256": "1978a1d133273c21c70b0cb209fc7078ac39aaa314d875dc2c6fd1f20b17ad77",
-      "executable": false
-    },
-    "sources/run32-launcher/status/build-split.py": {
-      "bytes": 15956,
-      "sha256": "1ecc3df971640b3e54543f338043d4e9159aa2d95a4739f4d7cff1557cb514f9",
-      "executable": false
-    },
-    "sources/run32-launcher/status/menu-idle.h": {
-      "bytes": 2152,
-      "sha256": "d8fca75450874ed0247b4b9c656aeee47795ebf6b9b4d07bbbfc408457399b8d",
-      "executable": false
-    },
-    "sources/run32-launcher/status/menu-lifecycle.h": {
-      "bytes": 2570,
-      "sha256": "8cd69a5af5fe2157c830d0b69119e18877c448156bb6a26d5f4bb1755ce25d18",
-      "executable": false
-    },
-    "sources/run32-launcher/status/menu-pipeline-cache.h": {
-      "bytes": 13414,
-      "sha256": "ccda8ee09bb8040974abe95b8697886fa480c8c0cf57dd89e73f1ab4fbd2f3cd",
-      "executable": false
-    },
-    "sources/run32-launcher/status/menu-status.h": {
-      "bytes": 5872,
-      "sha256": "0fe74bcffb42578ffa0b1750cbb9bdc899fa4bac38d8d0e9d9c199824fc48a79",
-      "executable": false
-    },
-    "sources/run32-launcher/status/menu-versions.h": {
-      "bytes": 2635,
-      "sha256": "a98cf5df9abb142a52af8ce6398ed8f37b61713ec8f8cd7d8cfa0cc519ea51a5",
-      "executable": false
-    },
-    "sources/run32-launcher/status/package-split.py": {
-      "bytes": 10032,
-      "sha256": "408eae4fc3e66666bd55762bd5fc55c15fde5fda9f176256fdfa699938fd03a3",
-      "executable": false
-    },
-    "sources/run32-launcher/status/run32-system-status.patch": {
-      "bytes": 34919,
-      "sha256": "9130a2dc67b9677519b68033ca2b636aa18e3b2a537167602ac0a61ec6b2f765",
-      "executable": false
-    },
-    "sources/run32-launcher/status/tests/menu-idle.c": {
-      "bytes": 2172,
-      "sha256": "32c88edddf5194bdf5841fdf69febd5b3544c7822c1c97f8fd7abd91d970494a",
-      "executable": false
-    },
-    "sources/run32-launcher/status/tests/pipeline-cache.c": {
-      "bytes": 16723,
-      "sha256": "aa8da7211dbc698ceac066fe46463b8f7d55235685df6ad1c049aac36c4f30f9",
-      "executable": false
-    },
-    "sources/run32-launcher/status/tests/split-audio.c": {
-      "bytes": 6775,
-      "sha256": "bb8190f3d42fa86cf25cc57a7ee8d5e0b5b84c67a895d435fa4c5d842d4bf97f",
-      "executable": false
-    },
-    "sources/run32-launcher/status/tests/split-compositor.c": {
-      "bytes": 13796,
-      "sha256": "02a88e684b0be401011a59a8c9ec91e4d6ddd8b84a5ff26a929307548962f51e",
-      "executable": false
-    },
-    "sources/run32-launcher/status/tests/split-launcher.c": {
-      "bytes": 36360,
-      "sha256": "02056bff65b31dd7f8d8274b2ad1cd20c1e51224b68b4358a8064881461b5ad0",
-      "executable": false
-    },
-    "sources/run32-launcher/status/tests/split-layout.c": {
-      "bytes": 3926,
-      "sha256": "610ab0ba3b6f9e01e5bda5f24d67f83fb7ff2a9a0c109501111ec0ad8113a519",
-      "executable": false
-    },
-    "sources/run32-launcher/status/tests/split-windows.c": {
-      "bytes": 1583,
-      "sha256": "9719cebbe50043a6e03d4d6f7d139b5eadc16737cc6e4ea19118d86c0a016c3f",
-      "executable": false
-    },
-    "sources/run32-launcher/status/tests/status.c": {
-      "bytes": 3571,
-      "sha256": "81108450111a7e539a6fc413e027f98f40c14eeb9744bc4fcb3f8ffbb768d0bd",
-      "executable": false
-    },
-    "sources/run32-launcher/status/tests/stub/switch.h": {
-      "bytes": 1128,
-      "sha256": "62ac86431cb58d31cd549e4f112c7a30637e30636532176c9fa1f422fcdcc45f",
-      "executable": false
-    },
-    "sources/runtime-build/engines/iz2s-core/source/izlauncher/ounce/ftp-connect.c": {
-      "bytes": 5375,
-      "sha256": "9b147c627383ecdf672b819c23db12c910248dd4598e34c057f1ee1da396ee53",
-      "executable": false
-    },
-    "sources/runtime-build/engines/iz2s-core/source/izlauncher/ounce/ftp-connect.h": {
-      "bytes": 272,
-      "sha256": "0f9a9d6e69fb13e3f6dccc9c277c14ad1b30282bc08659cda7eb2e89564e3f59",
-      "executable": false
-    },
-    "sources/runtime-build/engines/iz2s-core/source/izlauncher/ounce/import.c": {
-      "bytes": 75898,
-      "sha256": "805b1f05ec895e17c878fa91ec9bd6195923586ee9af47b7d3544cdc4a38d11d",
-      "executable": false
-    },
-    "sources/runtime-build/engines/iz2s-core/source/izlauncher/ounce/main.c": {
-      "bytes": 29583,
-      "sha256": "2b370273111d2f9d1bb7b9381d33532a467b853427af1cfd1e16e1e94bfb9d1b",
-      "executable": false
-    },
-    "sources/runtime-build/engines/iz2s-core/source/izlauncher/ounce/pc-link.c": {
-      "bytes": 30484,
-      "sha256": "63ec4447cb4114014bc8d89a96282855289da4fafe098366c465d9b316885244",
-      "executable": false
-    },
-    "sources/runtime-build/modules/iz2s-cheese/switch/main.c": {
-      "bytes": 21585,
-      "sha256": "10701bb9ce8d00aee97e42b30219bcec60230f76a53c85baa880258beef0346e",
-      "executable": false
-    },
-    "sources/runtime-build/modules/iz2s-cheese/switch/store.c": {
-      "bytes": 53810,
-      "sha256": "9dde3874919ac609e93bb185ba41b81c2bea1c40e63d59bf546176102edc1f41",
-      "executable": false
-    },
-    "sources/runtime-build/modules/iz2s-cheese/switch/store.h": {
-      "bytes": 3299,
-      "sha256": "00d299f9efc1cf83899a57a04925755f6f74262d2635b3e4f88d71d9c2907878",
-      "executable": false
-    },
-    "sources/runtime-build/modules/iz2s-cheese/switch/ui.c": {
-      "bytes": 39779,
-      "sha256": "c2df276d0b50838d19f5d1de835c7e571abebea4fb9c12a178d91fa478addef2",
-      "executable": false
-    },
-    "sources/runtime-build/modules/iz2s-cheese/switch/ui.h": {
-      "bytes": 2323,
-      "sha256": "697055861d7e67f6f23523945abc00dbf875cdefbefb5a2af86a58557364a7f2",
-      "executable": false
-    },
-    "sources/runtime-build/retired-installer/basic-launcher/nro-format.c": {
-      "bytes": 1658,
-      "sha256": "bc22b4eb81df5353b6e23e2a073b8c4d359350f33196edb3bdccd71898e12e1f",
-      "executable": false
-    },
-    "sources/runtime-build/retired-installer/basic-launcher/nro-format.h": {
-      "bytes": 339,
-      "sha256": "5f8181aec2b89ff6b6c3f0fbf82128a5707d018c4feca90ecfb96182bb54a5a0",
-      "executable": false
-    },
-    "sources/runtime-build/retired-installer/runtime-storage.patch": {
-      "bytes": 9413,
-      "sha256": "80d227ee76ba0b8c2be23a0a2f2f1d9a8f7a6bf6ed77055e5f34224c384f9f79",
-      "executable": false
-    },
-    "sources/runtime-build/run33-split-v18/native/apps.c": {
-      "bytes": 10629,
-      "sha256": "6ede75e0575916a4ce0000401abbdc3f6372a9b4d1bd89caf65044f61b93515b",
-      "executable": false
-    },
-    "sources/runtime-build/run33-split-v18/native/font.c": {
-      "bytes": 6469,
-      "sha256": "551acad6c112c8f6b6c9c2a36bf4a6ab7a4febdc664fb52b1618967685f1fe34",
-      "executable": false
-    },
-    "sources/runtime-build/run33-split-v18/native/split-audio.c": {
-      "bytes": 11408,
-      "sha256": "3c03b01499b35928eb88be5a15ead488ca9c02561bd26323aa5a84214920b254",
-      "executable": false
-    },
-    "sources/runtime-build/run33-split-v18/native/split-audio.h": {
-      "bytes": 1568,
-      "sha256": "b1afb1308875079b88673b8f3cd7cfbea2d779cd4de0d7f208c02f3f0258c703",
-      "executable": false
-    },
-    "sources/runtime-build/run33-split-v18/native/split-compositor.h": {
-      "bytes": 20979,
-      "sha256": "06b39aefebe6fb83fe1a4aaf9cd32c911bb718f80947ca865b5a18b4b346d323",
-      "executable": false
-    },
-    "sources/runtime-build/run33-split-v18/native/split-mode.h": {
-      "bytes": 19908,
-      "sha256": "79072746a33faa938924d16e0e6aff98f2007ddd7ff75aa4051611ec83b0d840",
-      "executable": false
-    },
-    "sources/runtime-build/run33-split-v18/status/build-homebrew.py": {
-      "bytes": 17522,
-      "sha256": "0651bd15480dca07cef481abf1dfa61b5620f515fc420937094cc742668240be",
-      "executable": false
-    },
-    "sources/runtime-build/run33-split-v18/status/build-split.py": {
-      "bytes": 13056,
-      "sha256": "35d2d65112526378a99409ef4be5dae0ba632a2255f945dc8e6d00ca74a60eca",
-      "executable": false
-    },
-    "sources/runtime-build/run33-split-v18/status/menu-pipeline-cache.h": {
-      "bytes": 11032,
-      "sha256": "bf62306c6ed458bab78fabbf7c11cc730fd95768972c3941e80595dc3c27c02e",
-      "executable": false
-    },
-    "sources/runtime-build/run33-split-v18/status/menu-status.h": {
-      "bytes": 5849,
-      "sha256": "a5b4eee858dae37915310e6870bc19fccd489a94c232a41908ad82f80ba36939",
-      "executable": false
-    },
-    "sources/runtime-build/run33-split-v18/status/tests/pipeline-cache.c": {
-      "bytes": 13538,
-      "sha256": "46fe6e13d5a5eb42adf0227defecb1f8a1ab9a610bbef49107bdc5f6076b32a2",
-      "executable": false
-    },
-    "sources/runtime-build/run33-split-v18/status/tests/split-compositor.c": {
-      "bytes": 17472,
-      "sha256": "70c1557eafc375b3a2a5ae5e356586fd4ce6449951cca82e0136b31301ecbfd4",
-      "executable": false
-    },
-    "sources/runtime-build/run33-split-v18/status/tests/split-launcher.c": {
-      "bytes": 31388,
-      "sha256": "478ccdb6e3621b11ef572dbfa39aedc13fb077d0c9307a290fac811ea9ef79f8",
-      "executable": false
-    },
-    "sources/runtime-build/run33-split-v18/status/tests/status.c": {
-      "bytes": 2573,
-      "sha256": "11e8e473281e48b59c677a645a1bb0e81d1b930fa255aa15e89050509ed3cf38",
-      "executable": false
-    },
-    "start-0.3.0.sh": {
-      "bytes": 66,
-      "sha256": "d78add5f14d132056a2aa0389fb086a04fa368d7bca55231fb3f41c794d21fd9",
-      "executable": true
-    },
-    "start.cjs": {
-      "bytes": 6314,
-      "sha256": "a5214e6b1bc26e86dbd40312fdd35a603b6d1cc622e274ca5af16fa982c330a2",
-      "executable": true
-    },
-    "start.sh": {
-      "bytes": 170,
-      "sha256": "ea905fddee24916df43713675ca57072b81a7dc460c1483f83ca20d25fa93489",
-      "executable": true
-    },
-    "tests/release/sd-kit.test.cjs": {
-      "bytes": 7582,
-      "sha256": "cc46e09b7fec0409b834bbaf51fc4b8f408d183868befafce18a71430c17050a",
-      "executable": false
-    },
-    "tests/release/stability-defaults.test.cjs": {
-      "bytes": 2293,
-      "sha256": "0508f00dc4e9718ca8fdfa10ce2e714276a16864e2bc994490bb7d7ed6346d62",
-      "executable": false
-    },
-    "tools/dolphin-fs-rpc/bridge.cjs": {
-      "bytes": 1787,
-      "sha256": "08a6b56557c1bebbbe9dc1a7b1837485b4061f7f1b54e5b130bfbad846482971",
-      "executable": false
-    },
-    "tools/dolphin-fs-rpc/choose.py": {
-      "bytes": 14097,
-      "sha256": "064758d84001d7276b4ac988b2d02c05ba932684e82f3aa65b6bea066540a5da",
-      "executable": false
-    },
-    "tools/dolphin-fs-rpc/control.cjs": {
-      "bytes": 2950,
-      "sha256": "a9d53611d9815a7b81666b7f0dbdfcfe9f16db2cd271b0b784373e6acc8bc7e3",
-      "executable": false
-    },
-    "tools/dolphin-fs-rpc/ftp-client.cjs": {
-      "bytes": 3257,
-      "sha256": "45ca822ef5f95cefe06829fb6bf8d5a31ca0389ec5b8c916c8e40e78b6023eda",
-      "executable": false
-    },
-    "tools/dolphin-fs-rpc/install.py": {
-      "bytes": 2375,
-      "sha256": "655c67afc367ac4fef536b353fa7a38103083965cfb48954c2299186bf37eab7",
-      "executable": false
-    },
-    "tools/dolphin-fs-rpc/library.cjs": {
-      "bytes": 12002,
-      "sha256": "89f2848eec7ebbd21e329938ed3da2a16f42ecb40e8c91ee5880f9fecf0ad427",
-      "executable": false
-    },
-    "tools/dolphin-fs-rpc/refresh.cjs": {
-      "bytes": 1829,
-      "sha256": "be6368154a7dd89dc202ce626303e995c164f1ae31d419d2f7b7aa971fef8ec0",
-      "executable": false
-    },
-    "tools/dolphin-fs-rpc/service.cjs": {
-      "bytes": 10936,
-      "sha256": "a69c06453b15fd0973959851503789f738c76831c0a0a3b5487b337294187c54",
-      "executable": false
-    },
-    "tools/dolphin-fs-rpc/storage.cjs": {
-      "bytes": 10279,
-      "sha256": "c95ba99f380a8cf61ddc3db810d63b7e39787f81f425085feb8dab4f011eef81",
-      "executable": false
-    },
-    "tools/dolphin-fs-rpc/transfer.cjs": {
-      "bytes": 505,
-      "sha256": "b02a5737ceeb19f2925e86b38de1a95c0fd300231c61ca289ae0d26cc7a142da",
-      "executable": false
-    },
-    "tools/dolphin-fs-rpc/writes.cjs": {
-      "bytes": 9614,
-      "sha256": "6167bd1ccdc0ee4b7f1270a74bf62536c61ea47a3ba582d969053d7ee6e407de",
-      "executable": false
-    },
-    "tools/fs-rpc-browser/THIRD_PARTY_NOTICES.md": {
-      "bytes": 1404,
-      "sha256": "e156955227fdf2ac092ab143109262fb22ddd353697337d25cc958f461a4f45c",
-      "executable": false
-    },
-    "tools/fs-rpc-browser/brand.cjs": {
-      "bytes": 88,
-      "sha256": "97ec86d5955db66fd5fe1f7a8903aaab8fdc35ce3ac8bcb7616e92ed8bad5766",
-      "executable": false
-    },
-    "tools/fs-rpc-browser/discovery.cjs": {
-      "bytes": 479,
-      "sha256": "612c7fd65f50a3aa336a8bc8c5be4b951f096c742f0e76f8e929441a6be785d3",
-      "executable": false
-    },
-    "tools/fs-rpc-browser/downloads.cjs": {
-      "bytes": 7115,
-      "sha256": "fb4985dfbb5e62936da15ca1be8e6181646324f2fe12933ce88d6776b1196f7f",
-      "executable": false
-    },
-    "tools/fs-rpc-browser/file-managers.cjs": {
-      "bytes": 2661,
-      "sha256": "71f270958dcfb853c105b2dafa7c25489f0300fd773c5c2c436be0a91b844c3f",
-      "executable": false
-    },
-    "tools/fs-rpc-browser/requirements.cjs": {
-      "bytes": 332,
-      "sha256": "56e751cb493e31f73eab100c6e33992807b47c67f939f443e649b0f41bb58f35",
-      "executable": false
-    },
-    "tools/fs-rpc-browser/server.cjs": {
-      "bytes": 7825,
-      "sha256": "ccf462b8fe7dd040e93dc7ae6fbf3742a5797e74ad54edfe0399066ef0da80e2",
-      "executable": false
-    },
-    "tools/fs-rpc-browser/start.cjs": {
-      "bytes": 5084,
-      "sha256": "23fa870bc8d5659f28f95a4e31891c2cce34b5b6fdf9eae85a7e75fd5a6ed327",
-      "executable": false
-    },
-    "tools/fs-rpc-browser/ui/app.js": {
-      "bytes": 38320,
-      "sha256": "25c347f2d8c147701d1695252f8c98f57422ea69edfea99cddbe4b75a6aef654",
-      "executable": false
-    },
-    "tools/fs-rpc-browser/ui/index.html": {
-      "bytes": 9837,
-      "sha256": "f5c8b057c14e711cdf84478abfef9e246b0f78178fd57b833366bad713632357",
-      "executable": false
-    },
-    "tools/fs-rpc-browser/ui/style.css": {
-      "bytes": 17597,
-      "sha256": "2ae4b70e2be340408508bd200dc808d82a049d5a2420c36a8bbf0074d7cca165",
-      "executable": false
-    },
-    "tools/fs-rpc-browser/zip.cjs": {
-      "bytes": 3879,
-      "sha256": "907290d78ff188cd30f02a6432f95ffc7c90d23a96d702468b6c856f66d942b4",
-      "executable": false
-    },
-    "tools/node": {
-      "bytes": 187,
-      "sha256": "c4d4c6cfa6d5cd942ed272b7e69cdb863037584cd096ede30d0d338837b29c2c",
-      "executable": true
-    },
-    "tools/prepare-install-kit.mjs": {
-      "bytes": 10991,
-      "sha256": "6430fe3941e57e43838d0340ad385b8651c2ca2753f71aba91fd657c6ca3d4fa",
-      "executable": false
-    },
-    "tools/prepare-install-kit.test.mjs": {
-      "bytes": 4607,
-      "sha256": "17bd581de0788b707bc3582b9f18c26f5c06f0f4fe185f45d3df31b839b6e496",
-      "executable": false
-    },
-    "tools/release/package-prepared.py": {
-      "bytes": 6657,
-      "sha256": "9251c0abe8bd20657348eb7b510dc8e52430f8fcc8a6254c69cce8122d4cb2c4",
-      "executable": false
-    },
-    "tools/resident/prepare.cjs": {
-      "bytes": 5935,
-      "sha256": "00ff3cc615c4cfaee4a1cebae4b9e56f3ed5b4e87ff93a859286af3bfd9b68ae",
-      "executable": false
-    },
-    "engines/iz2s-core/runtime/package/licenses/ouncevk/IZ2S-stage1.txt": {
-      "bytes": 385,
-      "sha256": "bacdf67f7686ecd85883010e053691eb59f904a4c00aba5ef9e81ced56bc94a7",
-      "executable": false
-    },
-    "sources/ouncevk-stage1/baseline-verification.json": {
-      "bytes": 523,
-      "sha256": "8a34bda522084a998bf87992f945c74dbbe0992b26a5924333358185550d9a0d",
-      "executable": false
-    },
-    "sources/ouncevk-stage1/build-record.json": {
-      "bytes": 37522,
-      "sha256": "417447e377f1dafcc0b2f02d951abf65b899e070f3a17293d3ffcb42c893e21e",
-      "executable": false
-    },
-    "sources/ouncevk-stage1/configure-local-tools.py": {
-      "bytes": 4101,
-      "sha256": "f4c25bd33333ba22a70b1831d98d3aee7f9792168505144805bcf987da8844ee",
-      "executable": false
-    },
-    "sources/ouncevk-stage1/host-tests.txt": {
-      "bytes": 470,
-      "sha256": "3a8758d65ee73fe213d673f42d62cca6279f67ff0ea0419e72901e5db7027154",
-      "executable": false
-    },
-    "sources/ouncevk-stage1/launcher-build.json": {
-      "bytes": 5135,
-      "sha256": "d02b054c5a61b275c01beaff664042827235e4794567b99a4fa3e7219266d882",
-      "executable": false
-    },
-    "sources/ouncevk-stage1/libouncevk.a": {
-      "bytes": 23209902,
-      "sha256": "60e878512e57624480d2c073568d95fdec1cc60dadc48770429062b20bb60359",
-      "executable": false
-    },
-    "sources/ouncevk-stage1/package-driver.py": {
-      "bytes": 2173,
-      "sha256": "23fb2fe4ec302feaafa5ae69504810257734239065703a9fb30c81c75e848894",
-      "executable": false
-    },
-    "sources/ouncevk-stage1/patches/114e9298fc.patch": {
-      "bytes": 11194,
-      "sha256": "0da47c508053dea7986eb134e673107d29552329c7fc0f9991864765331a00f8",
-      "executable": false
-    },
-    "sources/ouncevk-stage1/patches/435dc71f79.patch": {
-      "bytes": 58644,
-      "sha256": "de9b3a6463a356002ee3cb75c8c4f70ec679809db4c912b6ac4c902f3c2c06fc",
-      "executable": false
-    },
-    "sources/ouncevk-stage1/patches/70deb568cf.patch": {
-      "bytes": 1109,
-      "sha256": "1324c9e9fcc058b6fe3ace0e16e540abc0449900dd7888b7929368476c66fce4",
-      "executable": false
-    },
-    "sources/ouncevk-stage1/patches/93abc8b0d8.patch": {
-      "bytes": 71421,
-      "sha256": "e4a744a4669ed2ea067e8045ca0a7a249d1d343495c64caa809c28d6ceae567c",
-      "executable": false
-    },
-    "sources/ouncevk-stage1/patches/ba252786f1.patch": {
-      "bytes": 37982,
-      "sha256": "3a85a543f2f6be57ee8df38be570abea46b619e598bbf3c379f8002e227f1e3b",
-      "executable": false
-    },
-    "sources/ouncevk-stage1/patches/bc75621ed1.patch": {
-      "bytes": 17687,
-      "sha256": "f946f437b5758c6418f61c3b44dd128c6d98f88248e11d049667b8bdf03c3022",
-      "executable": false
-    },
-    "sources/ouncevk-stage1/source-download.json": {
-      "bytes": 267,
-      "sha256": "6b9cad37fcc180f8b02713b10914db19c7e4580ea3f8e2a2eba86527028b5b30",
-      "executable": false
-    },
-    "sources/ouncevk-stage1/tests/gpu-lifecycle.c": {
-      "bytes": 6949,
-      "sha256": "72029ff38a309cd4b35d82c956d03aa748ea544b07f52d0d41828db5a0fa34c7",
-      "executable": false
-    },
-    "sources/ouncevk-stage1/tests/host-services.h": {
-      "bytes": 2232,
-      "sha256": "6de4f85ab5543f50dba2cd84300b6c0fbcda9c22a63e1b592027d3a896a2c76a",
-      "executable": false
-    },
-    "sources/ouncevk-stage1/tests/util/log.h": {
-      "bytes": 79,
-      "sha256": "f6119b0d035eeaf666f0c5604ac73f311dc93baea6225f783c1f9fc1ebd50f35",
-      "executable": false
-    },
-    "sources/ouncevk-stage1/tests/util/macros.h": {
-      "bytes": 56,
-      "sha256": "01fef7679d4e8fc94b9b5fa1338cb4d5dae0f63661353e135fb1ec1a916d8d96",
-      "executable": false
-    },
-    "sources/run32-launcher/status/app-versions-0.34.json": {
-      "bytes": 844,
-      "sha256": "a390ce452dfd4bc17abadb5208ae1a3a00d0f3816d030fa546aec9ee6f2f1236",
-      "executable": false
-    },
-    "engines/iz2s-core/runtime/package/iz2s/lib/libEGL.so.1": {
-      "bytes": 12288,
-      "sha256": "02df70d8d7d7a5d150de2fb72455fe04fab0bb2f7451e6606f4da2c31e1e3120",
-      "executable": false
-    },
-    "engines/iz2s-core/runtime/package/iz2s/lib/libGL.so.1": {
-      "bytes": 12288,
-      "sha256": "66d8131cdbea276cfd1147a6a9ee7cc6f918bda7249c2b43b5beb3f63b3856ae",
-      "executable": false
-    },
-    "engines/iz2s-core/runtime/package/iz2s/lib/libGLESv2.so.2": {
-      "bytes": 12288,
-      "sha256": "a55d9de52f315899143cd5d8c8ff785ac16a31aef68ccc6942c4065264d2bdc2",
-      "executable": false
-    },
-    "engines/iz2s-core/runtime/package/iz2s/lib/libounce.so.1": {
-      "bytes": 2355200,
-      "sha256": "8b69349df178a1861d782a47aabfc7668cbc32e2f7a0061783e1fe641b94e881",
-      "executable": false
-    },
-    "engines/iz2s-core/runtime/package/iz2s/lib/libouncevk-gl.so.1": {
-      "bytes": 12644352,
-      "sha256": "65b927e5f5117450690f7d7c09ceafa939486ac935a22d79e349028098168f4b",
-      "executable": false
-    },
-    "engines/iz2s-core/runtime/package/iz2s/lib/libouncevk.so.1": {
-      "bytes": 9277440,
-      "sha256": "9bc713564fbcf8b26cb0ff3733996d989b864d519e1c9ac05a3256fc0af664fb",
-      "executable": false
-    },
-    "engines/iz2s-core/runtime/package/iz2s/lib/libstdc++.so.6": {
-      "bytes": 2756608,
-      "sha256": "559276ade71fcec0a6f72304871d8774843448aec1154465132efb3318117c8c",
-      "executable": false
-    },
-    "engines/iz2s-core/runtime/package/iz2s/lib/libvulkan.so.1": {
-      "bytes": 12288,
-      "sha256": "93f7b556817df5f7b0aa0a32a75aabd923a907714d82b3ae85a12c4f70ca67c0",
-      "executable": false
-    },
-    "engines/iz2s-core/runtime/package/licenses/IZ2S-NRO-runtime-stage2.txt": {
-      "bytes": 480,
-      "sha256": "2b030f0000bdd5a46123ddf3406fab15666de2dbacc6c1006e9d0904b8db3c92",
-      "executable": false
-    },
-    "engines/iz2s-core/runtime/package/licenses/libstdc++-GCC-runtime-exception.txt": {
-      "bytes": 3324,
-      "sha256": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74",
-      "executable": false
-    },
-    "engines/iz2s-core/runtime/package/licenses/libstdc++-GPL-3.0.txt": {
-      "bytes": 35147,
-      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
-      "executable": false
-    },
-    "engines/iz2s-core/runtime/package/licenses/ouncevk-shared/README.md": {
-      "bytes": 5437,
-      "sha256": "e402176ce55904b11aedb2c10eac1e1955a9a8a78e5b8e12785c4b19a6b9e1ab",
-      "executable": false
-    },
-    "engines/iz2s-core/runtime/package/licenses/ouncevk-shared/mesa-license.rst": {
-      "bytes": 1816,
-      "sha256": "0d1a0472ecc81830e75c20d59b0ea02841e3db21255e0ebad97ab682c54d6615",
-      "executable": false
-    },
-    "engines/iz2s-core/runtime/package/licenses/ouncevk-shared/zlib-license.txt": {
-      "bytes": 1646,
-      "sha256": "807c3a7dd7f6203b3dae80e28c3064f231c333685488541825b040081087fc4d",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/HBLOADER-LICENSE.md": {
-      "bytes": 737,
-      "sha256": "db88a9c4d4d3148cbe397ca0acb7886e7aebcc8b984d4ce3b949e9caabdc7223",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/KAIHEN-LICENSE": {
-      "bytes": 18092,
-      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/LIBOUNCE-LICENSE.md": {
-      "bytes": 731,
-      "sha256": "5b6675f85016009624d29c9222201d3c0fc6a2d5c59253367f27d3e15011cdb2",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/build-record.json": {
-      "bytes": 30832,
-      "sha256": "4d4cb299fb14117a29a9d8f2eea0b576cec41d1052403ed0d9acdfcc9e15b632",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/build.py": {
-      "bytes": 3518,
-      "sha256": "3b0520e3033318cb3fa3becf8ddc549a1ceff122dc1dc5bec55677aee27e8156",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/common/code_mount_request.hpp": {
-      "bytes": 2778,
-      "sha256": "a94170b3db6ffcad1f28c3ffdcba5622e7eeb4e44f2cc22aa1000acb971db6e6",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/common/control.h": {
-      "bytes": 5568,
-      "sha256": "162f27861345b3d2e47c7f58a24da0c26f658101da990a4bed71f71dd4364496",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/common/domain_mount.hpp": {
-      "bytes": 4862,
-      "sha256": "8c3edb5578d858e04e46e4a43534ce46acc6d40a19bab17fbe8246336a76b77e",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/common/game_arm.h": {
-      "bytes": 1416,
-      "sha256": "72ef68590faccf449aac15f410730ab37e69154f729ea88fd66a39104ea60957",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/common/loader_gate.hpp": {
-      "bytes": 29276,
-      "sha256": "1815ee26d2d0100881387652abad53cb6552cde73ee43fda0593780a475b67e4",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/common/package.hpp": {
-      "bytes": 2517,
-      "sha256": "7b0e68c3c22889f878f61b08d82d19c9f33fae9751d259ef24a33977d2a8a3dc",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/common/policy_package.cpp": {
-      "bytes": 5101,
-      "sha256": "46544232b2e6e75e7d51c15202fd09363eb487caec285f2c08c1d50b6755098d",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/common/policy_package.hpp": {
-      "bytes": 1074,
-      "sha256": "1ebf06532d2d6cb3515ff34b5e35a6179ae725efa67ef413c004c7fd15d3d961",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/common/result.hpp": {
-      "bytes": 1243,
-      "sha256": "b3e7d820a0e6edabed09811909838a6b034f628f9fea680e061f57ac7ad15cdb",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/common/retained_memory.hpp": {
-      "bytes": 7184,
-      "sha256": "ef3eb2917df0638e433c968e43f1227db828196ed1783562b9a8079d5f32c185",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/common/ro_dmnt.h": {
-      "bytes": 761,
-      "sha256": "517e5720bf7a5ff7de2434738d25f58e791f1441f897fbece42bbe0e2cc0c567",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/common/sd_writer.cpp": {
-      "bytes": 5100,
-      "sha256": "78f3823d539e76e7e10a781afbef99bc3f8b1fba3a84bacf8ec22fca00e18853",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/common/sd_writer.hpp": {
-      "bytes": 948,
-      "sha256": "1010502e5ce3168d64f3c829a4659699f570456adcff09e9adf267c64c02e21b",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/dynlink.c": {
-      "bytes": 34144,
-      "sha256": "1dc28153f72b3a12f7f2d8bdd47b10eb132f89cfd692308d2309ddbd57482ce3",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/hbloader/Makefile.clean": {
-      "bytes": 2210,
-      "sha256": "3ad0712ac4ea1f04c941225077ade933bb42116debdf7cbc920a5f9ed3664e21",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/hbloader/builtin_image.c": {
-      "bytes": 781,
-      "sha256": "7cd1f82c6da504389ef8ba1191e69d3380708c988ddc5b4be2e2bc66914df2e0",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/hbloader/builtin_image.h": {
-      "bytes": 298,
-      "sha256": "320c00367329d6bf94e28d75aef252845598ccc4875ab3f033117b83c4b88c19",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/hbloader/clean_main.cpp": {
-      "bytes": 45315,
-      "sha256": "092bbb975ab675c208367d9cd34b4339a886c201e419333eeffd5bae46c84647",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/hbloader/config.c": {
-      "bytes": 3515,
-      "sha256": "1a0ac29703aa3ad1b0423073e43cafee9a10ffc002325b9e461a76c1836fe09a",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/hbloader/config.h": {
-      "bytes": 3620,
-      "sha256": "0c7948ba9dae3f34a3642e8b866b2bd65df52f4faeb6c9209f56f73dae7a4d9a",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/hbloader/cycle.c": {
-      "bytes": 4313,
-      "sha256": "a3e500851c2152c2f60e990411db86df3270d8b17212dbcdfa42452031e7eec5",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/hbloader/cycle.h": {
-      "bytes": 2487,
-      "sha256": "198a3268bdd661adf98f12863085c681662fcae371713a8108937477c8985c1c",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/hbloader/entry.S": {
-      "bytes": 2813,
-      "sha256": "4d58d95e815de605b1940e73bde3907e4b83f5c3c017283a5ddaed740ae653ca",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/hbloader/entry.h": {
-      "bytes": 902,
-      "sha256": "b945cc7c7c4028d1247d3eb561783089e8cdea458c7b4c1f571fd8ce93efae84",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/hbloader/leak_check.c": {
-      "bytes": 5217,
-      "sha256": "f857f5f24e27563fee6097c4acf02f2d436d7f1a7e515e97c680dcb26bfcd1e1",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/hbloader/leak_check.h": {
-      "bytes": 3103,
-      "sha256": "53be2cc71fb132e7eb618be9382992298ff1cbb4a5d711f8f6c78184cfcd3d45",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/host-test-results.json": {
-      "bytes": 316,
-      "sha256": "c1ecfcf9a5cd204d3dfd539be8dddf1891d4b4337d4227bbb9d9688756094850",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/include/switch2/runtime/dynlink.h": {
-      "bytes": 17867,
-      "sha256": "09db8ff8b47b61a6ef232bd4f6ce021fcd9f166685db4816ae5d8a013dc91fb9",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/libkaihen/JIT.md": {
-      "bytes": 2466,
-      "sha256": "5bb7d576878d3e4e78e6c12cbda3249e49e8aec4f68cd1adecb251167f4f8c54",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/libkaihen/LICENSE": {
-      "bytes": 737,
-      "sha256": "dd76999221b671901d57147c9b917237f63a131af5822496845f9878a3fd6b6e",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/libkaihen/Makefile": {
-      "bytes": 2218,
-      "sha256": "e0eea520aaccd11e57f7f839437481d7e363cfa13732589a0f586f2482c18144",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/libkaihen/PLUGINS.md": {
-      "bytes": 4549,
-      "sha256": "e6eb6177ead3f64c8305fc4cf77ea3d6a6778490af49abe143d076208ef7568b",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/libkaihen/include/kaihen.h": {
-      "bytes": 6778,
-      "sha256": "26b5758beedcb5b5e465d43a5b448285a8f04f3bcfb0f5c88739103f2af9c387",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/libkaihen/include/kaihen/plugin.h": {
-      "bytes": 5884,
-      "sha256": "b933c1e3d73ba0f9cf1b229541ed5d872d382b3690a12faa32b7d00c5041294a",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/libkaihen/include/kaihen/protocol.h": {
-      "bytes": 4508,
-      "sha256": "21a0ea54a571a9c46346edb4150bdbff416d379a1cc77d3cbf9dde980b010695",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/libkaihen/source/cmif_server.hpp": {
-      "bytes": 4851,
-      "sha256": "95f60d16c248fe6ada1dcd630d11d2e29b14a78cc8d9582f50bd16f22eca8b3a",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/libkaihen/source/jit.c": {
-      "bytes": 5793,
-      "sha256": "a10b1fe5d5ea4aef6468d371f68d5adac29c71d612b119f9da248db2c74278eb",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/libkaihen/source/plugin_runtime.cpp": {
-      "bytes": 8855,
-      "sha256": "882d1de66070f472f6e5466e4539a9e6105d21077504f87a842720f7abc45df1",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/libkaihen/source/plugin_server.cpp": {
-      "bytes": 11842,
-      "sha256": "e777e3c3908bb13ab8d8b916f7c6903588311e947250f73caf34340d0d454312",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/libkaihen/source/plugin_startup.h": {
-      "bytes": 1885,
-      "sha256": "8d42c388bdcec855c4fc6eb48e8fc6e263eed389d4abe4675175e81e6a2d79fb",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/menu-build-record.json": {
-      "bytes": 5154,
-      "sha256": "99f11fb7577422067a1d6ac64006e07da433a6c8543cd90ad21fdd3cf6c6ddc0",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/ro/Makefile": {
-      "bytes": 1409,
-      "sha256": "ab7b241a7495fb3e9f62ec4b575172d75bd4014d78c7988163ed3feee8cf4a36",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/ro/README.md": {
-      "bytes": 2860,
-      "sha256": "30a2962c88393f14c893e5366e2dcd467d5e49e7490fe9ac1b2a81cbfd8feaca",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/ro/source/control.cpp": {
-      "bytes": 1019,
-      "sha256": "33ccdb2345ded80f40969393383b2303e52d877b87dc63fe91f3f2380312da15",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/ro/source/control.h": {
-      "bytes": 328,
-      "sha256": "9d3646a5d387be899000de1126d841cd1cad1a5027fabad9d0a3b590c6de199a",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/ro/source/fs_memory.cpp": {
-      "bytes": 8101,
-      "sha256": "b0e79e61964f3202652e4e5dbe9aa1242af185f8de7f645b453068aafaae1569",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/ro/source/fs_memory.h": {
-      "bytes": 320,
-      "sha256": "1d0e2d8497fb82e3902392e2b9aa0b8d44f319fce71362e69b91a3837ff49697",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/ro/source/handle.hpp": {
-      "bytes": 681,
-      "sha256": "a5faab55deecd91b31bf279e02deff2bb5d71e29b15fba2ad082f285cc73700e",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/ro/source/image.cpp": {
-      "bytes": 2747,
-      "sha256": "a9f8718314ae9f7e572f35b45bf9616a1d814ff0f30356b6dc6b41ad432abe05",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/ro/source/image.h": {
-      "bytes": 1033,
-      "sha256": "0693e759b7803f4c99d2ca2a8111161d5364da8de8fd13d0a06b0bc6a1868833",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/ro/source/main.cpp": {
-      "bytes": 4828,
-      "sha256": "d8cb2c741eacfdf009706c66bc7d0ee41aeec5883fb7d841c0ce12c3af86fa2d",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/ro/source/mapping.cpp": {
-      "bytes": 20287,
-      "sha256": "5cb5458cc5101707733197ea22c46d4f4aa05cd811dd738c8d9a26cab66c67db",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/ro/source/results.h": {
-      "bytes": 1536,
-      "sha256": "7cf3c23aaeaff8d9277990cd8188ef5a76f967cce4b6c522e464999f3074ab9a",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/ro/source/ro_diagnostics.h": {
-      "bytes": 887,
-      "sha256": "dd724a60c164f5696717faef25f72bc2f8544317d01043c18c87270634f4d022",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/ro/source/session.cpp": {
-      "bytes": 18812,
-      "sha256": "7037a5061be72ed6bb3f42460e1b3b887b60705c20b9deb07fcbfb4ad48193d1",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/ro/source/session.h": {
-      "bytes": 3575,
-      "sha256": "64a0f056a167c49f13ac7b277a3f4b89510a06ac3bcf0eb54d30d0065ca0a6b2",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/ro/source/wire.cpp": {
-      "bytes": 6847,
-      "sha256": "3ff26275be1a090b708b9e94cb79bae69c9a3e61f48f30bc6abc915933709617",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/ro/source/wire.h": {
-      "bytes": 2715,
-      "sha256": "19da3f493081194e9fd5d72b7bcfd845685d56a47b9ee50c5e38260c5205b553",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/ro/test.sh": {
-      "bytes": 1246,
-      "sha256": "7ec74b379fb05bb33473a25840fb6e04101f99b7047b7d5593da4bb1d4e1299b",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/ro/tests/image_test.cpp": {
-      "bytes": 1388,
-      "sha256": "79f1de13dae12d73add39a21ce91b591475ee1e7b56fa4c70c85524d31a72e3e",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/ro/tests/mapping_test.cpp": {
-      "bytes": 16076,
-      "sha256": "cc1787e34e003d708b590207a0c1d7d5c040dd1c80b2e27cf1089a63910bc8bb",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/ro/tests/session_test.cpp": {
-      "bytes": 19080,
-      "sha256": "1b8292ca17b77894bb3277399cf0a2e82ec5f5448dd628758f5888de77605b19",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/ro/tests/wire_test.cpp": {
-      "bytes": 2816,
-      "sha256": "846732467f7d7aa9ed281f870fd810ff1670cffdd422637c2b7ed20e15dfff1a",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/shared-libraries.json": {
-      "bytes": 1517,
-      "sha256": "32a5db83f5113c6f4ff777210ac6f58f4c808f1fc64b5a4503c097eeb02e39ea",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/tests/cycle.c": {
-      "bytes": 3929,
-      "sha256": "ab229513d4aad4438007ad9e3b7905797f20a9e22aa1986213626d9acbf7efbd",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/tests/libraries.c": {
-      "bytes": 3117,
-      "sha256": "4c71adad4e5924fb3018fec7bd0fcab7a53f54e9e6642195d16ede92ca6be9ef",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/upstream.json": {
-      "bytes": 181,
-      "sha256": "2f1c7a79b0999af5a4cad2a5cf717b3a7330b228cc2c4ced0bd4fea6079cad7a",
-      "executable": false
-    },
-    "sources/run32-launcher/status/menu-nro-result.h": {
-      "bytes": 542,
-      "sha256": "6d96e8fef5f269ba9ef8ec485dabbac20616caee1aca0762896c4a9ceeb389d9",
-      "executable": false
-    },
-    "sources/nro-runtime-stage2/README.txt": {
-      "bytes": 4022,
-      "sha256": "18f5e70b6aeca054a06ad7f37ff3529d2796aa5e2a0f03de7ca0adc04c778565",
-      "executable": false
-    },
-    "tests/release/loader-probe.test.cjs": {
-      "bytes": 3772,
-      "sha256": "349770cdce858b5d3e565c971bf557bb743277d62ce1c18a10493ea4a95a8c16",
-      "executable": false
-    },
-    "sources/run32-launcher/status/menu-artwork.h": {
-      "bytes": 3140,
-      "sha256": "142f145b9165b3fff4d9d1069bf049d930b6a640be044850775d6260ea4b9232",
-      "executable": false
-    },
-    "sources/run32-launcher/status/menu-startup-build.json": {
-      "bytes": 20463,
-      "sha256": "92a5ed0bc56cc7d8b0923aa75fca96570b3e1272abd3a7caad09ac392e0725c1",
-      "executable": false
-    },
-    "sources/run32-launcher/status/tests/menu-artwork.c": {
-      "bytes": 5274,
-      "sha256": "b7f58ba748168361307e7a75f0e64909c41d3dad064c3693521107fb71513694",
-      "executable": false
-    },
-    "docs/images/iz2s-panel-0.3.5.png": {
-      "bytes": 156581,
-      "sha256": "6ea7090d5981959373b5e1a88a3ff46b737cc116e43603b8969953a912240476",
-      "executable": false
-    },
-    "tools/layeredfs/README.ru.md": {
-      "bytes": 2894,
-      "sha256": "92320840fe18ec533a1f3031ad2f8e897b95a610c19ff1d4105640eb4fb84ece",
-      "executable": false
-    },
-    "tools/layeredfs/bin/layeredfs-status.nro": {
-      "bytes": 348216,
-      "sha256": "e3ad756a0464ba7dc9a35808971c35905deaa93525070fcf21be73e4bdece4d2",
-      "executable": false
-    },
-    "tools/layeredfs/manage.py": {
-      "bytes": 13392,
-      "sha256": "2439186f0a0bcf845bdd9b6dd5d629122eef7f76c9f9380b2f9a67fe9fc22c23",
-      "executable": false
-    },
-    "tools/layeredfs/probe-build.json": {
-      "bytes": 4968,
-      "sha256": "a42defe74960fc49168aacc3d01661a373af45f1191cf193a6c4b868e4a35cab",
-      "executable": false
-    },
-    "tools/layeredfs/probe/KAIHEN-ISC-LICENSE": {
-      "bytes": 737,
-      "sha256": "dd76999221b671901d57147c9b917237f63a131af5822496845f9878a3fd6b6e",
-      "executable": false
-    },
-    "tools/layeredfs/probe/build.py": {
-      "bytes": 2532,
-      "sha256": "224ba072c2407fb57b432a304c5e60fec0568ea63042efa8a2ec382f815d6482",
-      "executable": false
-    },
-    "tools/layeredfs/probe/include/kaihen.h": {
-      "bytes": 7723,
-      "sha256": "9135836dac33e290b6f532544d65473ae8b9166028f556b69d872dd8383a49f0",
-      "executable": false
-    },
-    "tools/layeredfs/probe/include/kaihen/protocol.h": {
-      "bytes": 7822,
-      "sha256": "1c7605a727a04155b39c1c5c73930f8a9270d758c1508f2987001f79984a0a8e",
-      "executable": false
-    },
-    "tools/layeredfs/probe/main.c": {
-      "bytes": 5289,
-      "sha256": "ff5938a4c3e220d6326409d66959fd30e91e8750bfc15cafb169562b79c0a4a7",
-      "executable": false
-    },
-    "tools/layeredfs/probe/status.h": {
-      "bytes": 2166,
-      "sha256": "7744287103781cc6845b9f64f200452113caf539018fe6b671f2d08126c317a5",
-      "executable": false
-    },
-    "tools/layeredfs/tests/status_test.c": {
-      "bytes": 2424,
-      "sha256": "a41bc5c8f2e5e0a50cec5f011c6c28871dcba2a9c3050f62f2a601f89ca1bfa6",
-      "executable": false
-    },
-    "tools/layeredfs/tests/stubs/kaihen.h": {
-      "bytes": 479,
-      "sha256": "34a9a03bc7595f646e59eb41ab48d366de0e37023140afde65af8084ca88e7f6",
-      "executable": false
-    },
-    "tools/layeredfs/tests/stubs/switch/types.h": {
-      "bytes": 97,
-      "sha256": "74b57d8fb746ec7559f183d2d5017052ca2fcc739c4352160e80d609276d1aa7",
-      "executable": false
-    },
-    "tools/layeredfs/tests/test_manage.py": {
-      "bytes": 6711,
-      "sha256": "87d80608ddda59d3354d64d6645cd176d3237a09a0246a38c0aeecb05e857d0d",
-      "executable": false
-    },
-    "tools/layeredfs/tests/verify.test.cjs": {
-      "bytes": 1105,
-      "sha256": "c399f66ee69733c1de28020d3e09651359fc498a99fd7407e6132d4b646e7a30",
-      "executable": false
-    },
-    "tools/layeredfs/verify.cjs": {
-      "bytes": 1969,
-      "sha256": "00f22ba7872883bd3acbb446d066a24ba9d891e89e63b0af0f1ed9d6f370641a",
-      "executable": false
-    },
-    "engines/iz2s-core/runtime/system-build.json": {
-      "bytes": 90043,
-      "sha256": "455ced690203eb13b8a2ffd174e6785a49ee224eff455a31500bb6afab23fcb3",
-      "executable": false
-    },
     "sources/layeredfs-stage3/.gitignore": {
       "bytes": 23,
       "sha256": "d54bcb69ef239d9edf865ad00b62bdc8898de25d8ec44337a46303eb9796d0dd",
@@ -135667,6 +134077,11 @@
       "sha256": "622cdc5a28c8217fb519fc7f8715eca5ff737739b22054932db30eab93ed1fb6",
       "executable": false
     },
+    "sources/layeredfs-stage3/hen/source/bootstrap_barrier.hpp": {
+      "bytes": 1368,
+      "sha256": "5ff1800ee32739e2ba188691c8d4e2f116b2b20fa85db6ebac6177887709994e",
+      "executable": false
+    },
     "sources/layeredfs-stage3/hen/source/game_arm.cpp": {
       "bytes": 27380,
       "sha256": "b9f7d6f94eed36d976c1bba81513e53406aed6da1d769f7e31e129498bbb5975",
@@ -135830,6 +134245,11 @@
     "sources/layeredfs-stage3/hen/tests/sm_request_test.cpp": {
       "bytes": 12625,
       "sha256": "822ad91278f4cb7012691c82de3869fa295720fd8f924d732c53d6b975e82cfb",
+      "executable": false
+    },
+    "sources/layeredfs-stage3/iz2s-local-overrides.json": {
+      "bytes": 2681,
+      "sha256": "631adde985d24a2df5f777b14c2a40f7e2e1cc43d9f3b60a7bc6c64a2bb85434",
       "executable": false
     },
     "sources/layeredfs-stage3/iz2s-path-overrides.json": {
@@ -136552,54 +134972,1189 @@
       "sha256": "d1c19522fb0e292701f02335ba0b961862b8294af43b56db0ef52317754cface",
       "executable": false
     },
-    "engines/iz2sciv-core/tools/bootstrap-lifetime.test.mjs": {
-      "bytes": 8795,
-      "sha256": "b576a358a005bb964d4ed4020ad5899dc180dbafe9e1a52205e958fca13e7ed3",
+    "sources/native-cheese/build.py": {
+      "bytes": 4975,
+      "sha256": "e3406ce18dca94812ea31e5181ca8b14aa8d55e71e16ea6c919f47036ee3f7a4",
       "executable": false
     },
-    "tools/layeredfs/read-reports.py": {
-      "bytes": 2205,
-      "sha256": "3e6d44f8bd6d8ce73cc689a0e76976e08f7f25e1758564c6192ce2388765999b",
+    "sources/native-cheese/source/basic-launcher/nro-format.c": {
+      "bytes": 1658,
+      "sha256": "bc22b4eb81df5353b6e23e2a073b8c4d359350f33196edb3bdccd71898e12e1f",
       "executable": false
     },
-    "tools/layeredfs/tests/test_reports.py": {
-      "bytes": 2342,
-      "sha256": "01cf425db181ea5106b18052e5348b7ec155bc397519c775a6847d94e0b43cae",
+    "sources/native-cheese/source/basic-launcher/nro-format.h": {
+      "bytes": 339,
+      "sha256": "5f8181aec2b89ff6b6c3f0fbf82128a5707d018c4feca90ecfb96182bb54a5a0",
       "executable": false
     },
-    "tools/layeredfs/probe/report-store.h": {
-      "bytes": 1999,
-      "sha256": "34de242b2ae916c59e74ed8c04de80a11e00b86c3a5eccf17ad34c1e13fd89a8",
+    "sources/native-cheese/source/izlauncher/legacy/instructions/checkpoint.h": {
+      "bytes": 598,
+      "sha256": "eeae1b0c45ea45bd13ab01dac4f13528d229cde6c94f9fb39c6afad5430243e2",
       "executable": false
     },
-    "tools/layeredfs/tests/report_store_test.c": {
-      "bytes": 3267,
-      "sha256": "c3693f39b128af74b9a83c9a76bde81e4c9b0d71db9f7a488dae5ec53f2e4b5e",
+    "sources/native-cheese/source/izlauncher/legacy/native/abi.h": {
+      "bytes": 13369,
+      "sha256": "e4f431305293f076a1ad395e6b11314361d369f2cdc4179911c699a98b7d47bb",
       "executable": false
     },
-    "sources/layeredfs-stage3/hen/source/bootstrap_barrier.hpp": {
-      "bytes": 1368,
-      "sha256": "5ff1800ee32739e2ba188691c8d4e2f116b2b20fa85db6ebac6177887709994e",
+    "sources/native-cheese/source/izlauncher/legacy/native/checkpoint-runtime.inc": {
+      "bytes": 18293,
+      "sha256": "c90a173bb54ab210a72b3952bd1a2c3f85c1628dfef9fe53d38592cd5e33705b",
       "executable": false
     },
-    "sources/layeredfs-stage3/iz2s-local-overrides.json": {
-      "bytes": 2681,
-      "sha256": "631adde985d24a2df5f777b14c2a40f7e2e1cc43d9f3b60a7bc6c64a2bb85434",
+    "sources/native-cheese/source/izlauncher/legacy/native/checkpoint.h": {
+      "bytes": 13389,
+      "sha256": "30a8e9b271f16f4aa6cdc4bb4b80f1309235de5f35b6f71f36fc45dd3963c8e3",
       "executable": false
     },
-    "tools/layeredfs/tests/bootstrap_barrier_test.cpp": {
-      "bytes": 2166,
-      "sha256": "4e3d89c7bb349201673188c4e3bcc090d9250280d388e22c6d63e3e73af985bc",
+    "sources/native-cheese/source/izlauncher/legacy/native/crc-table.inc": {
+      "bytes": 12832,
+      "sha256": "7d79996ace23fbbc748ae800a7b79d608e5c38f56be7bb786712a558460d84d1",
       "executable": false
     },
-    "docs/LAYEREDFS-VALIDATION.json": {
-      "bytes": 2467,
-      "sha256": "625f06d4fe0fe656d6aa9f2b25076112fecc7af57fdf29fda3eecbbdc78fe414",
+    "sources/native-cheese/source/izlauncher/legacy/native/directory.h": {
+      "bytes": 1292,
+      "sha256": "ff710587a7ff531a26c0c8641e785ce3920d319542df912d7b8bba9c96b1583e",
       "executable": false
     },
-    "README-0.4.0.txt": {
-      "bytes": 813,
-      "sha256": "417769e6580d93e461bf8d464a67b752431284a5e0c9e5a6224827e87532c072",
+    "sources/native-cheese/source/izlauncher/legacy/native/host-files.h": {
+      "bytes": 5327,
+      "sha256": "935c7252a0cdf7913ad6a8d9b6a3f28fe56f47ad29606e23dcceac5dd332bc64",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/native/host-frames.h": {
+      "bytes": 3681,
+      "sha256": "9a0243d8cb43f345457d460181b6d00c6701a91fb501cb2d6bb0ffa3d9dd37ff",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/native/host-input.h": {
+      "bytes": 924,
+      "sha256": "bf3f9245540b22ac38c1d112d76f8ccfefe1c139ef5a8eae803daf415a0b93ad",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/native/host-mapper.h": {
+      "bytes": 649,
+      "sha256": "0020c3e71bb767fb24f6c15b45a311147f55ea288a7b67be1c2d23baa739795d",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/native/host-rpc.h": {
+      "bytes": 15669,
+      "sha256": "b0db8595900375821538a8a278343214825084f8d3a7c0ad62aeaebc2559ca3e",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/native/host-sdk.h": {
+      "bytes": 987,
+      "sha256": "b8a7773ee00c5bd1f5c6e1f29a788dfb39926bb71cda91b6f4faf222c3b34b96",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/native/host-udp.h": {
+      "bytes": 4559,
+      "sha256": "5b22ba76507c2ff160580f1064253d768ca7d661d2141e4f74c60c02d3d872ac",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/native/launcher.c": {
+      "bytes": 68407,
+      "sha256": "c471804994404d3f5c203740140fe73539a2ace517f2fcf6e80fee6847243c0c",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/native/native-app.h": {
+      "bytes": 69,
+      "sha256": "1d145ffedab78fb2799d49ac18876bcb677ba7781637cc1ff460aa3e2af2e609",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/native/sdk-haptics.h": {
+      "bytes": 5381,
+      "sha256": "ed24e91cf293e1adf0d6513aba4f6196f9f67e0c855c49bd49e5037dcddc1a65",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/native/sdk-mailbox.h": {
+      "bytes": 6741,
+      "sha256": "b6010bec15f509f1e3f5ffcb731e64563f14747355c6c9cbb0c88cb084b9781f",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/native/sdk-services.h": {
+      "bytes": 3173,
+      "sha256": "bd5e090e2963bd61d8a507298cf678a3e942fd910f4f63d62a0c052bb17cb514",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/native/service-bridge.h": {
+      "bytes": 133,
+      "sha256": "88a9b811f7b16c3c3dcafc0dd3ab55f3a2c3d04f5aaee7dd44059ca3b27692c6",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/ps2/application.h": {
+      "bytes": 2358,
+      "sha256": "385866a68749cdd581392c224aeb829829ab624234b6f51822026bec7eb4b8bf",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/ps2/av.h": {
+      "bytes": 1320,
+      "sha256": "0745eb7f9c2ee3abf158b2fd17c6bc28b51b434e6fae5ccfd00e42ea69644288",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/ps2/execution-internal.h": {
+      "bytes": 451,
+      "sha256": "26e38083b83064acbd5aade7263ba28a5123f1657b9a5292fe25459fe2c906f6",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/ps2/execution-profile.h": {
+      "bytes": 2227,
+      "sha256": "372df9eab05ea199e4beca45fcf92375632fab73f1cfcd0d14fb817a83bcc7eb",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/ps2/execution.h": {
+      "bytes": 1518,
+      "sha256": "b5daff2051e2bdf8f4e84fbfac3c2a43c761473a1c1daa930cf97bb912bbb1b5",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/ps2/gpu-profile.h": {
+      "bytes": 1830,
+      "sha256": "c6bd2be2625830b652dab2638150680da1d53503d24635d48db38b5cb053fd71",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/ps2/jit-shadow.h": {
+      "bytes": 2213,
+      "sha256": "ce7028233dfe95e0d68ee2759a0f79b8372a4a2e3ab3c0fe060e2893e775901c",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/ps2/launch.h": {
+      "bytes": 2018,
+      "sha256": "74f7a82fc6315a0870ef85c9afe7d48a600597df7e860297cdc85768e9ab2288",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/ps2/memory.h": {
+      "bytes": 2062,
+      "sha256": "03b8c9e091d9bd396c17d7a249a651ce92dfa4d290a0adb00a7e12bf2e3b7bc5",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/ps2/receipt-json.h": {
+      "bytes": 572,
+      "sha256": "f9383c0dd6df4a7a4b71c1c8f4ea485819c2a44cb900b8fdf336aaf948fd0166",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/ps2/receipts.h": {
+      "bytes": 2905,
+      "sha256": "a92f5110697ec91ef3689e47c019aba9204b11c34a60cd1f84a3fd191374d8fe",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/ps2/sdk-jit-shadow.h": {
+      "bytes": 481,
+      "sha256": "ba2b181e42056be292e9fba120f11557683bd3f595c1de5e4c84c3d2f3e2ffeb",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/ps2/sdk-memory.h": {
+      "bytes": 554,
+      "sha256": "1c224a0bfcb657232465a17a2d7a1103f2e95cbe522df4dff3890f35536c8904",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/ps2/sdk-profile.h": {
+      "bytes": 1750,
+      "sha256": "9ec4db1c7bcd365cdcacb3f336193abe6ac1cc1bb07e5eac723237389b51c5a3",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/ps2/sdk-storage-profile.h": {
+      "bytes": 671,
+      "sha256": "6ac3b462e43979bf3924edc85f1e3a1d14e949b7152e109774891767065428d0",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/ps2/sdk-storage.h": {
+      "bytes": 431,
+      "sha256": "cdb4a6f0ab523128964d70d634a449aec46d62c44164bbef800ddfb9fd800d11",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/ps2/sdk-video.h": {
+      "bytes": 675,
+      "sha256": "af55c43c315bf36095b0effb981b88cbf5540afa73fe4b13d8e854e8c7ca4632",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/ps2/startup.h": {
+      "bytes": 1900,
+      "sha256": "1e4e6dd23bb887697e7c13a7314b52b90895335193ad870a29f4fd9bafae4ae1",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/ps2/storage.h": {
+      "bytes": 1967,
+      "sha256": "230b84fe4c5c75c9c4dba463b99c5ddbc365489d96226a1a2bb6fd808a430eb4",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/ps2/video.h": {
+      "bytes": 2275,
+      "sha256": "0fca2624a94f37b673bfe2f839d6ab7049f9d63486699b5e763a704bae4e4a04",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/relocatable/address.h": {
+      "bytes": 1695,
+      "sha256": "5e55885d5c2208ae8000409e676a4f5d83cd1ad8a13b63e8b287c5193f97733d",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/relocatable/image.h": {
+      "bytes": 1950,
+      "sha256": "6b23e28f6e7aa779ff8c2114c6b07ed0d00883fc8dd9d125eddbc32fd2ff2f5a",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/legacy/relocatable/loader.h": {
+      "bytes": 2276,
+      "sha256": "ddb8f8f2904255deea99885d4f47526c1ca69984e44e167dab9790300b500704",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/ounce/apps.c": {
+      "bytes": 9891,
+      "sha256": "b72e77f207c5b53fd6958bb62550ddf6825d468e89ef83ba5f8082b90a638b41",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/ounce/apps.h": {
+      "bytes": 508,
+      "sha256": "57b2dc2c5dbd8301a5119d536719442b048da8563067783bd27fcae5f669efb3",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/ounce/audio.h": {
+      "bytes": 125,
+      "sha256": "fec3acdbfb57fed95129ca14c6715c57ba8e2211831eba379bfca4aabfe46a13",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/ounce/font-assets.h": {
+      "bytes": 162,
+      "sha256": "e374cd2404fcb811c09a52ce612353615c1acdc47f7f9a54cb58769a99d7da00",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/ounce/font.h": {
+      "bytes": 259,
+      "sha256": "bd61f465f6a57207595191550d489be36ef8cf2d8b07b2c827e2f68f55e15fc8",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/ounce/ftp-connect.h": {
+      "bytes": 215,
+      "sha256": "8c7dc88434cd27b976f70a542d1b912329b8349a1b06778cd733519eb0d545a7",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/ounce/import.h": {
+      "bytes": 1194,
+      "sha256": "71966c1a431115ae9c7e29ed5365d56ff8dc9539977bbb6d8275064604559da9",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/ounce/json.h": {
+      "bytes": 5947,
+      "sha256": "ac23660a0596292d4ad7ad797c8eca8c3d4256393eb88115475216c834c0f39f",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/ounce/menu-factory.h": {
+      "bytes": 145,
+      "sha256": "bdab4f992d0b07b1edb04b2a58bf8ff668563a26022b5495d0c21a5b5f4c74a5",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/ounce/menu-update.h": {
+      "bytes": 682,
+      "sha256": "351d01e0004ed2b213e9bab0dfc3f424be66e2e0339351e839a775f9437e3bc9",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/ounce/pc-audio.h": {
+      "bytes": 444,
+      "sha256": "0549029e62fda7f13ac1c755e8787efc57fe304c09f9d21320040f9635a54861",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/ounce/pc-files.h": {
+      "bytes": 691,
+      "sha256": "6117d03ea341b7a6f05f6654a1f462499190d249af9a2be765ea930641123b90",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/ounce/pc-link.h": {
+      "bytes": 1115,
+      "sha256": "6311d7e86ecace4272c94082e37e2aed8e15caf187f8380d7896d4db4f64ff9d",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/ounce/pc-video.h": {
+      "bytes": 1417,
+      "sha256": "fc3655a8b88741964a95f55d9c8d44798b1ee168e69c34ddf36c342f8f1ce099",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/ounce/platform.h": {
+      "bytes": 144,
+      "sha256": "6bfc9d2c2ad35dbdfe091566cdcc2e8fd28a9fc597ff76e5d6313c80f6ca18ea",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/ounce/services.h": {
+      "bytes": 223,
+      "sha256": "af9944d3d50b70ba949f105a13a72684a27e4ed4370e9e209ebc27a75488fe78",
+      "executable": false
+    },
+    "sources/native-cheese/source/izlauncher/ounce/vulkan-extra.h": {
+      "bytes": 409,
+      "sha256": "6c1c59625624e7dc267536d232670cbedea0b1bc50f01f70c382b865f521ca22",
+      "executable": false
+    },
+    "sources/native-cheese/store-loader.c": {
+      "bytes": 961,
+      "sha256": "a8af52e6368ee09f0df5bc08c59b8923df70e7ba19a96c7d01b26d16955ae377",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/HBLOADER-LICENSE.md": {
+      "bytes": 737,
+      "sha256": "db88a9c4d4d3148cbe397ca0acb7886e7aebcc8b984d4ce3b949e9caabdc7223",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/KAIHEN-LICENSE": {
+      "bytes": 18092,
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/LIBOUNCE-LICENSE.md": {
+      "bytes": 731,
+      "sha256": "5b6675f85016009624d29c9222201d3c0fc6a2d5c59253367f27d3e15011cdb2",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/README.txt": {
+      "bytes": 4022,
+      "sha256": "18f5e70b6aeca054a06ad7f37ff3529d2796aa5e2a0f03de7ca0adc04c778565",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/build-record.json": {
+      "bytes": 30832,
+      "sha256": "4d4cb299fb14117a29a9d8f2eea0b576cec41d1052403ed0d9acdfcc9e15b632",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/build.py": {
+      "bytes": 3518,
+      "sha256": "3b0520e3033318cb3fa3becf8ddc549a1ceff122dc1dc5bec55677aee27e8156",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/common/code_mount_request.hpp": {
+      "bytes": 2778,
+      "sha256": "a94170b3db6ffcad1f28c3ffdcba5622e7eeb4e44f2cc22aa1000acb971db6e6",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/common/control.h": {
+      "bytes": 5568,
+      "sha256": "162f27861345b3d2e47c7f58a24da0c26f658101da990a4bed71f71dd4364496",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/common/domain_mount.hpp": {
+      "bytes": 4862,
+      "sha256": "8c3edb5578d858e04e46e4a43534ce46acc6d40a19bab17fbe8246336a76b77e",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/common/game_arm.h": {
+      "bytes": 1416,
+      "sha256": "72ef68590faccf449aac15f410730ab37e69154f729ea88fd66a39104ea60957",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/common/loader_gate.hpp": {
+      "bytes": 29276,
+      "sha256": "1815ee26d2d0100881387652abad53cb6552cde73ee43fda0593780a475b67e4",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/common/package.hpp": {
+      "bytes": 2517,
+      "sha256": "7b0e68c3c22889f878f61b08d82d19c9f33fae9751d259ef24a33977d2a8a3dc",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/common/policy_package.cpp": {
+      "bytes": 5101,
+      "sha256": "46544232b2e6e75e7d51c15202fd09363eb487caec285f2c08c1d50b6755098d",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/common/policy_package.hpp": {
+      "bytes": 1074,
+      "sha256": "1ebf06532d2d6cb3515ff34b5e35a6179ae725efa67ef413c004c7fd15d3d961",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/common/result.hpp": {
+      "bytes": 1243,
+      "sha256": "b3e7d820a0e6edabed09811909838a6b034f628f9fea680e061f57ac7ad15cdb",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/common/retained_memory.hpp": {
+      "bytes": 7184,
+      "sha256": "ef3eb2917df0638e433c968e43f1227db828196ed1783562b9a8079d5f32c185",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/common/ro_dmnt.h": {
+      "bytes": 761,
+      "sha256": "517e5720bf7a5ff7de2434738d25f58e791f1441f897fbece42bbe0e2cc0c567",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/common/sd_writer.cpp": {
+      "bytes": 5100,
+      "sha256": "78f3823d539e76e7e10a781afbef99bc3f8b1fba3a84bacf8ec22fca00e18853",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/common/sd_writer.hpp": {
+      "bytes": 948,
+      "sha256": "1010502e5ce3168d64f3c829a4659699f570456adcff09e9adf267c64c02e21b",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/dynlink.c": {
+      "bytes": 34144,
+      "sha256": "1dc28153f72b3a12f7f2d8bdd47b10eb132f89cfd692308d2309ddbd57482ce3",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/hbloader/Makefile.clean": {
+      "bytes": 2210,
+      "sha256": "3ad0712ac4ea1f04c941225077ade933bb42116debdf7cbc920a5f9ed3664e21",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/hbloader/builtin_image.c": {
+      "bytes": 781,
+      "sha256": "7cd1f82c6da504389ef8ba1191e69d3380708c988ddc5b4be2e2bc66914df2e0",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/hbloader/builtin_image.h": {
+      "bytes": 298,
+      "sha256": "320c00367329d6bf94e28d75aef252845598ccc4875ab3f033117b83c4b88c19",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/hbloader/clean_main.cpp": {
+      "bytes": 45315,
+      "sha256": "092bbb975ab675c208367d9cd34b4339a886c201e419333eeffd5bae46c84647",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/hbloader/config.c": {
+      "bytes": 3515,
+      "sha256": "1a0ac29703aa3ad1b0423073e43cafee9a10ffc002325b9e461a76c1836fe09a",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/hbloader/config.h": {
+      "bytes": 3620,
+      "sha256": "0c7948ba9dae3f34a3642e8b866b2bd65df52f4faeb6c9209f56f73dae7a4d9a",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/hbloader/cycle.c": {
+      "bytes": 4313,
+      "sha256": "a3e500851c2152c2f60e990411db86df3270d8b17212dbcdfa42452031e7eec5",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/hbloader/cycle.h": {
+      "bytes": 2487,
+      "sha256": "198a3268bdd661adf98f12863085c681662fcae371713a8108937477c8985c1c",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/hbloader/entry.S": {
+      "bytes": 2813,
+      "sha256": "4d58d95e815de605b1940e73bde3907e4b83f5c3c017283a5ddaed740ae653ca",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/hbloader/entry.h": {
+      "bytes": 902,
+      "sha256": "b945cc7c7c4028d1247d3eb561783089e8cdea458c7b4c1f571fd8ce93efae84",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/hbloader/leak_check.c": {
+      "bytes": 5217,
+      "sha256": "f857f5f24e27563fee6097c4acf02f2d436d7f1a7e515e97c680dcb26bfcd1e1",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/hbloader/leak_check.h": {
+      "bytes": 3103,
+      "sha256": "53be2cc71fb132e7eb618be9382992298ff1cbb4a5d711f8f6c78184cfcd3d45",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/host-test-results.json": {
+      "bytes": 316,
+      "sha256": "c1ecfcf9a5cd204d3dfd539be8dddf1891d4b4337d4227bbb9d9688756094850",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/include/switch2/runtime/dynlink.h": {
+      "bytes": 17867,
+      "sha256": "09db8ff8b47b61a6ef232bd4f6ce021fcd9f166685db4816ae5d8a013dc91fb9",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/libkaihen/JIT.md": {
+      "bytes": 2466,
+      "sha256": "5bb7d576878d3e4e78e6c12cbda3249e49e8aec4f68cd1adecb251167f4f8c54",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/libkaihen/LICENSE": {
+      "bytes": 737,
+      "sha256": "dd76999221b671901d57147c9b917237f63a131af5822496845f9878a3fd6b6e",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/libkaihen/Makefile": {
+      "bytes": 2218,
+      "sha256": "e0eea520aaccd11e57f7f839437481d7e363cfa13732589a0f586f2482c18144",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/libkaihen/PLUGINS.md": {
+      "bytes": 4549,
+      "sha256": "e6eb6177ead3f64c8305fc4cf77ea3d6a6778490af49abe143d076208ef7568b",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/libkaihen/include/kaihen.h": {
+      "bytes": 6778,
+      "sha256": "26b5758beedcb5b5e465d43a5b448285a8f04f3bcfb0f5c88739103f2af9c387",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/libkaihen/include/kaihen/plugin.h": {
+      "bytes": 5884,
+      "sha256": "b933c1e3d73ba0f9cf1b229541ed5d872d382b3690a12faa32b7d00c5041294a",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/libkaihen/include/kaihen/protocol.h": {
+      "bytes": 4508,
+      "sha256": "21a0ea54a571a9c46346edb4150bdbff416d379a1cc77d3cbf9dde980b010695",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/libkaihen/source/cmif_server.hpp": {
+      "bytes": 4851,
+      "sha256": "95f60d16c248fe6ada1dcd630d11d2e29b14a78cc8d9582f50bd16f22eca8b3a",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/libkaihen/source/jit.c": {
+      "bytes": 5793,
+      "sha256": "a10b1fe5d5ea4aef6468d371f68d5adac29c71d612b119f9da248db2c74278eb",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/libkaihen/source/plugin_runtime.cpp": {
+      "bytes": 8855,
+      "sha256": "882d1de66070f472f6e5466e4539a9e6105d21077504f87a842720f7abc45df1",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/libkaihen/source/plugin_server.cpp": {
+      "bytes": 11842,
+      "sha256": "e777e3c3908bb13ab8d8b916f7c6903588311e947250f73caf34340d0d454312",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/libkaihen/source/plugin_startup.h": {
+      "bytes": 1885,
+      "sha256": "8d42c388bdcec855c4fc6eb48e8fc6e263eed389d4abe4675175e81e6a2d79fb",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/menu-build-record.json": {
+      "bytes": 5154,
+      "sha256": "99f11fb7577422067a1d6ac64006e07da433a6c8543cd90ad21fdd3cf6c6ddc0",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/ro/Makefile": {
+      "bytes": 1409,
+      "sha256": "ab7b241a7495fb3e9f62ec4b575172d75bd4014d78c7988163ed3feee8cf4a36",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/ro/README.md": {
+      "bytes": 2860,
+      "sha256": "30a2962c88393f14c893e5366e2dcd467d5e49e7490fe9ac1b2a81cbfd8feaca",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/ro/source/control.cpp": {
+      "bytes": 1019,
+      "sha256": "33ccdb2345ded80f40969393383b2303e52d877b87dc63fe91f3f2380312da15",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/ro/source/control.h": {
+      "bytes": 328,
+      "sha256": "9d3646a5d387be899000de1126d841cd1cad1a5027fabad9d0a3b590c6de199a",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/ro/source/fs_memory.cpp": {
+      "bytes": 8101,
+      "sha256": "b0e79e61964f3202652e4e5dbe9aa1242af185f8de7f645b453068aafaae1569",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/ro/source/fs_memory.h": {
+      "bytes": 320,
+      "sha256": "1d0e2d8497fb82e3902392e2b9aa0b8d44f319fce71362e69b91a3837ff49697",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/ro/source/handle.hpp": {
+      "bytes": 681,
+      "sha256": "a5faab55deecd91b31bf279e02deff2bb5d71e29b15fba2ad082f285cc73700e",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/ro/source/image.cpp": {
+      "bytes": 2747,
+      "sha256": "a9f8718314ae9f7e572f35b45bf9616a1d814ff0f30356b6dc6b41ad432abe05",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/ro/source/image.h": {
+      "bytes": 1033,
+      "sha256": "0693e759b7803f4c99d2ca2a8111161d5364da8de8fd13d0a06b0bc6a1868833",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/ro/source/main.cpp": {
+      "bytes": 4828,
+      "sha256": "d8cb2c741eacfdf009706c66bc7d0ee41aeec5883fb7d841c0ce12c3af86fa2d",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/ro/source/mapping.cpp": {
+      "bytes": 20287,
+      "sha256": "5cb5458cc5101707733197ea22c46d4f4aa05cd811dd738c8d9a26cab66c67db",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/ro/source/results.h": {
+      "bytes": 1536,
+      "sha256": "7cf3c23aaeaff8d9277990cd8188ef5a76f967cce4b6c522e464999f3074ab9a",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/ro/source/ro_diagnostics.h": {
+      "bytes": 887,
+      "sha256": "dd724a60c164f5696717faef25f72bc2f8544317d01043c18c87270634f4d022",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/ro/source/session.cpp": {
+      "bytes": 18812,
+      "sha256": "7037a5061be72ed6bb3f42460e1b3b887b60705c20b9deb07fcbfb4ad48193d1",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/ro/source/session.h": {
+      "bytes": 3575,
+      "sha256": "64a0f056a167c49f13ac7b277a3f4b89510a06ac3bcf0eb54d30d0065ca0a6b2",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/ro/source/wire.cpp": {
+      "bytes": 6847,
+      "sha256": "3ff26275be1a090b708b9e94cb79bae69c9a3e61f48f30bc6abc915933709617",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/ro/source/wire.h": {
+      "bytes": 2715,
+      "sha256": "19da3f493081194e9fd5d72b7bcfd845685d56a47b9ee50c5e38260c5205b553",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/ro/test.sh": {
+      "bytes": 1246,
+      "sha256": "7ec74b379fb05bb33473a25840fb6e04101f99b7047b7d5593da4bb1d4e1299b",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/ro/tests/image_test.cpp": {
+      "bytes": 1388,
+      "sha256": "79f1de13dae12d73add39a21ce91b591475ee1e7b56fa4c70c85524d31a72e3e",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/ro/tests/mapping_test.cpp": {
+      "bytes": 16076,
+      "sha256": "cc1787e34e003d708b590207a0c1d7d5c040dd1c80b2e27cf1089a63910bc8bb",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/ro/tests/session_test.cpp": {
+      "bytes": 19080,
+      "sha256": "1b8292ca17b77894bb3277399cf0a2e82ec5f5448dd628758f5888de77605b19",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/ro/tests/wire_test.cpp": {
+      "bytes": 2816,
+      "sha256": "846732467f7d7aa9ed281f870fd810ff1670cffdd422637c2b7ed20e15dfff1a",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/shared-libraries.json": {
+      "bytes": 1517,
+      "sha256": "32a5db83f5113c6f4ff777210ac6f58f4c808f1fc64b5a4503c097eeb02e39ea",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/tests/cycle.c": {
+      "bytes": 3929,
+      "sha256": "ab229513d4aad4438007ad9e3b7905797f20a9e22aa1986213626d9acbf7efbd",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/tests/libraries.c": {
+      "bytes": 3117,
+      "sha256": "4c71adad4e5924fb3018fec7bd0fcab7a53f54e9e6642195d16ede92ca6be9ef",
+      "executable": false
+    },
+    "sources/nro-runtime-stage2/upstream.json": {
+      "bytes": 181,
+      "sha256": "2f1c7a79b0999af5a4cad2a5cf717b3a7330b228cc2c4ced0bd4fea6079cad7a",
+      "executable": false
+    },
+    "sources/ouncevk-stage1/baseline-verification.json": {
+      "bytes": 523,
+      "sha256": "8a34bda522084a998bf87992f945c74dbbe0992b26a5924333358185550d9a0d",
+      "executable": false
+    },
+    "sources/ouncevk-stage1/build-record.json": {
+      "bytes": 37522,
+      "sha256": "417447e377f1dafcc0b2f02d951abf65b899e070f3a17293d3ffcb42c893e21e",
+      "executable": false
+    },
+    "sources/ouncevk-stage1/configure-local-tools.py": {
+      "bytes": 4101,
+      "sha256": "f4c25bd33333ba22a70b1831d98d3aee7f9792168505144805bcf987da8844ee",
+      "executable": false
+    },
+    "sources/ouncevk-stage1/host-tests.txt": {
+      "bytes": 470,
+      "sha256": "3a8758d65ee73fe213d673f42d62cca6279f67ff0ea0419e72901e5db7027154",
+      "executable": false
+    },
+    "sources/ouncevk-stage1/launcher-build.json": {
+      "bytes": 5135,
+      "sha256": "d02b054c5a61b275c01beaff664042827235e4794567b99a4fa3e7219266d882",
+      "executable": false
+    },
+    "sources/ouncevk-stage1/libouncevk.a": {
+      "bytes": 23209902,
+      "sha256": "60e878512e57624480d2c073568d95fdec1cc60dadc48770429062b20bb60359",
+      "executable": false
+    },
+    "sources/ouncevk-stage1/package-driver.py": {
+      "bytes": 2173,
+      "sha256": "23fb2fe4ec302feaafa5ae69504810257734239065703a9fb30c81c75e848894",
+      "executable": false
+    },
+    "sources/ouncevk-stage1/patches/114e9298fc.patch": {
+      "bytes": 11194,
+      "sha256": "0da47c508053dea7986eb134e673107d29552329c7fc0f9991864765331a00f8",
+      "executable": false
+    },
+    "sources/ouncevk-stage1/patches/435dc71f79.patch": {
+      "bytes": 58644,
+      "sha256": "de9b3a6463a356002ee3cb75c8c4f70ec679809db4c912b6ac4c902f3c2c06fc",
+      "executable": false
+    },
+    "sources/ouncevk-stage1/patches/70deb568cf.patch": {
+      "bytes": 1109,
+      "sha256": "1324c9e9fcc058b6fe3ace0e16e540abc0449900dd7888b7929368476c66fce4",
+      "executable": false
+    },
+    "sources/ouncevk-stage1/patches/93abc8b0d8.patch": {
+      "bytes": 71421,
+      "sha256": "e4a744a4669ed2ea067e8045ca0a7a249d1d343495c64caa809c28d6ceae567c",
+      "executable": false
+    },
+    "sources/ouncevk-stage1/patches/ba252786f1.patch": {
+      "bytes": 37982,
+      "sha256": "3a85a543f2f6be57ee8df38be570abea46b619e598bbf3c379f8002e227f1e3b",
+      "executable": false
+    },
+    "sources/ouncevk-stage1/patches/bc75621ed1.patch": {
+      "bytes": 17687,
+      "sha256": "f946f437b5758c6418f61c3b44dd128c6d98f88248e11d049667b8bdf03c3022",
+      "executable": false
+    },
+    "sources/ouncevk-stage1/source-download.json": {
+      "bytes": 267,
+      "sha256": "6b9cad37fcc180f8b02713b10914db19c7e4580ea3f8e2a2eba86527028b5b30",
+      "executable": false
+    },
+    "sources/ouncevk-stage1/tests/gpu-lifecycle.c": {
+      "bytes": 6949,
+      "sha256": "72029ff38a309cd4b35d82c956d03aa748ea544b07f52d0d41828db5a0fa34c7",
+      "executable": false
+    },
+    "sources/ouncevk-stage1/tests/host-services.h": {
+      "bytes": 2232,
+      "sha256": "6de4f85ab5543f50dba2cd84300b6c0fbcda9c22a63e1b592027d3a896a2c76a",
+      "executable": false
+    },
+    "sources/ouncevk-stage1/tests/util/log.h": {
+      "bytes": 79,
+      "sha256": "f6119b0d035eeaf666f0c5604ac73f311dc93baea6225f783c1f9fc1ebd50f35",
+      "executable": false
+    },
+    "sources/ouncevk-stage1/tests/util/macros.h": {
+      "bytes": 56,
+      "sha256": "01fef7679d4e8fc94b9b5fa1338cb4d5dae0f63661353e135fb1ec1a916d8d96",
+      "executable": false
+    },
+    "sources/run32-launcher/BUILD-NOTES.txt": {
+      "bytes": 2122,
+      "sha256": "e35688adaf561f4ae801add6f49b138677f8806abcb8fcc9a4dfc136eb6d98b1",
+      "executable": false
+    },
+    "sources/run32-launcher/Octicons-LICENSE.txt": {
+      "bytes": 1068,
+      "sha256": "da259c8bd0de62713ccdcf88910aebca810644f98c2c912bad814fc79ea778df",
+      "executable": false
+    },
+    "sources/run32-launcher/build-romfs.py": {
+      "bytes": 2845,
+      "sha256": "a61b0e1c1ec7f1f1834f66fe9421c3208d3d5ed1e938b174a12124efeda6b1da",
+      "executable": false
+    },
+    "sources/run32-launcher/build.cjs": {
+      "bytes": 2716,
+      "sha256": "af7af086239a789abd0550a5060968ebfabf40a5891758c2044ee45d1d5f80e5",
+      "executable": false
+    },
+    "sources/run32-launcher/clock/menu-clock.h": {
+      "bytes": 1112,
+      "sha256": "72eacf9def079632372438e5355c6149f646cbcec620ea0365bc1058d09cc0a9",
+      "executable": false
+    },
+    "sources/run32-launcher/clock/run32-wall-clock.patch": {
+      "bytes": 1808,
+      "sha256": "705931905d958e9ec8511c5fc321ad50e945e133954319a988bce8eee982b019",
+      "executable": false
+    },
+    "sources/run32-launcher/native/apps.c": {
+      "bytes": 12458,
+      "sha256": "c34508cdbb6d2de177efa83dc1175ea66c6209bdb6cc59f0dbb16e3e92d9cb15",
+      "executable": false
+    },
+    "sources/run32-launcher/native/apps.h": {
+      "bytes": 717,
+      "sha256": "d95f07bacc7af19f14161a188086bc67d772300642f5c88bb1b5cbaee925a461",
+      "executable": false
+    },
+    "sources/run32-launcher/native/font.c": {
+      "bytes": 6603,
+      "sha256": "04ccd266928df0278c806b61c7f64308523ae8567db4dfa5a9724d8eb22cb2a2",
+      "executable": false
+    },
+    "sources/run32-launcher/native/ftp/LICENSE": {
+      "bytes": 1069,
+      "sha256": "5ca618cbc3309400c5a79ef5acb2a8467a5ae599ef23965738ffaba9522812ef",
+      "executable": false
+    },
+    "sources/run32-launcher/native/ftp/UPSTREAM": {
+      "bytes": 41,
+      "sha256": "dbc8c37714f67f2604264c9be21a506abf11b2a00ae3e5e415e51095e8045cd4",
+      "executable": false
+    },
+    "sources/run32-launcher/native/ftp/ftpsrv.c": {
+      "bytes": 67470,
+      "sha256": "a1f2d40c62e1186767c4467edb06213ab4c315d19793371b7cae14aaa25f59bd",
+      "executable": false
+    },
+    "sources/run32-launcher/native/ftp/ftpsrv.h": {
+      "bytes": 1942,
+      "sha256": "5f8b83e1f5e26c2a361355d78e703210e39a8db34cd70bfb0f6e0d2d0b6d8e93",
+      "executable": false
+    },
+    "sources/run32-launcher/native/ftp/ftpsrv_socket.h": {
+      "bytes": 2045,
+      "sha256": "83d0378579b4785b8ca63310f315825442356b54e33b674ee442257b3f4601b0",
+      "executable": false
+    },
+    "sources/run32-launcher/native/ftp/ftpsrv_vfs.h": {
+      "bytes": 2545,
+      "sha256": "e4dc5656126381dff99bbf083a3283d9e1ef999a6d0463985ef3ee98f57d1891",
+      "executable": false
+    },
+    "sources/run32-launcher/native/ftp/socket_unistd.h": {
+      "bytes": 8294,
+      "sha256": "8feff40cd004e18b81d90c3a6d7467384bc98c426064a5dd5ccb5adf84791add",
+      "executable": false
+    },
+    "sources/run32-launcher/native/ftp/vfs_sd.c": {
+      "bytes": 7607,
+      "sha256": "d59820f5e58df885a393f1d8935a3981df0a701d2b3658cf746e793b5ca28633",
+      "executable": false
+    },
+    "sources/run32-launcher/native/ftp/vfs_sd.h": {
+      "bytes": 478,
+      "sha256": "1f39e153821a3e3d420ffc63ba726c948420fcf327042bd569df680ec708d91b",
+      "executable": false
+    },
+    "sources/run32-launcher/native/split-audio-switch.c": {
+      "bytes": 4152,
+      "sha256": "ccb3b793e382523904b0fa6536aa3823208db00fcd25ae4509ba6be2d15ecbf0",
+      "executable": false
+    },
+    "sources/run32-launcher/native/split-audio.c": {
+      "bytes": 12852,
+      "sha256": "2850c26c797df6a157ad6ff32fd3c1ec5b814f8a7855e7f6f61dbdfb693c19f3",
+      "executable": false
+    },
+    "sources/run32-launcher/native/split-audio.h": {
+      "bytes": 1770,
+      "sha256": "cb488a52659a3e3d15a0f4a705a082301dff76042b861da96ca63865c90280d7",
+      "executable": false
+    },
+    "sources/run32-launcher/native/split-composite.frag": {
+      "bytes": 9007,
+      "sha256": "000ba13a879c1fa120252201b4322b06f6f4a1c19755ca4096b8da2d9a235b20",
+      "executable": false
+    },
+    "sources/run32-launcher/native/split-composite.vert": {
+      "bytes": 591,
+      "sha256": "5efb3a27b3a808fb110d6774ea389a5261fc20e43ec24b24914d8543fd8e2427",
+      "executable": false
+    },
+    "sources/run32-launcher/native/split-compositor.h": {
+      "bytes": 17946,
+      "sha256": "8cd2dec3386ca14f0c3ae616c5fd23a12c199631d6e0a66d199432bcc5a36611",
+      "executable": false
+    },
+    "sources/run32-launcher/native/split-input.h": {
+      "bytes": 10016,
+      "sha256": "20b09b6fe2a0a53c4edae4ef6668a1091a6969c6487d4b067fe95eb3e40e287b",
+      "executable": false
+    },
+    "sources/run32-launcher/native/split-layout.h": {
+      "bytes": 9191,
+      "sha256": "beda4836e791d096abb90dc1737712f09be71d113a018977b5e13b9f15cebacc",
+      "executable": false
+    },
+    "sources/run32-launcher/native/split-mode.h": {
+      "bytes": 22235,
+      "sha256": "93e8f29f1c0a3fb21de5c47bb97078a131cdbcbdc44d3125e6c2b264c7485877",
+      "executable": false
+    },
+    "sources/run32-launcher/native/split-windows.h": {
+      "bytes": 1493,
+      "sha256": "1d5094c564816fd1d5cb0a1a7c72ee94c5b9e7980a9bbd3c126ed911ba8cf813",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/abi.glsl": {
+      "bytes": 855,
+      "sha256": "155508e0e8345c26bd483b16bcf6605d27ff1c2a2e24fd8860ca9182dcb6a446",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/app-menu.glsl": {
+      "bytes": 4875,
+      "sha256": "750cc17d21c944c7af1703081d601dcf95d8c551a44a08b043695e857664ecda",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/app.comp": {
+      "bytes": 8026,
+      "sha256": "7988199a384abb2ae778573395abe99f78b42d0ae93f44a3a3aee23ea53134bc",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/app.frag": {
+      "bytes": 5926,
+      "sha256": "37fd8c4b935b450d13f2d95e05b4fca8cd84a12b3625d94aeebf7b1d71dc6ec0",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/app.vert": {
+      "bytes": 144,
+      "sha256": "7cc0effdbd4e1f49fedd369c01317576f9d81c0432b2637d9be8d990f719ddee",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/controller-hub-draw.glsl": {
+      "bytes": 7274,
+      "sha256": "8efcf169867bf9bc6d14a0a411ca136bf59ec9b9e72ea1b8d91d16bce55a354b",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/controller-hub-input.glsl": {
+      "bytes": 2542,
+      "sha256": "8d8788a0d6905058c2520b4c70842c4dacbc4ffed183adab184016f20ebd2280",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/controller-hub.glsl": {
+      "bytes": 1629,
+      "sha256": "89fd23fc51717cd81bff45c0f25e15755a0d6b7667fc1026563130e6c58d35ee",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/draw.glsl": {
+      "bytes": 783,
+      "sha256": "5613644bc9ed32ec7799a640da94a7b9a4827f10c3b8de8c1575345752cf6f91",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/features.glsl": {
+      "bytes": 64,
+      "sha256": "5da2752d8df3faa209b19249a69a54f5ff646b80da2df13e580151edb359f03e",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/focus-icons.glsl": {
+      "bytes": 859,
+      "sha256": "de576c3bf9fe9f7612c8cd3e93737629e4706618ce73197da5e01f03b44eecb4",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/focus-layout.glsl": {
+      "bytes": 1688,
+      "sha256": "1d494b5555eeb1ef2c5c981544a57f74555327c6054ab11b4f003835fef4432c",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/focus-library.glsl": {
+      "bytes": 2837,
+      "sha256": "59652aa6a5081e32e52e20bfec6c69a7a9901e0c8d5e4128a7eee8df1ed478f9",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/focus-light.glsl": {
+      "bytes": 1331,
+      "sha256": "5e3982f3f85fa358ffda67bfa504dc8a0b58b8c9faadc674780fe80be9b5b31f",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/focus-type.glsl": {
+      "bytes": 2421,
+      "sha256": "07683848b611a015965191411ddc0fc8d1ea3ffd4529dc058fd31cceacf68bac",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/focus-ui.glsl": {
+      "bytes": 3489,
+      "sha256": "def49075f6cd5c147a41ff0c265e6ccccedb1f609dd4fea79abc8a05243758f9",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/hb.glsl": {
+      "bytes": 6078,
+      "sha256": "0a39b938a4573b9401df95781050caf35269e8e0a7b62c7dedb1859f424adffb",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/iz-draw.glsl": {
+      "bytes": 857,
+      "sha256": "0230120ec4714a6e33c150668f52d68ff08eb6a50dea229e83d5a143a7e524bc",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/iz2-layout.glsl": {
+      "bytes": 5056,
+      "sha256": "6f7fedcfbde0966fcb872af8f4f1a0e615d9fe7762f6f1cd0816d6af608b9d75",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/iz2-menu.glsl": {
+      "bytes": 21212,
+      "sha256": "0bf172f201d9539256324643fe87df891ff590c0e45a7bc6e30dd66becd2af11",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/launcher-layout.glsl": {
+      "bytes": 420,
+      "sha256": "1393fb5d865e5e34a946c7d44ecc027263f86d2e7b7caaa6cfc92b4be8887817",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/launcher-state.glsl": {
+      "bytes": 81,
+      "sha256": "30bb5f155e0b13a157d9ca9e8a9f504b7bd442eea2f11a396f78fc4d687109f1",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/launcher-text.glsl": {
+      "bytes": 586,
+      "sha256": "cb1162a4786e8fefa87885323b50b21d8b1e1a15dd1b3b2ccf35f3285cb6387b",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/load-progress-draw.glsl": {
+      "bytes": 2859,
+      "sha256": "d43c3bab64f6d6316ebacd0d67145d256fea7b8837388179a1995d6a292fb5ef",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/load-progress-type.glsl": {
+      "bytes": 1664,
+      "sha256": "0b05af16cd8eb39482078f8c01d2cc8f979e7ae26ec803f7f14d86d966c70e93",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/load-progress.glsl": {
+      "bytes": 370,
+      "sha256": "8cfc80e31fe61d8b35f9381850fc56c24053ef55b9990957d398c281a31eb326",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/menu-install.glsl": {
+      "bytes": 10296,
+      "sha256": "f53a50261d22f393e3f863e6071a05dff14265e75a8a7a924ddbdd574fd18b28",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/menu-removal-draw.glsl": {
+      "bytes": 3248,
+      "sha256": "b9700788356460390c21d9248fed39242a1366c6bb9577756117ce175416327a",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/menu-removal.glsl": {
+      "bytes": 1332,
+      "sha256": "0cab79cfa735ff0f02c7d14659862020c9210f61c841af73a2f6e5bfed16fab5",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/mini-text.glsl": {
+      "bytes": 455,
+      "sha256": "95afb715a7b89be90a4fd442f169320b4bb3e9b18ec862a235a486c4f4c4e20a",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/nro-preview.glsl": {
+      "bytes": 2555,
+      "sha256": "6fe5f0ef7c29762b26d2200fb6f9fa291e24c7420f2de642f4db4a544fc51de7",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/pad-merge.glsl": {
+      "bytes": 1102,
+      "sha256": "fb4e2eaee045560e8e7d5686ffabf89f04eef8c2c06abc4345a84eeba1fc1f35",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/pc-screen-draw.glsl": {
+      "bytes": 7742,
+      "sha256": "10193c3d11893d5f47dcac4616749778f514c007a5570dcde17dd7c46e488449",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/pc-screen-input.glsl": {
+      "bytes": 7337,
+      "sha256": "fca850b948f23f097ac6ecfd032fabe94371313247332571ffe4b06062c09494",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/pc-screen.glsl": {
+      "bytes": 545,
+      "sha256": "4671d51d618f14a8a2ab85d541c2a28cb1b9a5fed3a8025c849f5d5ccb995237",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/resilience-draw.glsl": {
+      "bytes": 3088,
+      "sha256": "744f30260edd9ccc0040959355163ebb27a969144bab4bdb90adc104b6360736",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/resilience.glsl": {
+      "bytes": 6605,
+      "sha256": "c6a9a495dff8534b79afb1697326a480674687a661df01ea14d4a8a69e523ee3",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/run10-chrome.glsl": {
+      "bytes": 9700,
+      "sha256": "f235fc662cb76c5c154d5a9e64b9b2dc1aaf2ea8c2672639cab4615faf664f53",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/tiny-calc-draw.glsl": {
+      "bytes": 2521,
+      "sha256": "415fae0c61c485a7fba03bbee5be5541867f2000c710420c894e57acf71ebee4",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/tiny-calc-input.glsl": {
+      "bytes": 2237,
+      "sha256": "fb853f560899f52593f042923dffad36e6a3cc2d51b613b4fc6bf9b101cf7778",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/tiny-calc-number.glsl": {
+      "bytes": 6510,
+      "sha256": "e8e6e54668b385ccdfb8176a4e8653d9025f838f5945dc2d0801507cb23104e5",
+      "executable": false
+    },
+    "sources/run32-launcher/shaders/tiny-calc.glsl": {
+      "bytes": 916,
+      "sha256": "bfddeb5a28f432c6e7907fb58e2b3adac88d7c798cc754a650ae254203c71697",
+      "executable": false
+    },
+    "sources/run32-launcher/status/app-versions-0.34.json": {
+      "bytes": 844,
+      "sha256": "a390ce452dfd4bc17abadb5208ae1a3a00d0f3816d030fa546aec9ee6f2f1236",
+      "executable": false
+    },
+    "sources/run32-launcher/status/baseline-menu-build.json": {
+      "bytes": 10826,
+      "sha256": "954507528cfe158dcdc54e919b094a747ac101857eeef870df044f4f5e5fef64",
+      "executable": false
+    },
+    "sources/run32-launcher/status/build-homebrew.py": {
+      "bytes": 44463,
+      "sha256": "1978a1d133273c21c70b0cb209fc7078ac39aaa314d875dc2c6fd1f20b17ad77",
+      "executable": false
+    },
+    "sources/run32-launcher/status/build-split.py": {
+      "bytes": 15956,
+      "sha256": "1ecc3df971640b3e54543f338043d4e9159aa2d95a4739f4d7cff1557cb514f9",
+      "executable": false
+    },
+    "sources/run32-launcher/status/menu-artwork.h": {
+      "bytes": 3140,
+      "sha256": "142f145b9165b3fff4d9d1069bf049d930b6a640be044850775d6260ea4b9232",
+      "executable": false
+    },
+    "sources/run32-launcher/status/menu-idle.h": {
+      "bytes": 2152,
+      "sha256": "d8fca75450874ed0247b4b9c656aeee47795ebf6b9b4d07bbbfc408457399b8d",
+      "executable": false
+    },
+    "sources/run32-launcher/status/menu-lifecycle.h": {
+      "bytes": 2570,
+      "sha256": "8cd69a5af5fe2157c830d0b69119e18877c448156bb6a26d5f4bb1755ce25d18",
+      "executable": false
+    },
+    "sources/run32-launcher/status/menu-nro-result.h": {
+      "bytes": 542,
+      "sha256": "6d96e8fef5f269ba9ef8ec485dabbac20616caee1aca0762896c4a9ceeb389d9",
+      "executable": false
+    },
+    "sources/run32-launcher/status/menu-pipeline-cache.h": {
+      "bytes": 13414,
+      "sha256": "ccda8ee09bb8040974abe95b8697886fa480c8c0cf57dd89e73f1ab4fbd2f3cd",
+      "executable": false
+    },
+    "sources/run32-launcher/status/menu-startup-build.json": {
+      "bytes": 20463,
+      "sha256": "92a5ed0bc56cc7d8b0923aa75fca96570b3e1272abd3a7caad09ac392e0725c1",
+      "executable": false
+    },
+    "sources/run32-launcher/status/menu-status.h": {
+      "bytes": 5872,
+      "sha256": "0fe74bcffb42578ffa0b1750cbb9bdc899fa4bac38d8d0e9d9c199824fc48a79",
+      "executable": false
+    },
+    "sources/run32-launcher/status/menu-versions.h": {
+      "bytes": 2635,
+      "sha256": "a98cf5df9abb142a52af8ce6398ed8f37b61713ec8f8cd7d8cfa0cc519ea51a5",
+      "executable": false
+    },
+    "sources/run32-launcher/status/package-split.py": {
+      "bytes": 10032,
+      "sha256": "408eae4fc3e66666bd55762bd5fc55c15fde5fda9f176256fdfa699938fd03a3",
       "executable": false
     },
     "sources/run32-launcher/status/release-0.4.0.json": {
@@ -136607,19 +136162,479 @@
       "sha256": "531f08413b7ebade5634f05304d1dbd61b447260fb1fa02b78aca23eb4c8d65c",
       "executable": false
     },
-    "modules/NX2BreRUN/LICENSE-NX-BreRun": {
-      "bytes": 19640,
-      "sha256": "50a94d68eb7bdbd8a24877784578b6bb878d533af17c59a8082f8377993f466c",
+    "sources/run32-launcher/status/run32-system-status.patch": {
+      "bytes": 34919,
+      "sha256": "9130a2dc67b9677519b68033ca2b636aa18e3b2a537167602ac0a61ec6b2f765",
       "executable": false
     },
-    "modules/NX2BreRUN/LICENSE-SeedSwap": {
-      "bytes": 18092,
-      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+    "sources/run32-launcher/status/tests/menu-artwork.c": {
+      "bytes": 5274,
+      "sha256": "b7f58ba748168361307e7a75f0e64909c41d3dad064c3693521107fb71513694",
       "executable": false
     },
-    "modules/NX2BreRUN/PROVENANCE.json": {
-      "bytes": 928,
-      "sha256": "00412bb817803197e30cb3d2a88d2bc7f494c953adccf502702da6519c563d72",
+    "sources/run32-launcher/status/tests/menu-idle.c": {
+      "bytes": 2172,
+      "sha256": "32c88edddf5194bdf5841fdf69febd5b3544c7822c1c97f8fd7abd91d970494a",
+      "executable": false
+    },
+    "sources/run32-launcher/status/tests/pipeline-cache.c": {
+      "bytes": 16723,
+      "sha256": "aa8da7211dbc698ceac066fe46463b8f7d55235685df6ad1c049aac36c4f30f9",
+      "executable": false
+    },
+    "sources/run32-launcher/status/tests/split-audio.c": {
+      "bytes": 6775,
+      "sha256": "bb8190f3d42fa86cf25cc57a7ee8d5e0b5b84c67a895d435fa4c5d842d4bf97f",
+      "executable": false
+    },
+    "sources/run32-launcher/status/tests/split-compositor.c": {
+      "bytes": 13796,
+      "sha256": "02a88e684b0be401011a59a8c9ec91e4d6ddd8b84a5ff26a929307548962f51e",
+      "executable": false
+    },
+    "sources/run32-launcher/status/tests/split-launcher.c": {
+      "bytes": 36360,
+      "sha256": "02056bff65b31dd7f8d8274b2ad1cd20c1e51224b68b4358a8064881461b5ad0",
+      "executable": false
+    },
+    "sources/run32-launcher/status/tests/split-layout.c": {
+      "bytes": 3926,
+      "sha256": "610ab0ba3b6f9e01e5bda5f24d67f83fb7ff2a9a0c109501111ec0ad8113a519",
+      "executable": false
+    },
+    "sources/run32-launcher/status/tests/split-windows.c": {
+      "bytes": 1583,
+      "sha256": "9719cebbe50043a6e03d4d6f7d139b5eadc16737cc6e4ea19118d86c0a016c3f",
+      "executable": false
+    },
+    "sources/run32-launcher/status/tests/status.c": {
+      "bytes": 3571,
+      "sha256": "81108450111a7e539a6fc413e027f98f40c14eeb9744bc4fcb3f8ffbb768d0bd",
+      "executable": false
+    },
+    "sources/run32-launcher/status/tests/stub/switch.h": {
+      "bytes": 1128,
+      "sha256": "62ac86431cb58d31cd549e4f112c7a30637e30636532176c9fa1f422fcdcc45f",
+      "executable": false
+    },
+    "sources/runtime-build/engines/iz2s-core/source/izlauncher/ounce/ftp-connect.c": {
+      "bytes": 5375,
+      "sha256": "9b147c627383ecdf672b819c23db12c910248dd4598e34c057f1ee1da396ee53",
+      "executable": false
+    },
+    "sources/runtime-build/engines/iz2s-core/source/izlauncher/ounce/ftp-connect.h": {
+      "bytes": 272,
+      "sha256": "0f9a9d6e69fb13e3f6dccc9c277c14ad1b30282bc08659cda7eb2e89564e3f59",
+      "executable": false
+    },
+    "sources/runtime-build/engines/iz2s-core/source/izlauncher/ounce/import.c": {
+      "bytes": 75898,
+      "sha256": "805b1f05ec895e17c878fa91ec9bd6195923586ee9af47b7d3544cdc4a38d11d",
+      "executable": false
+    },
+    "sources/runtime-build/engines/iz2s-core/source/izlauncher/ounce/main.c": {
+      "bytes": 29583,
+      "sha256": "2b370273111d2f9d1bb7b9381d33532a467b853427af1cfd1e16e1e94bfb9d1b",
+      "executable": false
+    },
+    "sources/runtime-build/engines/iz2s-core/source/izlauncher/ounce/pc-link.c": {
+      "bytes": 30484,
+      "sha256": "63ec4447cb4114014bc8d89a96282855289da4fafe098366c465d9b316885244",
+      "executable": false
+    },
+    "sources/runtime-build/modules/iz2s-cheese/switch/main.c": {
+      "bytes": 21585,
+      "sha256": "10701bb9ce8d00aee97e42b30219bcec60230f76a53c85baa880258beef0346e",
+      "executable": false
+    },
+    "sources/runtime-build/modules/iz2s-cheese/switch/store.c": {
+      "bytes": 53810,
+      "sha256": "9dde3874919ac609e93bb185ba41b81c2bea1c40e63d59bf546176102edc1f41",
+      "executable": false
+    },
+    "sources/runtime-build/modules/iz2s-cheese/switch/store.h": {
+      "bytes": 3299,
+      "sha256": "00d299f9efc1cf83899a57a04925755f6f74262d2635b3e4f88d71d9c2907878",
+      "executable": false
+    },
+    "sources/runtime-build/modules/iz2s-cheese/switch/ui.c": {
+      "bytes": 39779,
+      "sha256": "c2df276d0b50838d19f5d1de835c7e571abebea4fb9c12a178d91fa478addef2",
+      "executable": false
+    },
+    "sources/runtime-build/modules/iz2s-cheese/switch/ui.h": {
+      "bytes": 2323,
+      "sha256": "697055861d7e67f6f23523945abc00dbf875cdefbefb5a2af86a58557364a7f2",
+      "executable": false
+    },
+    "sources/runtime-build/retired-installer/basic-launcher/nro-format.c": {
+      "bytes": 1658,
+      "sha256": "bc22b4eb81df5353b6e23e2a073b8c4d359350f33196edb3bdccd71898e12e1f",
+      "executable": false
+    },
+    "sources/runtime-build/retired-installer/basic-launcher/nro-format.h": {
+      "bytes": 339,
+      "sha256": "5f8181aec2b89ff6b6c3f0fbf82128a5707d018c4feca90ecfb96182bb54a5a0",
+      "executable": false
+    },
+    "sources/runtime-build/retired-installer/runtime-storage.patch": {
+      "bytes": 9413,
+      "sha256": "80d227ee76ba0b8c2be23a0a2f2f1d9a8f7a6bf6ed77055e5f34224c384f9f79",
+      "executable": false
+    },
+    "sources/runtime-build/run33-split-v18/native/apps.c": {
+      "bytes": 10629,
+      "sha256": "6ede75e0575916a4ce0000401abbdc3f6372a9b4d1bd89caf65044f61b93515b",
+      "executable": false
+    },
+    "sources/runtime-build/run33-split-v18/native/font.c": {
+      "bytes": 6469,
+      "sha256": "551acad6c112c8f6b6c9c2a36bf4a6ab7a4febdc664fb52b1618967685f1fe34",
+      "executable": false
+    },
+    "sources/runtime-build/run33-split-v18/native/split-audio.c": {
+      "bytes": 11408,
+      "sha256": "3c03b01499b35928eb88be5a15ead488ca9c02561bd26323aa5a84214920b254",
+      "executable": false
+    },
+    "sources/runtime-build/run33-split-v18/native/split-audio.h": {
+      "bytes": 1568,
+      "sha256": "b1afb1308875079b88673b8f3cd7cfbea2d779cd4de0d7f208c02f3f0258c703",
+      "executable": false
+    },
+    "sources/runtime-build/run33-split-v18/native/split-compositor.h": {
+      "bytes": 20979,
+      "sha256": "06b39aefebe6fb83fe1a4aaf9cd32c911bb718f80947ca865b5a18b4b346d323",
+      "executable": false
+    },
+    "sources/runtime-build/run33-split-v18/native/split-mode.h": {
+      "bytes": 19908,
+      "sha256": "79072746a33faa938924d16e0e6aff98f2007ddd7ff75aa4051611ec83b0d840",
+      "executable": false
+    },
+    "sources/runtime-build/run33-split-v18/status/build-homebrew.py": {
+      "bytes": 17522,
+      "sha256": "0651bd15480dca07cef481abf1dfa61b5620f515fc420937094cc742668240be",
+      "executable": false
+    },
+    "sources/runtime-build/run33-split-v18/status/build-split.py": {
+      "bytes": 13056,
+      "sha256": "35d2d65112526378a99409ef4be5dae0ba632a2255f945dc8e6d00ca74a60eca",
+      "executable": false
+    },
+    "sources/runtime-build/run33-split-v18/status/menu-pipeline-cache.h": {
+      "bytes": 11032,
+      "sha256": "bf62306c6ed458bab78fabbf7c11cc730fd95768972c3941e80595dc3c27c02e",
+      "executable": false
+    },
+    "sources/runtime-build/run33-split-v18/status/menu-status.h": {
+      "bytes": 5849,
+      "sha256": "a5b4eee858dae37915310e6870bc19fccd489a94c232a41908ad82f80ba36939",
+      "executable": false
+    },
+    "sources/runtime-build/run33-split-v18/status/tests/pipeline-cache.c": {
+      "bytes": 13538,
+      "sha256": "46fe6e13d5a5eb42adf0227defecb1f8a1ab9a610bbef49107bdc5f6076b32a2",
+      "executable": false
+    },
+    "sources/runtime-build/run33-split-v18/status/tests/split-compositor.c": {
+      "bytes": 17472,
+      "sha256": "70c1557eafc375b3a2a5ae5e356586fd4ce6449951cca82e0136b31301ecbfd4",
+      "executable": false
+    },
+    "sources/runtime-build/run33-split-v18/status/tests/split-launcher.c": {
+      "bytes": 31388,
+      "sha256": "478ccdb6e3621b11ef572dbfa39aedc13fb077d0c9307a290fac811ea9ef79f8",
+      "executable": false
+    },
+    "sources/runtime-build/run33-split-v18/status/tests/status.c": {
+      "bytes": 2573,
+      "sha256": "11e8e473281e48b59c677a645a1bb0e81d1b930fa255aa15e89050509ed3cf38",
+      "executable": false
+    },
+    "start-0.3.0.sh": {
+      "bytes": 66,
+      "sha256": "d78add5f14d132056a2aa0389fb086a04fa368d7bca55231fb3f41c794d21fd9",
+      "executable": true
+    },
+    "start.cjs": {
+      "bytes": 6314,
+      "sha256": "a5214e6b1bc26e86dbd40312fdd35a603b6d1cc622e274ca5af16fa982c330a2",
+      "executable": true
+    },
+    "start.sh": {
+      "bytes": 170,
+      "sha256": "ea905fddee24916df43713675ca57072b81a7dc460c1483f83ca20d25fa93489",
+      "executable": true
+    },
+    "tests/release/bundled-sd.test.cjs": {
+      "bytes": 3727,
+      "sha256": "17012ca3b1480970a65bfba9067415b269da094d1c99b905695791253ea57cd0",
+      "executable": false
+    },
+    "tests/release/loader-probe.test.cjs": {
+      "bytes": 3772,
+      "sha256": "349770cdce858b5d3e565c971bf557bb743277d62ce1c18a10493ea4a95a8c16",
+      "executable": false
+    },
+    "tests/release/sd-kit.test.cjs": {
+      "bytes": 7582,
+      "sha256": "cc46e09b7fec0409b834bbaf51fc4b8f408d183868befafce18a71430c17050a",
+      "executable": false
+    },
+    "tests/release/stability-defaults.test.cjs": {
+      "bytes": 2293,
+      "sha256": "0508f00dc4e9718ca8fdfa10ce2e714276a16864e2bc994490bb7d7ed6346d62",
+      "executable": false
+    },
+    "tools/dolphin-fs-rpc/bridge.cjs": {
+      "bytes": 1787,
+      "sha256": "08a6b56557c1bebbbe9dc1a7b1837485b4061f7f1b54e5b130bfbad846482971",
+      "executable": false
+    },
+    "tools/dolphin-fs-rpc/choose.py": {
+      "bytes": 14097,
+      "sha256": "064758d84001d7276b4ac988b2d02c05ba932684e82f3aa65b6bea066540a5da",
+      "executable": false
+    },
+    "tools/dolphin-fs-rpc/control.cjs": {
+      "bytes": 2950,
+      "sha256": "a9d53611d9815a7b81666b7f0dbdfcfe9f16db2cd271b0b784373e6acc8bc7e3",
+      "executable": false
+    },
+    "tools/dolphin-fs-rpc/ftp-client.cjs": {
+      "bytes": 3257,
+      "sha256": "45ca822ef5f95cefe06829fb6bf8d5a31ca0389ec5b8c916c8e40e78b6023eda",
+      "executable": false
+    },
+    "tools/dolphin-fs-rpc/install.py": {
+      "bytes": 2375,
+      "sha256": "655c67afc367ac4fef536b353fa7a38103083965cfb48954c2299186bf37eab7",
+      "executable": false
+    },
+    "tools/dolphin-fs-rpc/library.cjs": {
+      "bytes": 12002,
+      "sha256": "89f2848eec7ebbd21e329938ed3da2a16f42ecb40e8c91ee5880f9fecf0ad427",
+      "executable": false
+    },
+    "tools/dolphin-fs-rpc/refresh.cjs": {
+      "bytes": 1829,
+      "sha256": "be6368154a7dd89dc202ce626303e995c164f1ae31d419d2f7b7aa971fef8ec0",
+      "executable": false
+    },
+    "tools/dolphin-fs-rpc/service.cjs": {
+      "bytes": 10936,
+      "sha256": "a69c06453b15fd0973959851503789f738c76831c0a0a3b5487b337294187c54",
+      "executable": false
+    },
+    "tools/dolphin-fs-rpc/storage.cjs": {
+      "bytes": 10279,
+      "sha256": "c95ba99f380a8cf61ddc3db810d63b7e39787f81f425085feb8dab4f011eef81",
+      "executable": false
+    },
+    "tools/dolphin-fs-rpc/transfer.cjs": {
+      "bytes": 505,
+      "sha256": "b02a5737ceeb19f2925e86b38de1a95c0fd300231c61ca289ae0d26cc7a142da",
+      "executable": false
+    },
+    "tools/dolphin-fs-rpc/writes.cjs": {
+      "bytes": 9614,
+      "sha256": "6167bd1ccdc0ee4b7f1270a74bf62536c61ea47a3ba582d969053d7ee6e407de",
+      "executable": false
+    },
+    "tools/fs-rpc-browser/THIRD_PARTY_NOTICES.md": {
+      "bytes": 1404,
+      "sha256": "e156955227fdf2ac092ab143109262fb22ddd353697337d25cc958f461a4f45c",
+      "executable": false
+    },
+    "tools/fs-rpc-browser/brand.cjs": {
+      "bytes": 88,
+      "sha256": "97ec86d5955db66fd5fe1f7a8903aaab8fdc35ce3ac8bcb7616e92ed8bad5766",
+      "executable": false
+    },
+    "tools/fs-rpc-browser/discovery.cjs": {
+      "bytes": 479,
+      "sha256": "612c7fd65f50a3aa336a8bc8c5be4b951f096c742f0e76f8e929441a6be785d3",
+      "executable": false
+    },
+    "tools/fs-rpc-browser/downloads.cjs": {
+      "bytes": 7115,
+      "sha256": "fb4985dfbb5e62936da15ca1be8e6181646324f2fe12933ce88d6776b1196f7f",
+      "executable": false
+    },
+    "tools/fs-rpc-browser/file-managers.cjs": {
+      "bytes": 2661,
+      "sha256": "71f270958dcfb853c105b2dafa7c25489f0300fd773c5c2c436be0a91b844c3f",
+      "executable": false
+    },
+    "tools/fs-rpc-browser/requirements.cjs": {
+      "bytes": 332,
+      "sha256": "56e751cb493e31f73eab100c6e33992807b47c67f939f443e649b0f41bb58f35",
+      "executable": false
+    },
+    "tools/fs-rpc-browser/server.cjs": {
+      "bytes": 7825,
+      "sha256": "ccf462b8fe7dd040e93dc7ae6fbf3742a5797e74ad54edfe0399066ef0da80e2",
+      "executable": false
+    },
+    "tools/fs-rpc-browser/start.cjs": {
+      "bytes": 5084,
+      "sha256": "23fa870bc8d5659f28f95a4e31891c2cce34b5b6fdf9eae85a7e75fd5a6ed327",
+      "executable": false
+    },
+    "tools/fs-rpc-browser/ui/app.js": {
+      "bytes": 38320,
+      "sha256": "25c347f2d8c147701d1695252f8c98f57422ea69edfea99cddbe4b75a6aef654",
+      "executable": false
+    },
+    "tools/fs-rpc-browser/ui/index.html": {
+      "bytes": 9837,
+      "sha256": "f5c8b057c14e711cdf84478abfef9e246b0f78178fd57b833366bad713632357",
+      "executable": false
+    },
+    "tools/fs-rpc-browser/ui/style.css": {
+      "bytes": 17597,
+      "sha256": "2ae4b70e2be340408508bd200dc808d82a049d5a2420c36a8bbf0074d7cca165",
+      "executable": false
+    },
+    "tools/fs-rpc-browser/zip.cjs": {
+      "bytes": 3879,
+      "sha256": "907290d78ff188cd30f02a6432f95ffc7c90d23a96d702468b6c856f66d942b4",
+      "executable": false
+    },
+    "tools/layeredfs/README.ru.md": {
+      "bytes": 2894,
+      "sha256": "92320840fe18ec533a1f3031ad2f8e897b95a610c19ff1d4105640eb4fb84ece",
+      "executable": false
+    },
+    "tools/layeredfs/bin/layeredfs-status.nro": {
+      "bytes": 348216,
+      "sha256": "e3ad756a0464ba7dc9a35808971c35905deaa93525070fcf21be73e4bdece4d2",
+      "executable": false
+    },
+    "tools/layeredfs/manage.py": {
+      "bytes": 13392,
+      "sha256": "2439186f0a0bcf845bdd9b6dd5d629122eef7f76c9f9380b2f9a67fe9fc22c23",
+      "executable": false
+    },
+    "tools/layeredfs/probe-build.json": {
+      "bytes": 4968,
+      "sha256": "a42defe74960fc49168aacc3d01661a373af45f1191cf193a6c4b868e4a35cab",
+      "executable": false
+    },
+    "tools/layeredfs/probe/KAIHEN-ISC-LICENSE": {
+      "bytes": 737,
+      "sha256": "dd76999221b671901d57147c9b917237f63a131af5822496845f9878a3fd6b6e",
+      "executable": false
+    },
+    "tools/layeredfs/probe/build.py": {
+      "bytes": 2532,
+      "sha256": "224ba072c2407fb57b432a304c5e60fec0568ea63042efa8a2ec382f815d6482",
+      "executable": false
+    },
+    "tools/layeredfs/probe/include/kaihen.h": {
+      "bytes": 7723,
+      "sha256": "9135836dac33e290b6f532544d65473ae8b9166028f556b69d872dd8383a49f0",
+      "executable": false
+    },
+    "tools/layeredfs/probe/include/kaihen/protocol.h": {
+      "bytes": 7822,
+      "sha256": "1c7605a727a04155b39c1c5c73930f8a9270d758c1508f2987001f79984a0a8e",
+      "executable": false
+    },
+    "tools/layeredfs/probe/main.c": {
+      "bytes": 5289,
+      "sha256": "ff5938a4c3e220d6326409d66959fd30e91e8750bfc15cafb169562b79c0a4a7",
+      "executable": false
+    },
+    "tools/layeredfs/probe/report-store.h": {
+      "bytes": 1999,
+      "sha256": "34de242b2ae916c59e74ed8c04de80a11e00b86c3a5eccf17ad34c1e13fd89a8",
+      "executable": false
+    },
+    "tools/layeredfs/probe/status.h": {
+      "bytes": 2166,
+      "sha256": "7744287103781cc6845b9f64f200452113caf539018fe6b671f2d08126c317a5",
+      "executable": false
+    },
+    "tools/layeredfs/read-reports.py": {
+      "bytes": 2205,
+      "sha256": "3e6d44f8bd6d8ce73cc689a0e76976e08f7f25e1758564c6192ce2388765999b",
+      "executable": false
+    },
+    "tools/layeredfs/tests/bootstrap_barrier_test.cpp": {
+      "bytes": 2166,
+      "sha256": "4e3d89c7bb349201673188c4e3bcc090d9250280d388e22c6d63e3e73af985bc",
+      "executable": false
+    },
+    "tools/layeredfs/tests/report_store_test.c": {
+      "bytes": 3267,
+      "sha256": "c3693f39b128af74b9a83c9a76bde81e4c9b0d71db9f7a488dae5ec53f2e4b5e",
+      "executable": false
+    },
+    "tools/layeredfs/tests/status_test.c": {
+      "bytes": 2424,
+      "sha256": "a41bc5c8f2e5e0a50cec5f011c6c28871dcba2a9c3050f62f2a601f89ca1bfa6",
+      "executable": false
+    },
+    "tools/layeredfs/tests/stubs/kaihen.h": {
+      "bytes": 479,
+      "sha256": "34a9a03bc7595f646e59eb41ab48d366de0e37023140afde65af8084ca88e7f6",
+      "executable": false
+    },
+    "tools/layeredfs/tests/stubs/switch/types.h": {
+      "bytes": 97,
+      "sha256": "74b57d8fb746ec7559f183d2d5017052ca2fcc739c4352160e80d609276d1aa7",
+      "executable": false
+    },
+    "tools/layeredfs/tests/test_manage.py": {
+      "bytes": 6711,
+      "sha256": "87d80608ddda59d3354d64d6645cd176d3237a09a0246a38c0aeecb05e857d0d",
+      "executable": false
+    },
+    "tools/layeredfs/tests/test_reports.py": {
+      "bytes": 2342,
+      "sha256": "01cf425db181ea5106b18052e5348b7ec155bc397519c775a6847d94e0b43cae",
+      "executable": false
+    },
+    "tools/layeredfs/tests/verify.test.cjs": {
+      "bytes": 1105,
+      "sha256": "c399f66ee69733c1de28020d3e09651359fc498a99fd7407e6132d4b646e7a30",
+      "executable": false
+    },
+    "tools/layeredfs/verify.cjs": {
+      "bytes": 1969,
+      "sha256": "00f22ba7872883bd3acbb446d066a24ba9d891e89e63b0af0f1ed9d6f370641a",
+      "executable": false
+    },
+    "tools/node": {
+      "bytes": 187,
+      "sha256": "c4d4c6cfa6d5cd942ed272b7e69cdb863037584cd096ede30d0d338837b29c2c",
+      "executable": true
+    },
+    "tools/prepare-install-kit.mjs": {
+      "bytes": 10991,
+      "sha256": "6430fe3941e57e43838d0340ad385b8651c2ca2753f71aba91fd657c6ca3d4fa",
+      "executable": false
+    },
+    "tools/prepare-install-kit.test.mjs": {
+      "bytes": 4607,
+      "sha256": "17bd581de0788b707bc3582b9f18c26f5c06f0f4fe185f45d3df31b839b6e496",
+      "executable": false
+    },
+    "tools/release/compact-linux.py": {
+      "bytes": 6826,
+      "sha256": "1b6f73f2c76eba05401ad7cdf295dfe6eb71cbe682ce46c2748c1d2d78e53696",
+      "executable": false
+    },
+    "tools/release/package-prepared.py": {
+      "bytes": 6657,
+      "sha256": "9251c0abe8bd20657348eb7b510dc8e52430f8fcc8a6254c69cce8122d4cb2c4",
+      "executable": false
+    },
+    "tools/resident/prepare.cjs": {
+      "bytes": 5935,
+      "sha256": "00ff3cc615c4cfaee4a1cebae4b9e56f3ed5b4e87ff93a859286af3bfd9b68ae",
       "executable": false
     }
   }

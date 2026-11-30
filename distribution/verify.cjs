@@ -22,7 +22,9 @@ async function verify(){
   for(const [name,digest]of Object.entries(menuBuild[group])){
    assert(/^[a-f0-9]{64}$/.test(digest)&&!/[\\:\x00-\x1f]/.test(name)&&
      !name.split('/').some(part=>!part||part==='.'||part==='..'),'Invalid menu build entry');
-   assert.equal(hash(await fs.readFile(path.join(root,name))),digest,'Rebuild IZ2s: '+name);
+   const location=group==='inputs'&&profile.moduleDirectories.length===0&&name.startsWith('modules/')
+     ? 'sources/menu-inputs/'+name.slice('modules/'.length) : name;
+   assert.equal(hash(await fs.readFile(path.join(root,location))),digest,'Rebuild IZ2s: '+name);
   }
  }
  assert.equal((await require('../engines/iz2s-core/tools/menu-release.cjs').release()).id,menuBuild.menuId);

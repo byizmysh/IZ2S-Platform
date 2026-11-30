@@ -11,7 +11,7 @@ The panel guides SD preparation, PC preparation, connection with automatic save 
 
 ## Release 0.4.0
 
-Download **`IZ2S-0.4.0-linux.zip`** for Linux x64 or ARM64. The installer archive already includes **`iz2sciv-core-sd.zip`** with the console launcher, four applications and their licenses. After extracting the installer, find the SD ZIP next to `install.sh`; no separate SD download is needed.
+Download **`IZ2S-0.4.0-linux.zip`** for Linux x64 or ARM64. The installer archive already includes **`iz2sciv-core-sd.zip`** with the console launcher, four applications and their licenses. After extracting the installer, find the SD ZIP next to `install.sh`; no separate SD download is needed. Applications are installed on the SD card. The PC panel has no preinstalled modules; application development sources are provided in `IZ2S-0.4.0-source.zip`.
 
 0.4.0 includes LayeredFS, a matching first-install flow and NX2 BreRUN 0.8.14. The PC panel and console menu display 0.4.0. Deferred artwork, shader-cache validation, GPU cleanup and on-demand NRO libraries are retained. See the [complete changes](RELEASE-NOTES.md).
 
@@ -52,10 +52,10 @@ Follow the full procedure for a first installation or migration from IZ2S withou
 | --- | --- | --- |
 | [IZ2S Cheese](https://github.com/byizmysh/iz2s-cheese) | 0.8.7 | Yes |
 | [IZPSX emulator](https://github.com/byizmysh/IZPSX-emulator) | 0.5.3 | Yes |
-| [IZPS2 emulator](https://github.com/byizmysh/IZPS2-emulator) | 0.5.0 | Available separately in the PC library |
+| [IZPS2 emulator](https://github.com/byizmysh/IZPS2-emulator) | 0.5.0 | Install separately |
 | [NX2 BreRUN](https://github.com/byizmysh/nx2-brerun) | 0.8.14 | Yes, full-screen NRO |
-| [Foldrift](modules/Foldrift) | 0.3.3 | Yes |
-| [Book Reader](modules/BookReader) | 0.1.0 | Available separately in the PC library |
+| Foldrift | 0.3.3 | Yes |
+| Book Reader | 0.1.0 | Install separately |
 | [BlitBun](https://github.com/byizmysh/BlitBun) | 1.15.8 | Available separately; PC media host requires Linux |
 
 In the launcher, **A** opens the selected application and **X** opens Add app. **R + L3** toggles PC Link; **L + R3** toggles FTP. L3/R3 mean clicking the left/right stick. Enabling FTP on the console and connecting the panel's FTP client are separate states.
@@ -89,7 +89,7 @@ Application companions, manifests and license files must stay with their launche
 - **hyln9 and nxhid contributors**: the Switch keyboard base. The older input-device integration is removed; its MIT, libnx and font notices remain under `LICENSES/historical-input-devices/`. [nxhid](https://github.com/hyln9/nxhid).
 - **M5Stack, lovyan03, Benoit Blanchon, Ha Thach, Espressif and Arduino contributors**: Cardputer firmware dependencies, including M5Cardputer, M5Unified, M5GFX/LovyanGFX, ArduinoJson, TinyUSB, ESP-IDF, Arduino-ESP32 and IRremote. Historical notice texts remain under `LICENSES/historical-input-devices/`; the input-device firmware is excluded from this edition.
 - **DejaVu/Bitstream font authors, Monocypher authors, GitHub Octicons authors**, and the authors of Terser, Acorn, source-map, jridgewell mapping libraries and buffer-from: typography, signature verification, artwork and runtime JavaScript processing. Original notices remain beside their components.
-- **ARMSX2, PCSX2, PCSX-ReARMed and their contributors**, plus VIXL, cubeb, SoundTouch, libchdr, fmt, ImGui, libzip, cpuinfo, simpleini, rcheevos, discord-rpc, plutosvg and plutovg authors: inherited statically linked runtime code. IZPSX is included in the SD kit, and IZPS2 is available in the PC library; associated native dependency license texts are retained in `LICENSES/native-linked/`. Native source coverage is described in [SOURCES.md](SOURCES.md).
+- **ARMSX2, PCSX2, PCSX-ReARMed and their contributors**, plus VIXL, cubeb, SoundTouch, libchdr, fmt, ImGui, libzip, cpuinfo, simpleini, rcheevos, discord-rpc, plutosvg and plutovg authors: inherited statically linked runtime code. IZPSX is included in the SD kit, and IZPS2 can be installed separately; associated native dependency license texts are retained in `LICENSES/native-linked/`. Native source coverage is described in [SOURCES.md](SOURCES.md).
 - **Electron/Chromium, Node.js, Python, uv, Pillow, OpenSSH, FFmpeg and audio-stack contributors**: bundled or separately installed host dependencies. Electron's complete third-party HTML notice is preserved in each bundled runtime. Downloaded tools retain their own license terms.
 
 `LICENSE` and `COPYRIGHT` cover independently authored IZMYSH code under **GPL-2.0-or-later**. Explicit MIT components (including Foldrift and IZ2S Cheese), third-party code, fonts and prior grants retain their own licenses. This is not a blanket relicensing. See [LICENSE-SCOPE.md](LICENSE-SCOPE.md), [THIRD_PARTY.json](THIRD_PARTY.json), [AUTHORS.md](AUTHORS.md) and [LICENSES/INDEX.md](LICENSES/INDEX.md).

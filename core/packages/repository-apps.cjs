@@ -18,8 +18,16 @@ async function download(id, {request=fetch, signal=AbortSignal.timeout(90000)} =
         !/^[a-f0-9]{64}$/.test(row.sha256))
       throw Error('Invalid bundled App Store metadata.');
     signal.throwIfAborted();
-    const file = require('node:path').resolve(__dirname, '../..', row.localPath);
-    const bytes = await require('node:fs/promises').readFile(file, {signal});
+    const root = require('node:path').resolve(__dirname, '../..');
+    const file = require('node:path').join(root, row.localPath);
+    let bytes;
+    try { bytes = await require('node:fs/promises').readFile(file, {signal}); }
+    catch(error) {
+      if(error.code!=='ENOENT')throw error;
+      const bundled=await require('./bundled-sd.cjs').read(root,{signal});
+      bytes=bundled?.files.get('iz2s/modules/nx2-brerun/launcher.nro');
+      if(!bytes)throw Error('The bundled NX2 application is missing.');
+    }
     if (bytes.length !== row.bytes || createHash('sha256').update(bytes).digest('hex') !== row.sha256)
       throw Error('The bundled application failed its SHA-256 check.');
     return {name: row.name, bytes};

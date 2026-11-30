@@ -15,6 +15,12 @@ const runtime = path.resolve(engine, "../iz2s-core/runtime");
 export const FILENAME = "iz2sciv-core-sd.zip";
 
 export async function buildSdPackage() {
+    const distribution = JSON.parse(await fs.readFile(path.join(platform, 'distribution/profile.json'), 'utf8'));
+    if (distribution.moduleDirectories.length === 0) {
+        const bundled = await require('../../../core/packages/bundled-sd.cjs').read(platform);
+        if (!bundled) throw Error('Missing bundled SD package');
+        return {filename: FILENAME, bytes: bundled.bytes, sha256: bundled.sha256};
+    }
     const {manifest} = loadIz2sRuntime();
     const provenance = JSON.parse(await fs.readFile(path.join(runtime, "provenance.json"), "utf8"));
     const profile = JSON.parse(await fs.readFile(path.join(platform, "distribution/profile.json"), "utf8"));
