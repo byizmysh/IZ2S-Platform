@@ -4,10 +4,10 @@ const {createHash} = require('node:crypto');
 const test = require('node:test');
 const apps = require('../../core/packages/repository-apps.cjs');
 
-test('NX2 0.8.12 exports the bundled NRO offline and rejects damaged local bytes', async t => {
+test('NX2 0.8.13 exports the bundled NRO offline and rejects damaged local bytes', async t => {
   const request = () => { throw Error('Bundled NX2 must not request a remote release'); };
   const result = await apps.download('nx2-brerun', {request});
-  assert.equal(result.name, 'nx2-brerun-v0.8.12.nro');
+  assert.equal(result.name, 'nx2-brerun-v0.8.13.nro');
   const row = apps.release('nx2-brerun');
   assert.equal(result.bytes.length, row.bytes);
   assert.equal(createHash('sha256').update(result.bytes).digest('hex'), row.sha256);

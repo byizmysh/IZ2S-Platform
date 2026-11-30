@@ -57,7 +57,7 @@ test('Civ7 ZIP is a complete four-app SD tree with verified resources and origin
  for(const app of manifest.apps){
   if(app.id==='nx2-brerun'){
    assert.equal(app.format,'.nro');
-   assert.equal(app.version,'0.8.12');
+   assert.equal(app.version,'0.8.13');
    const bytes=files.get(app.path+'launcher.nro');
    const metadata=await require('../../engines/iz2s-core/tools/nro-package.cjs').metadata(bytes.length,(at,size)=>bytes.subarray(at,at+size));
    assert.equal(metadata.version,app.version);

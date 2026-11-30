@@ -1,6 +1,6 @@
 # IZ2S 0.4.0
 
-IZ2S 0.4.0 updates the PC panel and console launcher together. It integrates LayeredFS, includes NX2 BreRUN 0.8.12 and provides the matching SD files inside the Linux installer.
+IZ2S 0.4.0 updates the PC panel and console launcher together. It integrates LayeredFS, includes NX2 BreRUN 0.8.13 and provides the matching SD files inside the Linux installer.
 
 ## PC panel
 
@@ -8,7 +8,7 @@ IZ2S 0.4.0 updates the PC panel and console launcher together. It integrates Lay
 - The Linux installer includes the matching SD archive. After extracting `IZ2S-0.4.0-linux.zip`, find `iz2sciv-core-sd.zip` next to `install.sh`. **Download SD archive** in the panel provides the same file.
 - The installation flow uses a launch save matched to the included runtime. Instructions distinguish the full restart after save installation from **HOME → X** after activation through Load Game.
 - Opening the PC panel again closes its previous session and starts a fresh one.
-- The PC library and App Store provide the same verified NX2 BreRUN 0.8.12 binary as the SD kit. Connection checks, cancellation handling, FTP and PC Link are retained. Their protocols and ports are unchanged; use one active PC Link instance per PC.
+- The PC library and App Store provide the same verified NX2 BreRUN 0.8.13 binary as the SD kit. Connection checks, cancellation handling, FTP and PC Link are retained. Their protocols and ports are unchanged; use one active PC Link instance per PC.
 
 ## LayeredFS
 
@@ -33,16 +33,16 @@ Graphics resource cleanup and Split shutdown through **HOME → X** are retained
 - SD verification and checksum-bound manifests remain enabled. The embedded IZA runtime is preserved.
 - NRO applications run full screen. Experimental NRO Split remains disabled; IZA Split retains its established runtime and shutdown behavior.
 
-## NX2 BreRUN 0.8.12
+## NX2 BreRUN 0.8.13
 
-- Updated the bundled NRO, PC library package and App Store export from **0.7.0 to 0.8.12**.
+- Updated the bundled NRO, PC library package and App Store export from **0.7.0 to 0.8.13**.
 - Uses `SD:/iz2s/modules/nx2-brerun/launcher.nro`.
 - Keep `nup-<title-id>/` and `nsz-<title-id>/` data folders beside the active NRO. Data from `SD:/switch/nx2-brerun/` is not moved automatically.
 
 ## Package and upgrade
 
 - Both the panel and launcher use **0.4.0**. **`IZ2S-0.4.0-linux.zip` already contains the SD archive**; no separate SD download is required.
-- The SD kit includes **IZ2S Cheese 0.8.7, IZPSX 0.5.3, Foldrift 0.3.3 and NX2 BreRUN 0.8.12**. IZPS2 remains a separate PC-library download.
+- The SD kit includes **IZ2S Cheese 0.8.7, IZPSX 0.5.3, Foldrift 0.3.3 and NX2 BreRUN 0.8.13**. IZPS2 remains a separate PC-library download.
 - No console-specific graphics cache, keys, BIOS, games, personal saves or user settings are included.
 - First installation or migration from IZ2S without LayeredFS requires the complete SD kit and its matching launch save installed through the panel. Updating only the menu is insufficient.
 - Linux x64 and ARM64 remain the installation targets. Windows, WSL and macOS are not supported installation targets.
