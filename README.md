@@ -13,7 +13,7 @@ The panel guides SD preparation, PC preparation, connection with automatic save 
 
 Download **`IZ2S-0.4.0-linux.zip`** for Linux x64 or ARM64. It contains both the PC installer and the matching SD archive with the console launcher, four applications and their licenses.
 
-0.4.0 includes the verified LayeredFS 3 system runtime, a matching first-install flow and manual LayeredFS diagnostics. Panel and menu display 0.4.0. Deferred artwork, shader-cache validation, GPU cleanup and on-demand NRO libraries are retained. See the [complete changes](RELEASE-NOTES.md).
+0.4.0 includes the verified LayeredFS 3 system runtime, a matching first-install flow. Panel and menu display 0.4.0. Deferred artwork, shader-cache validation, GPU cleanup and on-demand NRO libraries are retained. See the [complete changes](RELEASE-NOTES.md).
 
 ## Requirements
 
@@ -35,7 +35,7 @@ sh ./install.sh --launch
 
 The installer verifies the files, prepares dependencies, creates an application-menu shortcut and launches the panel. It prints the installed directory, normally under `~/.local/share/iz2s-platform/releases/`. Package installation may require your password. Later, use the **IZ2S 0.4.0** shortcut or run `./start.sh` in the installed folder.
 
-The normal panel address is `http://127.0.0.1:39535/`. Use the URL opened or printed by the launcher, which includes local session authorization. Preview is available with `./preview.sh` or `node start.cjs --preview --no-open`; it opens a separate temporary port and disables console actions.
+The normal panel address is `http://127.0.0.1:39540/`. Use the URL opened or printed by the launcher, which includes local session authorization. Preview is available with `./preview.sh` or `node start.cjs --preview --no-open`; it opens a separate temporary port and disables console actions.
 
 ## Install and launch
 
@@ -99,7 +99,7 @@ The native runtime contains additional previously linked components, whose notic
 
 The verified system build is `iz2s-0.3.5-layeredfs-3`. Migration from published 0.3.5 or `239cd43d` needs the complete SD kit and its matching launch save. An existing LayeredFS 3 save stays compatible.
 
-After `CORE IS RUNNING`, close Civ7 with **HOME → X**. Hold **R** with a Switch 2 game for the launcher. Launch ordinary Switch 1 and Switch 2 games **without R** for mods. No PC server is needed after installation. **IZ2S LayeredFS status 0.1.1** is included for manual Ready/result checks.
+After `CORE IS RUNNING`, close Civ7 with **HOME → X**. Hold **R** with a Switch 2 game for the launcher. Launch ordinary Switch 1 and Switch 2 games **without R** for mods. No PC server is needed after installation. LayeredFS is built into the core; the standard SD kit does not include a separate diagnostic NRO.
 
 Console checks confirmed Ready, an added RomFS file in Silksong Switch 2, and a visible startup-video replacement in Super Animal Royale Switch 1 2.1.2. Other games, ExeFS, performance and the full Split regression remain outside these checks. Game-specific test mods are excluded from the installation kit.
 

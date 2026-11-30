@@ -10,4 +10,4 @@ See README.md, README.ru.md and docs/INSTALLATION.md.
 Boot revision: iz2s-0.3.5-layeredfs-3. An existing matching save remains compatible.
 First installation: install the matching save, fully restart once, Civ7 > Load Game,
 CORE IS RUNNING, HOME > X, then R + a Switch 2 game. Normal games with mods use no R.
-The status NRO is included; game-specific test mods are not.
+The optional status NRO and game-specific test mods are not included in the SD kit.

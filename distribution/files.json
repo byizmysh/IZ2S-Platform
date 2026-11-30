@@ -273,18 +273,18 @@
       "executable": false
     },
     "README.md": {
-      "bytes": 11871,
-      "sha256": "c781582bc780f944b5a0d4911baf4e49595e9444e56eb4ea2be11a0f4dbb8fc6",
+      "bytes": 11860,
+      "sha256": "fef07a5054c137b97844dffe34ef10b469cde2c66a53814ee9e6a412b00cc744",
       "executable": false
     },
     "README.ru.md": {
-      "bytes": 9510,
-      "sha256": "15362da23bbf4e26f991a05600d9654d28299775b3cba8bd2d6e04675bfb9ac2",
+      "bytes": 9473,
+      "sha256": "b84e405d92ae998bccd24545de06269b06267c0f6fd9abb103aeacebe29c875e",
       "executable": false
     },
     "RELEASE-NOTES.md": {
-      "bytes": 11882,
-      "sha256": "c8178f575cf62b7a2e767d34c706c36055a0dd9ecdd017ff25d17ee047262871",
+      "bytes": 12001,
+      "sha256": "10f914ab51a064ad5f5014e8e06423e19aff3cc6555094bae90665cc05dc0d2a",
       "executable": false
     },
     "SOURCES.md": {
@@ -2438,13 +2438,13 @@
       "executable": false
     },
     "docs/INSTALLATION.md": {
-      "bytes": 8348,
-      "sha256": "f1f374755f0694ce90294025eb559727d0145e1bb87ca607be401bb1b62ed502",
+      "bytes": 8370,
+      "sha256": "704a9225d9f8b1c5b63cec1bb724edbfd1ac67c19e93c2c4744089a14292d874",
       "executable": false
     },
     "docs/INSTALLATION.ru.md": {
-      "bytes": 13787,
-      "sha256": "625716ffc3985a0da3dcafe561d2ed2cb4df3518d1d0b2c17c3f88fe18217574",
+      "bytes": 13799,
+      "sha256": "c9ab314988f189ab539236eae240c40f54b05146aa0965ed3f4bd732a9ac8de1",
       "executable": false
     },
     "docs/VALIDATION-0.3.2.md": {
@@ -3763,8 +3763,8 @@
       "executable": false
     },
     "engines/iz2sciv-core/tools/sd-package.mjs": {
-      "bytes": 8984,
-      "sha256": "c7646d8a8e9099bf6172d140260abf5d09d16aad2851db5265eb49382ba77d05",
+      "bytes": 8469,
+      "sha256": "8d435ee0f23a16f8ce92591225ff16cfff4f5b1bee2a02ff90415ed1ffa7c5a5",
       "executable": false
     },
     "engines/iz2sciv-core/tools/sd-verify.test.mjs": {
@@ -4858,8 +4858,8 @@
       "executable": true
     },
     "language/en/ui.json": {
-      "bytes": 259279,
-      "sha256": "4889716a4c22eeb0ff329ebe636c83618b2fa8ad12de7beaa31013ee794ffdfa",
+      "bytes": 259113,
+      "sha256": "f4092eb58ac468fa2fe08298679a0ea909386dfcb2f5c4018ddd577c10e9da71",
       "executable": false
     },
     "language/error-text.js": {
@@ -4868,8 +4868,8 @@
       "executable": false
     },
     "language/es/ui.json": {
-      "bytes": 268697,
-      "sha256": "e6601286fae3be38eea765f031136d51503d647097e8587f13f1a2d69f83215f",
+      "bytes": 268527,
+      "sha256": "4601d9c8f7d19a56bd8b7dddc91b49d1313dd2032913c87640eb4a12f19b01f5",
       "executable": false
     },
     "language/fonts.py": {
@@ -4948,8 +4948,8 @@
       "executable": false
     },
     "language/ru/ui.json": {
-      "bytes": 402647,
-      "sha256": "298cd8b34c8147a6c6682ec1b0be849ed470c44a539516d00f018c8cc637375b",
+      "bytes": 402434,
+      "sha256": "cd3532c4ec3124a590ff1151a3f175e788eec00511a28021426b623ede7cbb85",
       "executable": false
     },
     "language/runtime.js": {
@@ -4973,8 +4973,8 @@
       "executable": false
     },
     "language/zh/ui.json": {
-      "bytes": 246164,
-      "sha256": "d65f2f4b20a1ffe9cbdf3bd1feaa6181e4f1d9dea039ae8c75019c3188788ce8",
+      "bytes": 245973,
+      "sha256": "26a3bb4341e3329ffb718dbade4096e4fdb1096ab23ab5e1d94d4ff020cbc7a8",
       "executable": false
     },
     "modules/BlitBun/COPYRIGHT": {
@@ -6758,8 +6758,8 @@
       "executable": false
     },
     "panel/ui/panel.html": {
-      "bytes": 44666,
-      "sha256": "011524fcc3fdf10f0fca02e2fb0240f60a0bbd30e0981070b3f7405af89ffbd9",
+      "bytes": 44583,
+      "sha256": "2adf2f7e61082bfd58b1fbcb70473b6bbc4ac72fdd808f7272adfe696989feab",
       "executable": false
     },
     "panel/ui/presentation.js": {
@@ -134688,8 +134688,8 @@
       "executable": true
     },
     "tests/release/sd-kit.test.cjs": {
-      "bytes": 7740,
-      "sha256": "7f3fcf3f8a0f01d00a80894cbe8ea1f5057bdaaf120d1e223198cc347c912f3b",
+      "bytes": 7420,
+      "sha256": "5aeed641821fe6397e2e330e4a6b64ba4cda6ac472e44fbdb89943076b348d92",
       "executable": false
     },
     "tests/release/stability-defaults.test.cjs": {
@@ -135403,8 +135403,8 @@
       "executable": false
     },
     "tools/layeredfs/README.ru.md": {
-      "bytes": 18440,
-      "sha256": "36095444daa393fb3324d32607e13ac59f8e10fcb41b891ec95c20011da7a3bf",
+      "bytes": 18604,
+      "sha256": "be560a27f4aa9694fdd74fd09910bea248383779d070fe067012ecffb0b30c06",
       "executable": false
     },
     "tools/layeredfs/bin/layeredfs-status.nro": {
@@ -136598,8 +136598,8 @@
       "executable": false
     },
     "README-0.4.0.txt": {
-      "bytes": 839,
-      "sha256": "328a50abcb5f6878333a43a5437f45be0e91b545c5ffde844015cdb5a7bd8322",
+      "bytes": 862,
+      "sha256": "05d1b9e0c64d471d07f2f1080f6df2c659688d2cfffdbf77a2ba7df620da03fc",
       "executable": false
     },
     "sources/run32-launcher/status/release-0.4.0.json": {

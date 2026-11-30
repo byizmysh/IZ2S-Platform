@@ -88,12 +88,9 @@ test('Civ7 ZIP is a complete four-app SD tree with verified resources and origin
  assert.equal(manifest.launcherVersion,'0.4.0');
  assert(!entries.some(f=>/(?:^|\/)iz2s\.nro$|menu-vulkan|shader-cache/i.test(f.name)));
  assert(files.has('iz2s/README-IZ2SCiv.txt'));
- assert.equal(manifest.diagnostics.length,1);
- const probe=manifest.diagnostics[0],probeBytes=files.get(probe.path);
- assert.equal(probe.id,'layeredfs-status');assert.equal(probe.automaticStart,false);
- assert.equal(probeBytes.length,probe.bytes);assert.equal(archive.sha(probeBytes),probe.sha256);
- const probeMetadata=await require('../../engines/iz2s-core/tools/nro-package.cjs').metadata(probeBytes.length,(at,size)=>probeBytes.subarray(at,at+size));
- assert.equal(probeMetadata.version,'0.1.1');
- assert.deepEqual(probeBytes,await fs.readFile(path.join(root,'tools/layeredfs/bin/layeredfs-status.nro')));
+ assert.deepEqual(manifest.diagnostics,[]);
+ assert(!entries.some(f=>f.name.startsWith('iz2s/modules/layeredfs-status/')||f.name==='iz2s/licenses/layeredfs-status-GPL-2.0.txt'));
+ assert.equal(manifest.systemRuntime.layeredFsIncluded,true);
+ assert(files.has('iz2s/README-LayeredFS.txt'));
  assert(!entries.some(f=>/kaihen\/contents|sar-mod|silksong-mod|visual-test/.test(f.name)));
 });

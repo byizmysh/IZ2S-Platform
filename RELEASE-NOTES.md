@@ -3,7 +3,7 @@
 IZ2S 0.4.0 brings the verified LayeredFS 3 system integration into one primary Linux installer with a complete SD kit and a matching launch-save generator. The native runtime comes from d4c4bebd; panel and visible menu versions are now 0.4.0. Only the menu fragment shader was rebuilt for its version badge. Native host, other IZA sections, ROMFS, bootstrap, RO, core and eight shared libraries are unchanged.
 
 - LayeredFS starts after Civ7 is fully closed with HOME → X. Ordinary Switch 1 and Switch 2 games with mods launch without R; R with a Switch 2 game opens IZ2S. No separate LayeredFS server on the PC is required.
-- LayeredFS status 0.1.1 is included for manual readiness checks. Game-specific test mods and their setup tools are excluded.
+- The standard SD kit excludes the optional LayeredFS status NRO and its separate license file. The built-in system LayeredFS remains unchanged. Game-specific test mods and their setup tools are excluded.
 - First installation or migration from pre-LayeredFS IZ2S needs this SD kit and its matching save. An existing `iz2s-0.3.5-layeredfs-3` save stays compatible; the boot revision intentionally remains unchanged.
 - The installation guide distinguishes a full reboot after save installation from HOME → X after CORE IS RUNNING. A black screen alone is not proof of success.
 - Panel port 39540 is distinct from 39535 (original baseline) and 39536 (LayeredFS 3 panel). PC Link / FTP protocols and ports remain unchanged; use one active PC Link server at a time.
@@ -15,7 +15,7 @@ Prior console evidence covers system startup, Ready, a real added RomFS-file rea
 
 # Local LayeredFS installation kit — 2026-11-30
 
-The primary Linux installer now ships the console-tested IZ2S system-3 runtime based on Kaihen 20261128.1, a matching launch save generator and the complete SD kit. The included LayeredFS status 0.1.1 NRO runs only when selected. Installation guidance distinguishes the one full reboot after save installation from HOME → X after CORE IS RUNNING, and ordinary game launches without R from R-held launcher entry.
+The primary Linux installer now ships the console-tested IZ2S system-3 runtime based on Kaihen 20261128.1, a matching launch save generator and the complete SD kit. That earlier kit included the optional LayeredFS status 0.1.1 NRO; the current standard SD kit omits it. Installation guidance distinguishes the one full reboot after save installation from HOME → X after CORE IS RUNNING, and ordinary game launches without R from R-held launcher entry.
 
 Runtime binaries and boot revision `iz2s-0.3.5-layeredfs-3` are byte-identical to the console-tested d4c4bebd build. Existing matching saves remain compatible. Migration from published 0.3.5 or 239cd43d requires this complete SD kit and its matching save. The eight shared libraries remain unchanged and load on demand.
 
