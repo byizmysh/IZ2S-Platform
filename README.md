@@ -13,7 +13,7 @@ The panel guides SD preparation, PC preparation, connection with automatic save 
 
 Download **`IZ2S-0.4.0-linux.zip`** for Linux x64 or ARM64. The installer archive already includes **`iz2sciv-core-sd.zip`** with the console launcher, four applications and their licenses. After extracting the installer, find the SD ZIP next to `install.sh`; no separate SD download is needed.
 
-0.4.0 includes LayeredFS, a matching first-install flow and NX2 BreRUN 0.8.13. The PC panel and console menu display 0.4.0. Deferred artwork, shader-cache validation, GPU cleanup and on-demand NRO libraries are retained. See the [complete changes](RELEASE-NOTES.md).
+0.4.0 includes LayeredFS, a matching first-install flow and NX2 BreRUN 0.8.14. The PC panel and console menu display 0.4.0. Deferred artwork, shader-cache validation, GPU cleanup and on-demand NRO libraries are retained. See the [complete changes](RELEASE-NOTES.md).
 
 ## Requirements
 
@@ -53,7 +53,7 @@ Follow the full procedure for a first installation or migration from IZ2S withou
 | [IZ2S Cheese](https://github.com/byizmysh/iz2s-cheese) | 0.8.7 | Yes |
 | [IZPSX emulator](https://github.com/byizmysh/IZPSX-emulator) | 0.5.3 | Yes |
 | [IZPS2 emulator](https://github.com/byizmysh/IZPS2-emulator) | 0.5.0 | Available separately in the PC library |
-| [NX2 BreRUN](https://github.com/byizmysh/nx2-brerun) | 0.8.13 | Yes, full-screen NRO |
+| [NX2 BreRUN](https://github.com/byizmysh/nx2-brerun) | 0.8.14 | Yes, full-screen NRO |
 | [Foldrift](modules/Foldrift) | 0.3.3 | Yes |
 | [Book Reader](modules/BookReader) | 0.1.0 | Available separately in the PC library |
 | [BlitBun](https://github.com/byizmysh/BlitBun) | 1.15.8 | Available separately; PC media host requires Linux |
@@ -62,7 +62,7 @@ In the launcher, **A** opens the selected application and **X** opens Add app. *
 
 Use **R + Up** to select two Split-compatible IZA applications. Press **+ and -** together to open window controls. NX2 BreRUN and other NRO applications open full screen.
 
-NX2 BreRUN 0.8.13 is included at `SD:/iz2s/modules/nx2-brerun/launcher.nro`. Keep its `nup-<title-id>/` and `nsz-<title-id>/` data folders beside the active NRO. This package does not automatically move data from `SD:/switch/nx2-brerun/`.
+NX2 BreRUN 0.8.14 is included at `SD:/iz2s/modules/nx2-brerun/launcher.nro`. Keep its `nup-<title-id>/` and `nsz-<title-id>/` data folders beside the active NRO. This package does not automatically move data from `SD:/switch/nx2-brerun/`.
 
 Application companions, manifests and license files must stay with their launchers. See [application storage and updates](docs/APPLICATIONS.md). The SD package contains only `iz2s/` and does not supply Nintendo keys, BIOS or games.
 

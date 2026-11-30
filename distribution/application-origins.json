@@ -40,11 +40,11 @@
   },
   {
     "id": "nx2-brerun",
-    "version": "0.8.13",
+    "version": "0.8.14",
     "source": "https://github.com/byizmysh/nx2-brerun",
-    "assetName": "nx2-brerun-v0.8.13.nro",
-    "bytes": 47460268,
-    "sha256": "2545d6ffb76eeff061c0612a5ab2a9a0b8cd85762b45ec49d8f19f6418a930c1",
+    "assetName": "nx2-brerun-v0.8.14.nro",
+    "bytes": 47468460,
+    "sha256": "b140bf9a7d94aade3bf5244c3b8434216eaa3b209b9e1deff9405b11af27bae0",
     "sdPath": "iz2s/modules/nx2-brerun/launcher.nro",
     "provenance": "modules/NX2BreRUN/PROVENANCE.json"
   }
