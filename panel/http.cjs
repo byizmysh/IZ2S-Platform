@@ -201,9 +201,6 @@ async function createWindowServer({
         if (exportingApp) return reply(res,503,{error:'An app download is already being prepared.'});
         exportingApp = true;
         try {
-          const module = await require('../core/modules.cjs').read(root,id,{pinned:false});
-          if (!module.descriptor.switch || !require('../core/packages/store-catalog.cjs').visible(module.descriptor))
-            return reply(res,400,{error:'That application is unavailable for download.'});
           if (url.searchParams.get('source') === 'repository') {
             const app = await repositoryApps.download(id);
             if (!app) return reply(res,404,{error:'No verified repository release is available for this application.'});
@@ -213,6 +210,9 @@ async function createWindowServer({
               'content-length':app.bytes.length,
             },app.bytes);
           }
+          const module = await require('../core/modules.cjs').read(root,id,{pinned:false});
+          if (!module.descriptor.switch || !require('../core/packages/store-catalog.cjs').visible(module.descriptor))
+            return reply(res,400,{error:'That application is unavailable for download.'});
           const app = await require('../engines/iz2s-core/tools/prepare-sd-app.cjs').packageModule(module);
           return send(res,200,{
             'content-type':app.packed?'application/zip':'application/octet-stream',

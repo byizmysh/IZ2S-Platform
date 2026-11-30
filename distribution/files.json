@@ -6839,7 +6839,7 @@
     },
     "panel/http.cjs": {
       "bytes": 30433,
-      "sha256": "58cd98257101fc36664d1cde7ad954177495a68cb70b80d9c9e477336273a91c",
+      "sha256": "80d8fb872079c8d748cbdc446727b72af0ed29496620fa07c73e18990f807b64",
       "executable": false
     },
     "panel/iz2s-core.cjs": {
