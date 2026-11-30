@@ -46,10 +46,10 @@ Para FTP, pulsa **L + R3** en la consola y luego **Conectar FTP** en el panel.
 
 Una caché nueva de shaders o del controlador puede necesitar compilación. Esta revisión corrige un fallo al sustituir la caché que antes obligaba a recompilar en cada inicio. Conserva la caché de tu consola y no distribuyas la de otra. Ante sd-verify, compara tamaños y SHA-256 con el manifiesto del entorno y el de la partida de inicio instalada. Usa un paquete coherente y vuelve a instalar su partida cuando corresponda. El texto antiguo legacy, por sí solo, no identifica la versión ejecutada.
 
-SD-flex: instala una vez la partida de inicio SD-flex. Después, las actualizaciones compatibles del lanzador, menú y ROMFS solo requieren sustituir sus archivos SD, aunque cambien de tamaño. Los cambios de bootstrap, ro, core o de la ABI de arranque siguen requiriendo una partida correspondiente. Copia siempre el conjunto completo y verificado de actualización.
-
-En 0.3.5, el resto de las imágenes de las tarjetas se carga después del primer fotograma y la nueva caché gráfica se vincula al contenido de los shaders. Un cambio real de shaders o controlador sigue requiriendo una compilación inicial. Al actualizar desde la versión 0.3.4 publicada, el componente RO cambiado requiere el conjunto completo de archivos compatibles y su archivo de guardado de inicio.
-
 ## LayeredFS
 
-La revisión de arranque es `iz2s-0.3.5-layeredfs-3`; un guardado de esa misma revisión sigue siendo compatible. Después de CORE IS RUNNING, cierra Civ7 con HOME → X sin reiniciar otra vez. Inicia los juegos normales con mods SIN R; R con un juego de Switch 2 abre IZ2S. El paquete SD incluye LayeredFS status 0.1.1 para comprobar Ready/result manualmente. No se requiere un servidor en el PC. Se confirmó un archivo RomFS añadido en Silksong Switch 2 y un vídeo de inicio modificado en Super Animal Royale Switch 1 2.1.2; no se han validado todos los juegos ni mods.
+Después de **Civ7 → Load Game → CORE IS RUNNING**, cierra Civilization VII con **HOME → X**. Mantén **R** al iniciar un juego de Switch 2 para abrir IZ2S. Inicia los juegos normales de Switch 1 y Switch 2 **sin R** para usar mods.
+
+LayeredFS funciona en la consola; no requiere un servidor ni mantener abierto el panel del PC. Tras reiniciar completamente la consola, actívalo de nuevo mediante Civ7 → Load Game, sin reinstalar el guardado cada vez.
+
+Usa mods compatibles con la edición y versión de tu juego. Cierra el juego antes de añadir, sustituir o eliminar sus mods.

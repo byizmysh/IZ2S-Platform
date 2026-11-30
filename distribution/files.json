@@ -28,8 +28,8 @@
       "executable": false
     },
     "COMPATIBILITY.md": {
-      "bytes": 4516,
-      "sha256": "c27f5bda598cadee1b7e8a3703acd015b5756046aa6975f959b33e08b35287ac",
+      "bytes": 1890,
+      "sha256": "6a7fba3891f8b4560ed88cb16b07be592cbc9739ffa94759aef7980f41e0e46a",
       "executable": false
     },
     "COPYRIGHT": {
@@ -38,23 +38,23 @@
       "executable": false
     },
     "FAQ.es.md": {
-      "bytes": 5815,
-      "sha256": "c57128d2be481f337fb057dce2a0c89368551971968a20dcb90e70f917b2fa7d",
+      "bytes": 5051,
+      "sha256": "e7e80e956439c5cb3c916436cf5dc4b391da78e634bde8334b68313fba0f2719",
       "executable": false
     },
     "FAQ.md": {
-      "bytes": 5548,
-      "sha256": "b241edc10c32e03dd2dcb4ef76f790ee2744a59a4f07671017c48b831e6fb38e",
+      "bytes": 4757,
+      "sha256": "6c2af212eb8b9ccd15dc738930124da52a28ee3fad2bdb55c465bdb09c636b21",
       "executable": false
     },
     "FAQ.ru.md": {
-      "bytes": 9134,
-      "sha256": "dce61c140cf42e1d011e485b9f65e0437dddd2e3e2e6d8fb270dc5ab88a09999",
+      "bytes": 7517,
+      "sha256": "e8ae708b0fe2b6c0376c7cb4354a7edca23e6eebd0b2eb24a270bca02c439ace",
       "executable": false
     },
     "FAQ.zh.md": {
-      "bytes": 4988,
-      "sha256": "220a5a7e3b3eb99510e2c2f87e9cb65624b5433752487ba1bb3294e2946b25fd",
+      "bytes": 4440,
+      "sha256": "ee357ec77cd87490d8e702fa121376ca5919f8fc2314d21c3732f3ec0a13eaf6",
       "executable": false
     },
     "Install-Linux.desktop": {
@@ -273,18 +273,18 @@
       "executable": false
     },
     "README.md": {
-      "bytes": 12688,
-      "sha256": "0a7926a333f5250caf7b0fffb91d69c322ad1c12afb67a9aba2d524b112a5699",
+      "bytes": 11656,
+      "sha256": "9249022451b39646da522f5b44daadfb7fa0b4f27ea1b3f81b7f8634128525ac",
       "executable": false
     },
     "README.ru.md": {
-      "bytes": 10803,
-      "sha256": "b9c920b699185806e6d62b84d6bab4eb7d94532a22501c6651965414246c7696",
+      "bytes": 9089,
+      "sha256": "ecaf36a9ec8fbb572d0fb54a48357da92e06f85ad41dcd7a01ad4208e354aadd",
       "executable": false
     },
     "RELEASE-NOTES.md": {
-      "bytes": 16586,
-      "sha256": "66068c1f7d527b4f79dccafe187d581aba8834b3cf28f6cca90b631e00114f70",
+      "bytes": 10559,
+      "sha256": "0bb54e8cd2571ca8707e7fbce50d3b6425eb5de93bf8ff9fb3202acc48c3087c",
       "executable": false
     },
     "SOURCES.md": {
@@ -2438,13 +2438,13 @@
       "executable": false
     },
     "docs/INSTALLATION.md": {
-      "bytes": 8370,
-      "sha256": "704a9225d9f8b1c5b63cec1bb724edbfd1ac67c19e93c2c4744089a14292d874",
+      "bytes": 7391,
+      "sha256": "24dd61282296858c1da8848333768497a9c57246fdeb824cb0bd738f9fbf1d79",
       "executable": false
     },
     "docs/INSTALLATION.ru.md": {
-      "bytes": 13799,
-      "sha256": "c9ab314988f189ab539236eae240c40f54b05146aa0965ed3f4bd732a9ac8de1",
+      "bytes": 12558,
+      "sha256": "83f590fe13ae601cce26789a12f9bbe9ab2a6da457beeae3d28616130a0783da",
       "executable": false
     },
     "docs/VALIDATION-0.3.2.md": {
@@ -3763,8 +3763,8 @@
       "executable": false
     },
     "engines/iz2sciv-core/tools/sd-package.mjs": {
-      "bytes": 8469,
-      "sha256": "8d435ee0f23a16f8ce92591225ff16cfff4f5b1bee2a02ff90415ed1ffa7c5a5",
+      "bytes": 7636,
+      "sha256": "2845387748a6e069585bc2eb0193d40d9a35ac2c02950e8af1d34de60fe27997",
       "executable": false
     },
     "engines/iz2sciv-core/tools/sd-verify.test.mjs": {
@@ -6548,8 +6548,8 @@
       "executable": false
     },
     "modules/NX2BreRUN/README.md": {
-      "bytes": 870,
-      "sha256": "70668bbea8f3599eeb86011d6b1b8ad3137fbcb0cef9c8131790ed2c65cc0208",
+      "bytes": 499,
+      "sha256": "6412de5a35737f79064d452eb93a9111cc481742d4ec715b7c586e5053801e57",
       "executable": false
     },
     "modules/NX2BreRUN/module.json": {
@@ -6558,8 +6558,8 @@
       "executable": false
     },
     "modules/NX2BreRUN/nx2-brerun.module.zip": {
-      "bytes": 21110450,
-      "sha256": "db6c35aa7e9754a151b8ef9c5d620a426a6a8a98cb2b8ecb56d68f6b7bd0d1f5",
+      "bytes": 21110240,
+      "sha256": "3c5c309cbb302a4c528035c1590cafa7039c3af222e9bb4ddd4ba0f5d121acfa",
       "executable": false
     },
     "modules/NX2BreRUN/switch/app.json": {
@@ -135403,8 +135403,8 @@
       "executable": false
     },
     "tools/layeredfs/README.ru.md": {
-      "bytes": 18604,
-      "sha256": "be560a27f4aa9694fdd74fd09910bea248383779d070fe067012ecffb0b30c06",
+      "bytes": 2894,
+      "sha256": "92320840fe18ec533a1f3031ad2f8e897b95a610c19ff1d4105640eb4fb84ece",
       "executable": false
     },
     "tools/layeredfs/bin/layeredfs-status.nro": {
@@ -136598,8 +136598,8 @@
       "executable": false
     },
     "README-0.4.0.txt": {
-      "bytes": 862,
-      "sha256": "05d1b9e0c64d471d07f2f1080f6df2c659688d2cfffdbf77a2ba7df620da03fc",
+      "bytes": 813,
+      "sha256": "417769e6580d93e461bf8d464a67b752431284a5e0c9e5a6224827e87532c072",
       "executable": false
     },
     "sources/run32-launcher/status/release-0.4.0.json": {

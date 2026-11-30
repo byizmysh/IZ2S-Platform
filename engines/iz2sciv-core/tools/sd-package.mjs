@@ -68,21 +68,22 @@ export async function buildSdPackage() {
     const applications = await buildSdApplications();
     entries.push(...applications.entries);
     entries.push({name: "iz2s/README-IZ2SCiv.txt", bytes: Buffer.from(
-        "Extract the contents of the ZIP to the root of the SD card. If the iz2s folder already exists, merge the folders\n" +
-        "and replace matching files from the archive. Keep all other applications.\n" +
-        "Included apps: IZ2S Cheese, IZPSX, Foldrift, and NX2 BreRUN. The optional LayeredFS diagnostic NRO is not included.\n" +
-        "Insert the SD card back into the powered-off console.\n" +
-        `PC panel ${profile.version}; launcher ${provenance.launcher.version}, ${provenance.launcher.revision}. The native launcher is embedded in game/main; no standalone IZ2S.nro is required.\n` +
-        "Install the SD-flex launch save once. Later compatible game/main, izlauncher.iza and izlauncher.romfs updates only need the SD files.\n" +
-        "A change to bootstrap.bin, ro/main, core/main or the boot ABI still requires a matching launch save.\n" +
+        "Extract the contents of this ZIP to the SD card root. Merge the iz2s folder\n" +
+        "and replace matching files. Keep existing applications, game data and settings.\n" +
+        "Included apps: IZ2S Cheese, IZPSX, Foldrift, and NX2 BreRUN.\n" +
+        `PC panel ${profile.version}; console launcher ${provenance.launcher.version}.\n` +
+        "Safely eject the SD card and insert it into the powered-off console.\n" +
+        "For a first installation, use the PC panel to install the matching launch save.\n" +
+        "After installing or replacing the save, fully restart the console once,\n" +
+        "then open Civilization VII and select Load Game.\n" +
+        "After CORE IS RUNNING, close Civ7 with HOME then X.\n" +
+        "Hold R when launching a Switch 2 game to open IZ2S.\n" +
         (provenance.systemRuntime?.layeredFsIncluded ?
-        "First installation or migration from pre-LayeredFS IZ2S requires the matching launch save from this panel. An existing iz2s-0.3.5-layeredfs-3 save remains compatible.\n" +
-        "After installing/replacing the save, fully restart once, then open Civ7 and Load Game. After CORE IS RUNNING, close Civ7 with HOME then X; do not reboot again. HEN then initializes LayeredFS.\n" +
-        "Hold R with a Switch 2 game to open IZ2S. Launch ordinary Switch 1 or Switch 2 games WITHOUT R for mods. No PC server is needed after save installation.\n" +
-        "Mods use kaihen/contents/<actual program ID with last three digits 000>/romfs/. LayeredFS is built into the core and needs no diagnostic NRO to work. See README-LayeredFS.txt for verified scope.\n" : "") +
-        (declaredLibraries.length ? "The launch save must match the installed RO version. Updating only the menu does not change the boot compatibility contract.\n" +
-        "Shared NRO libraries are in iz2s/lib and load on demand. IZA Split remains on the existing embedded runtime.\n" : "") +
-        "Copy a complete verified update set; the boot header checks do not replace the package SHA-256 inventory.\n")});
+        "Launch ordinary Switch 1 or Switch 2 games WITHOUT R to use their mods.\n" +
+        "No PC server is needed for LayeredFS after installation.\n" +
+        "See README-LayeredFS.txt for mod folders and launch instructions.\n" : "") +
+        "After a full console restart, repeat activation through Load Game.\n" +
+        "Use the files and launch save from the same installer when updating the system.\n")});
     const contents = entries.map(({name, bytes}) => ({path: name, bytes: bytes.length, sha256: archive.sha(bytes)}));
     entries.push({name: "iz2s/iz2sciv-sd-manifest.json", bytes: Buffer.from(JSON.stringify({
         name: "IZ2SCiv core", format: "iz2sciv.sd.v1", packageVariant: "four-apps",
