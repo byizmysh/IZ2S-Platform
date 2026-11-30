@@ -273,18 +273,18 @@
       "executable": false
     },
     "README.md": {
-      "bytes": 11860,
-      "sha256": "44a0b8a7698f881fcd432bc0980a3dd00ae6b2e1bfd1f454e04bb356724e5c86",
+      "bytes": 12688,
+      "sha256": "0a7926a333f5250caf7b0fffb91d69c322ad1c12afb67a9aba2d524b112a5699",
       "executable": false
     },
     "README.ru.md": {
-      "bytes": 9473,
-      "sha256": "ba2d5e7be9e243c11d3eb34f2e415e4741180adb3d162a6a403a7ce5e997db06",
+      "bytes": 10803,
+      "sha256": "b9c920b699185806e6d62b84d6bab4eb7d94532a22501c6651965414246c7696",
       "executable": false
     },
     "RELEASE-NOTES.md": {
-      "bytes": 12240,
-      "sha256": "0f0a9e26ce60e49398ee6595f37a6d298fac28e2d1ed29cc2f887f69a03a6d28",
+      "bytes": 16586,
+      "sha256": "66068c1f7d527b4f79dccafe187d581aba8834b3cf28f6cca90b631e00114f70",
       "executable": false
     },
     "SOURCES.md": {

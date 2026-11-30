@@ -11,9 +11,9 @@ The panel guides SD preparation, PC preparation, connection with automatic save 
 
 ## Release 0.4.0
 
-Download **`IZ2S-0.4.0-linux.zip`** for Linux x64 or ARM64. It contains both the PC installer and the matching SD archive with the console launcher, four applications and their licenses.
+Download **`IZ2S-0.4.0-linux.zip`** for Linux x64 or ARM64. The installer archive already includes **`iz2sciv-core-sd.zip`** with the console launcher, four applications and their licenses. After extracting the installer, find the SD ZIP next to `install.sh`; no separate SD download is needed.
 
-0.4.0 includes the verified LayeredFS 3 system runtime, a matching first-install flow. Panel and menu display 0.4.0. Deferred artwork, shader-cache validation, GPU cleanup and on-demand NRO libraries are retained. See the [complete changes](RELEASE-NOTES.md).
+0.4.0 includes the previously console-tested LayeredFS 3 system runtime, a matching first-install flow and NX2 BreRUN 0.8.1. The PC panel and console menu display 0.4.0. Deferred artwork, shader-cache validation, GPU cleanup and on-demand NRO libraries are retained. See the [complete changes](RELEASE-NOTES.md).
 
 ## Requirements
 
@@ -39,6 +39,8 @@ The normal panel address is `http://127.0.0.1:39540/`. Use the URL opened or pri
 
 ## Install and launch
 
+The full procedure below is for a first installation or migration from IZ2S without LayeredFS. If the matching `iz2s-0.3.5-layeredfs-3` launch save is already installed, update the SD files from this installer; reinstalling that save is not required.
+
 1. **SD card:** find `iz2sciv-core-sd.zip` next to `install.sh` and extract its contents into the card root so you get `SD:/iz2s/`. If you need another copy, click **Download SD archive** in the panel. If updating older IZ2S, replace the matching files too. Keep the `Nintendo` folder, other applications, BIOS, games and saves. Safely eject the card.
 2. **Prepare PC:** complete the dependency, key and Wi-Fi checks shown by the panel.
 3. **Connect and install save:** reboot the console, select English, clear all Civilization VII saves for the selected profile if repeating the full procedure or switching from another loader, and create a fresh wireless lobby. Confirm readiness and press **Connect and install save** once. The panel restores PC Wi-Fi, checks the console loader and installs `IZ2SCIV.Civ7Save` automatically.
@@ -59,6 +61,8 @@ The normal panel address is `http://127.0.0.1:39540/`. Use the URL opened or pri
 In the launcher, **A** opens the selected application and **X** opens Add app. **R + L3** toggles PC Link; **L + R3** toggles FTP. L3/R3 mean clicking the left/right stick. Enabling FTP on the console and connecting the panel's FTP client are separate states.
 
 Use **R + Up** to select two Split-compatible IZA applications. Press **+ and -** together to open window controls. NX2 BreRUN and other NRO applications open full screen.
+
+NX2 BreRUN 0.8.1 is included at `SD:/iz2s/modules/nx2-brerun/launcher.nro`. Keep its `nup-<title-id>/` and `nsz-<title-id>/` data folders beside the active NRO. This package does not automatically move data from `SD:/switch/nx2-brerun/`.
 
 Application companions, manifests and license files must stay with their launchers. See [application storage and updates](docs/APPLICATIONS.md). The SD package contains only `iz2s/` and does not supply Nintendo keys, BIOS or games.
 
@@ -99,8 +103,8 @@ The native runtime contains additional previously linked components, whose notic
 
 The verified system build is `iz2s-0.3.5-layeredfs-3`. Migration from published 0.3.5 or `239cd43d` needs the complete SD kit and its matching launch save. An existing LayeredFS 3 save stays compatible.
 
-After `CORE IS RUNNING`, close Civ7 with **HOME → X**. Hold **R** with a Switch 2 game for the launcher. Launch ordinary Switch 1 and Switch 2 games **without R** for mods. No PC server is needed after installation. LayeredFS is built into the core; the standard SD kit does not include a separate diagnostic NRO.
+After `CORE IS RUNNING`, close Civ7 with **HOME → X**. Hold **R** with a Switch 2 game for the launcher. Launch ordinary Switch 1 and Switch 2 games **without R** for mods. No PC server is needed after installation. LayeredFS is built into the core; the standard SD kit does not include a separate diagnostic NRO. After a full console restart, activate the environment through Civ7 → Load Game again; the compatible save does not need reinstalling.
 
-Console checks confirmed Ready, an added RomFS file in Silksong Switch 2, and a visible startup-video replacement in Super Animal Royale Switch 1 2.1.2. Other games, ExeFS, performance and the full Split regression remain outside these checks. Game-specific test mods are excluded from the installation kit.
+Earlier console checks of the retained system runtime confirmed Ready, an added RomFS file in Silksong Switch 2, and a visible startup-video replacement in Super Animal Royale Switch 1 2.1.2. Other games, ExeFS, performance and the full Split regression remain outside these checks. Game-specific test mods are excluded from the installation kit.
 
 The 0.4.0 menu fragment was rebuilt for its version label and may compile a new cache once. This exact package/menu still needs a console run; native system binaries are retained from the tested LayeredFS 3 build.
