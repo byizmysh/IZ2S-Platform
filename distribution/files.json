@@ -278,13 +278,13 @@
       "executable": false
     },
     "README.md": {
-      "bytes": 8886,
-      "sha256": "5e4e186ba76103dbf3be92cf8fda12de5e13e978951e5f2b7c306713a64ee58c",
+      "bytes": 8848,
+      "sha256": "cf8153f86936a33d1c622d8728a29abcb7c3aab058acdcd7465aa07988845eb1",
       "executable": false
     },
     "README.ru.md": {
-      "bytes": 13770,
-      "sha256": "eab7d5f9c336bb9d9170265398f479824ac62a96a174641af7b2a561768d21aa",
+      "bytes": 13722,
+      "sha256": "1c8b60f148ccf97ad1d49e51b6cf6faf26200c10e8735b05d1c6875c59dc4cce",
       "executable": false
     },
     "RELEASE-NOTES.md": {

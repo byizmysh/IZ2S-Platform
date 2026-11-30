@@ -70,7 +70,7 @@ Application companions, manifests and license files must stay with their launche
 
 - [Release notes](RELEASE-NOTES.md): Panel fixes, menu startup, graphics cleanup and NRO runtime changes.
 - [Compatibility](COMPATIBILITY.md) lists the supported console and host configurations.
-- [Source archive for 0.4.0](https://github.com/byizmysh/IZ2S-Platform/releases/download/v0.4.0/IZ2S-0.4.0-source.zip) · [Source layout and component origins](SOURCES.md).
+- [Source code for 0.4.0](https://github.com/byizmysh/IZ2S-Platform/tree/v0.4.0) · [Source layout and component origins](SOURCES.md).
 - [Support](SUPPORT.md): useful diagnostics without sharing private keys or session tokens.
 
 ## Authors, upstream work and licenses
