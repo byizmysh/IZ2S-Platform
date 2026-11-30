@@ -221,7 +221,7 @@ async function occupiedPort(port){
     const match=line?.match(/users:\(\("([^"]+)",pid=(\d+)/);
     if(match)owner=' ('+match[1]+', PID '+match[2]+')';
   }catch{/* The OS can hide the listener owner. */}
-  return Error('127.0.0.1:'+port+' is already in use'+owner+'. 0.3.1 could not start.');
+  return Error('127.0.0.1:'+port+' is already in use'+owner+'. IZ2S could not start.');
 }
 
 async function waitForIdle({root,port,pid,timeout=30000}){
@@ -255,7 +255,7 @@ async function waitForIdle({root,port,pid,timeout=30000}){
       ['queued','loading','publishing'].includes(state.hardwareOperation?.status)||
       state.jobs?.some(job=>['loading','publishing'].includes(job.status));
     if(!busy)return;
-    if(Date.now()>=deadline)throw Error('The preceding panel still has an active operation. Finish it before starting 0.3.1.');
+    if(Date.now()>=deadline)throw Error('The preceding panel still has an active operation. Finish it before starting IZ2S.');
     await new Promise(resolve=>setTimeout(resolve,500));
   }
 }
@@ -267,7 +267,7 @@ async function handover({ root, port, probe = async () => {
     return await response.json();
   } catch { return null; }
 }, inspect = inspectOwner, find = findStoredOwner, stop = stopPanel,
-restart = false, idle = waitForIdle, ...options }) {
+restart = false, edition, idle = waitForIdle, ...options }) {
   const health = await probe();
   const stored = health ? null : await find({root, port, inspect});
   if (!health && !stored) return false;
@@ -276,12 +276,15 @@ restart = false, idle = waitForIdle, ...options }) {
   if (!owner || (health && (owner.version !== health.version || health.preview)))
     throw Error('The panel port '+port+' is occupied by an unverified process'+
       (Number.isSafeInteger(pid)?' (PID '+pid+')':'')+'. Close it before starting this panel.');
-  if(path.resolve(owner.root)!==path.resolve(root)&&!['RUN24','0.3.0','0.3.1'].includes(owner.edition))
+  const sameRoot=path.resolve(owner.root)===path.resolve(root);
+  if(!sameRoot&&owner.edition!==edition&&!['RUN24','0.3.0','0.3.1'].includes(owner.edition))
     throw Error('Port '+port+' belongs to '+(owner.edition||'another panel')+' (PID '+pid+'). Close it before starting this panel.');
-  if (path.resolve(owner.root) === path.resolve(root) && !restart) return false;
-  if(path.resolve(owner.root)!==path.resolve(root))await idle({root:owner.root,port,pid,timeout:options.timeout});
+  if (sameRoot && !restart) return false;
+  if(!sameRoot)await idle({root:owner.root,port,pid,timeout:options.timeout});
   console.log('Stopping the preceding IZ2S Platform panel before starting this release.');
-  await stop({pid, owner, root, inspect, ...options});
+  // Forced recovery is restricted to this installation's verified owner.
+  // A different installation must be idle and complete graceful shutdown.
+  await stop({pid, owner, root, inspect, ...options, force:sameRoot&&options.force===true});
   return true;
 }
 

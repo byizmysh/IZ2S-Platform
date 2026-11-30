@@ -10,7 +10,7 @@ async function main() {
     args = process.argv.slice(2),
     preview = args.includes('--preview'),
     noOpen = args.includes('--no-open'),
-    restart = args.includes('--restart');
+    restart = args.includes('--restart') || (!preview && !args.includes('--reuse'));
   if (!process.env.HB_FONT)
     for (const font of [
       path.join(root, 'language/fonts/DejaVuSans.ttf'),
@@ -52,7 +52,7 @@ async function main() {
   if (running) {
     if (restart) {
       if (!preview) {
-        await require('./core/session/panel-handover.cjs').handover({root, port: settings.panelPort, restart: true, force: false, timeout: 30000});
+        await require('./core/session/panel-handover.cjs').handover({root, port: settings.panelPort, edition: settings.release, restart: true, force: true, timeout: 8000});
       } else {
       process.kill(previous.pid, 'SIGTERM');
       const deadline = Date.now() + 20000;
@@ -74,7 +74,7 @@ async function main() {
     }
   }
   if (!preview && !running)
-    await require('./core/session/panel-handover.cjs').handover({root, port: settings.panelPort, restart: true, force: false, timeout: 30000});
+    await require('./core/session/panel-handover.cjs').handover({root, port: settings.panelPort, edition: settings.release, restart: true, force: restart, timeout: 8000});
   if (!preview && !args.includes('--skip-module-publication')) {
     const publication = await require('./sdk/publish-modules.cjs').publish(root);
     await saveJson(path.join(root, 'data/state/module-publish.json'), publication);
@@ -128,8 +128,13 @@ async function main() {
     onDeferred: () => console.error('Session shutdown remains pending; retaining the panel until its process actually closes.'),
     onError: error => console.error(error),
   });
-  process.on('SIGINT', () => shutdown.finish().catch(console.error));
-  process.on('SIGTERM', () => shutdown.finish().catch(console.error));
+  const finish = async () => {
+    const result = await shutdown.finish();
+    if (result.closed) process.exit(0);
+    return result;
+  };
+  process.on('SIGINT', () => finish().catch(console.error));
+  process.on('SIGTERM', () => finish().catch(console.error));
   window.setShutdown(async () => {
     const result = await shutdown.finish();
     if (result.closed) process.exit(0);

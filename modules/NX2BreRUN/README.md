@@ -1,4 +1,4 @@
-# NX2 BreRUN 0.8.1
+# NX2 BreRUN 0.8.12
 
 Full-screen NRO application included in the IZ2S SD package and PC library.
 

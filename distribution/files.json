@@ -273,23 +273,23 @@
       "executable": false
     },
     "README.md": {
-      "bytes": 11656,
-      "sha256": "9249022451b39646da522f5b44daadfb7fa0b4f27ea1b3f81b7f8634128525ac",
+      "bytes": 11659,
+      "sha256": "32658ceb43473c807110f5ffdeaedba5042b867d39d8784485030cdde6bc30ae",
       "executable": false
     },
     "README.ru.md": {
-      "bytes": 9089,
-      "sha256": "ecaf36a9ec8fbb572d0fb54a48357da92e06f85ad41dcd7a01ad4208e354aadd",
+      "bytes": 9092,
+      "sha256": "5ad32ef270d776e78f35cad20becf98d68febbf6de23fcf62f48efdd468f8ea5",
       "executable": false
     },
     "RELEASE-NOTES.md": {
-      "bytes": 10559,
-      "sha256": "0bb54e8cd2571ca8707e7fbce50d3b6425eb5de93bf8ff9fb3202acc48c3087c",
+      "bytes": 10645,
+      "sha256": "e0478e22891055f2665407ad997b9edd33339c9ae10df1241ad3e69b4004b6e7",
       "executable": false
     },
     "SOURCES.md": {
-      "bytes": 4985,
-      "sha256": "defcc5bc533ad49e61899b8b20f4158c2fb941ac13110cdc332b5ae065c43c55",
+      "bytes": 4987,
+      "sha256": "2a3678eeb540376bc8eaa2b6854688da363d1d2ef3164c0ffd39112a23444e5f",
       "executable": false
     },
     "SUPPORT.md": {
@@ -298,8 +298,8 @@
       "executable": false
     },
     "THIRD_PARTY.json": {
-      "bytes": 5961,
-      "sha256": "73aedd578cab64c8e9dfa857bc8403e3ac20c3b4e7c82e3fd4140177e20fa6c7",
+      "bytes": 5962,
+      "sha256": "d27bea0175363619dccc9573cfa73d3c4a2c03eb5d080bddfd6d2284e2a711b8",
       "executable": false
     },
     "core/archive.cjs": {
@@ -2278,8 +2278,8 @@
       "executable": false
     },
     "core/session/panel-handover.cjs": {
-      "bytes": 16455,
-      "sha256": "85311ad3c291b9ab88fed83a65acb6d7440117f469b7fed148dfd48c9112a9f5",
+      "bytes": 16627,
+      "sha256": "7cac9a33230bd99bfe85686eb53c5caa48707f0834b22e4ef3588714beee2ec2",
       "executable": false
     },
     "core/session/panel-start-lock.cjs": {
@@ -2378,8 +2378,8 @@
       "executable": false
     },
     "distribution/application-origins.json": {
-      "bytes": 2372,
-      "sha256": "4a5f45a800469bbd02909d13a31b6a736686ef2aa96baa2f55c2a92476705228",
+      "bytes": 2374,
+      "sha256": "4c7f9bd21d7b60fe5c94a0efbdec79efbd651062b0020225316cf51ff0d05bfd",
       "executable": false
     },
     "distribution/civ7-navigation.test.cjs": {
@@ -2418,13 +2418,13 @@
       "executable": false
     },
     "distribution/start-local.cjs": {
-      "bytes": 2301,
-      "sha256": "d9627aa5b8ac5d2d1a440681aeef11843c2f5a869bb03bb747790f8c0f397433",
+      "bytes": 2480,
+      "sha256": "aff71cbf51cb68a02459ddad9c46c03445059cae94bcd70d8365f7400e0f3ffe",
       "executable": false
     },
     "distribution/store-releases.json": {
-      "bytes": 1127,
-      "sha256": "03757a042c922730d3f740296037244a18561d71178259ae10438cc99107d77b",
+      "bytes": 1128,
+      "sha256": "29ed52766e21fb64540a975d2f8979a22f2529238abbec4e6002536dba8e88c7",
       "executable": false
     },
     "distribution/verify.cjs": {
@@ -2433,8 +2433,8 @@
       "executable": false
     },
     "docs/APPLICATIONS.md": {
-      "bytes": 2483,
-      "sha256": "cde0a0c4ac1d7873eb9b782a11f6626618f5316f42d6ac52b84d73fd5a1e1bc8",
+      "bytes": 2484,
+      "sha256": "f378bee0a450d2047df9dc5d4f83931ef97ae88303430b75f75bb856f803a636",
       "executable": false
     },
     "docs/INSTALLATION.md": {
@@ -6548,18 +6548,18 @@
       "executable": false
     },
     "modules/NX2BreRUN/README.md": {
-      "bytes": 499,
-      "sha256": "6412de5a35737f79064d452eb93a9111cc481742d4ec715b7c586e5053801e57",
+      "bytes": 500,
+      "sha256": "75de8da6dda3b66332c8f3a2e2f95b8ee190d3308bac159af47df3ee93256710",
       "executable": false
     },
     "modules/NX2BreRUN/module.json": {
-      "bytes": 660,
-      "sha256": "3fa3c4b7d27820e134bc08d4758853ab59a9714007fd46752e6ac9dbd5c9fe62",
+      "bytes": 662,
+      "sha256": "e61a14d866fa268736e1b79991f0649e98192df620f3766d371a42444d5097e7",
       "executable": false
     },
     "modules/NX2BreRUN/nx2-brerun.module.zip": {
-      "bytes": 21110240,
-      "sha256": "3c5c309cbb302a4c528035c1590cafa7039c3af222e9bb4ddd4ba0f5d121acfa",
+      "bytes": 21121614,
+      "sha256": "7d50c46c1e057172f88d09eb6e48272c328d86de2b13d470d1f4d984b6a37fcb",
       "executable": false
     },
     "modules/NX2BreRUN/switch/app.json": {
@@ -6573,8 +6573,8 @@
       "executable": false
     },
     "modules/NX2BreRUN/switch/launcher.nro": {
-      "bytes": 47435692,
-      "sha256": "af09df94da316ac7fdda8e853e1bd9489d47c92df1276bcbe7cf6b22dcfefdb2",
+      "bytes": 47460268,
+      "sha256": "834e6ba4c92af61e83cf213dc641cf9fc54693a343b4747a8531b8b4f560ce36",
       "executable": false
     },
     "modules/iz2s-cheese/LICENSE": {
@@ -134678,8 +134678,8 @@
       "executable": true
     },
     "start.cjs": {
-      "bytes": 6097,
-      "sha256": "8485a79538c606426d2c908689eeb01094b5eb88b2d8be3b274d3db024f47124",
+      "bytes": 6314,
+      "sha256": "a5214e6b1bc26e86dbd40312fdd35a603b6d1cc622e274ca5af16fa982c330a2",
       "executable": true
     },
     "start.sh": {
@@ -134688,8 +134688,8 @@
       "executable": true
     },
     "tests/release/sd-kit.test.cjs": {
-      "bytes": 7581,
-      "sha256": "710dc7cbea6c500ce4cf71d79072b1803553a99f28ab79ccbed0446594c9cac5",
+      "bytes": 7582,
+      "sha256": "42a4fe02f3b67a22475fad452af1c37241dd82bbc4b2bca24bae41480dcd3ba0",
       "executable": false
     },
     "tests/release/stability-defaults.test.cjs": {
@@ -136618,8 +136618,8 @@
       "executable": false
     },
     "modules/NX2BreRUN/PROVENANCE.json": {
-      "bytes": 993,
-      "sha256": "d2bb182156fdd8563fd92ed7f16aa4e634192691b179182845179ee8f914e5eb",
+      "bytes": 928,
+      "sha256": "59db02a58902c980970ea69a04f38d039b8888f63e4eff687e3466f732a0316c",
       "executable": false
     }
   }

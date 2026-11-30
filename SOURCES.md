@@ -26,6 +26,6 @@ See [LICENSE-SCOPE.md](LICENSE-SCOPE.md), [AUTHORS.md](AUTHORS.md), [THIRD_PARTY
 
 `sources/layeredfs-stage3/` contains the Kaihen 20261128.1 integration and explicit IZ2S overrides; its system build inputs/outputs remain unchanged. The new version-badge fragment is built with `sources/run32-launcher/build.cjs`; `sources/run32-launcher/status/release-0.4.0.json` records the shader rebuild and preserved IZA/native sections. Historical 0.3.5 build records continue to describe the retained native host. The boot revision intentionally stays `iz2s-0.3.5-layeredfs-3`. This is not a full native runtime rebuild.
 
-## Bundled NX2 BreRUN 0.8.1
+## Bundled NX2 BreRUN 0.8.12
 
-The unmodified local NRO and its three license notices come from the recorded 0.8.1 ZIP. `modules/NX2BreRUN/PROVENANCE.json` binds both inputs by SHA-256. Its build checkout contains uncommitted changes and no immutable source snapshot accompanied this binary; the present checkout HEAD is not claimed as its exact build source. Full corresponding-source and rebuild verification for this component remain pending before publication.
+The unmodified local NRO and its three license notices come from the recorded 0.8.12 ZIP. `modules/NX2BreRUN/PROVENANCE.json` binds both inputs by SHA-256. Its build checkout contains uncommitted changes and no immutable source snapshot accompanied this binary; the present checkout HEAD is not claimed as its exact build source. Full corresponding-source and rebuild verification for this component remain pending before publication.
