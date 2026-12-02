@@ -66,7 +66,7 @@ export async function deriveLayout(context) {
         readU64LE(ring, 0) >= 2n ** 32n && readU64LE(ring, 0) < 2n ** 39n &&
         readU32LE(ring, 0x18) > 0 && readU32LE(ring, 0x18) <= 128,
         "FS SDK page does not contain the expected thread-ring header");
-    await khLog("DL5 layout verified (next step might take a bit to show)");
+    await khLog("DL5 layout verified; full Loader scan (cpu1)");
 
     context.layout = layout;
     await khLog("layout sdk=" + hex(layout.sdk) + " table=" + hex(layout.table) +
@@ -85,16 +85,36 @@ export async function findLoaderRoot(context) {
     // entry can never lure us into an unmapped dereference (boots 15/17
     // crashed exactly there: first-page metadata matches with dangling
     // pointers faulted the FS server and killed the game).
+    const scanStarted = Date.now();
+    let readCopyMs = 0, scanMs = 0;
     const domainObjects = new Set();
     const rootObjects = new Set();
     const domainVptr1 = BigInt(layout.rootVptr + 0x28e0);
     const domainVptr2 = BigInt(layout.rootVptr + 0x2938);
     const rootVptrWanted = BigInt(layout.rootVptr + 0x1ea0);
     const managerWanted = BigInt(layout.manager);
+    // Reject non-matching low words before the existing exact 64-bit checks.
+    // Reads, addresses, chunk boundaries and candidate selection stay unchanged.
+    const domainLow = Number(domainVptr1 & 0xffffffffn);
+    const rootLow = Number(rootVptrWanted & 0xffffffffn);
     for (let at = layout.captureStart; at < layout.captureEnd; at += 0x4000) {
         const length = Math.min(0x4000, layout.captureEnd - at);
+        const readStarted = Date.now();
         const bytes = await readFs(context, at, length);
+        const processStarted = Date.now();
+        readCopyMs += processStarted - readStarted;
+        // readFs normally returns dense byte arrays. Reject incomplete/corrupt
+        // snapshots explicitly so the fast rejection cannot hide invalid bytes.
+        check(Array.isArray(bytes) && bytes.length === length,
+            "Loader scan snapshot length differs");
+        for (let i = 0; i < length; i++) {
+            const value = bytes[i];
+            if ((value & 255) !== value)
+                check(false, "Loader scan snapshot contains a non-byte");
+        }
         for (let i = 0; i + 0x20 <= length; i += 8) {
+            const low = readU32LE(bytes, i);
+            if (low !== domainLow && low !== rootLow) continue;
             const first = readU64LE(bytes, i);
             if (first === domainVptr1 &&
                     readU64LE(bytes, i + 8) === domainVptr2 &&
@@ -103,9 +123,12 @@ export async function findLoaderRoot(context) {
             else if (first === rootVptrWanted)
                 rootObjects.add(at + i);
         }
+        scanMs += Date.now() - processStarted;
     }
     await khLog("FR0 window scan: " + domainObjects.size +
-        " domain objects, " + rootObjects.size + " root-family objects");
+        " domain objects, " + rootObjects.size + " root-family objects" +
+        " readCopyMs=" + readCopyMs + " scanMs=" + scanMs +
+        " totalMs=" + (Date.now() - scanStarted));
     // Pass 2 — scan the table's first page for metadata matches (reference
     // parity: captured(table, 0x4000); reading further faulted the FS server
     // on boot 4 run 34 — the capacity 0x4000 counts entries but the live

@@ -188,16 +188,6 @@ void iz2ActivityDraw(vec2 p,inout vec3 col){
 const uint CORE_FTP=CORE_GRID+4u;
 // The native text lives below the legacy bitmap glyphs.
 const uint CORE_FTP_TEXT=CORE_FTP+(1024u*48u-32u)/4u;
-const float CORE_FTP_WIDTH=352.0,CORE_SHORTCUT_GAP=16.0,CORE_STATUS_WIDTH=148.0;
-const float CORE_PC_WIDTH=352.0,CORE_NET_GAP=12.0;
-// Keep Status, PC Link and FTP together at the right edge of one footer row.
-float coreShortcutLeft(){
- return hasPcLinkShortcuts()?1840.0-CORE_STATUS_WIDTH-2.0*CORE_NET_GAP-CORE_PC_WIDTH-CORE_FTP_WIDTH:
-   1840.0-CORE_STATUS_WIDTH-CORE_SHORTCUT_GAP-CORE_FTP_WIDTH;
-}
-float corePcLeft(){return coreShortcutLeft()+CORE_STATUS_WIDTH+CORE_NET_GAP;}
-float coreFtpLeft(){return hasPcLinkShortcuts()?corePcLeft()+CORE_PC_WIDTH+CORE_NET_GAP:
- coreShortcutLeft()+CORE_STATUS_WIDTH+CORE_SHORTCUT_GAP;}
 float iz2AddMask(vec2 p,vec2 origin,uint base,uvec2 size){
  vec2 q=p-origin;
  if(any(lessThan(q,vec2(0)))||any(greaterThanEqual(q,vec2(size))))return 0.0;
@@ -234,99 +224,195 @@ vec3 iz2StoreVersion(vec2 cardPoint,vec3 col,uint card){
  return col;
 }
 
-float iz2NetworkChord(vec2 p,bool pc,bool updated){
- vec2 left=vec2(36,1008),right=vec2(84,1008),plus=(left+right)*.5;
- float first=updated?max(line(box(p,left,vec2(18,13),7),.9),
-   focusAscii((p-left)/.65,vec2(-8,-9),pc?82u:76u)):rsStickKeycap(p,left,.65,76u);
- float chord=max(first,rsStickKeycap(p,right,.65,pc?76u:82u));
- return max(chord,fill(min(stroke(p,plus-vec2(3,0),plus+vec2(3,0)),stroke(p,plus-vec2(0,3),plus+vec2(0,3)))-.65));
+// The state word matches SPLIT_MENU_STATUS_AT in the native menu.
+const uint IZ2_SPLIT_STATUS=0xf0090u/4u;
+const uint IZ2_SPLIT_OFF=1u,IZ2_SPLIT_FIRST=2u,IZ2_SPLIT_SECOND=3u;
+const uint OPTION_FTP=0u,OPTION_PC_LINK=1u,OPTION_SPLIT=2u;
+const float OPTION_ROW_WIDTH=480.0,OPTION_TYPE_SCALE=.95;
+const uint OPTION_NEUTRAL=0u,OPTION_ACTIVE=1u,OPTION_PENDING=2u,OPTION_FAILED=3u;
+const vec3 OPTION_INDICATORS[4]=vec3[4](
+ vec3(.54,.63,.77),vec3(.56,.87,.72),vec3(.97,.77,.48),vec3(1,.62,.56));
+
+float iz2OptionKey(vec2 p,uint key,bool stick){
+ float frame=line(box(p,vec2(0),vec2(17,12),6),.85);
+ if(key==0u){ // D-pad Up
+  float arrow=min(stroke(p,vec2(-4,0),vec2(0,-4)),
+                  min(stroke(p,vec2(0,-4),vec2(4,0)),stroke(p,vec2(0,-4),vec2(0,5))));
+  return max(frame,fill(arrow-.8));
+ }
+ const float scale=.82;
+ uint glyph=key-32u,three=51u-32u;
+ float advance=LOAD_ADVANCE[96u+glyph];
+ float width=advance+(stick?LOAD_ADVANCE[96u+three]:0.0);
+ vec2 q=p/scale+vec2(width*.5,17.0);
+ float ink=loadProgressGlyph(q,glyph,1u);
+ if(stick)ink=max(ink,loadProgressGlyph(q-vec2(advance,0),three,1u));
+ return max(frame,ink);
 }
 
-void iz2PcFooter(vec2 p,inout vec3 col){
- if(!hasPcLinkShortcuts()||!rsInlineAllowed()||loadProgressVisible())return;
- p.x-=corePcLeft();
- if(p.x< -1.0||p.x>CORE_PC_WIDTH+1.0||abs(p.y-1008.0)>21.0)return;
- uint state=c.atlas[PC_LINK_MENU+1u]&255u;
- vec3 accent=state==2u?vec3(.63,.94,.77):state==1u?vec3(.98,.78,.38):vec3(.66,.73,.85);
- float frame=box(p,vec2(CORE_PC_WIDTH*.5,1008),vec2(CORE_PC_WIDTH*.5,20),13);
- col=mix(col,accent*.22,fill(frame)*.90);
- col=mix(col,accent,line(frame,.65)*.65);
- col=mix(col,accent,iz2NetworkChord(p,true,true));
- const uint label[12]=uint[12](80u,67u,32u,76u,73u,78u,75u,0u,0u,0u,0u,0u);
- float ink=rsType(p,vec2(124,1008-9*.56),label,.56);
- col=mix(col,accent,ink);
+float iz2OptionChord(vec2 p,uint row){
+ uint shoulder=row==OPTION_FTP?76u:82u;
+ uint other=row==OPTION_SPLIT?0u:row==OPTION_FTP?82u:76u;
+ float keys=max(iz2OptionKey(p-vec2(29,0),shoulder,row==OPTION_FTP&&!hasPcLinkShortcuts()),
+                iz2OptionKey(p-vec2(77,0),other,row!=OPTION_SPLIT));
+ vec2 plus=p-vec2(53,0);
+ float join=min(stroke(plus,vec2(-3,0),vec2(3,0)),stroke(plus,vec2(0,-3),vec2(0,3)));
+ return max(keys,fill(join-.7));
 }
 
-void iz2FtpFooter(vec2 p,inout vec3 col){
- p.x-=coreFtpLeft();
- if(p.x< -1.0||p.x>=CORE_FTP_WIDTH+2.0||p.y<987.0||p.y>=1029.0||
-    !rsInlineAllowed()||loadProgressVisible())return;
- uint ftp=c.atlas[CORE_GRID+3u];
- vec2 halfSize=vec2(CORE_FTP_WIDTH*.5,20);
- float frame=box(p,vec2(halfSize.x,1008),halfSize,13);
- vec3 border=vec3(.52,.77,.65);
- vec3 tint=mix(vec3(.14,.28,.24),vec3(.18,.35,.29),clamp(p.x/CORE_FTP_WIDTH,0.0,1.0));
- if(ftp==1u)tint+=vec3(.025,.045,.020);
- col=mix(col,tint,fill(frame)*.90);
- col=mix(col,border,line(frame,.65)*.70);
+uint iz2OptionTone(uint row,uint state){
+ if(row==OPTION_FTP){
+  if(state==2u)return OPTION_FAILED;
+  if(state==1u){
+   // The native string starts with "FTP NO IPV4" while waiting for an address.
+   bool noAddress=c.atlas[CORE_FTP_TEXT]==0x31505446u&&(c.atlas[CORE_FTP_TEXT+2u]&255u)==78u;
+   return noAddress?OPTION_PENDING:OPTION_ACTIVE;
+  }
+ }else if(row==OPTION_PC_LINK&&hasPcLinkShortcuts()){
+  if(state==1u)return OPTION_PENDING;
+  if(state==2u)return OPTION_ACTIVE;
+ }else if(row==OPTION_SPLIT&&(state==IZ2_SPLIT_FIRST||state==IZ2_SPLIT_SECOND)){
+  return OPTION_ACTIVE;
+ }
+ return OPTION_NEUTRAL;
+}
 
- vec2 left=vec2(36,1008),right=vec2(84,1008);
- float keys=max(fill(box(p,left,vec2(18,13),7)),fill(box(p,right,vec2(18,13),7)));
- col=mix(col,vec3(.09,.21,.19),keys*.68);
- float chord=iz2NetworkChord(p,false,hasPcLinkShortcuts());
- col=mix(col,vec3(.77,.92,.83),chord);
- col=mix(col,border,fill(box(p,vec2(108,1008),vec2(.55,9),0))*.45);
-
- if(p.x<118.0)return;
- const float scale=.48;
- vec2 q=(p-vec2(118,1008-9*scale))/scale;
- const uint enable[12]=uint[12](69u,78u,65u,66u,76u,69u,32u,70u,84u,80u,0u,0u);
- // Older runtimes still report the listening flag. Their FTP server binds
- // this fixed endpoint, even when they do not publish the text payload.
- const uint endpoint[19]=uint[19](70u,84u,80u,32u,49u,48u,46u,52u,50u,46u,48u,46u,50u,48u,58u,49u,52u,50u,53u);
- const uint error[12]=uint[12](70u,84u,80u,32u,69u,82u,82u,79u,82u,0u,0u,0u);
- float ink=0.0;
- bool hasText=c.atlas[CORE_FTP_TEXT]==0x31505446u;
- if(ftp==1u||(ftp==2u&&hasText)){
-  // 25 glyphs at this advance fit with at least 16px to the right edge.
-  for(uint i=0u;i<(hasText?25u:19u);i++){
-   uint ch=hasText?(c.atlas[CORE_FTP_TEXT+1u+i/4u]>>(8u*(i%4u)))&255u:endpoint[i];
-   if(ch==0u)break;
-   // ASCII tiles are top-aligned. Restore the punctuation baseline.
-   float baseline=ch==46u?15.0:ch==58u?3.0:0.0;
-   ink=max(ink,focusAscii(q,vec2(float(i)*19.0,baseline),ch));
+uint iz2OptionStatus(uint row,uint state,uint tone,out uint text[21]){
+ const uint off[21]=uint[21](79u,102u,102u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u); // Off
+ const uint unavailable[21]=uint[21](85u,110u,97u,118u,97u,105u,108u,97u,98u,108u,101u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u); // Unavailable
+ text=off;
+ if(row==OPTION_FTP){
+  if(tone==OPTION_PENDING){
+   text=uint[21](78u,111u,32u,73u,80u,118u,52u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u);
+   return 7u;
+  }
+  if(tone==OPTION_ACTIVE||tone==OPTION_FAILED){
+   bool error=tone==OPTION_FAILED;
+   bool nativeText=c.atlas[CORE_FTP_TEXT]==0x31505446u;
+   if(nativeText){
+    // The launcher provides a string prefixed with "FTP ".
+    uint count=0u;
+    for(uint i=0u;i<21u;i++){
+     uint at=i+4u;
+     uint ch=(c.atlas[CORE_FTP_TEXT+1u+at/4u]>>((at%4u)*8u))&255u;
+     if(ch<32u||ch>126u)break;
+     if(error&&((i>=1u&&i<=4u)||i==7u)&&ch>=65u&&ch<=90u)ch+=32u; // "Error 0x..."
+     text[count++]=ch;
+    }
+    if(count>0u)return count;
+   }
+   if(error){
+    text=uint[21](69u,114u,114u,111u,114u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u);
+    return 5u;
+   }
+   // Older hosts report the listening flag and bind this fixed endpoint.
+   text=uint[21](49u,48u,46u,52u,50u,46u,48u,46u,50u,48u,58u,49u,52u,50u,53u,0u,0u,0u,0u,0u,0u);
+   return 15u;
+  }
+ }else if(row==OPTION_PC_LINK){
+  if(!hasPcLinkShortcuts()){
+   text=unavailable;
+   return 11u;
+  }
+  if(tone==OPTION_PENDING){
+   text=uint[21](67u,111u,110u,110u,101u,99u,116u,105u,110u,103u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u);
+   return 10u;
+  }
+  if(tone==OPTION_ACTIVE){
+   text=uint[21](67u,111u,110u,110u,101u,99u,116u,101u,100u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u);
+   return 9u;
   }
  }else{
-  ink=rsText(q,vec2(0),ftp==2u?error:enable);
+  if(tone==OPTION_ACTIVE){
+   const uint first[21]=uint[21](80u,105u,99u,107u,32u,102u,105u,114u,115u,116u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u);
+   const uint second[21]=uint[21](80u,105u,99u,107u,32u,115u,101u,99u,111u,110u,100u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u);
+   text=state==IZ2_SPLIT_FIRST?first:second;
+   return state==IZ2_SPLIT_FIRST?10u:11u;
+  }
+  if(state!=IZ2_SPLIT_OFF){
+   text=unavailable;
+   return 11u;
+  }
  }
- col=mix(col,ftp==2u?vec3(1,.82,.65):vec3(.88,1,.91),ink);
+ return 3u;
 }
+
+float iz2OptionValue(vec2 p,uint text[21],uint count){
+ float width=0.0;
+ for(uint i=0u;i<count;i++)width+=LOAD_ADVANCE[96u+text[i]-32u];
+ const float right=OPTION_ROW_WIDTH-35.0;
+ vec2 q=(p-vec2(right,-17.0*OPTION_TYPE_SCALE))/OPTION_TYPE_SCALE+vec2(width,0);
+ if(q.x<0.0||q.x>width+2.0||q.y<0.0||q.y>32.0)return 0.0;
+ float ink=0.0;
+ for(uint i=0u;i<count;i++){
+  uint glyph=text[i]-32u;
+  ink=max(ink,loadProgressGlyph(q,glyph,1u));
+  q.x-=LOAD_ADVANCE[96u+glyph];
+ }
+ return ink;
+}
+
+void iz2OptionRow(vec2 p,uint row,inout vec3 col){
+ if(p.x< -1.0||p.x>OPTION_ROW_WIDTH+1.0||abs(p.y)>22.0)return;
+ uint state=row==OPTION_FTP?c.atlas[CORE_GRID+3u]:
+            row==OPTION_PC_LINK?(c.atlas[PC_LINK_MENU+1u]&255u):c.atlas[IZ2_SPLIT_STATUS];
+ uint tone=iz2OptionTone(row,state);
+ bool highlighted=tone==OPTION_ACTIVE;
+ float frame=box(p,vec2(OPTION_ROW_WIDTH*.5,0),vec2(OPTION_ROW_WIDTH*.5,21),11);
+ col=mix(col,highlighted?vec3(.10,.218,.173):vec3(.103,.14,.212),fill(frame));
+ col=mix(col,highlighted?vec3(.32,.55,.44):vec3(.30,.39,.54),line(frame,.65));
+ if(p.x<96.0)col=mix(col,vec3(.73,.81,.92),iz2OptionChord(p,row));
+
+ const uint ftp[12]=uint[12](70u,84u,80u,0u,0u,0u,0u,0u,0u,0u,0u,0u);
+ const uint pcLink[12]=uint[12](80u,67u,32u,76u,105u,110u,107u,0u,0u,0u,0u,0u);
+ const uint split[12]=uint[12](83u,112u,108u,105u,116u,0u,0u,0u,0u,0u,0u,0u);
+ const vec2 nameOrigin=vec2(113,-17.0*OPTION_TYPE_SCALE);
+ float name=0.0;
+ if(p.x>=112.0&&p.x<197.0){
+  name=row==OPTION_FTP?chromeWord(p,nameOrigin,ftp,3u,OPTION_TYPE_SCALE):
+       row==OPTION_PC_LINK?chromeWord(p,nameOrigin,pcLink,7u,OPTION_TYPE_SCALE):
+                          chromeWord(p,nameOrigin,split,5u,OPTION_TYPE_SCALE);
+ }
+ col=mix(col,INK,name);
+ if(p.x<197.0)return;
+
+ uint text[21];
+ uint count=iz2OptionStatus(row,state,tone,text);
+ col=mix(col,vec3(.76,.83,.92),iz2OptionValue(p,text,count));
+ col=mix(col,OPTION_INDICATORS[tone],fill(length(p-vec2(OPTION_ROW_WIDTH-18.0,0))-3.5));
+}
+
 void iz2Connections(vec2 p,inout vec3 col){
  if(!rsInlineAllowed()||loadProgressVisible())return;
- const uint network[12]=uint[12](78u,101u,116u,119u,111u,114u,107u,0u,0u,0u,0u,0u);
- const uint title[12]=uint[12](67u,79u,78u,78u,69u,67u,84u,73u,79u,78u,83u,0u);
+ const uint options[12]=uint[12](79u,112u,116u,105u,111u,110u,115u,0u,0u,0u,0u,0u); // Options
+ const uint close[12]=uint[12](67u,108u,111u,115u,101u,0u,0u,0u,0u,0u,0u,0u); // Close
  bool online=c.atlas[CORE_GRID+3u]==1u||(hasPcLinkShortcuts()&&(c.atlas[PC_LINK_MENU+1u]&255u)==2u);
  if(p.x>=586.0&&p.x<=790.0&&abs(p.y-1008.0)<21.0){
   float key=rsStickKeycap(p,vec2(610,1008),.75,76u);
-  float label=chromeWord(p,vec2(640,1008-17.0*1.15),network,7u,1.15);
+  float label=chromeWord(p,vec2(640,1008-17.0*1.15),options,7u,1.15);
   col=mix(col,INK,max(key,label));
   if(online)col=mix(col,vec3(.67,1,.59),fill(length(p-vec2(756,1008))-3.2));
  }
  if(c.atlas[IZ2_ANIM]!=IZ2_ANIM_MAGIC)return;
  float progress=uintBitsToFloat(c.atlas[IZ2_NETWORK_OPEN]);
  if(progress<.006)return;
- const float width=428.0;
- float slide=(1.0-progress)*width;
+ const float left=24.0,padding=18.0,top=714.0,bottom=939.0,headerY=top+24.0;
+ const float width=OPTION_ROW_WIDTH+2.0*padding,right=left+width;
+ float slide=(1.0-progress)*right;
  col*=1.0-.17*progress;
  vec2 drawer=p+vec2(slide,0);
- float frame=box(drawer,vec2(206,861),vec2(222,94),16);
+ float frame=box(drawer,vec2(left+width*.5,(top+bottom)*.5),vec2(width*.5,(bottom-top)*.5),16);
  if(frame>1.0)return;
  col=mix(col,vec3(.063,.084,.151),fill(frame));
  col=mix(col,vec3(.34,.43,.65),line(frame,.7));
- col=mix(col,INK,rsType(drawer,vec2(35,789),title,.83));
- col=mix(col,MUTED,focusText(drawer,vec2(323,789),F_BBACK,.91));
- iz2FtpFooter(drawer+vec2(coreFtpLeft()-35,1008-843),col);
- iz2PcFooter(drawer+vec2(corePcLeft()-35,1008-901),col);
+ col=mix(col,INK,chromeWord(drawer,vec2(left+padding,headerY-17.0*1.17),options,7u,1.17));
+ // L3 closes the panel without cancelling a pending Split selection.
+ const float closeLeft=right-padding-52.0;
+ float closeHint=iz2OptionKey(drawer-vec2(closeLeft-26.0,headerY),76u,true);
+ closeHint=max(closeHint,chromeWord(drawer,vec2(closeLeft,headerY-17.0*.90),close,5u,.90));
+ col=mix(col,MUTED,closeHint);
+ for(uint row=0u;row<3u;row++)
+  iz2OptionRow(drawer-vec2(left+padding,786.0+54.0*float(row)),row,col);
 }
 #endif
 vec3 iz2Content(vec2 p,vec3 col){

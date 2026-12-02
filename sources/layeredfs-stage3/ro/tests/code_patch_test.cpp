@@ -181,6 +181,9 @@ int main() {
     assert(g_patches == nullptr);
     assert(g_close_count == 2);
 
+    // The mock maps FS heap; the kernel does not (heap has no CanMapProcess
+    // state flag, and the live FS heap write returned 0xd401). These cases
+    // check RO's own bookkeeping only.
     const u8 heap_original[4] = {1, 2, 3, 4};
     const u8 heap_replacement[4] = {5, 6, 7, 8};
     std::memcpy(g_alias, heap_original, 4);
@@ -268,4 +271,18 @@ int main() {
     assert(R_FAILED(runMemoryCommand(message, request, &next_owner, &retained)));
     assert(owned == 1 && retained);
     assert(roFsMemoryClose(&next_owner) == 0);
+
+    // A command that ro:dmnt does not have is UnknownCommand, also with no
+    // payload, as the native endpoint's GetProcessModuleInfo might send.
+    g_fail_unmap = false;
+    std::memset(message, 0, sizeof(message));
+    header->magic = CMIF_IN_HEADER_MAGIC;
+    header->command_id = 0;
+    HipcParsedRequest unknown = {};
+    unknown.meta.type = CmifCommandType_Request;
+    unknown.meta.num_data_words = sizeof(*header) / 4;
+    unknown.data.data_words = reinterpret_cast<u32*>(message);
+    retained = false;
+    assert(runMemoryCommand(message, unknown, &next_owner, &retained) ==
+           KAIHEN_RESULT_UNKNOWN_COMMAND && !retained);
 }

@@ -15,16 +15,13 @@ export const HEN_TITLE = 0x040000000000003an;  // HEN title (bootstrap's own lau
 
 export {SD_MANIFEST} from "../iz2s-runtime.mjs";
 
-// 30 ms per line, the emitStage cadence: the visual logger paints one
-// frame per yielded line, so the whole chain stays visible on the
-// untethered screen (raw unpaced log bursts append DOM rows that never
-// present — the whole kaiHEN chain used to run invisible after the
-// paced stage lines ended; vsdump 2026-11-16).
+// Foreign loggers still need a yield. Our display-paced logger already
+// waits for a frame (or its bounded timer); never add a second delay.
 const KH_LOG_PAUSE_MS = 30;
 
 export async function khLog(message) {
     await log("IZ2SCiv: " + message);
-    await waitMs(KH_LOG_PAUSE_MS);
+    if (globalThis.log?.displayPaced !== true) await waitMs(KH_LOG_PAUSE_MS);
 }
 
 export function hex(value, width = 0) {

@@ -34,7 +34,30 @@ uint32_t sizeView(void*, int64_t*) {
 const CodeFsVirtualFileOps view_ops = {readView, sizeView, destroyView};
 }
 
+// A game's override wins over the default; other games get the default.
+static void testModuleSettings() {
+    static CodeFsBindingTable table = {};
+    table.modules.attach = 1;
+    table.modules.override_count = 1;
+    table.modules.overrides[0] = {0x0400486024dec000ull, 0, 0};
+    assert(!codeFsAttachesModule(&table, 0x0400486024dec000ull));
+    assert(codeFsAttachesModule(&table, 0x0400000000016000ull));
+    table.modules.attach = 0;
+    table.modules.overrides[0].attach = 1;
+    assert(codeFsAttachesModule(&table, 0x0400486024dec000ull));
+    assert(!codeFsAttachesModule(&table, 0x0400000000016000ull));
+    // A count beyond the array is bounded.
+    table.modules.override_count = 1000;
+    assert(!codeFsAttachesModule(&table, 0x0400000000016000ull));
+}
+
 int main() {
+    constexpr uint64_t switch1 = 0x010056b015fe8000ull;
+    assert(decodeHomebrewProgram(encodeHomebrewProgram(switch1, false)) == switch1);
+    assert(!homebrewUsesKaihen(encodeHomebrewProgram(switch1, false)));
+    assert(decodeHomebrewProgram(encodeHomebrewProgram(switch1, true)) == switch1);
+    assert(homebrewUsesKaihen(encodeHomebrewProgram(switch1, true)));
+    testModuleSettings();
     table.excluded_donor_object = 0x100000;
     assert(isCodeFsPackageDonor(&table,
                                 reinterpret_cast<void*>(0x100008)));

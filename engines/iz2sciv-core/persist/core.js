@@ -116,11 +116,35 @@
             output.scrollTop = output.scrollHeight;
         }
 
+        var displayWait = null;
         function waitForDisplayFrame() {
-            return new Promise(resolve => requestAnimationFrame(resolve));
+            if (displayWait) return displayWait;
+            var resolveWait;
+            displayWait = new Promise(resolve => { resolveWait = resolve; });
+            var current = displayWait, frame = null, timer = null, finished = false;
+            function finish() {
+                if (finished) return;
+                finished = true;
+                clearTimeout(timer);
+                if (frame !== null && typeof cancelAnimationFrame === 'function')
+                    cancelAnimationFrame(frame);
+                displayWait = null;
+                resolveWait();
+            }
+            // Civ7 can suspend paint while the game changes scenes. Logging
+            // must yield, but it must never be the barrier for native startup.
+            timer = setTimeout(finish, 50);
+            try { frame = requestAnimationFrame(finish); }
+            catch (_) { /* timer still yields if RAF is unavailable */ }
+            return current;
+        }
+
+        function ensureOutput() {
+            if (!output.isConnected && document.body) document.body.appendChild(output);
         }
 
         function clearLog() {
+            ensureOutput();
             lines.length = 0;
             output.textContent = '';
             output.scrollTop = 0;
@@ -128,6 +152,7 @@
         }
 
         window.log = function log(msg) {
+            ensureOutput();
             var timestamp = formatTimestamp(new Date());
             var messageLines = String(msg).replace(/\r\n?/g, '\n')
                 .split('\n');
@@ -138,6 +163,7 @@
         };
 
         window.log.clear = clearLog;
+        window.log.displayPaced = true;
 
         return window.log(msg);
     };

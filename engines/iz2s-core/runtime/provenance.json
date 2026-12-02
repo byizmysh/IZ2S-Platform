@@ -84,17 +84,27 @@
     "FtpAutostart-1: attempt to start the standard local FTP service once after the first menu frame. Keep the existing manual toggle and shutdown path. Built from MenuIdle-1. Console validation pending.",
     "LayeredFS system candidate 1: source-built bootstrap, HEN with built-in FS resident and RO from Kaihen 20261128.1; IZ2S path overrides only. Menu/game/IZA/Split and eight shared libraries preserved byte-for-byte. Matching new launch save required; console unverified. See system-build.json.",
     "System 3: JS transfers retained channel ownership without invalidation; HEN waits for the acquisition process to exit before LayeredFS or R arming. Exact local overrides qualify against upstream SHA. New matching save required. Console verification pending.",
-    "0.4.0: release the verified LayeredFS 3 system with panel/menu version 0.4.0. Recompile only the menu fragment for its version label; native host, IZA ABI/native sections, ROMFS, boot anchors and eight shared libraries remain unchanged. New menu awaits console validation."
+    "0.4.0: release the verified LayeredFS 3 system with panel/menu version 0.4.0. Recompile only the menu fragment for its version label; native host, IZA ABI/native sections, ROMFS, boot anchors and eight shared libraries remain unchanged. New menu awaits console validation.",
+    "0.4.1: freeze the current release before Load Game optimization. Version badge only; native system, host, ROMFS, libraries and applications unchanged.",
+    "0.4.2: Kaihen 20261201 HEN/LayeredFS/RO and optional attach, IZ2S paths and Civ7 exit barrier, legacy disabled marker compatibility. Retain load-game-opt1. Native menu adds remote NRO requests over existing PC Link.",
+    "Launcher opt1: sequential NACP metadata, dirent type reuse with fallback, guarded immutable pipeline cache seed, wider startup timing. Kaihen system and shared libraries unchanged.",
+    "Launcher opt2: bounded vector atlas sampling; only the fragment shader changed. Native host and Kaihen environment unchanged. No seed for the new shader yet.",
+    "Launcher render1: separate bounded render layers, GPU-side culling, exact factory-image guard and complete shader cache identity; existing IZA input, application rendering and Kaihen environment retained. Console measurements pending.",
+    "Launcher render2: use one oversized triangle per layer with static scissors to avoid the internal diagonal; retain exact factory-image guard and full pipeline cache identity. Preserve a delayed cold-start report across cached launches. Console artifact fix remains to be verified.",
+    "Launcher opt4: read-only NRO catalog metadata uses documented SDK file APIs without unused timestamps; module regular-file probes use entry type only. Same NRO size/header validation, launch path, renderer2 GPU layout/shaders/cache identity, deferred artwork and import. Added first-frame catalog timing; console performance unverified.",
+    "Load Game cpu1: retain complete live FS scan and all exact pointer checks; reject nonmatching low words before BigInt decoding. Validate dense byte snapshots. Report read/copy and CPU scan times. Native components unchanged from launcher-opt4; console verification pending.",
+    "Launcher UI1: steady 30 Hz idle rendering, elapsed-time ribbon phase in reserved atlas space, direct clock glyphs, explicit GitHub bitmap rows with antialiasing and requested by Oz,ysh credit. Existing input/notification timing, deferred startup, catalog optimization, lifecycle, Split, FTP, PC Link and Load Game cpu1 retained. Console validation pending.",
+    "Launcher UI2: show static startup frame before uncached menu pipeline creation, report startup and interactive timings separately, use fixed clock digit spacing and by IZMYSH credit."
   ],
   "launcher": {
     "entry": "runtime/package/iz2s/izlauncher.iza",
     "core": "runtime/package/game/main",
     "resources": "runtime/package/iz2s/izlauncher.romfs",
-    "sha256": "4e5c488865856ad2edee45a1f2e8850527b70671460fc62138c26f4b66bbe46b",
+    "sha256": "bfd9de1fb045603527e77265474fbcaf57a91bb73b3d6418874253145a36c9b3",
     "route": "IZ2S R entry -> /iz2s/core/bin/game/main -> /iz2s/izlauncher.iza",
     "nativePrograms": "NRO programs in module directories and under /switch; NX2 BreRUN is a full-screen NRO.",
     "standaloneNroRequired": false,
-    "coreSha256": "f9bfc91e0cf4e5dab7154cdd4b902432d7e8dccaa45d5e0f0647c04e6e940f78",
+    "coreSha256": "2e76e15c8da5aa1fa990e355faa43f632b54efaca69d5a06d004fb90b2289dc6",
     "resourcesSha256": "a62414cd775f524e1032e1a7899eb81ddc169f225dd4ce2ba50933a6ec393868",
     "labels": "Unified clock/battery capsule; matching Open/Network typography; centred A key and 0.34 badge; retained bold app title and icon background",
     "catalog": "Single paged NRO/IZA catalog; isolated folder errors; idle inventory and import refresh",
@@ -119,10 +129,10 @@
       "ftp": "L + R3",
       "ftpPort": 1425
     },
-    "version": "0.4.0",
-    "panelVersion": "0.4.0",
-    "revision": "IZ2S-0.4.0",
-    "packagedMenuId": "dbe8a97f7eb21db119d3183ae33840ff",
+    "version": "0.5.0",
+    "panelVersion": "0.5.0",
+    "revision": "IZ2S-0.5.0",
+    "packagedMenuId": "bebc9da7de3c492c33bec68ea37113b0",
     "componentValidation": "runtime/run32-component-validation.json",
     "consoleLaunchVerified": false,
     "standaloneNroDistributed": false,
@@ -144,8 +154,14 @@
       "iz2s/lib/libvulkan.so.1"
     ],
     "menuStartupOptimized": true,
-    "menuRevision": "IZ2S-0.4.0",
-    "nativeHostRevision": "IZ2S-0.3.5-FtpAutostart-1"
+    "menuRevision": "IZ2S-0.5.0",
+    "nativeHostRevision": "IZ2S-0.5.0-DualBoot",
+    "remoteNroLaunch": "authenticated PC Link, explicit request, existing SD NRO",
+    "menuShaderRevision": "0.5.0-options-card-pulse",
+    "menuShaderBuild": "sources/run32-launcher/status/menu-0.5.0-build.json",
+    "rendererBuild": "sources/run32-launcher/renderer/build-record.json",
+    "catalogIoBuild": "sources/run32-launcher/status/launcher-opt4-build.json",
+    "uiBuild": "sources/run32-launcher/status/menu-0.5.0-build.json"
   },
   "pathBase": "engines/iz2s-core",
   "installerDirectory": "runtime/installer",
@@ -154,14 +170,19 @@
   ],
   "systemRuntime": {
     "upstream": "ouncebrew/kaihen",
-    "tag": "20261128.1",
-    "commit": "455b5ac3810d0eae2316472a84b724f68d19a90b",
+    "tag": "20261201.1",
+    "commit": "605b6ba6066fb38fa6f451a872113ab4632a59fc",
     "sourceDirectory": "sources/layeredfs-stage3",
     "buildRecord": "runtime/system-build.json",
     "consoleVerified": false,
     "layeredFsIncluded": true,
-    "bootRevision": "iz2s-0.3.5-layeredfs-3",
+    "bootRevision": "iz2s-0.5.0-dualboot-rc4",
     "requiresMatchingLaunchSave": true,
-    "integrationOverrides": "sources/layeredfs-stage3/iz2s-local-overrides.json"
-  }
+    "integrationOverrides": "sources/layeredfs-stage3/iz2s-local-overrides.json",
+    "nativeBootRevision": "iz2s-0.5.0-dualboot-rc4",
+    "launchScriptBuild": "engines/iz2sciv-core/startup-build.json",
+    "optionalAttachPath": "/iz2s/core/bin/attach/subsdk",
+    "protocolVersion": 14
+  },
+  "officialKaihenRelease": "runtime/official-kaihen-release.json"
 }

@@ -185,13 +185,27 @@ bool formatLayeredFsRomfsRoot(
     return formatRootPath(program_id, output);
 }
 
-bool formatLayeredFsRomfsImagePath(
-    u64 program_id, char (&output)[LayeredFs::SdTreePathCapacity]) {
-    // The image sits beside the romfs folder: ".../romfs" + ".bin".
-    constexpr char ImageSuffix[] = ".bin";
+namespace {
+
+/// Formats a path beside the romfs folder: ".../romfs" + suffix.
+template <size_t SuffixSize>
+bool formatBesideRoot(u64 program_id, const char (&suffix)[SuffixSize],
+                      char (&output)[LayeredFs::SdTreePathCapacity]) {
     if (!formatRootPath(program_id, output)) return false;
     const size_t length = std::strlen(output);
-    if (length + sizeof(ImageSuffix) > sizeof(output)) return false;
-    std::memcpy(output + length, ImageSuffix, sizeof(ImageSuffix));
+    if (length + SuffixSize > sizeof(output)) return false;
+    std::memcpy(output + length, suffix, SuffixSize);
     return true;
+}
+
+} // namespace
+
+bool formatLayeredFsRomfsImagePath(
+    u64 program_id, char (&output)[LayeredFs::SdTreePathCapacity]) {
+    return formatBesideRoot(program_id, ".bin", output);
+}
+
+bool formatLayeredFsRomfsReplacePath(
+    u64 program_id, char (&output)[LayeredFs::SdTreePathCapacity]) {
+    return formatBesideRoot(program_id, ".replace", output);
 }

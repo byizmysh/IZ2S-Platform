@@ -30,8 +30,8 @@ function ipcStorageGetSize(storageHandle) {
 // IStorage::Read (cmd 0) with B descriptor.
 // Reads `size` bytes from `offset` into `outputBuf`.
 // Returns { error, canonicalError, transport, cmifError }.
-function ipcStorageRead(storageHandle, offset, size, outputBuf) {
-    var pkt = allocPage(0x2000);
+function ipcStorageRead(storageHandle, offset, size, outputBuf, reusablePacket) {
+    var pkt = reusablePacket || allocPage(0x2000);
     // HIPC: type 4, 1 B descriptor; raw = 0x0C words (reference packet shape)
     prepPacket(pkt, (4 | (1 << 24)) >>> 0, 0x0C, []);
     // B descriptor (3 words at offset 8): size, addr_low, flags|addr_high
@@ -61,7 +61,7 @@ function ipcStorageRead(storageHandle, offset, size, outputBuf) {
 // Writes `size` bytes from `inputBuf` to `offset` and returns the CMIF result.
 // This is a low-level primitive: callers must validate the target and keep
 // their own before/after snapshots and restoration logic.
-function ipcStorageWrite(storageHandle, offset, inputBuf, size) {
+function ipcStorageWrite(storageHandle, offset, inputBuf, size, reusablePacket) {
     var writeOffset = BigInt(offset);
     var inputAddress = BigInt(inputBuf);
     var writeSize = BigInt(size);
@@ -71,7 +71,7 @@ function ipcStorageWrite(storageHandle, offset, inputBuf, size) {
         return { error: 0xFFFFFFFF, canonicalError: 0xFFFFFFFF };
     }
 
-    var pkt = allocPage(0x2000);
+    var pkt = reusablePacket || allocPage(0x2000);
     // HIPC type 4, one A/send descriptor; SFCI begins at +0x20. Like Read,
     // Write has two u64 CMIF inputs (offset and size), so raw_words is 0x0C.
     prepPacket(pkt, (4 | (1 << 20)) >>> 0, 0x0C, []);

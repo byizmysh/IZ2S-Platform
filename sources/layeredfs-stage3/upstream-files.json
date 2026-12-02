@@ -1,6 +1,6 @@
 {
-  "commit": "455b5ac3810d0eae2316472a84b724f68d19a90b",
-  "tag": "20261128.1",
+  "commit": "605b6ba6066fb38fa6f451a872113ab4632a59fc",
+  "tag": "20261201.1",
   "files": [
     {
       "path": "LICENSE",
@@ -9,13 +9,38 @@
     },
     {
       "path": "Makefile",
-      "bytes": 859,
-      "sha256": "e869f2fd67740b3ed446ae9d503bff7dcab40f621507425479d0b30f752866ec"
+      "bytes": 947,
+      "sha256": "c88dc59291afb053f10db3d7d0b2c0d7451558edc1ce9305e8e38c7225f618d3"
     },
     {
       "path": "README.md",
-      "bytes": 3793,
-      "sha256": "c5cfab18feeb07a0368ffe678f5c4f03240fc093cc925889bb74ebac9dcc1b0e"
+      "bytes": 4253,
+      "sha256": "ce82a3e2f2b2950239eed6d2f793558f1062b894adbdaed530c67c2316f4ebb7"
+    },
+    {
+      "path": "attach/Makefile",
+      "bytes": 1479,
+      "sha256": "8845197583ba40cd5fb5a67ac705a6529c5e8b19b2f0108fd8e7eb3497b71176"
+    },
+    {
+      "path": "attach/README.md",
+      "bytes": 1501,
+      "sha256": "f5f53da589a93101cbc47099c4a0f6985f4e8fc422c5eb36030fac97bfca7b5f"
+    },
+    {
+      "path": "attach/attach.ld",
+      "bytes": 1545,
+      "sha256": "d483cc9403141440ce7f3541c90a6ea47f2c8b344ccca62ad49eb11ff9e6717a"
+    },
+    {
+      "path": "attach/source/attach.c",
+      "bytes": 2885,
+      "sha256": "d3767d7a68cd41dba1cf4cb7d3c9a93347aba951bc89de861acd9099ac0fcfcc"
+    },
+    {
+      "path": "attach/source/crt0.s",
+      "bytes": 783,
+      "sha256": "de10d522eecc167faa6ce5e64a625f69cfdb5c7bdb04d5afe6479b33d5de8268"
     },
     {
       "path": "bootstrap/Makefile",
@@ -149,13 +174,13 @@
     },
     {
       "path": "hen/Makefile",
-      "bytes": 3291,
-      "sha256": "b85778c5632e2a935419f4057415aad9bcdf910e23e26db8356b3e88e6776be5"
+      "bytes": 3325,
+      "sha256": "73906c3a22fe050b46fef85229df4da287b80d473a09bfcb64d37062c4e646b6"
     },
     {
       "path": "hen/README.md",
-      "bytes": 3683,
-      "sha256": "8a73aa94a17989909283e64f9d73970d08e54d18d451dba398edf9718058b800"
+      "bytes": 5793,
+      "sha256": "7de571443905b895968b034ddd6b001ee2198d6e75db3e09eb3901019b85c596"
     },
     {
       "path": "hen/source/application_launch_hook.cpp",
@@ -168,14 +193,29 @@
       "sha256": "622cdc5a28c8217fb519fc7f8715eca5ff737739b22054932db30eab93ed1fb6"
     },
     {
+      "path": "hen/source/config.cpp",
+      "bytes": 6714,
+      "sha256": "3a4b64012b34d19d5a49f1a71b03ff661d13664a18370ace28c6dcd1f6348938"
+    },
+    {
+      "path": "hen/source/config.hpp",
+      "bytes": 3523,
+      "sha256": "1313de3cad7c1f25d374c654e60015ee8088071132de19e4702c2591ac070fc5"
+    },
+    {
+      "path": "hen/source/config_file.cpp",
+      "bytes": 2166,
+      "sha256": "7126d395e7528d3f77c9cc668d2baec087e07cb9fe4b33a00436ea3d65ba5303"
+    },
+    {
       "path": "hen/source/game_arm.cpp",
-      "bytes": 26356,
-      "sha256": "4b265bba60bf56b403bb5593c2de702a92a3d2a41c45adb6c9af3a365f2d8e33"
+      "bytes": 28396,
+      "sha256": "ff5f58687216c3641caa18c4fa25b468430b5fd450c0812975a5794575778390"
     },
     {
       "path": "hen/source/game_arm.hpp",
-      "bytes": 5016,
-      "sha256": "73621263bd3c8aaa10900f5a5d6b1dc131e5b1775bdcc61db059878006ad4320"
+      "bytes": 5565,
+      "sha256": "d63de3d368ab5c7bfc76fea63767f1dbe02037530692091e91caed5134a4eb8c"
     },
     {
       "path": "hen/source/game_trace.hpp",
@@ -194,13 +234,13 @@
     },
     {
       "path": "hen/source/layeredfs_controller.cpp",
-      "bytes": 20734,
-      "sha256": "c5b05776c27e811c7ac7a82211df2f3bc5567ea971e0a7d3bc1b28007c4b4321"
+      "bytes": 22840,
+      "sha256": "017e1df3f8960b8b05fe3273efffef76ce2c3111104ec2d5774d559333305237"
     },
     {
       "path": "hen/source/layeredfs_controller.hpp",
-      "bytes": 3415,
-      "sha256": "8c9f72b96439dd5e650e01eab281afefdce23efdc303759c53cbaeeba0c63f90"
+      "bytes": 3953,
+      "sha256": "0b5c1a43bf73428019bcbd4e5ed61634ffa352e379aec5303bf9913cab6acf3f"
     },
     {
       "path": "hen/source/layeredfs_heap_channel.cpp",
@@ -229,8 +269,8 @@
     },
     {
       "path": "hen/source/layeredfs_install_plan.hpp",
-      "bytes": 6686,
-      "sha256": "c7444408ddbb0941ea51223611a59cc036e4c9de539b476ebb9b1d97dc7efef4"
+      "bytes": 7250,
+      "sha256": "96a3e336290653fc5b689821c5bad4f2feb5f9c1b160036078211a53cbf51e59"
     },
     {
       "path": "hen/source/layeredfs_program_context.cpp",
@@ -244,23 +284,23 @@
     },
     {
       "path": "hen/source/layeredfs_service_catalog.cpp",
-      "bytes": 6969,
-      "sha256": "aa2b2f5de6a4bc87a58761ca48edf80dbdd9e64fd650d4a3a2abf026a29e7eee"
+      "bytes": 7332,
+      "sha256": "7222bf6d192b649703c4675775dc1cff39f5a0cc15c7b15c9bbd7559cc87e965"
     },
     {
       "path": "hen/source/layeredfs_service_catalog.hpp",
-      "bytes": 2590,
-      "sha256": "d1982a8ba689bea8029b97236da0bc9626844eb3402cc627e7b8ec661fb45c69"
+      "bytes": 2945,
+      "sha256": "ebd089a6addbba504d1f37b19da43d8b6d18b8eeafbb38c2f1b28fcc4d1c4f29"
     },
     {
       "path": "hen/source/layeredfs_snapshot.cpp",
-      "bytes": 16388,
-      "sha256": "88d842d29fc3dd99beee93765920d15dc686b4a615e246a3cf55f062669d9778"
+      "bytes": 22220,
+      "sha256": "4767a2bbcdaab23e196eb87cc91f7a41679a790dfc7d70e26e9b14a20d123ec8"
     },
     {
       "path": "hen/source/layeredfs_snapshot.hpp",
-      "bytes": 2064,
-      "sha256": "c5ec310853a41766c6aa4ed0ecf38ac57d67bd9aa688b37cc55bffc084a40805"
+      "bytes": 2530,
+      "sha256": "5d5b3c97add0d4686cda4beef7e2871134a3d102f78573543aba08a64df31097"
     },
     {
       "path": "hen/source/layeredfs_trigger.cpp",
@@ -284,8 +324,8 @@
     },
     {
       "path": "hen/source/layeredfs_views.cpp",
-      "bytes": 17381,
-      "sha256": "97dcaed3d232d31937c282f34055c2f4b3247383683cf93158738f3015c02fd3"
+      "bytes": 19316,
+      "sha256": "15015ec166e7b3bf45127d01bbacac9d33ce4a1033e32915b1aae4a973281d14"
     },
     {
       "path": "hen/source/main.cpp",
@@ -294,13 +334,13 @@
     },
     {
       "path": "hen/source/server.cpp",
-      "bytes": 22015,
-      "sha256": "348c52d70661c354cbb4e16afde6339a172aa99f3c1b4716e5424ff4a9235324"
+      "bytes": 23124,
+      "sha256": "4637eae8af34c744c5323940fbc1d2c2261f31bf27a0621dc5356d37df79788b"
     },
     {
       "path": "hen/source/server.hpp",
-      "bytes": 4881,
-      "sha256": "08c3552a494cffd54bc4e93382fbe8f65ac793fee7d8144fd8fe861adb268135"
+      "bytes": 4988,
+      "sha256": "ddf487486ee5179416ff901f03f8c5e458a5faf40ebbef927044d8b00636650e"
     },
     {
       "path": "hen/source/sm_proxy.cpp",
@@ -319,8 +359,13 @@
     },
     {
       "path": "hen/test.sh",
-      "bytes": 777,
-      "sha256": "91e21b9129748f3ccabe331f36c2ebfae932f2fcb80c5d04305631fbaf33ab22"
+      "bytes": 886,
+      "sha256": "ca9c6df9e99acb3cdd77bbc147f8b276e2bcb3e3fa662401189de00449b0493e"
+    },
+    {
+      "path": "hen/tests/config_test.cpp",
+      "bytes": 4370,
+      "sha256": "d136b10b74cbb7545922c70734babec217beab88ab6934713dbe6ebe23a5d10b"
     },
     {
       "path": "hen/tests/mount_request_test.cpp",
@@ -339,28 +384,28 @@
     },
     {
       "path": "layeredfs/Makefile",
-      "bytes": 19689,
-      "sha256": "b9ae2eb5655487067ccdd541197adeab322e1e9aafac53fbb14acc648a7c79cf"
+      "bytes": 20684,
+      "sha256": "34d279b5b70af49329e86abaef548774281143c0ffe069417c8e70a791119599"
     },
     {
       "path": "layeredfs/README.md",
-      "bytes": 10291,
-      "sha256": "d82411a70b58fd8f99b6dc778f8f25e689cd028037b137747c2f405f86b4f17b"
+      "bytes": 12706,
+      "sha256": "a0be5d607038283af72ed888523366ceb362b9f0f492a433c0fece54334a7ea1"
     },
     {
       "path": "layeredfs/codefs_bindings.cpp",
-      "bytes": 14590,
-      "sha256": "98cc3f1b6f0724c1d64da87ff07e08b535a8c0b33ebf29060d8d94754392369b"
+      "bytes": 15121,
+      "sha256": "72632034e7fb7d3bfee58aecc26d0d2bdbad834662f126fb4b2339ecd79e9b4b"
     },
     {
       "path": "layeredfs/codefs_bindings.hpp",
-      "bytes": 5299,
-      "sha256": "55df69615d20f59ef0fd9c831a2db7a5b955af80074481f70f56852a3b937253"
+      "bytes": 6506,
+      "sha256": "cc9bfebe9b960ac2a3e90d5370fbc15cddac188378660e14809518bd87f8b887"
     },
     {
       "path": "layeredfs/codefs_bindings_test.cpp",
-      "bytes": 4941,
-      "sha256": "cd23d8890d2351f7d2a778e9b0fee9c8fc577df6e91d832ec5cc33db92a547a5"
+      "bytes": 5738,
+      "sha256": "fe6e5e187bad1b5f78a921b40ca97697945f43b67a85057ae50d6f3ec0d860f1"
     },
     {
       "path": "layeredfs/codefs_directory_view.cpp",
@@ -394,13 +439,13 @@
     },
     {
       "path": "layeredfs/codefs_identity.cpp",
-      "bytes": 4301,
-      "sha256": "318ceb143e4c765529a80f6569043f0070a52ddb759080841a22feaf4c628fe1"
+      "bytes": 4477,
+      "sha256": "22143319655e63d3f6245b9c938a2ea1d4ec08eff7bb6fd9d4be3057ead0e537"
     },
     {
       "path": "layeredfs/codefs_identity.hpp",
-      "bytes": 1448,
-      "sha256": "638ddf9ebe699c67acda00fb7067ac622089feadc56994b1b6e604473a02018c"
+      "bytes": 1522,
+      "sha256": "8fb832b8123c44d3affb6293abddd8a736ef7b480fd026a688fdf981c9f88904"
     },
     {
       "path": "layeredfs/codefs_identity_test.cpp",
@@ -429,18 +474,18 @@
     },
     {
       "path": "layeredfs/codefs_mount.cpp",
-      "bytes": 10478,
-      "sha256": "bad016b929303957ecb8c12622e01d7594164a19fc1d475c47f566cca2d238c0"
+      "bytes": 16457,
+      "sha256": "4cad23debf4aabfdff06cb94648e24b7cf8a7d57b70ca21118048e0cfa5aa1c4"
     },
     {
       "path": "layeredfs/codefs_mount.hpp",
-      "bytes": 2451,
-      "sha256": "1bf6d0dd07edd0a14f91149e36f4a1145d7ea0ac8b589d5d453062739bdfe936"
+      "bytes": 4043,
+      "sha256": "ca5610cb292ca26c64dd2b399fa155a6400c35d3d14059bc23bc290e3937012d"
     },
     {
       "path": "layeredfs/codefs_mount_test.cpp",
-      "bytes": 12207,
-      "sha256": "a8000a2a8aade181af06936bb065aba88da587ad793879a4d17d99a6d3696068"
+      "bytes": 21866,
+      "sha256": "ce90697241a5c265d7db3ad3abfe080eb533860f331490c7ace9c2a57ea29ef6"
     },
     {
       "path": "layeredfs/codefs_nso.cpp",
@@ -479,8 +524,8 @@
     },
     {
       "path": "layeredfs/codefs_runtime.cpp",
-      "bytes": 13535,
-      "sha256": "73aeabe6780bf74084876a3f20ee19869efb5bfc0f35c4cd5da0610a17ddedd8"
+      "bytes": 15164,
+      "sha256": "f4070919b79c60a594daa1ad61a8bc178f70dc3ee1774645b5430fcb1bebb1ce"
     },
     {
       "path": "layeredfs/codefs_scan.cpp",
@@ -499,18 +544,18 @@
     },
     {
       "path": "layeredfs/codefs_view.cpp",
-      "bytes": 6962,
-      "sha256": "940f49bf2e2aa57834f5ebd251218069f2ffd019f4e8058e5981174e4eb9d3d8"
+      "bytes": 10812,
+      "sha256": "857c9128313c97f1539347bfcb7ee5f4d112efc2876901f71a59263b4df7d14b"
     },
     {
       "path": "layeredfs/codefs_view.hpp",
-      "bytes": 2557,
-      "sha256": "63c0761b2afd3fb461132ac7ba93f94024463a4452f1ef1ec2d9aa4729d0a755"
+      "bytes": 3545,
+      "sha256": "3e8d4ff24508f33667a3ca172b6d07a63305ab9cc5ed23e4f672346577d789bb"
     },
     {
       "path": "layeredfs/codefs_view_test.cpp",
-      "bytes": 6703,
-      "sha256": "237a42acaf0ce6296f06f5a9c6d252878690ccac0e2ba6163ab960a12ea4ac06"
+      "bytes": 11082,
+      "sha256": "2fe2a245179adbe4fdb79fcfbde306c6d1aaea65487a50fcc778a8c88d36668b"
     },
     {
       "path": "layeredfs/codefs_virtual_file.cpp",
@@ -698,6 +743,21 @@
       "sha256": "4bc1488af86caf025f7de82ee33eca790042f629193071e315f87215bf623147"
     },
     {
+      "path": "layeredfs/romfs_image.cpp",
+      "bytes": 8289,
+      "sha256": "eef3b9f181b8dc886b003abeff6af6dd14abd0040aa5391b766a073800d99a91"
+    },
+    {
+      "path": "layeredfs/romfs_image.hpp",
+      "bytes": 5190,
+      "sha256": "f28a770a203a60c4f11d75c7fe329b5affa88c3b81d66ccd9780d9d8ead0c040"
+    },
+    {
+      "path": "layeredfs/romfs_image_test.cpp",
+      "bytes": 29273,
+      "sha256": "fb510a155846521f930afa6790f1c56281849f7b6893397a2bac87664a07b33c"
+    },
+    {
       "path": "layeredfs/romfs_list.cpp",
       "bytes": 7523,
       "sha256": "e449a60306505116e6321c4530277880b6eb696bd94687b8bc28f836936a043f"
@@ -788,6 +848,16 @@
       "sha256": "1a4bfeca2a1d908ac5e01686605705bb1e03e4a4be4a9a5476091db5f29bb89a"
     },
     {
+      "path": "layeredfs/signed_policy.cpp",
+      "bytes": 4204,
+      "sha256": "18113381a2927b016021a03e3e8d5cc89bd13e040f6dc8fe9bd67d07cb3a5b1f"
+    },
+    {
+      "path": "layeredfs/signed_policy.hpp",
+      "bytes": 618,
+      "sha256": "d85ea337a97bb47c3380e610ccf7dea3248cf8fab1200bc96d60e5c345daced7"
+    },
+    {
       "path": "layeredfs/stage_tail.cpp",
       "bytes": 2741,
       "sha256": "9c3bf33c9fa36aac4cf5448656141e037ee3c98aa1897688173b09b09c6fb522"
@@ -844,8 +914,8 @@
     },
     {
       "path": "libkaihen/JIT.md",
-      "bytes": 2466,
-      "sha256": "5bb7d576878d3e4e78e6c12cbda3249e49e8aec4f68cd1adecb251167f4f8c54"
+      "bytes": 2971,
+      "sha256": "79a091f367b8bf6223b877b39eb550e2cf5bb2784a6fb2a95276ee387e9d03d1"
     },
     {
       "path": "libkaihen/LICENSE",
@@ -859,13 +929,13 @@
     },
     {
       "path": "libkaihen/PLUGINS.md",
-      "bytes": 4549,
-      "sha256": "e6eb6177ead3f64c8305fc4cf77ea3d6a6778490af49abe143d076208ef7568b"
+      "bytes": 5685,
+      "sha256": "7f6d49be3c5fefb5f4383822dff1ade0390c7077271e693a01e203adb504b303"
     },
     {
       "path": "libkaihen/include/kaihen.h",
-      "bytes": 7723,
-      "sha256": "9135836dac33e290b6f532544d65473ae8b9166028f556b69d872dd8383a49f0"
+      "bytes": 16380,
+      "sha256": "9af7de945bab32b9025c90d23948506e5208c08a844e61eb3952e86478626f93"
     },
     {
       "path": "libkaihen/include/kaihen/patch.h",
@@ -884,8 +954,8 @@
     },
     {
       "path": "libkaihen/include/kaihen/protocol.h",
-      "bytes": 7822,
-      "sha256": "1c7605a727a04155b39c1c5c73930f8a9270d758c1508f2987001f79984a0a8e"
+      "bytes": 13146,
+      "sha256": "7c2827af33e0098426a27d4330a1272dc52c8609a8b5c5576dd340e90acd8a5c"
     },
     {
       "path": "libkaihen/source/cmif_server.hpp",
@@ -919,8 +989,28 @@
     },
     {
       "path": "ro/README.md",
-      "bytes": 2860,
-      "sha256": "30a2962c88393f14c893e5366e2dcd467d5e49e7490fe9ac1b2a81cbfd8feaca"
+      "bytes": 4914,
+      "sha256": "c7b4577e01297257a11bb8e7b3514cfd23448031c728f86bfd16a30d2005d513"
+    },
+    {
+      "path": "ro/source/application_memory.cpp",
+      "bytes": 7863,
+      "sha256": "0493c8947577a436242f59aea7507f1c8cdb39066db0f944d5c2dc8fae3b4f04"
+    },
+    {
+      "path": "ro/source/application_memory.h",
+      "bytes": 730,
+      "sha256": "b2f0aeb84f538c7239afde84c13e19caa0baf51d379bc613942bc6930054829a"
+    },
+    {
+      "path": "ro/source/code_write.cpp",
+      "bytes": 3758,
+      "sha256": "141afd0f34a9bfbb06d0b36ee4b23b9254d106a5cf0b6eeb67fd9a53523f0457"
+    },
+    {
+      "path": "ro/source/code_write.h",
+      "bytes": 1179,
+      "sha256": "b6d49d88d30147a881830a8506a2ae44acb0373477e3b8f21f9a4f53de43b872"
     },
     {
       "path": "ro/source/control.cpp",
@@ -934,8 +1024,8 @@
     },
     {
       "path": "ro/source/fs_memory.cpp",
-      "bytes": 31254,
-      "sha256": "d9c775e182ab93251319480e41084fef4cf1775069c796e250e77861857247c3"
+      "bytes": 28682,
+      "sha256": "d9d936fd3881333a3d6b47bb4edffdcf9b99c52d674483fc8d9a6637f970d6ef"
     },
     {
       "path": "ro/source/fs_memory.h",
@@ -969,13 +1059,23 @@
     },
     {
       "path": "ro/source/main.cpp",
-      "bytes": 5599,
-      "sha256": "a4dd5678e5c4dd43766bacf0eeb9981604f5a63198f2b94b3905bc2566d42bdd"
+      "bytes": 5727,
+      "sha256": "07ea3dd461c884caedcf5003f4a7658559ee2cc48b006db9f23a65b9b1fc8f0e"
     },
     {
       "path": "ro/source/mapping.cpp",
       "bytes": 20618,
       "sha256": "1e8705c15918698c40061577dc04524417b910ee81d3d6a210832d3c370c3a6a"
+    },
+    {
+      "path": "ro/source/process_memory.cpp",
+      "bytes": 2864,
+      "sha256": "1c886b155cea164cb57881d61ab271529915df0b4f474e4c61903e3e46027502"
+    },
+    {
+      "path": "ro/source/process_memory.h",
+      "bytes": 1591,
+      "sha256": "0bc82f46086735a119454758cb85887afce6affa0fdc8128f8c97df379e11ae9"
     },
     {
       "path": "ro/source/results.h",
@@ -989,33 +1089,43 @@
     },
     {
       "path": "ro/source/session.cpp",
-      "bytes": 18812,
-      "sha256": "7037a5061be72ed6bb3f42460e1b3b887b60705c20b9deb07fcbfb4ad48193d1"
+      "bytes": 24642,
+      "sha256": "c3d9f0774bc4d40640caf688cd9b6a60d52d6b34968b9c796bece28a417cba95"
     },
     {
       "path": "ro/source/session.h",
-      "bytes": 3575,
-      "sha256": "64a0f056a167c49f13ac7b277a3f4b89510a06ac3bcf0eb54d30d0065ca0a6b2"
+      "bytes": 4308,
+      "sha256": "dc0f4b6cf9f0737ec8d7f8d7eb28c4b122e2fae3d4dce28a1178fb3b80dedb20"
     },
     {
       "path": "ro/source/wire.cpp",
-      "bytes": 6847,
-      "sha256": "3ff26275be1a090b708b9e94cb79bae69c9a3e61f48f30bc6abc915933709617"
+      "bytes": 8382,
+      "sha256": "b1435163ae774eb466bc14bd9cdb4e5e78f9d930244b46cf81f06edc4d97d142"
     },
     {
       "path": "ro/source/wire.h",
-      "bytes": 2715,
-      "sha256": "19da3f493081194e9fd5d72b7bcfd845685d56a47b9ee50c5e38260c5205b553"
+      "bytes": 3824,
+      "sha256": "9f81b97f9a096f2d7a501399f56935d8eb21b43c8cad6635be682fcc46c140a9"
     },
     {
       "path": "ro/test.sh",
-      "bytes": 1551,
-      "sha256": "9ee63f70ef0e533112e56358227864238838a1c18b200252664fb56dcd7d1185"
+      "bytes": 2005,
+      "sha256": "41988f6e3b3cd0942fb54fe99c16709bbaa3887e765ba3861e3c8a9e9452a64c"
+    },
+    {
+      "path": "ro/tests/application_memory_test.cpp",
+      "bytes": 11242,
+      "sha256": "01bb8deee6c14e3d8d01391e3aa85e2552462c4eec091ea5bb609b381d85c2eb"
     },
     {
       "path": "ro/tests/code_patch_test.cpp",
-      "bytes": 10205,
-      "sha256": "707d7ce758751c3b6840cf91a67b32eb744d5780b1cae601256ca9096102671b"
+      "bytes": 11045,
+      "sha256": "48fea221578c7cde4b5669d5c39f39d7ace6654c3ea4e97587a66151ace4d592"
+    },
+    {
+      "path": "ro/tests/code_write_test.cpp",
+      "bytes": 8056,
+      "sha256": "7acca4682991c2acba937b55f7e438d75c725b9a0bb433740d08ecf7cc80a864"
     },
     {
       "path": "ro/tests/image_test.cpp",
@@ -1029,13 +1139,13 @@
     },
     {
       "path": "ro/tests/session_test.cpp",
-      "bytes": 19080,
-      "sha256": "1b8292ca17b77894bb3277399cf0a2e82ec5f5448dd628758f5888de77605b19"
+      "bytes": 27645,
+      "sha256": "07e5b118f55802b67287c74da3ed042dea50976d88f8fff144c9909107c78a77"
     },
     {
       "path": "ro/tests/wire_test.cpp",
-      "bytes": 2816,
-      "sha256": "846732467f7d7aa9ed281f870fd810ff1670cffdd422637c2b7ed20e15dfff1a"
+      "bytes": 3162,
+      "sha256": "85689fb9e2e7b53ecf2b85a6561fe5a185853c56a5ff9dde0ae9eba39344176a"
     }
   ]
 }

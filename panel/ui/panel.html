@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>IZ2S 0.4.0</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css?v=0.4.0-civ-ux-2"><script src="/startup.js?v=0.4.0-library-12"></script><script src="/language/error-text.js"></script><script src="/language/runtime.js?v=0.4.0-civ-ux-2"></script><script src="/iz2sciv.js?v=0.4.0-civ-ux-2" defer></script><!-- IZ2S_CORE_ASSETS --><script src="/engines/iz2s-core/messages.js?v=0.4.0-menu-17" defer></script><script src="/engines/iz2s-core/view.js?v=0.4.0-menu-18" defer></script><script src="/blitbun-capture.js" defer></script><script src="/app.js?v=0.4.0-civ-ux-2" defer></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>IZ2S 0.5.0</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css?v=0.5.0-civ-ux-4"><script src="/startup.js?v=0.5.0-library-12"></script><script src="/language/error-text.js"></script><script src="/language/runtime.js?v=0.5.0-civ-ux-4"></script><script src="/iz2sciv.js?v=0.5.0-civ-ux-4" defer></script><!-- IZ2S_CORE_ASSETS --><script src="/engines/iz2s-core/messages.js?v=0.5.0-menu-17" defer></script><script src="/engines/iz2s-core/view.js?v=0.5.0-menu-18" defer></script><script src="/blitbun-capture.js" defer></script><script src="/app.js?v=0.5.0-civ-ux-4" defer></script></head>
 <body>
 <section id="manual-files-document" class="manual-files-design" hidden><section class="installation"><span class="eyebrow">IZ2S · UI PREVIEW</span><h1>Filesystem</h1><p class="subtitle">Interface preview. Device connections and file reads are disabled.</p><div class="empty">Folders and files will appear here.</div></section></section>
 <section id="panel-startup" class="panel-startup" role="status" aria-live="polite"><img src="/icon.svg" alt=""><h1>Loading IZ2S…</h1><p id="startup-message">Connecting to the local server.</p><details id="startup-details" class="technical-details" hidden><summary>Technical details</summary><pre id="startup-diagnostic" translate="no"></pre></details><button id="startup-retry" type="button" hidden>Try again</button><noscript><p>Enable JavaScript to open IZ2S.</p></noscript></section>
@@ -16,7 +16,7 @@
 <symbol id="i-folder" viewbox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3Z"></path><path d="M3 10h18"></path></symbol><symbol id="i-stop" viewbox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"></rect></symbol></defs></svg>
 <aside id="panel-sidebar" class="sidebar" hidden><a id="panel-brand" class="brand" href="#" aria-label="IZ2S Panel — Civilization VII">
  <span class="brand-mark" aria-hidden="true"><img src="/icon.svg" alt=""></span>
- <span class="brand-copy" translate="no"><strong class="brand-name">IZ2S</strong><span class="brand-meta"><span>Panel</span><small class="brand-version">0.4.0</small></span></span>
+ <span class="brand-copy" translate="no"><strong class="brand-name">IZ2S</strong><span class="brand-meta"><span>Panel</span><small class="brand-version">0.5.0</small></span></span>
  <span class="brand-edition">For Civilization VII</span>
 </a>
 <p class="rail-caption eyebrow">Workspace</p><nav aria-label="Main navigation"><button class="nav active" type="button" data-view="setup" aria-controls="setup" aria-current="page"><svg aria-hidden="true"><use href="#i-server"></use></svg><span class="nav-label">Install and launch</span><span class="nav-dot"></span></button><button class="nav" type="button" data-view="apps" aria-controls="apps"><svg aria-hidden="true"><use href="#i-grid"></use></svg><span class="nav-label">App library</span><span id="app-count" class="count">-</span></button><button class="nav" type="button" data-view="history" aria-controls="history"><svg aria-hidden="true"><use href="#i-history"></use></svg><span class="nav-label">Attempts</span><span id="fail-count" class="count">-</span></button><button class="nav" type="button" data-view="faq" aria-controls="faq"><svg aria-hidden="true"><use href="#i-info"></use></svg><span class="nav-label" translate="no">FAQ</span></button></nav>
@@ -33,10 +33,28 @@
 
 
 <section id="iz2sciv-flow" class="setup-card" hidden aria-labelledby="iz2sciv-title">
- <div class="civ-mode-bar"><h2 id="iz2sciv-title" class="sr-only">Civilization VII setup</h2><div class="segmented civ-modes" role="group" aria-label="Civ7 startup"><button id="iz2sciv-view-setup" type="button"><strong>Installation</strong><span>First setup or a fresh start</span></button><button id="iz2sciv-view-run" type="button"><strong>Launch</strong><span>Use the installed save</span></button></div></div><p id="iz2sciv-preview" class="hint" hidden>Preview: explore the steps. Console actions are disabled.</p>
- <ol id="iz2sciv-steps" class="wizard-steps" aria-label="Installation steps">
-  <li><button id="iz2sciv-step-1" type="button">1. SD card</button></li><li><button id="iz2sciv-step-2" type="button">2. PC setup</button></li><li><button id="iz2sciv-step-3" type="button" translate="no">3. Connect and install save</button></li><li><button id="iz2sciv-step-5" type="button" translate="no">4. Launch IZ2S</button></li>
- </ol>
+ <div class="civ-mode-bar"><h2 id="iz2sciv-title" class="sr-only">Civilization VII setup</h2><div class="segmented civ-modes" role="group" aria-label="Civ7 startup"><button id="iz2sciv-view-setup" type="button"><strong>Installation</strong><span>First setup or a fresh start</span></button><button id="iz2sciv-view-run" type="button"><strong>Launch</strong><span>Use the installed save</span></button></div></div><p id="iz2sciv-preview" class="hint" hidden>Preview: mode choices change this screen only. Console actions are disabled.</p>
+ <section id="iz2sciv-boot-mode-card" class="civ-boot-mode-card" aria-label="Console mode">
+  <details id="iz2sciv-boot-config" class="civ-boot-mode-details"><summary><span class="civ-boot-heading"><small class="civ-boot-label">Launch mode</small><span class="civ-boot-current"><span class="civ-boot-title"><strong id="iz2sciv-boot-summary">IZ2S only</strong><small id="iz2sciv-boot-installed-version" class="civ-boot-version" hidden></small></span><small id="iz2sciv-boot-hint"><span class="civ-boot-shortcut"><kbd>R</kbd><b>+</b><kbd>A</kbd><span>opens IZ2S</span></span><span class="civ-boot-shortcut"><kbd>L</kbd><b>+</b><kbd>A</kbd><span>opens Kaihen</span></span></small></span></span><span id="iz2sciv-boot-edit" class="civ-boot-edit">Change mode</span></summary>
+   <div class="civ-boot-config-content"><fieldset class="civ-boot-fieldset"><legend class="sr-only">Console mode</legend><div class="civ-boot-mode-options">
+    <label class="civ-boot-option" for="iz2sciv-boot-iz2s"><input id="iz2sciv-boot-iz2s" type="radio" name="iz2sciv-boot-mode" value="iz2s"><span><strong>IZ2S only</strong><small class="civ-boot-shortcuts"><span class="civ-boot-shortcut"><kbd>R</kbd><b>+</b><kbd>A</kbd><span>opens IZ2S</span></span></small><em id="iz2sciv-boot-iz2s-availability"></em></span></label>
+    <label class="civ-boot-option" for="iz2sciv-boot-dual"><input id="iz2sciv-boot-dual" type="radio" name="iz2sciv-boot-mode" value="dual"><span><strong>DualBoot</strong><small class="civ-boot-shortcuts"><span class="civ-boot-shortcut"><kbd>R</kbd><b>+</b><kbd>A</kbd><span>opens IZ2S</span></span><span class="civ-boot-shortcut"><kbd>L</kbd><b>+</b><kbd>A</kbd><span>opens Kaihen</span></span></small><em id="iz2sciv-boot-dual-availability"></em></span></label>
+    <label class="civ-boot-option" for="iz2sciv-boot-kaihen"><input id="iz2sciv-boot-kaihen" type="radio" name="iz2sciv-boot-mode" value="kaihen"><span><strong>Kaihen only</strong><small class="civ-boot-shortcuts"><span class="civ-boot-shortcut"><kbd>R</kbd><b>+</b><kbd>A</kbd><span>opens Kaihen</span></span></small><em id="iz2sciv-boot-kaihen-availability"></em></span></label>
+   </div></fieldset>
+   <div id="iz2sciv-boot-pending" class="civ-boot-pending" hidden><button id="iz2sciv-boot-apply" type="button" class="primary">Save selected mode</button></div>
+   <details id="iz2sciv-boot-tools" class="civ-boot-tools" hidden>
+    <summary>Check files and compatibility</summary>
+    <div class="wizard-actions civ-boot-actions"><button id="iz2sciv-boot-mode-check" type="button" class="secondary">Verify console modes over FTP</button></div>
+    <p id="iz2sciv-boot-compatibility" class="hint">DualBoot compatibility: Kaihen 20261201.1 (HEN protocol 14). Other releases require a separate compatibility check. <a href="https://github.com/ouncebrew/kaihen/releases/tag/20261201.1" target="_blank" rel="noopener noreferrer">Official Kaihen release</a>.</p>
+    <details id="iz2sciv-kaihen-ftp-install" class="civ-inline-help civ-kaihen-ftp-install" hidden><summary>Install KaiHEN directly over FTP</summary><p>After IZ2S starts and FTP is enabled, the panel can download and copy the latest official KaiHEN files to the console.</p><button id="iz2sciv-kaihen-download" type="button" class="secondary">Install latest official KaiHEN over FTP</button></details>
+    <p id="iz2sciv-kaihen-recovery" class="hint" hidden><span>Recovery in KaiHEN-only mode:</span> <span class="civ-boot-shortcut"><kbd>R</kbd><b>+</b><kbd>L</kbd><b>+</b><kbd>A</kbd><span>opens IZ2S</span></span></p>
+   </details>
+  </div>
+  </details><p id="iz2sciv-boot-mode-status" class="hint" role="status" hidden></p>
+ </section>
+ <div class="civ-workbench"><ol id="iz2sciv-steps" class="wizard-steps" aria-label="Installation steps">
+  <li><button id="iz2sciv-step-1" type="button">1. SD card</button></li><li><button id="iz2sciv-step-2" type="button">2. PC setup</button></li><li><button id="iz2sciv-step-3" type="button" translate="no">3. Connect and install save</button></li><li><button id="iz2sciv-step-5" type="button" translate="no">4. Launch</button></li>
+ </ol><div class="civ-workbench-main">
  <section id="iz2sciv-linux-requirements" class="iz2sciv-status-card" aria-labelledby="iz2sciv-requirements-title" hidden>
   <div class="section-heading"><h3 id="iz2sciv-requirements-title">PC requirements</h3></div>
   <p class="hint">First setup requires native Linux, NetworkManager and a Wi-Fi adapter. Recheck after connecting an adapter or changing system settings.</p>
@@ -45,8 +63,185 @@
    <button id="iz2sciv-refresh" class="secondary" type="button">Refresh status</button>
   </div>
  </section>
-<section id="iz2sciv-services" class="civ-connections" aria-labelledby="iz2sciv-link-title" hidden>
-  <div class="civ-connections-heading"><h3 id="iz2sciv-link-title">Console connection</h3><span id="iz2sciv-services-state" class="civ-connection-badge" translate="no"></span></div>
+<section id="console-apps" class="console-apps" aria-label="Applications on console" hidden><div class="console-apps-heading"><strong>On console</strong><button id="console-apps-library" type="button" class="quiet">App library</button></div><div id="console-apps-list" class="console-apps-list"></div></section>
+ <section id="iz2sciv-result" class="iz2sciv-status-card" hidden aria-labelledby="iz2sciv-status-heading">
+ <div class="section-heading"><h3 id="iz2sciv-status-heading">Session status</h3><span id="iz2sciv-state-label" class="badge" translate="no"></span></div>
+ <p id="iz2sciv-status" class="iz2sciv-status-title" role="status" aria-live="polite" translate="no"></p>
+ <p id="iz2sciv-status-help" class="hint" translate="no"></p>
+ <progress id="iz2sciv-progress" max="100" aria-label="Current operation progress" hidden></progress>
+ <p id="iz2sciv-address" class="hint" translate="no"></p>
+ <p id="iz2sciv-error" role="alert" hidden translate="no"></p>
+ <div class="wizard-actions"><button id="iz2sciv-connection-reset" type="button" hidden>Loader removed or console restarted — reconnect</button><button id="iz2sciv-restore-network" type="button" hidden>Restore PC Wi-Fi</button><button id="iz2sciv-stop" type="button" hidden>Stop and restore Wi-Fi</button><button id="iz2sciv-open-log" type="button" class="quiet">View session log</button></div>
+</section>
+<details id="iz2sciv-network" class="setup-details" hidden>
+  <summary>Console IP: automatic search or address selection</summary>
+  <div class="setup-details-body">
+   <p id="iz2sciv-target-mode" role="status" translate="no" class="hint"></p>
+   <p>Open Awaiting payload on the console. If automatic detection fails, refresh the list and choose an address. Network candidates are not confirmed consoles; the loader is checked before sending.</p>
+   <button id="iz2sciv-find-addresses" type="button" class="secondary">Find console addresses</button>
+   <div class="civ-address-columns"><div class="civ-address-choice"><label class="iz2sciv-field"><span>Suggested addresses</span><select id="iz2sciv-host-options"></select></label>
+   <button id="iz2sciv-select-host" type="button">Check and use selected address</button>
+   </div><div class="civ-address-choice"><label class="iz2sciv-field"><span>Or enter the IP shown on the console</span><input id="iz2sciv-manual-host" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="192.168.1.20"></label>
+   <button id="iz2sciv-manual-check" type="button">Check this IP</button></div></div><div class="wizard-actions"><button id="iz2sciv-auto-host" type="button">Use automatic detection</button></div>
+  </div>
+ </details>
+
+<section id="iz2sciv-windows" class="iz2sciv-outcome" data-tone="error" hidden>
+  <strong>Windows · Wi-Fi compatibility</strong>
+  <p id="iz2sciv-windows-status" role="status" translate="no"></p>
+  <p id="iz2sciv-windows-adapters" role="status" translate="no"></p>
+  <div id="iz2sciv-windows-checks" translate="no"></div>
+  <p>Wireless lobby delivery is not implemented in this Windows build. Adapter detection or monitor mode alone does not confirm LDN compatibility.</p>
+  <p>You can install the save over LAN or Wi-Fi when Awaiting payload is already open on the console.</p>
+  <p id="iz2sciv-windows-error" translate="no" hidden></p>
+  <div class="wizard-actions"><button id="iz2sciv-windows-refresh" type="button">Check Wi-Fi compatibility</button><button id="iz2sciv-windows-report" type="button">Download Wi-Fi report</button><button id="iz2sciv-windows-find" type="button">Find the open game loader</button></div>
+ </section>
+ <div id="iz2sciv-stage-1" class="iz2sciv-stage">
+  <h3 id="iz2sciv-sd-title" tabindex="-1">Prepare the SD card for IZ2S</h3>
+  <p id="iz2sciv-sd-upgrade" class="civ-notice" data-tone="attention" role="note">If you have an older version of IZ2S, update the SD card using the archive included with this release. Replace matching files.</p>
+  <ol class="iz2sciv-instructions">
+   <li><strong>Download the SD files.</strong><p id="iz2sciv-sd-source">Download the IZ2S SD archive using the button below.</p></li>
+   <li><strong>Extract to the SD card root.</strong><p id="iz2sciv-sd-folders-default">The archive creates <code translate="no">SD:/iz2s/</code> and <code translate="no">SD:/dualboot/defaults/</code> directly on the card.</p><p id="iz2sciv-sd-folders-kaihen" hidden>Extract the startup archive for this mode to the SD card root.</p><p id="iz2sciv-sd-official-kaihen" hidden>From the official KaiHEN ZIP, copy the contents of <code translate="no">sdcard/</code> to the SD card root.</p></li>
+   <li><strong>Merge folders and replace matching files.</strong><p>Keep your other applications and files on the card.</p></li>
+  </ol>
+  <div class="wizard-actions civ-sd-downloads"><button type="button" id="iz2sciv-download-sd" class="primary">Download IZ2S SD archive</button><a id="iz2sciv-kaihen-archive" class="secondary" href="https://github.com/ouncebrew/kaihen/releases/download/20261201.1/kaiHEN-20261201.1.zip" target="_blank" rel="noopener noreferrer">Download compatible KaiHEN 20261201.1</a></div>
+  <p id="iz2sciv-sd-mode-help" class="civ-mode-guidance" role="status">This SD archive selects IZ2S-only mode.</p>
+  <p id="iz2sciv-sd-mode-warning" class="civ-notice" data-tone="attention" role="note" hidden></p>
+  <p id="iz2sciv-download-status" class="hint" role="status" translate="no"></p>
+  <details class="civ-inline-help"><summary>Check the folder structure</summary><pre class="iz2sciv-sd-tree" translate="no">SD:/
+└── iz2s/
+    ├── core/bin/
+    │   ├── bootstrap.bin
+    │   ├── ro/main
+    │   ├── core/main
+    │   └── game/main
+    ├── izlauncher.iza
+    └── izlauncher.romfs
+└── dualboot/defaults/
+    └── boot-mode.txt</pre>
+  <p id="iz2sciv-sd-mode-file-note" class="hint" hidden></p>
+  </details><p>Safely eject the SD card and insert it into the powered-off console before continuing.</p>
+  <label class="iz2sciv-confirm"><input id="iz2sciv-sd-copied" type="checkbox"><span id="iz2sciv-sd-copied-label">I extracted the ZIP to the SD card root and put the card back into the console.</span></label>
+  <div class="wizard-actions"><button type="button" id="iz2sciv-confirm-sd">Files copied — continue</button></div>
+ </div>
+ <div id="iz2sciv-stage-2" class="iz2sciv-stage" hidden>
+  <h3 tabindex="-1">Prepare the PC for first setup</h3>
+  <p>Do this once on this PC. IZ2S Platform checks what is already ready and offers the next action below.</p>
+  <p id="iz2sciv-pc-state" class="iz2sciv-pc-state" role="status" translate="no"></p>
+  <div id="iz2sciv-linux-checks" class="iz2sciv-checklist">
+   <section class="iz2sciv-check" id="iz2sciv-check-keys" aria-labelledby="iz2sciv-keys-title">
+    <div class="iz2sciv-check-heading"><h4 id="iz2sciv-keys-title">Your prod.keys</h4><span id="iz2sciv-keys-state" class="iz2sciv-check-state" translate="no"></span></div>
+    <p class="hint">These keys are needed for the first connection to the Civilization VII wireless lobby. IZ2S Platform keeps the file locally on this PC.</p>
+    <div class="iz2sciv-key-file"><span id="iz2sciv-keys-file" translate="no"></span><button id="iz2sciv-keys-replace" type="button" class="quiet" hidden>Replace file</button></div>
+    <input id="iz2sciv-keys" type="file" accept=".keys,text/plain" aria-label="Import your prod.keys" hidden>
+    <p id="iz2sciv-keys-feedback" class="hint" role="status" aria-live="polite" translate="no" hidden></p>
+   </section>
+   <section class="iz2sciv-check" id="iz2sciv-check-tools" aria-labelledby="iz2sciv-tools-title">
+    <div class="iz2sciv-check-heading"><h4 id="iz2sciv-tools-title">PC components</h4><span id="iz2sciv-tools-state" class="iz2sciv-check-state" translate="no"></span></div>
+    <p class="hint">IZ2S Platform installs the tools needed to send the initial loader to the game. Ready components do not need to be installed again.</p>
+   </section>
+   <section class="iz2sciv-check" id="iz2sciv-check-wifi" aria-labelledby="iz2sciv-wifi-title">
+    <div class="iz2sciv-check-heading"><h4 id="iz2sciv-wifi-title">Wi-Fi access</h4><span id="iz2sciv-wifi-state" class="iz2sciv-check-state" translate="no"></span></div>
+    <p class="hint">The network helper needs permission to join the console lobby. Linux will ask for your administrator password. During connection, PC Wi-Fi is temporarily interrupted and then restored.</p>
+    <p id="iz2sciv-radio-state" class="hint" translate="no"></p>
+    <label id="iz2sciv-radio-field" class="iz2sciv-field" hidden><span>Choose the Wi-Fi adapter for the console lobby</span><select id="iz2sciv-radio"></select></label>
+   </section>
+  </div>
+  <p id="iz2sciv-pc-help" class="hint" translate="no"></p>
+  <div class="wizard-actions iz2sciv-pc-actions"><button type="button" data-iz2sciv-next="1">Back</button><button id="iz2sciv-pc-action" class="primary" type="button" translate="no"></button></div>
+ </div>
+ <div id="iz2sciv-stage-3" class="iz2sciv-stage" hidden>
+  <h3 id="iz2sciv-connect-title" tabindex="-1" translate="no">Connect the console</h3>
+  <p id="iz2sciv-connect-state" class="iz2sciv-explanation" role="status" translate="no" hidden></p>
+  <div id="iz2sciv-connection-preflight">
+  <section id="iz2sciv-lobby-instructions">
+   <p class="hint">Follow these steps only if the console is not already waiting for data and no connection operation is running.</p>
+   <fieldset id="iz2sciv-install-scenario" class="civ-scenario-choice"><legend>Choose this installation</legend>
+    <label><input id="iz2sciv-scenario-first" type="radio" name="iz2sciv-scenario" value="first" checked><span>First installation</span></label>
+    <label><input id="iz2sciv-scenario-repeat" type="radio" name="iz2sciv-scenario" value="repeat"><span>Full reinstall or another loader</span></label>
+   </fieldset>
+   <ol class="iz2sciv-instructions">
+    <li><strong>Fully restart the console.</strong><p>If an older IZ2S version is installed, update its SD files in step 1 before restarting the console.</p></li>
+    <li id="iz2sciv-english"><strong>Set both console languages to English.</strong><p>In the console settings, choose English for the system interface and English for keyboard input. Do this before opening Civilization VII.</p>
+     <dl class="civ-language-paths">
+      <div><dt>System interface</dt><dd>HOME → System Settings → System → Language → English</dd></div>
+      <div><dt>USB keyboard input</dt><dd>HOME → System Settings → Controllers &amp; Accessories → USB Keyboard → English (US)</dd></div>
+     </dl>
+    </li><li id="iz2sciv-previous-launcher" class="iz2sciv-reset-step" hidden>
+     <div class="civ-notice civ-save-clear-warning" data-tone="attention"><strong>Clear Civilization VII save data before continuing.</strong><p>A full reinstall or a switch from another loader requires deleting all Civilization VII save data for the selected profile. This also removes that profile's personal Civilization VII saves.</p>
+     <p class="iz2sciv-menu-path" translate="no" lang="en">HOME → System Settings → Data Management → Delete Save Data → Civilization VII → Your profile</p>
+     <label class="iz2sciv-confirm"><input id="iz2sciv-save-cleared" type="checkbox"><span>I deleted all Civilization VII save data for the selected profile.</span></label>
+    </div></li>
+    <li><strong>Open a fresh wireless lobby.</strong><p class="iz2sciv-menu-path" translate="no" lang="en">Civilization VII 1.0.0 → Multiplayer → Wireless → Create Game → Host Lobby</p></li>
+   </ol>
+   <details class="civ-inline-help"><summary>What happens during connection?</summary><p class="iz2sciv-explanation">PC Wi-Fi switches to a direct connection with the console to send the initial loader. IZ2S Platform then restores your Wi-Fi network and checks the console IP. This can take a few minutes; progress appears above.</p>
+   </details><label class="iz2sciv-confirm"><input id="iz2sciv-lobby" type="checkbox"><span>I restarted the console, selected both English settings and opened a fresh wireless lobby.</span></label>
+  </section>
+  <p class="iz2sciv-explanation">Confirm the fresh lobby and click Connect and install save. The panel restores Wi-Fi, verifies the console connection and automatically installs IZ2SCIV.Civ7Save. Keep Awaiting payload open until completion.</p>
+  <div class="wizard-actions"><button id="iz2sciv-connect-back" type="button" data-iz2sciv-next="2">Back</button><button id="iz2sciv-start" type="button" class="primary">Connect and install save</button></div>
+  </div>
+  <p id="iz2sciv-connect-help" class="civ-notice" data-tone="info" role="note" translate="no"></p>
+ </div>
+ <div id="iz2sciv-stage-4" class="iz2sciv-stage" hidden>
+  <h3 tabindex="-1">Install the save for this launch</h3>
+  <p>Installing the save does not keep IZ2S running after a console restart.</p>
+  <ol id="iz2sciv-save-instructions" class="iz2sciv-instructions">
+   <li><strong>Keep the connection screen open on the console.</strong><p><code translate="no">Awaiting payload</code> <span>means the console is waiting for data from the PC.</span></p></li>
+   <li><strong>The save is installed automatically after connection.</strong></li>
+  </ol><p><strong id="iz2sciv-save-action-title" translate="no"></strong></p><p id="iz2sciv-save-action-help" translate="no"></p><p class="iz2sciv-explanation"><strong>Automatic installation replaces only its launch save. If you selected a full reinstall, your earlier manual cleanup also removed personal Civilization VII saves for that profile.</strong></p>
+  <div class="wizard-actions"><button id="iz2sciv-install" type="button" class="primary">Install launch save</button><button id="iz2sciv-installed-next" type="button" hidden>Continue to launch</button></div>
+ </div>
+ <div id="iz2sciv-stage-5" class="iz2sciv-stage" hidden>
+  <h3 id="iz2sciv-launch-title" class="sr-only" tabindex="-1">Launch IZ2s</h3>
+  <details id="iz2sciv-launch-instructions" class="civ-launch-instructions" open><summary>Launch instructions</summary><div id="iz2sciv-launch-guide">
+   <p id="iz2sciv-launch-note" translate="no"></p>
+
+   <ol class="iz2sciv-instructions">
+    <li><strong>Open Load Game.</strong><p>After installing or replacing the launch save, fully restart the console once. Then open Civilization VII and choose Load Game. For later starts, use the installed save.</p><p class="iz2sciv-menu-path" translate="no" lang="en">Civilization VII → Load Game</p></li>
+    <li>
+     <strong>Check the launch result.</strong>
+     <div class="iz2sciv-outcome civ-launch-success" data-tone="success"><strong>Expected result</strong><code translate="no">IZ2S CORE IS RUNNING</code><div class="civ-black-screen">
+      <div><p>A black screen may appear instead of the message.</p><p><strong>A black screen alone does not confirm success. Wait one minute, then try opening the selected launcher using the buttons shown below. If it does not open, fully restart before retrying Load Game.</strong></p></div>
+     </div>
+     </div>
+     <details class="civ-launch-error"><summary>On error or freeze</summary><div class="iz2sciv-outcome" data-tone="error">
+      <p><span>Failure messages:</span> <strong><code translate="no">FAILED at stage</code> <span translate="no">/</span> <code translate="no">filesystem access unavailable</code></strong> <span>or the console freezes.</span></p>
+      <p><strong>Fully restart the console.</strong> <span>Retry Load Game. After more than 7 unsuccessful attempts, start the full procedure again.</span></p>
+     </div></details>
+    </li>
+    <li><strong id="iz2sciv-open-mode-title">Open IZ2S.</strong><p id="iz2sciv-open-mode-help"></p></li>
+   </ol>
+  </div>
+  </details>
+  <details id="iz2sciv-layeredfs" class="civ-inline-help">
+   <summary>LayeredFS settings and diagnostics</summary>
+   <p>LayeredFS runs on the console. No LayeredFS server is needed on this PC.</p>
+   <p>After CORE IS RUNNING, close Civilization VII with HOME then X. LayeredFS starts after Civ7 exits. Open ordinary games WITHOUT R to use mods; use the buttons shown for the selected mode with a supported Switch 1 or Switch 2 game to open its launcher. Do not restart after CORE IS RUNNING.</p>
+   <p>Check a mod's effect in the game. Saved reports read over FTP may be from an earlier boot and do not prove that a mod is active now.</p>
+   <p>Settings apply after a full console restart and activation through Load Game. Attach is optional and is not required for file mods.</p>
+   <button id="iz2sciv-layeredfs-config-read" type="button">Read settings over FTP</button>
+   <label><input id="iz2sciv-layeredfs-enabled" type="checkbox" checked>Enable LayeredFS</label>
+   <label>Launcher button <select id="iz2sciv-layeredfs-button" translate="no">
+    <option>R</option><option>L</option><option>ZR</option><option>ZL</option><option>A</option><option>B</option><option>X</option><option>Y</option><option>LS</option><option>RS</option><option>PLUS</option><option>MINUS</option><option>DLEFT</option><option>DUP</option><option>DRIGHT</option><option>DDOWN</option>
+   </select></label>
+   <label><input id="iz2sciv-layeredfs-attach" type="checkbox">Enable attach for game plugins</label>
+   <label>Attach game ID (empty means global)<input id="iz2sciv-layeredfs-game" maxlength="16" placeholder="0400000000000000" translate="no"></label>
+   <label><input id="iz2sciv-layeredfs-games-closed" type="checkbox">Other games are closed; IZ2S FTP is open</label>
+   <button id="iz2sciv-layeredfs-config-save" type="button">Save settings over FTP</button>
+   <p id="iz2sciv-layeredfs-config-state"></p>
+   <button id="iz2sciv-layeredfs-reports" type="button">Read saved LayeredFS reports</button>
+   <p id="iz2sciv-layeredfs-read-at" translate="no"></p>
+   <pre id="iz2sciv-layeredfs-report-text" translate="no" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:22rem;overflow:auto"></pre>
+  </details>
+  <details id="iz2sciv-restart-options" class="civ-restart-note">
+   <summary id="iz2sciv-restart-title">Set up IZ2S again</summary>
+   <p id="iz2sciv-restart-help">A compatible save can be reused after an update. To repeat the full procedure, clear all Civilization VII save data for the selected profile at step 3.</p>
+   <p id="iz2sciv-save-update" class="civ-notice" data-tone="attention" role="note" translate="no" hidden></p>
+   <div class="wizard-actions"><button id="iz2sciv-restart-run" type="button" class="secondary">Start the full procedure from the beginning</button></div>
+  </details>
+ </div>
+<details id="iz2sciv-services" class="civ-connections" aria-labelledby="iz2sciv-link-title" hidden>
+  <summary class="civ-connections-heading"><strong id="iz2sciv-link-title">PC Link and FTP (optional)</strong><span id="iz2sciv-services-state" class="civ-connection-badge" translate="no"></span></summary>
   <p id="iz2sciv-link-state" class="hint" role="status" translate="no"></p>
   <div id="iz2sciv-link-card">
    <p id="iz2sciv-link-error" class="notice error" role="alert" translate="no" hidden></p>
@@ -88,165 +283,8 @@
    <div class="wizard-actions civ-connected-tools"><button id="iz2sciv-library" type="button" class="primary">App library</button><button id="iz2sciv-files" type="button" translate="no">Super File Bros.</button><button id="iz2sciv-link-refresh" type="button" class="quiet">Refresh status</button></div>
    <details class="civ-inline-help civ-connection-options"><summary>Connection options</summary><p>After undocking, connect the console to Wi-Fi that can reach this PC.</p><div class="wizard-actions"><button id="iz2sciv-reset-session" type="button" class="quiet">Reset session</button></div></details>
   </div>
- </section>
-<section id="console-apps" class="console-apps" aria-label="Applications on console" hidden><div class="console-apps-heading"><strong>On console</strong><button id="console-apps-library" type="button" class="quiet">App library</button></div><div id="console-apps-list" class="console-apps-list"></div></section>
- <section id="iz2sciv-result" class="iz2sciv-status-card" hidden aria-labelledby="iz2sciv-status-heading">
- <div class="section-heading"><h3 id="iz2sciv-status-heading">Session status</h3><span id="iz2sciv-state-label" class="badge" translate="no"></span></div>
- <p id="iz2sciv-status" class="iz2sciv-status-title" role="status" aria-live="polite" translate="no"></p>
- <p id="iz2sciv-status-help" class="hint" translate="no"></p>
- <progress id="iz2sciv-progress" max="100" aria-label="Current operation progress" hidden></progress>
- <p id="iz2sciv-address" class="hint" translate="no"></p>
- <p id="iz2sciv-error" role="alert" hidden translate="no"></p>
- <div class="wizard-actions"><button id="iz2sciv-connection-reset" type="button" hidden>Loader removed or console restarted — reconnect</button><button id="iz2sciv-restore-network" type="button" hidden>Restore PC Wi-Fi</button><button id="iz2sciv-stop" type="button" hidden>Stop and restore Wi-Fi</button><button id="iz2sciv-open-log" type="button" class="quiet">View session log</button></div>
-</section>
-<details id="iz2sciv-network" class="setup-details" hidden>
-  <summary>Console IP: automatic search or address selection</summary>
-  <div class="setup-details-body">
-   <p id="iz2sciv-target-mode" role="status" translate="no" class="hint"></p>
-   <p>Open Awaiting payload on the console. If automatic detection fails, refresh the list and choose an address. Network candidates are not confirmed consoles; the loader is checked before sending.</p>
-   <button id="iz2sciv-find-addresses" type="button" class="secondary">Find console addresses</button>
-   <div class="civ-address-columns"><div class="civ-address-choice"><label class="iz2sciv-field"><span>Suggested addresses</span><select id="iz2sciv-host-options"></select></label>
-   <button id="iz2sciv-select-host" type="button">Check and use selected address</button>
-   </div><div class="civ-address-choice"><label class="iz2sciv-field"><span>Or enter the IP shown on the console</span><input id="iz2sciv-manual-host" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="192.168.1.20"></label>
-   <button id="iz2sciv-manual-check" type="button">Check this IP</button></div></div><div class="wizard-actions"><button id="iz2sciv-auto-host" type="button">Use automatic detection</button></div>
-  </div>
  </details>
-
-<section id="iz2sciv-windows" class="iz2sciv-outcome" data-tone="error" hidden>
-  <strong>Windows · Wi-Fi compatibility</strong>
-  <p id="iz2sciv-windows-status" role="status" translate="no"></p>
-  <p id="iz2sciv-windows-adapters" role="status" translate="no"></p>
-  <div id="iz2sciv-windows-checks" translate="no"></div>
-  <p>Wireless lobby delivery is not implemented in this Windows build. Adapter detection or monitor mode alone does not confirm LDN compatibility.</p>
-  <p>You can install the save over LAN or Wi-Fi when Awaiting payload is already open on the console.</p>
-  <p id="iz2sciv-windows-error" translate="no" hidden></p>
-  <div class="wizard-actions"><button id="iz2sciv-windows-refresh" type="button">Check Wi-Fi compatibility</button><button id="iz2sciv-windows-report" type="button">Download Wi-Fi report</button><button id="iz2sciv-windows-find" type="button">Find the open game loader</button></div>
- </section>
- <div id="iz2sciv-stage-1" class="iz2sciv-stage">
-  <h3 tabindex="-1">Prepare the IZ2S SD card</h3>
-  <p id="iz2sciv-sd-upgrade" class="civ-notice" data-tone="attention" role="note">If you have an older version of IZ2S, update the SD card using the archive included with this release. Replace matching files.</p>
-  <ol class="iz2sciv-instructions">
-   <li><strong>Find the SD archive.</strong><p>After extracting IZ2S-0.4.0-linux.zip on your PC, find iz2sciv-core-sd.zip next to install.sh. Use the button below if you need another copy.</p></li>
-   <li><strong>Extract to the SD card root.</strong><p><span>The folder must be directly on the card:</span> <code translate="no">SD:/iz2s/</code><span>, without an extra archive folder.</span></p></li>
-   <li><strong>Merge folders and replace matching files.</strong><p>Keep your other applications and files on the card.</p></li>
-  </ol>
-  <div class="wizard-actions"><button type="button" id="iz2sciv-download-sd" class="primary">Download SD archive</button></div>
-  <p id="iz2sciv-download-status" class="hint" role="status" translate="no"></p>
-  <details class="civ-inline-help"><summary>Check the folder structure</summary><pre class="iz2sciv-sd-tree" translate="no">SD:/
-└── iz2s/
-    ├── core/bin/
-    │   ├── bootstrap.bin
-    │   ├── ro/main
-    │   ├── core/main
-    │   └── game/main
-    ├── izlauncher.iza
-    └── izlauncher.romfs</pre>
-  </details><p>Safely eject the SD card and insert it into the powered-off console before continuing.</p>
-  <label class="iz2sciv-confirm"><input id="iz2sciv-sd-copied" type="checkbox"><span>I extracted the ZIP to the SD card root and put the card back into the console.</span></label>
-  <div class="wizard-actions"><button type="button" id="iz2sciv-confirm-sd">Files copied — continue</button></div>
- </div>
- <div id="iz2sciv-stage-2" class="iz2sciv-stage" hidden>
-  <h3 tabindex="-1">Prepare the PC for first setup</h3>
-  <p>Do this once on this PC. IZ2S Platform checks what is already ready and offers the next action below.</p>
-  <p id="iz2sciv-pc-state" class="iz2sciv-pc-state" role="status" translate="no"></p>
-  <div id="iz2sciv-linux-checks" class="iz2sciv-checklist">
-   <section class="iz2sciv-check" id="iz2sciv-check-keys" aria-labelledby="iz2sciv-keys-title">
-    <div class="iz2sciv-check-heading"><h4 id="iz2sciv-keys-title">Your prod.keys</h4><span id="iz2sciv-keys-state" class="iz2sciv-check-state" translate="no"></span></div>
-    <p class="hint">These keys are needed for the first connection to the Civilization VII wireless lobby. IZ2S Platform keeps the file locally on this PC.</p>
-    <div class="iz2sciv-key-file"><span id="iz2sciv-keys-file" translate="no"></span><button id="iz2sciv-keys-replace" type="button" class="quiet" hidden>Replace file</button></div>
-    <input id="iz2sciv-keys" type="file" accept=".keys,text/plain" aria-label="Import your prod.keys" hidden>
-    <p id="iz2sciv-keys-feedback" class="hint" role="status" aria-live="polite" translate="no" hidden></p>
-   </section>
-   <section class="iz2sciv-check" id="iz2sciv-check-tools" aria-labelledby="iz2sciv-tools-title">
-    <div class="iz2sciv-check-heading"><h4 id="iz2sciv-tools-title">PC components</h4><span id="iz2sciv-tools-state" class="iz2sciv-check-state" translate="no"></span></div>
-    <p class="hint">IZ2S Platform installs the tools needed to send the initial loader to the game. Ready components do not need to be installed again.</p>
-   </section>
-   <section class="iz2sciv-check" id="iz2sciv-check-wifi" aria-labelledby="iz2sciv-wifi-title">
-    <div class="iz2sciv-check-heading"><h4 id="iz2sciv-wifi-title">Wi-Fi access</h4><span id="iz2sciv-wifi-state" class="iz2sciv-check-state" translate="no"></span></div>
-    <p class="hint">The network helper needs permission to join the console lobby. Linux will ask for your administrator password. During connection, PC Wi-Fi is temporarily interrupted and then restored.</p>
-    <p id="iz2sciv-radio-state" class="hint" translate="no"></p>
-    <label id="iz2sciv-radio-field" class="iz2sciv-field" hidden><span>Choose the Wi-Fi adapter for the console lobby</span><select id="iz2sciv-radio"></select></label>
-   </section>
-  </div>
-  <p id="iz2sciv-pc-help" class="hint" translate="no"></p>
-  <div class="wizard-actions iz2sciv-pc-actions"><button type="button" data-iz2sciv-next="1">Back</button><button id="iz2sciv-pc-action" class="primary" type="button" translate="no"></button></div>
- </div>
- <div id="iz2sciv-stage-3" class="iz2sciv-stage" hidden>
-  <h3 id="iz2sciv-connect-title" tabindex="-1" translate="no">Connect the console</h3>
-  <p id="iz2sciv-connect-state" class="iz2sciv-explanation" role="status" translate="no" hidden></p>
-  <div id="iz2sciv-connection-preflight">
-  <section id="iz2sciv-lobby-instructions">
-   <p class="hint">Follow these steps only if the console is not already waiting for data and no connection operation is running.</p>
-   <ol class="iz2sciv-instructions">
-    <li><strong>Fully restart the console.</strong><p>If an older IZ2S version is installed, update its SD files in step 1 before restarting the console.</p></li>
-    <li id="iz2sciv-english"><strong>Set both console languages to English.</strong><p>In the console settings, choose English for the system interface and English for keyboard input. Do this before opening Civilization VII.</p>
-     <dl class="civ-language-paths">
-      <div><dt>System interface</dt><dd>HOME → System Settings → System → Language → English</dd></div>
-      <div><dt>USB keyboard input</dt><dd>HOME → System Settings → Controllers &amp; Accessories → USB Keyboard → English (US)</dd></div>
-     </dl>
-    </li><li id="iz2sciv-previous-launcher" class="iz2sciv-reset-step">
-     <details class="civ-notice" data-tone="attention"><summary>If you are repeating the full procedure or switching from another loader</summary><div class="civ-notice-body"><p>Clear all Civilization VII save data for the selected profile before continuing.</p>
-     <p class="iz2sciv-menu-path" translate="no" lang="en">HOME → System Settings → Data Management → Delete Save Data → Civilization VII → Your profile</p>
-    </div></details></li>
-    <li><strong>Open a fresh wireless lobby.</strong><p class="iz2sciv-menu-path" translate="no" lang="en">Civilization VII 1.0.0 → Multiplayer → Wireless → Create Game → Host Lobby</p></li>
-   </ol>
-   <details class="civ-inline-help"><summary>What happens during connection?</summary><p class="iz2sciv-explanation">PC Wi-Fi switches to a direct connection with the console to send the initial loader. IZ2S Platform then restores your Wi-Fi network and checks the console IP. This can take a few minutes; progress appears above.</p>
-   </details><label class="iz2sciv-confirm"><input id="iz2sciv-lobby" type="checkbox"><span>I restarted the console and opened a fresh wireless lobby.</span></label>
-  </section>
-  <p class="iz2sciv-explanation">Confirm the fresh lobby and click Connect and install save. The panel restores Wi-Fi, verifies the console connection and automatically installs IZ2SCIV.Civ7Save. Keep Awaiting payload open until completion.</p>
-  <div class="wizard-actions"><button id="iz2sciv-connect-back" type="button" data-iz2sciv-next="2">Back</button><button id="iz2sciv-start" type="button" class="primary">Connect and install save</button></div>
-  </div>
-  <p id="iz2sciv-connect-help" class="civ-notice" data-tone="info" role="note" translate="no"></p>
- </div>
- <div id="iz2sciv-stage-4" class="iz2sciv-stage" hidden>
-  <h3 tabindex="-1">Install the save for this launch</h3>
-  <p>Installing the save does not keep IZ2S running after a console restart.</p>
-  <ol id="iz2sciv-save-instructions" class="iz2sciv-instructions">
-   <li><strong>Keep the connection screen open on the console.</strong><p><code translate="no">Awaiting payload</code> <span>means the console is waiting for data from the PC.</span></p></li>
-   <li><strong>The save is installed automatically after connection.</strong></li>
-  </ol><p><strong id="iz2sciv-save-action-title" translate="no"></strong></p><p id="iz2sciv-save-action-help" translate="no"></p><p class="iz2sciv-explanation"><strong>Your ordinary game saves stay in place.</strong></p>
-  <div class="wizard-actions"><button id="iz2sciv-install" type="button" class="primary">Install launch save</button><button id="iz2sciv-installed-next" type="button" hidden>Continue to launch</button></div>
- </div>
- <div id="iz2sciv-stage-5" class="iz2sciv-stage" hidden>
-  <h3 id="iz2sciv-launch-title" class="sr-only" tabindex="-1">Launch IZ2s</h3>
-  <details id="iz2sciv-launch-instructions" class="civ-launch-instructions" open><summary>Launch instructions</summary><div id="iz2sciv-launch-guide">
-   <p id="iz2sciv-launch-note" translate="no"></p>
-
-   <ol class="iz2sciv-instructions">
-    <li><strong>Open Load Game.</strong><p>After installing or replacing the launch save, fully restart the console once. Then open Civilization VII and choose Load Game. For later starts, use the installed save.</p><p class="iz2sciv-menu-path" translate="no" lang="en">Civilization VII → Load Game</p></li>
-    <li>
-     <strong>Check the launch result.</strong>
-     <div class="iz2sciv-outcome civ-launch-success" data-tone="success"><strong>Expected result</strong><code translate="no">IZ2S CORE IS RUNNING</code><div class="civ-black-screen">
-      <div><p>A black screen may appear instead of the message.</p><p><strong>A black screen alone does not confirm success. Wait one minute, then try step 3. If IZ2S does not open, fully restart before retrying Load Game.</strong></p></div>
-     </div>
-     </div>
-     <div class="iz2sciv-outcome" data-tone="error">
-      <strong>On error or freeze</strong>
-      <p><span>Failure messages:</span> <strong><code translate="no">FAILED at stage</code> <span translate="no">/</span> <code translate="no">filesystem access unavailable</code></strong> <span>or the console freezes.</span></p>
-      <p><strong>Fully restart the console.</strong> <span>Retry Load Game. After more than 7 unsuccessful attempts, start the full procedure again.</span></p>
-     </div>
-    </li>
-    <li><strong>Open IZ2s.</strong><p><span>Close Civilization VII with HOME then X. Hold</span> <kbd translate="no">R</kbd> <span>while opening a Switch 2 game.</span></p><p class="hint">Repeat the R-held launch once if needed.</p></li>
-   </ol>
-  </div>
-  </details>
-  <details id="iz2sciv-layeredfs" class="civ-inline-help">
-   <summary>LayeredFS diagnostics</summary>
-   <p>LayeredFS runs on the console. No LayeredFS server is needed on this PC.</p>
-   <p>After CORE IS RUNNING, close Civilization VII with HOME then X. LayeredFS starts after Civ7 exits. Open ordinary games WITHOUT R to use mods; hold R with a Switch 2 game to open IZ2S. Do not restart after CORE IS RUNNING.</p>
-   <p>Check a mod's effect in the game. Saved reports read over FTP may be from an earlier boot and do not prove that a mod is active now.</p>
-   <button id="iz2sciv-layeredfs-reports" type="button">Read saved LayeredFS reports</button>
-   <p id="iz2sciv-layeredfs-read-at" translate="no"></p>
-   <pre id="iz2sciv-layeredfs-report-text" translate="no" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:22rem;overflow:auto"></pre>
-  </details>
-  <section id="iz2sciv-restart-options" class="civ-restart-note" aria-labelledby="iz2sciv-restart-title">
-   <h4 id="iz2sciv-restart-title">Set up IZ2S again</h4>
-   <p id="iz2sciv-restart-help">A compatible save can be reused after an update. To repeat the full procedure, clear all Civilization VII save data for the selected profile at step 3.</p>
-   <p id="iz2sciv-save-update" class="civ-notice" data-tone="attention" role="note" translate="no" hidden></p>
-   <div class="wizard-actions"><button id="iz2sciv-restart-run" type="button" class="secondary">Start the full procedure from the beginning</button></div>
-  </section>
- </div>
- </section>
+ </div></div></section>
 
 <section id="extension-errors" class="panel-message issue-list" data-tone="warning" hidden><strong role="status">Some connection options could not be loaded.</strong><p>Open technical details to see which engines or profiles need attention.</p><details class="technical-details"><summary>Technical details</summary><pre id="extension-errors-raw" translate="no"></pre></details></section>
 
@@ -256,16 +294,16 @@
 </section>
 <section id="apps" class="view" aria-labelledby="page-apps-title" hidden><h1 id="page-apps-title" class="sr-only" tabindex="-1">App library</h1><div class="workspace-view-actions"><p id="library-connection" class="library-connection" role="status" aria-live="polite"><i aria-hidden="true"></i><span>Switch 2 not connected</span></p><div class="page-actions"><button data-folder="modules" type="button">Modules folder</button><button id="library-core-sd" type="button" aria-controls="library-core-volumes" aria-expanded="false" hidden>IZ2S SD on PC</button><button id="library-core-add" class="primary" type="button" hidden>Add app</button><input id="library-core-file" type="file" accept=".iza" hidden><button id="library-sd-refresh" type="button">Refresh SD</button><a id="stream-link" class="quiet" rel="noreferrer" hidden>Open module interface</a></div></div><p id="library-core-transfer" class="hint" role="status" hidden></p><div id="library-context" class="library-context" hidden><button id="library-back" class="quiet" type="button"><svg aria-hidden="true"><use href="#i-arrow"></use></svg>Back to Connection</button><strong id="library-context-name" translate="no"></strong><button id="library-context-all" class="quiet" type="button">All applications</button></div><section id="library-core-volumes" class="panel-message sd-card-picker" aria-labelledby="library-core-volume-title" hidden><strong id="library-core-volume-title">Switch SD card</strong><label for="library-core-volume" class="sr-only">Switch SD card</label><select id="library-core-volume"></select><div class="dialog-actions"><button id="library-core-use" class="primary" type="button">Use this card</button><button id="library-core-scan" type="button">Refresh SD cards</button><button id="library-core-detach" type="button">Back to console session</button></div><p id="library-core-help" class="feedback-line" role="status"></p></section><section id="module-errors" class="panel-message issue-list" data-tone="warning" hidden><strong role="status">Some apps could not be loaded.</strong><p>Check the listed packages in the Modules folder.</p><details class="technical-details"><summary>Technical details</summary><pre id="module-errors-raw" translate="no"></pre></details></section><div id="module-host-actions" class="module-host-actions" hidden></div><div class="library-toolbar"><label class="library-search-field">Find an application<input id="library-search" type="search" placeholder="Name or description"></label><button id="library-filter-toggle" type="button" aria-expanded="false" aria-controls="library-filters">Filters</button><div id="library-filters" class="library-filters"><label>Installation status<select id="library-status"><option value="all">All applications</option><option value="installed">Installed</option><option value="uninstalled">Not installed</option></select></label><label>Location<select id="library-location"><option value="all">All locations</option><option value="ram">RAM</option><option value="sd">SD</option></select></label><label>Format<select id="library-format"><option value="all">All formats</option><option value=".iza">.iza</option><option value=".nro">.nro</option></select></label><button id="library-batch" type="button" aria-pressed="false">Select multiple</button></div></div><div class="library-filter-summary"><span id="library-result-count" class="hint" role="status" aria-live="polite"></span><button id="library-reset" class="quiet" type="button" hidden>Reset filters</button></div><p id="library-hidden-selection" class="hint" hidden></p><div id="library" class="library"></div><div id="library-empty" class="empty-state library-empty" hidden><strong>No matching applications</strong><p>Change the search or filters to see more applications.</p><button id="library-empty-reset" type="button">Reset filters</button></div><div class="library-bar"><span id="library-note" class="hint">Connect your console to load apps.</span><button id="load" class="primary" disabled>Load selected <svg><use href="#i-arrow"></use></svg></button></div><div id="jobs" class="jobs" aria-live="polite"></div><details id="completed-jobs" class="setup-details" hidden><summary>Recent operations</summary><div id="completed-job-list" class="jobs"></div></details></section>
 <section id="history" class="view" aria-labelledby="page-history-title" hidden><h1 id="page-history-title" class="sr-only" tabindex="-1">Attempts</h1><div class="workspace-view-actions"><div class="page-actions"><button data-folder="history" type="button">Log folder</button><button id="history-clear" class="danger quiet" type="button">Clear history</button></div></div><p id="history-scope-note" class="hint" hidden>Restart the panel after your session to include earlier successful attempts.</p><div class="history-overview" aria-label="Attempts today"><button id="history-today-all" type="button"><span>Today</span><strong id="history-today-total">0</strong></button><button id="history-today-success" type="button"><span>Successful</span><strong id="history-today-success-count">0</strong></button><button id="history-today-errors" type="button"><span>Unsuccessful</span><strong id="history-today-error-count">0</strong></button><button id="history-today-pending" type="button"><span>Not finished</span><strong id="history-today-pending-count">0</strong></button></div><div class="history-toolbar"><label>Find an attempt<input id="history-search" type="search" placeholder="Message or date"></label><label>Period<select id="history-period"><option value="today">Today</option><option value="week">Last 7 days</option><option value="all">All time</option></select></label><label>Outcome<select id="history-filter"><option value="all">All attempts</option><option value="successful">Successful</option><option value="unsuccessful">Unsuccessful</option><option value="pending">Not finished</option></select></label><label>Error type<select id="history-error-type"><option value="all">All types</option></select></label></div><div class="history-error-summary"><span class="hint">Errors today</span><div id="history-error-types" class="history-error-types"></div></div><p id="history-count" class="hint"></p><div id="attempts"></div><section id="history-empty" class="empty-state" hidden><h2 id="history-empty-title"></h2><p id="history-empty-note"></p><div class="empty-actions"><button id="history-empty-action" class="secondary" type="button" hidden>Show all attempts</button><button id="history-empty-connection" type="button" data-view="setup" hidden>Back to Connection</button></div></section><button id="history-more" type="button" hidden>Show more</button></section>
-<section id="faq" class="view civ-faq" aria-labelledby="page-faq-title" hidden><header class="page-title"><p class="eyebrow">CIVILIZATION VII · IZ2S</p><h1 id="page-faq-title" tabindex="-1">Questions and answers</h1><p class="hint">Ten answers for setup, launch and connection.</p></header><div class="civ-faq-list"><details class="civ-faq-item" id="faq-1"><summary>What do I need for the first installation?</summary><div><p>For first setup, you need a console with firmware 23.0.1, an SD card, a Civilization VII 1.0.0 cartridge for Nintendo Switch 1, your prod.keys and a Linux PC with NetworkManager and a Wi-Fi adapter. The PC setup step checks the keys, components and network permissions. This edition is available only for native Linux; Windows and WSL are not supported.</p></div></details><details class="civ-faq-item" id="faq-2"><summary>Which languages should I select on the console?</summary><div><p>Choose English for the console interface and English (US) for the USB keyboard before opening Civilization VII. Paths to these two settings use the panel language. Game menus and the save cleanup path stay in English.</p></div></details><details class="civ-faq-item" id="faq-3"><summary>Where should I extract the SD archive?</summary><div><p>In the extracted IZ2S-0.4.0-linux folder, find iz2sciv-core-sd.zip next to install.sh. Extract that SD archive to the card root so SD:/iz2s/ is directly on the card. Merge folders and replace matching files. Keep Nintendo and your other files. The kit includes IZ2S Cheese, IZPSX, Foldrift and NX2 BreRUN.</p></div></details><details class="civ-faq-item" id="faq-4"><summary>Do I install the save manually after connecting?</summary><div><p>No. Connect and install save restores PC Wi-Fi, verifies the console loader and automatically installs IZ2SCIV.Civ7Save. Keep Awaiting payload open until completion. The installation button is available when an interrupted transfer needs to be resumed.</p></div></details><details class="civ-faq-item" id="faq-5"><summary>What if the console IP is not found?</summary><div><p>Open Awaiting payload on the console. Expand Console IP below Session status, search again or enter the IP shown on the console. A suggested address is only a candidate: the panel verifies the loader before sending data.</p></div></details><details class="civ-faq-item" id="faq-6"><summary>What should I do after a black screen or an error?</summary><div><p>A black screen alone does not confirm success. Wait one minute, then try step 3. If IZ2S does not open, fully restart before retrying Load Game. On FAILED at stage, filesystem access unavailable or a freeze, fully restart the console before retrying Load Game.</p></div></details><details class="civ-faq-item" id="faq-7"><summary>When should I repeat the full procedure?</summary><div><p>Reuse your current save if it is compatible with the update. Repeat the full procedure when the save needs replacing, when switching from another loader, or after more than 7 unsuccessful launches. At step 3, clear all Civilization VII save data for the selected profile before continuing.</p><p>When upgrading from pre-LayeredFS IZ2S to 0.4.0, use the complete SD kit and install its matching launch save. An existing LayeredFS 3 save remains compatible and does not need replacing.</p></div></details><details class="civ-faq-item" id="faq-8"><summary>How do I configure PC Link or FTP?</summary><div><p>For PC Link, open Launch, choose Configure PC Link, enter the console IPv4 address and click Start PC Link. Save pc-link.cfg in the iz2s folder on the SD card, reopen IZ2S, then press R + L3. Keep the PC and console on the same local network. For FTP, press L + R3 on the console and click Connect FTP in the panel.</p></div></details><details class="civ-faq-item" id="faq-9"><summary>Do I need to install everything after restarting the console?</summary><div><p>The installed save remains, but IZ2S does not stay running after a console restart. Use the Launch instructions: open Civilization VII, choose Load Game, check the result, then launch a Switch 2 game while holding R. Repeat the R-held launch once if needed.</p></div></details><details class="civ-faq-item" id="faq-10"><summary>Will my ordinary game saves be deleted?</summary><div><p>Automatic installation replaces only IZ2SCIV.Civ7Save. If you repeat the full procedure, clear all Civilization VII save data for the selected profile in System Settings at step 3.</p></div></details></div><button type="button" class="secondary" data-view="setup">Back to setup and launch</button></section></div><div id="workspace-tools" hidden></div><footer><span><span translate="no">IZ2S Platform</span> <b>/</b> <span id="footer-shell">IZ2S</span></span><span>Created by IZMYSH (@byizmysh)</span></footer>
+<section id="faq" class="view civ-faq" aria-labelledby="page-faq-title" hidden><header class="page-title"><p class="eyebrow">CIVILIZATION VII · IZ2S</p><h1 id="page-faq-title" tabindex="-1">Questions and answers</h1><p class="hint">Ten answers for setup, launch and connection.</p></header><div class="civ-faq-list"><details class="civ-faq-item" id="faq-1"><summary>What do I need for the first installation?</summary><div><p>For first setup, you need a console with firmware 23.0.1, an SD card, a Civilization VII 1.0.0 cartridge for Nintendo Switch 1, your prod.keys and a Linux PC with NetworkManager and a Wi-Fi adapter. The PC setup step checks the keys, components and network permissions. This edition is available only for native Linux; Windows and WSL are not supported.</p></div></details><details class="civ-faq-item" id="faq-2"><summary>Which languages should I select on the console?</summary><div><p>Choose English for the console interface and English (US) for the USB keyboard before opening Civilization VII. Paths to these two settings use the panel language. Game menus and the save cleanup path stay in English.</p></div></details><details class="civ-faq-item" id="faq-3"><summary>Where should I extract the SD archive?</summary><div><p>In the extracted IZ2S 0.5.0 Linux release folder, find iz2sciv-core-sd.zip next to install.sh. Extract that SD archive to the card root so SD:/iz2s/ is directly on the card. Merge folders and replace matching files. Keep Nintendo and your other files. The kit includes IZ2S Cheese, IZPSX, Foldrift and NX2 BreRUN.</p></div></details><details class="civ-faq-item" id="faq-4"><summary>Do I install the save manually after connecting?</summary><div><p>No. Connect and install save restores PC Wi-Fi, verifies the console loader and automatically installs IZ2SCIV.Civ7Save. Keep Awaiting payload open until completion. The installation button is available when an interrupted transfer needs to be resumed.</p></div></details><details class="civ-faq-item" id="faq-5"><summary>What if the console IP is not found?</summary><div><p>Open Awaiting payload on the console. Expand Console IP below Session status, search again or enter the IP shown on the console. A suggested address is only a candidate: the panel verifies the loader before sending data.</p></div></details><details class="civ-faq-item" id="faq-6"><summary>What should I do after a black screen or an error?</summary><div><p>A black screen alone does not confirm success. Wait one minute, then try opening the selected launcher using the buttons shown below. If it does not open, fully restart before retrying Load Game. On FAILED at stage, filesystem access unavailable or a freeze, fully restart the console before retrying Load Game.</p></div></details><details class="civ-faq-item" id="faq-7"><summary>When should I repeat the full procedure?</summary><div><p>Reuse your current save if it is compatible with the update. Repeat the full procedure when the save needs replacing, when switching from another loader, or after more than 7 unsuccessful launches. At step 3, clear all Civilization VII save data for the selected profile before continuing.</p><p>For IZ2S 0.5.0, use the SD kit and launch save supplied by the same release. Follow the installer compatibility check before reusing an older save. After replacing the save, fully restart the console and activate through Load Game.</p></div></details><details class="civ-faq-item" id="faq-8"><summary>How do I configure PC Link or FTP?</summary><div><p>For PC Link, open Launch, choose Configure PC Link, enter the console IPv4 address and click Start PC Link. Save pc-link.cfg in the iz2s folder on the SD card, reopen IZ2S, then press R + L3. Keep the PC and console on the same local network. After IZ2S starts, press L + R3 on the console to enable FTP, then click Connect FTP in the panel. FTP is not used for first installation.</p></div></details><details class="civ-faq-item" id="faq-9"><summary>Do I need to install everything after restarting the console?</summary><div><p>The installed save remains, but the selected launcher does not stay running after a console restart. Use the Launch instructions: open Civilization VII, choose Load Game, check the result, then launch a supported Switch 1 or Switch 2 game using the buttons shown for the selected mode.</p></div></details><details class="civ-faq-item" id="faq-10"><summary>Will my ordinary game saves be deleted?</summary><div><p>Automatic installation replaces only IZ2SCIV.Civ7Save. A full reinstall or switch from another loader requires you to manually clear all Civilization VII save data for the selected profile before opening a new lobby; this also deletes personal Civilization VII saves for that profile.</p></div></details></div><button type="button" class="secondary" data-view="setup">Back to setup and launch</button></section></div><div id="workspace-tools" hidden></div><footer><span><span translate="no">IZ2S Platform</span> <b>/</b> <span id="footer-shell">IZ2S</span></span><span>Created by IZMYSH (@byizmysh)</span></footer>
 </main><dialog id="removal-dialog" class="panel-dialog removal-dialog" aria-labelledby="removal-title" aria-describedby="removal-message"><form method="dialog"><h2 id="removal-title">Confirm deletion</h2><p id="removal-name" translate="no" hidden></p><p id="removal-message"></p><div class="wizard-actions"><button value="cancel" autofocus>Cancel</button><button value="delete" class="danger">Delete</button></div></form></dialog>
 <dialog id="ftp-dialog" class="panel-dialog" aria-labelledby="ftp-title">
   <form id="ftp-form" autocomplete="off">
     <h2 id="ftp-title">Open FTP files</h2>
-    <p>If FTP is not yet enabled in IZ2S, press L + R3 on the console. Then connect here.</p>
-    <label>Switch 2 IP address <input id="ftp-host" type="text" inputmode="decimal" spellcheck="false" autofocus></label>
+    <p>FTP is available after IZ2S starts on the console. For first installation, copy the SD archive with a card reader. If IZ2S is already open, press L + R3, then connect here.</p>
+    <label>Console IP address <input id="ftp-host" type="text" inputmode="decimal" spellcheck="false" autofocus></label>
     <p class="hint">Leave the address blank to try known console addresses.</p>
     <p id="ftp-error" role="alert" hidden></p>
-    <div class="wizard-actions"><button id="ftp-cancel" type="button">Cancel</button><button id="ftp-connect" type="submit" class="primary">Connect</button></div>
+    <div class="wizard-actions"><button id="ftp-cancel" type="button">Cancel</button><button id="ftp-connect" type="submit" class="primary">Connect to FTP</button></div>
   </form>
 </dialog>
 <dialog id="launcher-reset-dialog" class="panel-dialog" aria-labelledby="launcher-reset-title">

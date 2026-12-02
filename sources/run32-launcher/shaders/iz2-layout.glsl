@@ -2,6 +2,7 @@
 const uint IZ2_ACTIVITY=0xf0000u/4u,IZ2_ACTIVITY_TEXT=0x100000u/4u;
 const uint IZ2_CLOCK=0xf0080u/4u,IZ2_CLOCK_MAGIC=0x495a434bu;
 const uint IZ2_BATTERY=IZ2_CLOCK+2u,IZ2_BATTERY_MAGIC=0x495a4254u;
+const uint IZ2_WAVE=0xf00c0u/4u,IZ2_WAVE_MAGIC=0x495a5756u;
 const uint IZ2_MENU_VERSIONS=0xf0200u/4u;
 bool iz2BatteryAvailable(){
  return c.atlas[IZ2_BATTERY]==IZ2_BATTERY_MAGIC&&(c.atlas[IZ2_BATTERY+1u]&255u)<=100u;

@@ -3,13 +3,23 @@
   "files": [
     {
       "path": "menu-build.json",
-      "bytes": 35866,
-      "sha256": "bf1042701f115355643fb186edfd7fbc0b735ed947e0ef71d70e6f34c886d4dd"
+      "bytes": 49973,
+      "sha256": "e6d2934a1f680328ce7a715c1d3729a05128cd68c7630271119bfe9d1d84ba2f"
+    },
+    {
+      "path": "official-kaihen-release.json",
+      "bytes": 9224,
+      "sha256": "380119eaad61c07a461d5e56cc4046d0c964a94bc0ea66660f5142b83e5f27ae"
     },
     {
       "path": "package-manifest.json",
-      "bytes": 9531,
-      "sha256": "f99e09cba8937a69fbb2c04f6624a90ce8c23311dd5ddff9de0bae2d0b28f4a7"
+      "bytes": 9502,
+      "sha256": "50e5de1090caca2dd7a912f43f151e8edbf640f57402912c003ecaa7757e87d2"
+    },
+    {
+      "path": "package/attach/subsdk",
+      "bytes": 1211,
+      "sha256": "81a533d46ef2aa61ac0e38ce40a9d9ce262e3119b171af3fbf6c1a1571e03cc2"
     },
     {
       "path": "package/bootstrap.bin",
@@ -18,23 +28,23 @@
     },
     {
       "path": "package/core/main",
-      "bytes": 215558,
-      "sha256": "ed729028a2937c380f13fe5163a7962d8c5dd538c09d2321552d5501156d6516"
+      "bytes": 233389,
+      "sha256": "2eef701a8e05db19428ff2d2367d88ea401c5d69da25e7c907b75d90d958a372"
     },
     {
       "path": "package/game/exefs.nsp",
-      "bytes": 19454547,
-      "sha256": "ca4dd469dd026bfa3f3340d0ba920194116b8ee97eac07d8e312ea347fcb60c4"
+      "bytes": 19733556,
+      "sha256": "abdc38b280fd8bf83dee59390be2740243e650189a01b6e4a237efd7570c1900"
     },
     {
       "path": "package/game/main",
-      "bytes": 19452615,
-      "sha256": "f9bfc91e0cf4e5dab7154cdd4b902432d7e8dccaa45d5e0f0647c04e6e940f78"
+      "bytes": 19731648,
+      "sha256": "2e76e15c8da5aa1fa990e355faa43f632b54efaca69d5a06d004fb90b2289dc6"
     },
     {
       "path": "package/iz2s/izlauncher.iza",
-      "bytes": 907576,
-      "sha256": "360566315ea4c55f2f94a11c4d2cdf02ca9f2297183ee4cd873f98bf65693aaf"
+      "bytes": 764136,
+      "sha256": "bfd9de1fb045603527e77265474fbcaf57a91bb73b3d6418874253145a36c9b3"
     },
     {
       "path": "package/iz2s/izlauncher.romfs",
@@ -317,24 +327,19 @@
       "sha256": "807c3a7dd7f6203b3dae80e28c3064f231c333685488541825b040081087fc4d"
     },
     {
-      "path": "package/programs/hbmenu-original-20261114d.nro",
-      "bytes": 11782782,
-      "sha256": "274df7a0e95334c4746f98552e57d3d9c897d9ae98b7d247aa8e1841e63cb797"
-    },
-    {
       "path": "package/ro/main",
-      "bytes": 40742,
-      "sha256": "afa004797e324c1551e65e494588505006981cb95d8b90fca99c7cbcf384bc9e"
+      "bytes": 44396,
+      "sha256": "e26ff82457c9ff34d85064d8bff381206165d5a1d0d3d34c3dbff5bced4a5f45"
     },
     {
       "path": "provenance.json",
-      "bytes": 17863,
-      "sha256": "2cfcd4c3c9d7dd662e9a7bbd7a0ab3fe7beccc5c1d528c36044f90afa78fa8e3"
+      "bytes": 21013,
+      "sha256": "fcb586b00a18b5a7608e7e97a0f33420369641c21861c8992557903cf77d75a8"
     },
     {
       "path": "run32-component-validation.json",
-      "bytes": 3065,
-      "sha256": "66558e83a4b07e4e3bbf75e089b479627a92a9267042b24f8fe1b0592780a170"
+      "bytes": 3245,
+      "sha256": "da7c756c2affc34b4658f8fcd8711a932e8f4eb55a5b3bc4b2ded88f798c4f9f"
     },
     {
       "path": "sd-layout.json",
@@ -343,8 +348,8 @@
     },
     {
       "path": "system-build.json",
-      "bytes": 90043,
-      "sha256": "455ced690203eb13b8a2ffd174e6785a49ee224eff455a31500bb6afab23fcb3"
+      "bytes": 95139,
+      "sha256": "b1284b93c2d203aa663229396da2ff04ba2c4b13acf759a19c29de6ce593cc24"
     }
   ]
 }

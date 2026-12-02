@@ -188,10 +188,20 @@ async function createWindowServer({
       if (req.method === 'GET' && url.pathname === '/api/iz2sciv/sd-package') {
         // Local download is also available in preview; it never contacts a console.
         const {getSdPackage} = await import('../engines/iz2sciv-core/tools/sd-package.mjs');
-        const archive = await getSdPackage();
+        const mode = url.searchParams.get('mode') || 'iz2s';
+        const bootValue = {iz2s:'iz2s',dual:'dual',kaihen:'kaihen-frontend'}[mode];
+        if (!bootValue) return reply(res,400,{error:'Unknown SD boot mode'});
+        const base = await getSdPackage();
+        const zip = require('../core/archive.cjs');
+        const entries = zip.decode(base.bytes);
+        if (entries.some(entry => entry.name === 'dualboot/boot-mode.txt'))
+          throw Error('Bundled SD archive contains a live boot setting');
+        entries.push({name:'dualboot/boot-mode.txt',bytes:Buffer.from(bootValue+'\n','ascii')});
+        const bytes = zip.encode(entries);
+        const filename = 'iz2sciv-core-sd-'+mode+'.zip';
         return send(res,200,{'content-type':'application/zip',
-          'content-disposition':'attachment; filename="'+archive.filename+'"',
-          'content-length':archive.bytes.length},archive.bytes);
+          'content-disposition':'attachment; filename="'+filename+'"',
+          'content-length':bytes.length},bytes);
       }
       if (req.method === 'GET' && url.pathname === '/api/apps/download') {
         if (closing) return reply(res,503,{error:'The panel is shutting down.'});
@@ -325,6 +335,10 @@ async function createWindowServer({
         return reply(res,200,await blitBrowser.relay(req,browserMedia));
       }
       const body = await readBody(req, ['/api/civswitch-ldn','/api/iz2sciv'].includes(url.pathname) ? 131072 : 16384);
+      if(url.pathname==='/api/iz2s-core/pc/launch'){
+        if(manager.preview)return reply(res,403,{error:'Preview cannot launch console apps'});
+        return reply(res,200,await require('../engines/iz2s-core/tools/pc-link-service.cjs').launch(coreOut,body.id,body.arguments));
+      }
       if(url.pathname==='/api/iz2s-core/pc/configure'){
         if(manager.preview)return reply(res,403,{error:'Preview cannot connect to the console.'});
         const link=require('../engines/iz2s-core/tools/pc-link-service.cjs');
@@ -508,6 +522,14 @@ async function createWindowServer({
 
         if (url.pathname === '/api/launch-settings')
           return manager.configureLaunch(body);
+        if (url.pathname === '/api/boot-mode')
+          return manager.configureBootMode(body);
+        if (url.pathname === '/api/boot-mode/prepare')
+          return manager.prepareBootModes(body);
+        if (url.pathname === '/api/boot-mode/kaihen/install') {
+          if(manager.preview)throw Error('Preview cannot install official Kaihen');
+          return manager.installOfficialKaihen(body);
+        }
 
 
 

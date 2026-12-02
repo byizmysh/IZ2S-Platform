@@ -8,7 +8,12 @@
 #include "wire.h"
 
 constexpr u32 RoMaxNrr = 8;
-constexpr u32 RoMaxJit = 512;
+/// The JIT mappings that RO records for all its client contexts together.
+/// Only homebrew sends the JIT commands, so the contexts share one table.
+constexpr u32 RoMaxJit = 4096;
+/// The most of them one client context may hold, so that one program cannot
+/// take the whole table from the others.
+constexpr u32 RoMaxJitPerClient = RoMaxJit - 512;
 
 /// What RO has mapped for a loaded image, in RoLoadedImage::mapped.
 enum RoImageState : u32 {
@@ -38,8 +43,11 @@ struct RoLoadedImage {
     u32 mapped; ///< RoImageState bits.
 };
 
-/// Generated code that RO mapped executable for its process (the JIT commands).
+struct RoSession;
+
+/// Generated code that RO mapped executable for a client (the JIT commands).
 struct RoJitMapping {
+    const RoSession* owner;
     u64 destination;
     u64 source;
     u64 size;    ///< Zero for a free entry.
@@ -50,7 +58,10 @@ struct RoJitMapping {
 struct RoSession {
     u32 port_index;
     u64 process_id;
-    Handle process_handle; ///< Copied by Initialize; owned.
+    Handle process_handle; ///< Copied by Initialize or AttachProcess; owned.
+    /// Bound by AttachProcess: the session holds the process handle but is
+    /// not the process's NRO context, and it cannot load NROs.
+    bool attached;
     u64 nrr_source[RoMaxNrr];
     u64 nrr_size[RoMaxNrr];
     /// The client's NROs: a program and each of its shared libraries is one.
@@ -58,7 +69,6 @@ struct RoSession {
     /// limit but RO's memory. A record with mapped == 0 is free. Owned.
     RoLoadedImage* nro;
     u32 nro_capacity;
-    RoJitMapping jit[RoMaxJit];
 };
 
 /**
@@ -86,6 +96,10 @@ Result roUnmapImage(Handle process, RoLoadedImage* record);
  * @return The last unmap failure, or success.
  */
 Result roSessionClose(RoSession* s);
+
+/// The process handle of a client context or attached session for
+/// @p process_id, or INVALID_HANDLE. The session keeps the handle.
+Handle roFindClientProcess(const RoSession* sessions, u32 num_sessions, u64 process_id);
 
 /// Answers one request on ldr:ro session @p index of @p sessions.
 /// A returned handle was copied in the reply and must be closed after sending it.

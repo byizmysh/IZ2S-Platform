@@ -273,6 +273,9 @@ function injectPersistentLogRelay(core) {
             if (typeof clearLog !== "function") return Promise.resolve();
             return Reflect.apply(clearLog, _loader_native_log, []);
         };
+        Object.defineProperty(_loader_relay_log, 'displayPaced', {
+            get: function () { return _loader_native_log.displayPaced === true; }
+        });
         window.log = _loader_relay_log;
 
         function create_socket() {`;

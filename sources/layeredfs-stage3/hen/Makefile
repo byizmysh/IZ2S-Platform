@@ -18,7 +18,8 @@ OBJECTS += $(OUT)/fs_image.o $(OUT)/fs_plan.o $(OUT)/fs_sd_capture.o \
            $(OUT)/stage_tail.o $(OUT)/install_hooks.o \
            $(OUT)/layeredfs_images.o $(OUT)/sd_tree_scan.o \
            $(OUT)/storage_bindings.o \
-           $(OUT)/romfs_compose.o $(OUT)/romfs_list.o $(OUT)/overlay_map.o \
+           $(OUT)/romfs_compose.o $(OUT)/romfs_list.o $(OUT)/romfs_image.o \
+           $(OUT)/overlay_map.o \
            $(OUT)/resident_adapter.o $(OUT)/resident_image.o \
            $(OUT)/romfs_path.o
 # The resident images that HEN embeds. Each describes itself with the table

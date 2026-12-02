@@ -28,6 +28,8 @@ function displayedBytes(bytes, out) {
 }
 async function verify() {
   const manifest = JSON.parse(await fs.readFile(path.join(directory, 'manifest.json'), 'utf8'));
+  if (new Set(manifest.files.map(entry => entry.path)).size !== manifest.files.length)
+    throw Error('Duplicate IZ2S runtime manifest path');
   let bytes = 0;
   for (const entry of manifest.files) {
     const file = path.resolve(directory, entry.path);

@@ -1,6 +1,6 @@
 # Application storage and updates
 
-The SD kit includes IZ2S Cheese 0.8.7, IZPSX 0.5.3, Foldrift 0.3.3, and NX2 BreRUN 0.8.14. Extract `iz2sciv-core-sd.zip` into the SD root to install them. The PC panel starts with no preinstalled modules. IZPS2, Book Reader and BlitBun are separate applications.
+The SD kit includes IZ2S Cheese 0.8.7, IZPSX 0.5.3, Foldrift 0.3.3, and NX2 BreRun 0.9.0. Extract `iz2sciv-core-sd.zip` into the SD root to install them. The PC panel starts with no preinstalled modules. IZPS2, Book Reader and BlitBun are separate applications.
 
 Keep manifests, signatures, `.izdata` resources and licenses with each application. Do not rename a complete package to `launcher.iza`. The usual entry is `SD:/iz2s/modules/<id>/launcher.iza`; Foldrift uses the folder `foldrift`, and NX2 BreRUN uses `launcher.nro`.
 

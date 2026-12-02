@@ -100,7 +100,7 @@ test('storage invalidation checks transport before trusting a reply', async () =
 test('outer cleanup retains borrowed resources until native handoff is validated', async () => {
     const file = await readFile(path.join(ROOT, 'src/iz2s.js'), 'utf8');
     const source = file.slice(file.indexOf('const {closeHandle, log}')).replace('export async function run', 'async function run');
-    for (const mode of ['before-thread', 'live-timeout', 'joined-invalid-record', 'invalidate-failed', 'write-failed', 'success']) {
+    for (const mode of ['before-thread', 'live-timeout', 'joined-invalid-record', 'invalidate-failed', 'write-failed', 'success']) for (const verbose of [false, true]) {
         const events = [];
         const context = {handles:[{handle:11},{handle:12}],candidateHandle:99,fsRootPlain:111,
             loaderCopy:{handle:31},inspectionDomain:{handle:30},loaderRoot:{domain:7,entry:0x1030},
@@ -111,7 +111,7 @@ test('outer cleanup retains borrowed resources until native handoff is validated
             ipcStorageWrite:()=>{events.push(['write']);return {transport:0,error:mode==='write-failed'?1:0};},
             openMount:()=>{events.push(['mount']);return {handle:77};}};
         const globals = {coreRuntime:runtime,runtime,SD_MANIFEST:{ro:{path:'/ro/main'}},RO_TITLE:1,
-            khLog:async()=>{},hex:String,check:(ok,msg)=>assert.ok(ok,msg),createContext:()=>context,
+            khLog:async()=>{},isVerboseLogging:()=>verbose,takeVerifiedBootFile:()=>[],hex:String,check:(ok,msg)=>assert.ok(ok,msg),createContext:()=>context,
             stageRecord:()=>false,stageDone(){},arenaSlots(){},ensureArena(){},
             Gate:class{async parkSession(){} async restore(){}},
             openCodeFileSystem:()=>({codeInfo:{isSigned:true},added:5,handle:33}),
@@ -129,8 +129,12 @@ test('outer cleanup retains borrowed resources until native handoff is validated
             'prepareDonor','donorDomainRow','verifyAdapterTypes','bindSessions','prepareGateEvent',
             'launchRoFrontend','activateRoProcess','verifyHandoff','cleanupDonor','connectRoFrontend'])
             globals[name]=async()=>{};
+        globals.dumpChainState=async()=>events.push(['diagnostic']);
+        context.verifiedBootFiles={ro:{bytes:[1]}};
         const c=vm.createContext(globals);vm.runInContext(source,c);
         if(mode==='success')await c.run();else await assert.rejects(c.run(),new RegExp(mode));
+        assert.equal(events.some(([op])=>op==='diagnostic'),verbose);
+        assert.equal(context.verifiedBootFiles,undefined);
         assert.equal(events.some(([op])=>op==='retire'), ['before-thread','invalidate-failed','write-failed'].includes(mode),mode);
         if(mode==='success') {
             assert.equal(events.some(([op])=>['retire','write','mount'].includes(op)),false);

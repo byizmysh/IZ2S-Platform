@@ -713,6 +713,20 @@ function bridge({secret,pcIp,pcAddresses=[pcIp],consolePort=39524,browserPort=39
           'Update IZ2S to manage installed apps.':error.message});
       }
     }
+    if(req.method==='POST'&&req.url==='/installed/launch'){
+      if(req.headers.origin!=='http://'+host||req.headers['content-type']!=='application/json')
+        return json(403,{error:'Open app management on this page.'});
+      try{
+        let text='';for await(const chunk of req){text+=chunk.toString('utf8');if(text.length>2048)throw Error('Request too large');}
+        const body=JSON.parse(text);
+        const app=(await installedApps()).find(row=>row.id===body.id&&row.format==='.nro');
+        const payload=require('./remote-nro.cjs').payload(app,body.arguments??'');
+        const receipt=await fileRequest('E',payload);
+        assert(!receipt.length,'Unexpected launch acknowledgement');
+        return json(200,{id:app.id,accepted:true,launchVerified:false});
+      }catch(error){return json(409,{error:error.sdResult===errno.EINVAL?
+        'This console launcher does not support remote launch, or the NRO is invalid.':error.message});}
+    }
     if(req.method==='POST'&&req.url==='/installed/remove'){
       if(req.headers.origin!=='http://'+host||!/^text\/plain(?:;\s*charset=UTF-8)?$/i.test(req.headers['content-type']||''))
         return json(403,{error:'Open app management on this page.'});

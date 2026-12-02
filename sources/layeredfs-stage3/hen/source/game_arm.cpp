@@ -8,8 +8,11 @@
 #include "../../common/package.hpp"
 #include "../../common/result.hpp"
 #include "../../libkaihen/source/cmif_server.hpp"
+#include "../../libkaihen/include/kaihen/protocol.h"
 #include "../../common/policy_package.hpp"
+#include "../../common/sd_writer.hpp"
 #include <switch/arm/counter.h>
+#include <switch/crypto/sha256.h>
 
 namespace {
 
@@ -21,16 +24,34 @@ constexpr Result PathNotFound = MAKERESULT(2, 1);
 /// The content attributes of the game's code file system, in Loader's
 /// OpenCodeFileSystem request and in readSignedPolicy.
 constexpr u32 GameAttributes = 1;
+/// The content attributes of a Switch 1 game's code mount.
+constexpr u32 Switch1CodeAttributes = 0;
 constexpr u32 NativeNpadRevision = 5;
 constexpr char GamePackagePath[] = "@Sdcard:/iz2s/core/bin/game/exefs.nsp";
 constexpr char GameMainPath[] = "/iz2s/core/bin/game/main";
 constexpr char GamePolicyPath[] = "/iz2s/core/bin/game/main.npdm";
 constexpr char GamePackageFile[] = "/iz2s/core/bin/game/exefs.nsp";
+constexpr char BootModePath[] = "/dualboot/boot-mode.txt";
+constexpr char KaihenPinPath[] = "/dualboot/kaihen-loader.sha256";
+constexpr char KaihenCompatPath[] = "/dualboot/kaihen-loader-compat.txt";
+constexpr char DefaultBootModePath[] = "/dualboot/defaults/boot-mode.txt";
+constexpr char DefaultKaihenPinPath[] = "/dualboot/defaults/kaihen-loader.sha256";
+constexpr char DefaultKaihenCompatPath[] = "/dualboot/defaults/kaihen-loader-compat.txt";
+constexpr char KaihenMainPath[] = "/kaihen/bin/game/main";
+constexpr char KaihenPackagePath[] = "@Sdcard:/dualboot/runtime/kaihen-exefs.nsp";
+constexpr char KaihenPackageFile[] = "/dualboot/runtime/kaihen-exefs.nsp";
+constexpr char KaihenPackageStage[] = "/dualboot/runtime/kaihen-exefs.nsp.iz2s-new";
+constexpr char KaihenPackageBackup[] = "/dualboot/runtime/kaihen-exefs.nsp.iz2s-old";
+constexpr char KaihenSnapshotFile[] = "/dualboot/runtime/kaihen-main";
+constexpr char KaihenSnapshotStage[] = "/dualboot/runtime/kaihen-main.iz2s-new";
+constexpr char KaihenSnapshotBackup[] = "/dualboot/runtime/kaihen-main.iz2s-old";
+constexpr Result InvalidKaihenLoader = MAKERESULT(Module_Libnx, LibnxError_BadInput);
 /// The first launch tries to capture the game's policy this many times, once
 /// a second, while the game runs.
 constexpr u32 CaptureAttempts = 20;
 constexpr u64 CaptureIntervalNs = 1000000000;
-/// How long sampleR waits for each controller to post a new sample.
+/// How long sampleOverrideButton waits for each controller to post a new
+/// sample.
 constexpr u64 InputSampleIntervalNs = 50000000;
 
 /// Switch 2 games and Switch 2 Editions (04 IDs) and Switch 1 games (01).
@@ -52,6 +73,320 @@ bool containsEntry(const ounce::DomainEntry entries[ounce::MaxDomainEntries], u3
         }
     }
     return false;
+}
+
+Result readSmallSdFile(Handle root, const char* path, char* text, size_t capacity,
+                       size_t* out_size) {
+    SdReader reader;
+    u64 size = 0;
+    Result rc = reader.begin(root, path, &size);
+    if (R_FAILED(rc)) return rc;
+    if (!size || size > capacity) return InvalidKaihenLoader;
+    u64 count = 0;
+    rc = reader.read(text, static_cast<size_t>(size), &count);
+    if (R_SUCCEEDED(rc) && count != size) rc = InvalidKaihenLoader;
+    if (R_SUCCEEDED(rc)) *out_size = static_cast<size_t>(size);
+    return rc;
+}
+
+Iz2sBootMode readBootMode(Handle root) {
+    char text[32] = {};
+    size_t size = 0;
+    Result rc = readSmallSdFile(root, BootModePath, text, sizeof(text), &size);
+    // Missing user preference selects the packaged default. A damaged or
+    // unreadable preference must not silently turn on another mode.
+    if (rc == PathNotFound)
+        rc = readSmallSdFile(root, DefaultBootModePath, text, sizeof(text), &size);
+    if (R_FAILED(rc))
+        return Iz2sBootMode::Iz2s;
+    return iz2sParseBootMode(text, size);
+}
+
+Result verifyKaihenMain(Handle root, u64* out_size, u8 expected[32]) {
+    char pin[65] = {}, compatibility[96] = {};
+    size_t pin_size = 0, compatibility_size = 0;
+    Result pin_rc = readSmallSdFile(root, KaihenPinPath, pin,
+                                    sizeof(pin), &pin_size);
+    Result compatibility_rc = readSmallSdFile(root, KaihenCompatPath,
+                                              compatibility,
+                                              sizeof(compatibility),
+                                              &compatibility_size);
+    // A user receipt is one pair. Never mix a partial override with static
+    // defaults: an old hash and a new protocol must not be joined together.
+    const Iz2sReceiptSource source = iz2sSelectReceiptSource(
+        pin_rc == PathNotFound, compatibility_rc == PathNotFound);
+    if (source == Iz2sReceiptSource::Defaults) {
+        pin_rc = readSmallSdFile(root, DefaultKaihenPinPath, pin,
+                                 sizeof(pin), &pin_size);
+        compatibility_rc = readSmallSdFile(root, DefaultKaihenCompatPath,
+                                            compatibility,
+                                            sizeof(compatibility),
+                                            &compatibility_size);
+    } else if (source == Iz2sReceiptSource::Reject) {
+        return InvalidKaihenLoader;
+    }
+    R_TRY(pin_rc);
+    R_TRY(compatibility_rc);
+    u8 required[32] = {};
+    u32 protocol = 0;
+    if (!iz2sParseSha256Pin(pin, pin_size, expected) ||
+        !iz2sParseCompatReceipt(compatibility, compatibility_size, &protocol,
+                                required) ||
+        protocol != HEN_PROTOCOL_VERSION || std::memcmp(expected, required, 32))
+        return InvalidKaihenLoader;
+
+    SdReader reader;
+    u64 size = 0;
+    R_TRY(reader.begin(root, KaihenMainPath, &size));
+    if (size < 0x100 || size > 32 * 1024 * 1024) return InvalidKaihenLoader;
+    u8 header[0x100] = {};
+    u64 count = 0;
+    Result rc = reader.read(header, sizeof(header), &count);
+    if (R_FAILED(rc)) return rc;
+    if (count != sizeof(header) || !iz2sValidNsoHeader(header, size))
+        return InvalidKaihenLoader;
+    Sha256Context hash;
+    sha256ContextCreate(&hash);
+    sha256ContextUpdate(&hash, header, sizeof(header));
+    u8 buffer[0x1000];
+    u64 remaining = size - sizeof(header);
+    while (remaining) {
+        const size_t wanted = remaining < sizeof(buffer)
+            ? static_cast<size_t>(remaining) : sizeof(buffer);
+        rc = reader.read(buffer, wanted, &count);
+        if (R_FAILED(rc)) return rc;
+        if (count != wanted) return InvalidKaihenLoader;
+        sha256ContextUpdate(&hash, buffer, wanted);
+        remaining -= count;
+    }
+    u8 actual[32] = {};
+    sha256ContextGetHash(&hash, actual);
+    if (std::memcmp(expected, actual, sizeof(actual))) return InvalidKaihenLoader;
+    *out_size = size;
+    return 0;
+}
+
+Result verifyKaihenPackage(Handle root, const char* path, u64 main_size,
+                           const SignedPolicy& policy, const u8 expected[32]) {
+    constexpr u64 header_size = 16 + 2 * 24 + sizeof("main") + sizeof("main.npdm");
+    const u64 policy_offset = (main_size + 0x1f) & ~u64(0x1f);
+    const u64 package_size = header_size + policy_offset + policy.size;
+    SdReader reader;
+    u64 size = 0;
+    R_TRY(reader.begin(root, path, &size));
+    if (size != package_size) return InvalidKaihenLoader;
+    u8 header[header_size] = {};
+    u64 count = 0;
+    Result rc = reader.read(header, sizeof(header), &count);
+    if (R_FAILED(rc)) return rc;
+    if (count != sizeof(header)) return InvalidKaihenLoader;
+    // The local package can be reused only when its whole PFS0 header is
+    // exactly the one produced by writeExeFsPackage.
+    u8 expected_header[header_size] = {};
+    std::memcpy(expected_header, "PFS0", 4);
+    const u32 files = 2, names_size = 15, policy_name = 5;
+    const u64 policy_size = policy.size;
+    std::memcpy(expected_header + 4, &files, sizeof(files));
+    std::memcpy(expected_header + 8, &names_size, sizeof(names_size));
+    std::memcpy(expected_header + 24, &main_size, sizeof(main_size));
+    std::memcpy(expected_header + 40, &policy_offset, sizeof(policy_offset));
+    std::memcpy(expected_header + 48, &policy_size, sizeof(policy_size));
+    std::memcpy(expected_header + 56, &policy_name, sizeof(policy_name));
+    std::memcpy(expected_header + 64, "main\0main.npdm\0", names_size);
+    if (std::memcmp(header, expected_header, sizeof(header)))
+        return InvalidKaihenLoader;
+
+    Sha256Context hash;
+    sha256ContextCreate(&hash);
+    u8 buffer[0x1000];
+    u64 remaining = main_size;
+    while (remaining) {
+        const size_t wanted = remaining < sizeof(buffer)
+            ? static_cast<size_t>(remaining) : sizeof(buffer);
+        rc = reader.read(buffer, wanted, &count);
+        if (R_FAILED(rc)) return rc;
+        if (count != wanted) return InvalidKaihenLoader;
+        sha256ContextUpdate(&hash, buffer, wanted);
+        remaining -= count;
+    }
+    u8 actual[32] = {};
+    sha256ContextGetHash(&hash, actual);
+    if (std::memcmp(actual, expected, sizeof(actual))) return InvalidKaihenLoader;
+
+    remaining = policy_offset - main_size;
+    if (remaining) {
+        rc = reader.read(buffer, static_cast<size_t>(remaining), &count);
+        if (R_FAILED(rc)) return rc;
+        if (count != remaining) return InvalidKaihenLoader;
+        for (size_t index = 0; index < count; index++)
+            if (buffer[index] != 0) return InvalidKaihenLoader;
+    }
+    remaining = policy.size;
+    size_t policy_offset_read = 0;
+    while (remaining) {
+        const size_t wanted = remaining < sizeof(buffer)
+            ? static_cast<size_t>(remaining) : sizeof(buffer);
+        rc = reader.read(buffer, wanted, &count);
+        if (R_FAILED(rc)) return rc;
+        if (count != wanted ||
+            std::memcmp(buffer, policy.bytes + policy_offset_read, wanted))
+            return InvalidKaihenLoader;
+        remaining -= count;
+        policy_offset_read += wanted;
+    }
+    return 0;
+}
+
+Result sdFilePresent(FsFileSystem* fs, const char* path, bool* present) {
+    FsDirEntryType type = FsDirEntryType_File;
+    const Result rc = fsFsGetEntryType(fs, path, &type);
+    if (rc == PathNotFound) { *present = false; return 0; }
+    if (R_FAILED(rc)) return rc;
+    if (type != FsDirEntryType_File) return InvalidKaihenLoader;
+    *present = true;
+    return 0;
+}
+
+Result publishStagedFile(Handle root, const char* stage_path,
+                         const char* file_path, const char* backup_path) {
+    Service proxy = {};
+    serviceCreate(&proxy, root);
+    proxy.own_handle = false;
+    FsFileSystem fs = {};
+    Result rc = serviceDispatch(&proxy, 18,
+        .out_num_objects = 1, .out_objects = &fs.s);
+    if (R_FAILED(rc)) return rc;
+    const Result result = [&]() -> Result {
+        bool staged = false, current = false, backup = false;
+        R_TRY(sdFilePresent(&fs, stage_path, &staged));
+        R_TRY(sdFilePresent(&fs, file_path, &current));
+        R_TRY(sdFilePresent(&fs, backup_path, &backup));
+        if (!staged) return InvalidKaihenLoader;
+        if (current && backup) {
+            R_TRY(fsFsDeleteFile(&fs, backup_path));
+            backup = false;
+        }
+        if (current) {
+            R_TRY(fsFsRenameFile(&fs, file_path, backup_path));
+            backup = true;
+        }
+        rc = fsFsRenameFile(&fs, stage_path, file_path);
+        if (R_FAILED(rc)) {
+            if (backup) fsFsRenameFile(&fs, backup_path, file_path);
+            fsFsCommit(&fs);
+            return rc;
+        }
+        rc = fsFsCommit(&fs);
+        if (R_FAILED(rc)) {
+            fsFsDeleteFile(&fs, file_path);
+            if (backup) fsFsRenameFile(&fs, backup_path, file_path);
+            fsFsCommit(&fs);
+            return rc;
+        }
+        if (backup) {
+            R_TRY(fsFsDeleteFile(&fs, backup_path));
+            R_TRY(fsFsCommit(&fs));
+        }
+        return 0;
+    }();
+    fsFsClose(&fs);
+    return result;
+}
+
+Result publishKaihenSnapshot(Handle root, u64 size, const u8 expected[32]) {
+    // The pinned source has already been checked. An unchanged private
+    // snapshot needs no SD write on subsequent launches.
+    {
+        SdReader existing;
+        u64 existing_size = 0;
+        const Result open = existing.begin(root, KaihenSnapshotFile, &existing_size);
+        if (open != PathNotFound) {
+            R_TRY(open);
+            if (existing_size == size) {
+                Sha256Context hash;
+                sha256ContextCreate(&hash);
+                u8 buffer[0x1000];
+                u64 remaining = size;
+                bool complete = true;
+                while (remaining) {
+                    const size_t wanted = remaining < sizeof(buffer)
+                        ? static_cast<size_t>(remaining) : sizeof(buffer);
+                    u64 count = 0;
+                    R_TRY(existing.read(buffer, wanted, &count));
+                    if (count != wanted) { complete = false; break; }
+                    sha256ContextUpdate(&hash, buffer, wanted);
+                    remaining -= count;
+                }
+                u8 actual[32] = {};
+                if (complete) sha256ContextGetHash(&hash, actual);
+                if (complete && !std::memcmp(expected, actual, sizeof(actual)))
+                    return 0;
+            }
+        }
+    }
+    SdReader source;
+    u64 source_size = 0;
+    R_TRY(source.begin(root, KaihenMainPath, &source_size));
+    if (source_size != size) return InvalidKaihenLoader;
+    SdWriter writer;
+    R_TRY(writer.begin(root, KaihenSnapshotStage, size));
+    u8 buffer[0x1000];
+    u64 remaining = size;
+    while (remaining) {
+        const size_t wanted = remaining < sizeof(buffer)
+            ? static_cast<size_t>(remaining) : sizeof(buffer);
+        u64 count = 0;
+        R_TRY(source.read(buffer, wanted, &count));
+        if (count != wanted) return InvalidKaihenLoader;
+        R_TRY(writer.write(buffer, wanted));
+        remaining -= count;
+    }
+    R_TRY(writer.finish());
+    source.close();
+
+    // Hash bytes read back from SD, rather than the source stream that was
+    // copied. Only a complete, verified snapshot may become FS's rtld.
+    SdReader staged;
+    u64 staged_size = 0;
+    R_TRY(staged.begin(root, KaihenSnapshotStage, &staged_size));
+    if (staged_size != size) return InvalidKaihenLoader;
+    Sha256Context hash;
+    sha256ContextCreate(&hash);
+    remaining = size;
+    while (remaining) {
+        const size_t wanted = remaining < sizeof(buffer)
+            ? static_cast<size_t>(remaining) : sizeof(buffer);
+        u64 count = 0;
+        R_TRY(staged.read(buffer, wanted, &count));
+        if (count != wanted) return InvalidKaihenLoader;
+        sha256ContextUpdate(&hash, buffer, wanted);
+        remaining -= count;
+    }
+    u8 actual[32] = {};
+    sha256ContextGetHash(&hash, actual);
+    if (std::memcmp(expected, actual, sizeof(actual))) return InvalidKaihenLoader;
+    staged.close();
+    return publishStagedFile(root, KaihenSnapshotStage, KaihenSnapshotFile,
+                             KaihenSnapshotBackup);
+}
+
+Result prepareKaihenPackage(Handle root) {
+    u64 main_size = 0;
+    u8 digest[32] = {};
+    R_TRY(verifyKaihenMain(root, &main_size, digest));
+    R_TRY(publishKaihenSnapshot(root, main_size, digest));
+    SignedPolicy policy = {};
+    R_TRY(readSavedPolicy(root, GamePolicyPath, &policy));
+    // Reuse a previous HEN-owned package only when both the pinned main and
+    // this game's signed policy still match byte for byte. Otherwise rebuild
+    // it from the verified private snapshot, not the FTP-updatable source.
+    if (R_SUCCEEDED(verifyKaihenPackage(root, KaihenPackageFile,
+                                        main_size, policy, digest))) return 0;
+    R_TRY(writeExeFsPackage(root, KaihenSnapshotFile, KaihenPackageStage, policy));
+    R_TRY(verifyKaihenPackage(root, KaihenPackageStage,
+                              main_size, policy, digest));
+    return publishStagedFile(root, KaihenPackageStage, KaihenPackageFile,
+                             KaihenPackageBackup);
 }
 
 } // namespace
@@ -201,6 +536,32 @@ const ounce::RetainedMemoryConfig& GameArm::memoryChannel() const {
     return memory_config_;
 }
 
+/// Names the Switch 1 game whose code mounts serve nx-hbloader as rtld, or
+/// clears it with zero (codefs_bindings.hpp homebrew_program_id).
+Result GameArm::publishHomebrewProgram(u64 program_id, bool kaihen) {
+    if (!layeredfs_binding_table_) {
+        return program_id ? MAKERESULT(Module_Libnx, LibnxError_NotInitialized) : 0;
+    }
+    const u64 address = layeredfs_binding_table_ +
+        offsetof(LayeredFs::CodeFsBindingTable, homebrew_program_id);
+    const u64 published = LayeredFs::encodeHomebrewProgram(program_id, kaihen);
+    LayeredFsHeapChannel channel(memory_config_.storage,
+                                 memory_config_.pointer_offset,
+                                 memory_config_.data_offset);
+    R_TRY(channel.begin());
+    Result rc = channel.write(address, &published, sizeof(published));
+    if (R_SUCCEEDED(rc)) {
+        u64 observed = 0;
+        rc = channel.read(address, &observed, sizeof(observed));
+        if (R_SUCCEEDED(rc) && observed != published) rc = UnexpectedState;
+    }
+    const Result restore = channel.restore();
+    if (R_FAILED(rc)) return rc;
+    if (R_FAILED(restore)) return restore;
+    published_homebrew_program_ = published;
+    return 0;
+}
+
 Result GameArm::publishCodeFsDonor(u64 object) {
     if (!layeredfs_binding_table_) return 0;
     const u64 address = layeredfs_binding_table_ +
@@ -326,6 +687,9 @@ Result GameArm::openPackage() {
     }
 
     trace_.write(GameTracePoint_CycleEntered);
+    // A launch that never made its process must not leave the next launch
+    // of that game running nx-hbloader.
+    if (published_homebrew_program_) R_TRY(publishHomebrewProgram(0));
     status_.phase = HenGamePhase_OpeningPackage;
     status_.result = 0;
     status_.mounts = 0;
@@ -333,6 +697,8 @@ Result GameArm::openPackage() {
     first_ = {};
     code_ = {};
     first_closed_ = false;
+    frontend_choice_.reset();
+    kaihen_package_selected_ = false;
     active_title_ = 0;
     active_storage_ = 0;
     capture_pending_ = false;
@@ -364,8 +730,19 @@ Result GameArm::openPackage() {
 
 Result GameArm::waitForInput() {
     if (bootstrap_barrier_.pending()) return 0;
-    if (sampleR() != InputChoice::Pressed) {
+    frontend_choice_.reset();
+    if (sampleOverrideButton() != InputChoice::Pressed) {
         return 0;
+    }
+    const unsigned buttons = frontend_choice_.take();
+    const bool left_only = buttons == 1;
+    const bool both_bumpers = buttons == 2;
+    Iz2sBootMode mode = Iz2sBootMode::Iz2s;
+    if (left_only) {
+        // L alone is a DualBoot modifier. In every other mode it keeps its
+        // ordinary game behavior and does not park Loader.
+        mode = readBootMode(filesystem_root_);
+        if (!iz2sArmsLaunch(mode, left_only)) return 0;
     }
 
     if (!policy_ready_) {
@@ -378,6 +755,19 @@ Result GameArm::waitForInput() {
         state_ = State::WaitProcess;
         status_.phase = HenGamePhase_WaitingForProcess;
         return 0;
+    }
+    kaihen_package_selected_ = false;
+    if (!left_only) mode = readBootMode(filesystem_root_);
+    if (iz2sUseKaihenLoader(mode, left_only, both_bumpers)) {
+        // Only this explicit branch reads the separately updated Kaihen
+        // executable or writes its package. An invalid pin, protocol or NSO
+        // falls back to the existing IZ2S package before Loader is parked.
+        const Result selected = prepareKaihenPackage(filesystem_root_);
+        if (R_SUCCEEDED(selected)) {
+            kaihen_package_selected_ = true;
+        } else {
+            trace_.write(GameTracePoint_KaihenLoaderRejected, selected);
+        }
     }
     state_ = State::ParkGate;
     status_.phase = HenGamePhase_Parking;
@@ -415,8 +805,14 @@ Result GameArm::inspectGameRequest(const u8 request[ounce::LoaderRequestSize],
     }
     title = arguments.program_id;
     storage = arguments.storage_id;
-    kind = arguments.content_attributes == GameAttributes
-        ? GameRequest::Game : GameRequest::UnsupportedGame;
+    if (arguments.content_attributes == GameAttributes) {
+        kind = GameRequest::Game;
+    } else if ((title >> 56) == 0x01 &&
+               arguments.content_attributes == Switch1CodeAttributes) {
+        kind = GameRequest::Switch1Game;
+    } else {
+        kind = GameRequest::UnsupportedGame;
+    }
     return 0;
 }
 
@@ -446,7 +842,7 @@ Result GameArm::initializeInput() {
     return rc;
 }
 
-GameArm::InputChoice GameArm::sampleR() {
+GameArm::InputChoice GameArm::sampleOverrideButton() {
     constexpr HidNpadIdType ids[] = {
         HidNpadIdType_No1, HidNpadIdType_No2, HidNpadIdType_No3,
         HidNpadIdType_No4, HidNpadIdType_No5, HidNpadIdType_No6,
@@ -466,6 +862,9 @@ GameArm::InputChoice GameArm::sampleR() {
     svcSleepThread(InputSampleIntervalNs);
     bool fresh = false;
     bool incomplete = false;
+    unsigned best_priority = 0;
+    size_t best_index = 0;
+    Iz2sLaunchButtons best_buttons = {};
     for (size_t index = 0; index < sizeof(ids) / sizeof(ids[0]); index++) {
         HidNpadSystemExtState state = {};
         if (!baseline_valid[index]) {
@@ -482,10 +881,26 @@ GameArm::InputChoice GameArm::sampleR() {
             continue;
         }
         fresh = true;
-        if (state.buttons & HidNpadButton_R) {
-            trace_.write(GameTracePoint_InputSample, 0, static_cast<u32>(index + 1));
-            return InputChoice::Pressed;
+        const bool primary = (state.buttons & override_button_) != 0;
+        const bool held_r = (state.buttons & HidNpadButton_R) != 0;
+        const bool held_l = (state.buttons & HidNpadButton_L) != 0;
+        const Iz2sLaunchButtons buttons = iz2sSelectButtons(
+            override_button_ == HidNpadButton_R, primary, held_r, held_l);
+        const unsigned priority = iz2sButtonPriority(buttons);
+        if (priority > best_priority) {
+            best_priority = priority;
+            best_index = index;
+            best_buttons = buttons;
         }
+    }
+    if (best_priority) {
+        // One controller supplies one coherent chord. Reading all already
+        // configured pads prevents a lower-priority L sample from winning
+        // only because its controller has a smaller ID.
+        frontend_choice_.capture(best_buttons.left_only, best_buttons.both_bumpers);
+        trace_.write(GameTracePoint_InputSample, 0,
+                     static_cast<u32>(best_index + 1));
+        return InputChoice::Pressed;
     }
     const InputChoice choice = fresh && !incomplete ? InputChoice::Released
                                                     : InputChoice::Unknown;
@@ -548,12 +963,17 @@ Result GameArm::receiveGameMount() {
     if (R_FAILED(rc)) {
         return restoreGate(rc);
     }
-    if (kind == GameRequest::UnsupportedGame && status_.mounts == 0) {
+    if ((kind == GameRequest::UnsupportedGame ||
+         kind == GameRequest::Switch1Game) && status_.mounts == 0) {
         // While the gate is parked, each of Loader's FS requests waits for
-        // this loop. Release it, so that a game R cannot replace starts as
-        // it would without R instead of loading at that pace.
+        // this loop, so release it. A Switch 1 game first has LayeredFS
+        // serve nx-hbloader as its rtld; without LayeredFS, or for any other
+        // game R cannot replace, the game starts as it would without R.
         active_title_ = title;
         active_storage_ = storage;
+        // A failure leaves the game to start normally.
+        if (kind == GameRequest::Switch1Game)
+            publishHomebrewProgram(title, kaihen_package_selected_);
         return restoreGate(0, State::WaitProcess);
     }
     if (kind != GameRequest::Game) {
@@ -584,7 +1004,8 @@ Result GameArm::receiveGameMount() {
     // Opening a game without R never parks Loader. Once R arms a request,
     // the selection stays latched through both CodeFS mounts.
     package_.emplace(*memory_, filesystem_root_);
-    rc = package_->open(GamePackagePath, current_mount_);
+    rc = package_->open(kaihen_package_selected_
+                            ? KaihenPackagePath : GamePackagePath, current_mount_);
     trace_.write(GameTracePoint_PackageOpened, rc);
     if (R_FAILED(rc)) {
         // No CodeFS exchange was attempted. Once Loader's original wait is
@@ -625,6 +1046,8 @@ Result GameArm::waitForProcess() {
         active_title_ = title;
     }
     status_.process_id = pid;
+    // Loader has made the process: its code mounts are done.
+    if (published_homebrew_program_) R_TRY(publishHomebrewProgram(0));
     if (capture_pending_) {
         state_ = State::CapturePolicy;
         return 0;

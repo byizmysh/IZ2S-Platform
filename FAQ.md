@@ -14,7 +14,7 @@ Choose English for the interface and English (US) for USB keyboard input before 
 
 ## 3. Where should I extract the SD archive?
 
-Extract `IZ2S-0.4.0-linux.zip` on your PC and find `iz2sciv-core-sd.zip` next to `install.sh`. Extract the SD archive to the card root so the paths begin with `SD:/iz2s/`. You can download another copy from the panel. Merge folders and replace matching package files when updating. Keep `Nintendo`, other apps, BIOS, games, saves and settings. Preserve the included license files and safely eject the card.
+Extract `IZ2S-0.5.0-linux.zip` on your PC and find `iz2sciv-core-sd.zip` next to `install.sh`. Extract the SD archive to the card root so the paths begin with `SD:/iz2s/`. You can download another copy from the panel. Merge folders and replace matching package files when updating. Keep `Nintendo`, other apps, BIOS, games, saves and settings. Preserve the included license files and safely eject the card. KaiHEN is downloaded separately; DualBoot compatibility has been verified with KaiHEN 20261201.1.
 
 ## 4. When should I repeat the full procedure?
 
@@ -26,7 +26,7 @@ No. **Connect and install save** restores PC Wi-Fi, verifies the loader and auto
 
 ## 6. Will the automatic installer remove my other game saves?
 
-Automatic installation replaces only `IZ2SCIV.Civ7Save`. When repeating the full procedure, clear all Civilization VII save data for the selected profile in System Settings at step 3.
+Automatic installation replaces only `IZ2SCIV.Civ7Save`. A full repeat or a switch from another loader requires you to manually clear all Civilization VII save data for the selected profile in System Settings at step 3. That manual action also removes your personal Civilization VII saves for that profile.
 
 ## 7. The console IP was not found. What should I do?
 
@@ -34,13 +34,13 @@ Expand the IP settings directly under **Session status**. Search and check a pro
 
 ## 8. How do I launch after installation?
 
-After installing or replacing the launch save, fully restart once, then open Civilization VII and choose Load Game. Follow the panel until IZ2S CORE IS RUNNING, close Civilization VII, then hold R while opening a Switch 2 game. Repeat the R-held launch once if required. Full failure/retry instructions are in the [guide](docs/INSTALLATION.md#4-launch-iz2s).
+After installing or replacing the launch save, fully restart once, then open Civilization VII and choose Load Game. Follow the panel until IZ2S CORE IS RUNNING, then close Civilization VII with HOME → X without restarting the console. In DualBoot, hold R and press A on a Switch 1 or Switch 2 game to open IZ2S; hold L and press A for KaiHEN. In KaiHEN-only mode, R + A opens KaiHEN and R + L + A opens recovery IZ2S. Repeat the button-held launch once if required. Full failure/retry instructions are in the [guide](docs/INSTALLATION.md#4-launch-iz2s).
 
 ## 9. How do I configure PC Link or FTP?
 
 For PC Link, open **Launch → Configure PC Link**, enter the console’s local IPv4 address and click **Start PC Link**. Download `pc-link.cfg` and save it at `SD:/iz2s/pc-link.cfg`. Reopen IZ2S, then press **R + L3**. The PC and console must be on the same local network. If another IZ2S panel is using PC Link, pause it first.
 
-For FTP, press **L + R3** on the console, then **Connect FTP** in the panel.
+After IZ2S starts on the console, press **L + R3**, then **Connect FTP** in the panel. FTP inside IZ2S is not available for the first SD copy.
 
 ## 10. Why does the launcher sometimes start slowly or show sd-verify?
 
@@ -48,7 +48,7 @@ A new shader/driver cache can require compilation. This revision fixes a cache-r
 
 ## LayeredFS
 
-After **Civ7 → Load Game → CORE IS RUNNING**, close Civilization VII with **HOME → X**. Hold **R** while launching a Switch 2 game to open IZ2S. Launch ordinary Switch 1 and Switch 2 games **without R** to use their mods.
+After **Civ7 → Load Game → CORE IS RUNNING**, close Civilization VII with **HOME → X**. In DualBoot, use **R + A** on a Switch 1 or Switch 2 game to open IZ2S, or **L + A** for KaiHEN. Launch ordinary Switch 1 and Switch 2 games **without R or L** to use their mods.
 
 LayeredFS runs on the console. After installation, no PC server or continuously open panel is required. Following a full console restart, activate the environment through Civ7 → Load Game again; reinstalling the launch save is not required for each restart.
 

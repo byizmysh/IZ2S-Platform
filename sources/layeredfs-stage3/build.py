@@ -11,7 +11,8 @@ import subprocess
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUTPUTS = {'bootstrap.bin': 'bootstrap/build/bootstrap.bin',
-           'core/main': 'hen/build/main', 'ro/main': 'ro/build/main'}
+           'core/main': 'hen/build/main', 'ro/main': 'ro/build/main',
+           'attach/subsdk': 'attach/build/subsdk'}
 
 
 def identity(data):
@@ -76,7 +77,7 @@ def main():
         dependencies[name] = identity((sdk / name).read_bytes())
     record = {
         'format': 'iz2s.system-build.v1', 'upstreamCommit': upstream['commit'],
-        'upstreamTag': upstream['tag'], 'baseCommit': '239cd43de9b435ddd076e01cd4ce129b1918cf69',
+        'upstreamTag': upstream['tag'], 'baseCommit': '66e686c807e8364299db7ee28f5da4a9939fa04c',
         'bootRevision': revision, 'consoleVerified': False,
         'compiler': subprocess.check_output([str(compiler), '--version'], text=True).splitlines()[0],
         'sdkFiles': dependencies, 'inputs': inputs, 'outputs': {}, 'residentImages': {},

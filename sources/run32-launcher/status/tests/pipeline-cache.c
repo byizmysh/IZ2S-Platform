@@ -197,6 +197,50 @@ int main(int argc,char **argv){
  iz2_cache_open(&c,changed_key,changed_metadata,sizeof changed_metadata);
  assert(!iz2_cache_hit);iz2_cache_close();
  puts("PASS: warm legacy cache preserved and migrated in idle; metadata changes keep v3; changed shaders miss");
+ /* First installation: seed uses the same validation, never becomes authority
+    for an incompatible driver, corrupt payload, or a different shader. */
+ size_t seed_bytes;uint8_t *seed=read_file(IZ2_CACHE_PATH,&seed_bytes);
+ assert(!unlink(IZ2_CACHE_PATH)&&!unlink(IZ2_CACHE_LEGACY_PATH));
+ write_file(IZ2_CACHE_SEED_PATH,seed,seed_bytes);
+ iz2_start_begin();iz2_cache_open(&c,key,code,bytes);
+ assert(iz2_cache_hit&&iz2_cache_seed_hit&&!iz2_cache_from_tmp&&!iz2_cache_legacy_hit);
+ iz2_pipeline_requests=iz2_pipeline_hits=1;
+ iz2_menu_cache_retire();assert(access(IZ2_CACHE_PATH,F_OK));
+ iz2_cache_open(&c,key,code,bytes);iz2_start_reported=true;
+ iz2_pipeline_requests=iz2_pipeline_hits=1;
+ iz2_menu_cache_retire();assert(!access(IZ2_CACHE_PATH,F_OK));
+ size_t unchanged_bytes;void *unchanged=read_file(IZ2_CACHE_SEED_PATH,&unchanged_bytes);
+ assert(unchanged_bytes==seed_bytes&&!memcmp(unchanged,seed,seed_bytes));free(unchanged);
+ iz2_cache_open(&c,key,code,bytes);assert(iz2_cache_hit&&!iz2_cache_seed_hit);iz2_cache_close();
+ assert(!unlink(IZ2_CACHE_PATH));
+ iz2_cache_open(&c,changed_key,code,bytes);assert(!iz2_cache_hit);iz2_cache_close();
+ const size_t faults[]={40,56,96,seed_bytes-1};
+ for(size_t n=0;n<sizeof faults/sizeof faults[0];++n){
+  seed[faults[n]]^=1;write_file(IZ2_CACHE_SEED_PATH,seed,seed_bytes);
+  iz2_cache_open(&c,key,code,bytes);assert(!iz2_cache_hit);iz2_cache_close();seed[faults[n]]^=1;
+ }
+ write_file(IZ2_CACHE_SEED_PATH,seed,17);
+ iz2_cache_open(&c,key,code,bytes);assert(!iz2_cache_hit);iz2_cache_close();
+ assert(!unlink(IZ2_CACHE_SEED_PATH));free(seed);
+ iz2_cache_open(&c,key,code,bytes);assert(!iz2_cache_hit);iz2_cache_close();
+ puts("PASS: immutable first-run seed, delayed promotion, primary priority, corrupt/missing/incompatible fallback");
+ /* Warm launches must not erase the cold timing evidence. Neither report is
+    written on the first frame; repeated frame calls do not rewrite it. */
+ iz2_start_begin();iz2_cache_hit=false;iz2_startup_frame(1);
+ assert(access("sdmc:/iz2s/launcher-startup.json",F_OK));
+ assert(access("sdmc:/iz2s/launcher-startup-cold.json",F_OK));
+ iz2_first_frame_tick-=armNsToTicks(UINT64_C(2000000001));iz2_startup_frame(2);
+ size_t cold_bytes;void *cold_report=read_file("sdmc:/iz2s/launcher-startup-cold.json",&cold_bytes);
+ size_t latest_bytes;void *latest_report=read_file("sdmc:/iz2s/launcher-startup.json",&latest_bytes);
+ assert(cold_bytes==latest_bytes&&!memcmp(cold_report,latest_report,cold_bytes));free(latest_report);
+ iz2_start_begin();iz2_cache_hit=true;iz2_startup_frame(1);
+ iz2_first_frame_tick-=armNsToTicks(UINT64_C(2000000001));iz2_startup_frame(2);
+ void *still_cold=read_file("sdmc:/iz2s/launcher-startup-cold.json",&latest_bytes);
+ assert(cold_bytes==latest_bytes&&!memcmp(cold_report,still_cold,cold_bytes));free(still_cold);free(cold_report);
+ write_file("sdmc:/iz2s/launcher-startup.json","unchanged",9);iz2_startup_frame(3);
+ latest_report=read_file("sdmc:/iz2s/launcher-startup.json",&latest_bytes);
+ assert(latest_bytes==9&&!memcmp(latest_report,"unchanged",9));free(latest_report);
+ puts("PASS: cold timing retained across warm starts; delayed one-shot report only");
  printf("{\"passed\":true,\"filesystem\":\"non-overwriting rename\",\"replacementAndRecoveryTested\":true,\"backend\":\"host Vulkan\",\"coldMs\":%.3f,\"warmMs\":%.3f,\"graphicsMs\":[%.3f,%.3f],\"reportedHits\":[%u,%u],\"cacheBytes\":%zu,\"rejected\":[\"corrupt digest\",\"different GPU UUID\",\"different driver\",\"different shader\",\"truncated\",\"oversized\"]}\n",ms[0],ms[1],gms[0],gms[1],hits[0],hits[1],file_bytes);
  puts("PASS: stale 16 MiB cache rejected after 104 header bytes; save hashes once and rejects an oversized driver reply");
  if(renderpass)vkDestroyRenderPass(device,renderpass,NULL);if(vs)vkDestroyShaderModule(device,vs,NULL);if(frag)vkDestroyShaderModule(device,frag,NULL);

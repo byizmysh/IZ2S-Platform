@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "codefs_mount.hpp"
 
+#include "signed_policy.hpp"
+
 #include "program_id.hpp"
 
 namespace LayeredFs {
@@ -146,6 +148,34 @@ void splitStubs(CodeFsMountWorkspace* workspace, size_t* loose_count,
     }
 }
 
+/// True when the exefs folder has a main.npdm with the native ACID and ACI0.
+bool hasLoosePolicy(void* native_filesystem, void* sd_filesystem,
+                    const CodeFsFileMethods& methods,
+                    const CodeFsMountWorkspace* workspace,
+                    size_t loose_count) {
+    constexpr char Name[] = "main.npdm";
+    bool found = false;
+    for (size_t index = 0; index < loose_count && !found; index++) {
+        const char* name = workspace->loose_specs[index].name;
+        size_t position = 0;
+        while (position < sizeof(Name) && name[position] == Name[position] &&
+               name[position])
+            position++;
+        found = position == sizeof(Name) - 1 && !name[position];
+    }
+    if (!found) return false;
+    char path[CodeFsModPathCapacity + sizeof(Name) + 1];
+    size_t used = 0;
+    for (; used < CodeFsModPathCapacity - 1 && workspace->loose_path[used];
+         used++)
+        path[used] = workspace->loose_path[used];
+    path[used++] = '/';
+    for (size_t index = 0; index < sizeof(Name); index++)
+        path[used++] = Name[index];
+    return sameSignedCodeFsPolicy(native_filesystem, sd_filesystem, path,
+                                  methods);
+}
+
 void makePackageSpecs(CodeFsMountWorkspace* workspace) {
     for (size_t index = 0; index < workspace->package_count; index++) {
         const CodeFsPackageFile& file = workspace->package_files[index];
@@ -153,21 +183,7 @@ void makePackageSpecs(CodeFsMountWorkspace* workspace) {
     }
 }
 
-} // namespace
-
-CodeFsMountResult prepareCodeFsMount(void* native_filesystem,
-                                     void* sd_filesystem,
-                                     uint64_t requested_program_id,
-                                     const CodeFsFileMethods& file_methods,
-                                     const CodeFsDirectoryMethods& directory_methods,
-                                     CodeFsMountWorkspace* workspace) {
-    const CodeFsScanResult no_scan = {CodeFsScanStatus::InvalidInput, 0};
-    if (!native_filesystem || !sd_filesystem || !workspace) {
-        return {CodeFsMountStatus::InvalidInput,
-                CodeFsIdentityStatus::InvalidInput, no_scan,
-                CodeFsViewResult::InvalidInput};
-    }
-
+void resetWorkspace(CodeFsMountWorkspace* workspace) {
     workspace->view_count = 0;
     workspace->loose_count = 0;
     workspace->package_count = 0;
@@ -175,6 +191,150 @@ CodeFsMountResult prepareCodeFsMount(void* native_filesystem,
     workspace->patch_count = 0;
     workspace->native_count = 0;
     workspace->program_id = 0;
+    workspace->rtld_path[0] = '\0';
+    workspace->module_path[0] = '\0';
+}
+
+/// The size of a file on SD, or false when it cannot be opened.
+bool sdFileSize(void* sd_filesystem, const CodeFsFileMethods& methods,
+                const char* path, uint64_t* size) {
+    void* file = nullptr;
+    CodeFsFileOutput output = {&file};
+    if (methods.open(sd_filesystem, &output, path, 1) || !file)
+        return false;
+    int64_t signed_size = 0;
+    const bool sized = !methods.get_size(file, &signed_size) && signed_size > 0;
+    methods.release(file);
+    *size = static_cast<uint64_t>(signed_size);
+    return sized;
+}
+
+/// A selected Kaihen rtld is a HEN-owned snapshot, not an arbitrary SD file.
+/// Check the NSO signature again at mount time. HEN already verified the
+/// full header and SHA before Loader park; this catches missing/truncated
+/// files and obvious damage without a second full-file read in the resident.
+bool sdKaihenLoaderSize(void* sd_filesystem, const CodeFsFileMethods& methods,
+                        uint64_t* size) {
+    void* file = nullptr;
+    CodeFsFileOutput output = {&file};
+    if (methods.open(sd_filesystem, &output, KaihenHomebrewLoaderPath, 1) ||
+        !file) return false;
+    int64_t signed_size = 0;
+    bool valid = !methods.get_size(file, &signed_size) &&
+                 signed_size >= 0x100 && signed_size <= 32 * 1024 * 1024;
+    if (valid) {
+        uint8_t header[4] = {};
+        CodeFsFileBuffer buffer = {header, sizeof(header)};
+        uint64_t count = 0;
+        valid = !methods.read(file, &count, 0, &buffer, sizeof(header), 0) &&
+                count == sizeof(header) && header[0] == 'N' &&
+                header[1] == 'S' && header[2] == 'O' && header[3] == '0';
+    }
+    methods.release(file);
+    if (valid) *size = static_cast<uint64_t>(signed_size);
+    return valid;
+}
+
+} // namespace
+
+CodeFsMountResult prepareCodeFsHomebrewMount(
+    void* native_filesystem, void* sd_filesystem,
+    uint64_t requested_program_id, const CodeFsFileMethods& file_methods,
+    const CodeFsDirectoryMethods& directory_methods,
+    CodeFsMountWorkspace* workspace, bool kaihen) {
+    const CodeFsScanResult no_scan = {CodeFsScanStatus::InvalidInput, 0};
+    if (!native_filesystem || !sd_filesystem || !workspace) {
+        return {CodeFsMountStatus::InvalidInput,
+                CodeFsIdentityStatus::InvalidInput, no_scan,
+                CodeFsViewResult::InvalidInput};
+    }
+    resetWorkspace(workspace);
+
+    const CodeFsIdentityResult identity = readCodeFsIdentity(
+        native_filesystem, file_methods);
+    if (identity.status != CodeFsIdentityStatus::Success) {
+        return {CodeFsMountStatus::NativeOnly, identity.status, no_scan,
+                CodeFsViewResult::InvalidInput};
+    }
+    if (identity.program_id != requested_program_id) {
+        return {CodeFsMountStatus::NativeOnly,
+                CodeFsIdentityStatus::RequestedProgramMismatch, no_scan,
+                CodeFsViewResult::InvalidInput};
+    }
+    uint64_t loader_size = 0;
+    const char* loader_path = kaihen ? KaihenHomebrewLoaderPath
+                                     : HomebrewLoaderPath;
+    if (!identity.is_64bit) {
+        return {CodeFsMountStatus::NativeOnly, identity.status, no_scan,
+                CodeFsViewResult::InvalidInput};
+    }
+    const bool loader_ready = kaihen
+        ? sdKaihenLoaderSize(sd_filesystem, file_methods, &loader_size)
+        : sdFileSize(sd_filesystem, file_methods, loader_path, &loader_size);
+    if (!loader_ready) {
+        // A missing or damaged private snapshot must not turn a verified
+        // Kaihen choice into a failed game start. Use the IZ2S loader.
+        if (!kaihen || !sdFileSize(sd_filesystem, file_methods,
+                                   HomebrewLoaderPath, &loader_size)) {
+            return {CodeFsMountStatus::NativeOnly, identity.status, no_scan,
+                    CodeFsViewResult::InvalidInput};
+        }
+        loader_path = HomebrewLoaderPath;
+    }
+    workspace->program_id = identity.program_id;
+
+    size_t native_count = 0;
+    const CodeFsScanResult native_scan = scanCodeFsDirectory(
+        native_filesystem, "/", directory_methods,
+        &workspace->directory_entry, workspace->native_files,
+        CodeFsMaxFiles, &native_count);
+    if (native_scan.status != CodeFsScanStatus::Success) {
+        return {CodeFsMountStatus::NativeOnly, identity.status, native_scan,
+                CodeFsViewResult::InvalidInput};
+    }
+
+    // One loose file, rtld, opened from rtld_path (codefs_runtime.cpp).
+    workspace->loose_specs[0] = {"rtld", loader_size};
+    size_t position = 0;
+    for (; loader_path[position]; position++)
+        workspace->rtld_path[position] = loader_path[position];
+    workspace->rtld_path[position] = '\0';
+    makeSpecs(workspace->native_files, native_count, workspace->native_specs);
+    const CodeFsViewSources sources = {
+        workspace->native_specs, native_count,
+        nullptr, 0, false,
+        workspace->loose_specs, 1,
+        nullptr, 0,
+    };
+    size_t view_count = 0;
+    const CodeFsViewResult view_result = buildCodeFsView(
+        sources, workspace->view, CodeFsMaxFiles, &view_count);
+    if (view_result != CodeFsViewResult::Success) {
+        workspace->rtld_path[0] = '\0';
+        return {CodeFsMountStatus::NativeOnly, identity.status, native_scan,
+                view_result};
+    }
+    workspace->native_count = native_count;
+    workspace->view_count = view_count;
+    return {CodeFsMountStatus::Ready, identity.status, native_scan,
+            view_result};
+}
+
+CodeFsMountResult prepareCodeFsMount(void* native_filesystem,
+                                     void* sd_filesystem,
+                                     uint64_t requested_program_id,
+                                     const CodeFsFileMethods& file_methods,
+                                     const CodeFsDirectoryMethods& directory_methods,
+                                     CodeFsMountWorkspace* workspace,
+                                     bool add_module) {
+    const CodeFsScanResult no_scan = {CodeFsScanStatus::InvalidInput, 0};
+    if (!native_filesystem || !sd_filesystem || !workspace) {
+        return {CodeFsMountStatus::InvalidInput,
+                CodeFsIdentityStatus::InvalidInput, no_scan,
+                CodeFsViewResult::InvalidInput};
+    }
+
+    resetWorkspace(workspace);
     if (!formatLoosePath(workspace->loose_path, requested_program_id) ||
         !formatPackagePath(workspace->loose_path, workspace->package_path)) {
         return {CodeFsMountStatus::NativeOnly,
@@ -197,7 +357,12 @@ CodeFsMountResult prepareCodeFsMount(void* native_filesystem,
         sd_filesystem, workspace->package_path, file_methods,
         workspace->package_files, CodeFsMaxFiles, &package_count) ==
         CodeFsPackageStatus::Success;
-    if (!loose_count && !workspace->has_package && !workspace->patch_count) {
+    const bool has_mods = loose_count || workspace->has_package || workspace->patch_count;
+    // Switch 2 games run with 04 program IDs.
+    uint64_t module_size = 0;
+    const bool module = add_module && (requested_program_id >> 56) == 0x04 &&
+        sdFileSize(sd_filesystem, file_methods, AttachModulePath, &module_size);
+    if (!has_mods && !module) {
         return {CodeFsMountStatus::NativeOnly,
                 CodeFsIdentityStatus::NotChecked, loose_scan,
                 CodeFsViewResult::InvalidInput};
@@ -239,11 +404,26 @@ CodeFsMountResult prepareCodeFsMount(void* native_filesystem,
         workspace->has_package,
         workspace->loose_specs, loose_file_count,
         workspace->stub_names, stub_count,
+        hasLoosePolicy(native_filesystem, sd_filesystem, file_methods,
+                       workspace, loose_file_count),
     };
     size_t view_count = 0;
     const CodeFsViewResult view_result = buildCodeFsView(
         sources, workspace->view, CodeFsMaxFiles, &view_count);
     if (view_result != CodeFsViewResult::Success) {
+        return {CodeFsMountStatus::NativeOnly, identity.status, native_scan,
+                view_result};
+    }
+
+    // The module is for 64-bit code: a 32-bit game keeps its own modules.
+    const bool module_added = module && identity.is_64bit &&
+        addCodeFsModule(workspace->view, CodeFsMaxFiles, &view_count, module_size);
+    if (module_added) {
+        size_t index = 0;
+        for (; AttachModulePath[index]; index++)
+            workspace->module_path[index] = AttachModulePath[index];
+        workspace->module_path[index] = '\0';
+    } else if (!has_mods) {
         return {CodeFsMountStatus::NativeOnly, identity.status, native_scan,
                 view_result};
     }

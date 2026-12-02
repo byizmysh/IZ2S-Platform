@@ -14,7 +14,7 @@ Interfaz: `HOME → Configuración de la consola → Consola → Idioma → Engl
 
 ## 3. ¿Dónde debo extraer el archivo SD?
 
-Descomprime `IZ2S-0.4.0-linux.zip` en el PC. Encontrarás `iz2sciv-core-sd.zip` junto a `install.sh`. Extrae el archivo de la SD en la raíz de la tarjeta para que las rutas comiencen por `SD:/iz2s/`. Puedes descargar otra copia desde el panel. Al actualizar, combina las carpetas y sustituye los archivos coincidentes del paquete. Conserva `Nintendo`, las otras aplicaciones, BIOS, juegos, partidas y ajustes. Mantén las licencias incluidas y expulsa la tarjeta de forma segura.
+Descomprime `IZ2S-0.5.0-linux.zip` en el PC. Encontrarás `iz2sciv-core-sd.zip` junto a `install.sh`. Extrae el archivo de la SD en la raíz de la tarjeta para que las rutas comiencen por `SD:/iz2s/`. Puedes descargar otra copia desde el panel. Al actualizar, combina las carpetas y sustituye los archivos coincidentes del paquete. Conserva `Nintendo`, las otras aplicaciones, BIOS, juegos, partidas y ajustes. Mantén las licencias incluidas y expulsa la tarjeta de forma segura. KaiHEN se descarga por separado; la compatibilidad de DualBoot se ha verificado con KaiHEN 20261201.1.
 
 ## 4. ¿Cuándo repito el procedimiento completo?
 
@@ -26,7 +26,7 @@ No. **Conectar e instalar la partida** restaura el Wi-Fi del PC, verifica el car
 
 ## 6. ¿La instalación automática elimina mis otras partidas?
 
-La instalación automática solo sustituye `IZ2SCIV.Civ7Save`. Si repites el procedimiento completo, en el paso 3 borra todos los datos de guardado de Civilization VII del perfil seleccionado en la configuración de la consola.
+La instalación automática solo sustituye `IZ2SCIV.Civ7Save`. Si repites el procedimiento completo o cambias desde otro cargador, en el paso 3 debes borrar manualmente todos los datos de guardado de Civilization VII del perfil seleccionado. Esta acción también elimina tus partidas personales de Civ7 de ese perfil.
 
 ## 7. No se encuentra la IP de la consola. ¿Qué hago?
 
@@ -34,13 +34,13 @@ Abre los ajustes de IP justo debajo de **Estado de la sesión**. Busca y verific
 
 ## 8. ¿Cómo inicio después de instalar?
 
-Después de instalar o sustituir el guardado, reinicia completamente la consola una vez, abre Civilization VII y elige Load Game. Sigue las indicaciones hasta IZ2S CORE IS RUNNING, cierra Civilization VII con HOME → X y mantén R al abrir un juego de Switch 2. Repite una vez el inicio con R si hace falta. Los pasos completos de recuperación están en la [guía](docs/INSTALLATION.md#4-launch-iz2s).
+Después de instalar o sustituir el guardado, reinicia completamente la consola una vez, abre Civilization VII y elige Load Game. Sigue las indicaciones hasta IZ2S CORE IS RUNNING y cierra Civilization VII con HOME → X sin reiniciar la consola. En DualBoot, mantén R y pulsa A sobre un juego de Switch 1 o Switch 2 para abrir IZ2S; mantén L y pulsa A para abrir KaiHEN. En el modo «Solo KaiHEN», R + A abre KaiHEN y R + L + A abre IZ2S de recuperación. Repite una vez el inicio con el botón mantenido si hace falta. Los pasos completos de recuperación están en la [guía](docs/INSTALLATION.md#4-launch-iz2s).
 
 ## 9. ¿Cómo configuro PC Link o FTP?
 
 Para PC Link, abre **Inicio → Configurar PC Link**, introduce la dirección IPv4 local de la consola y pulsa **Iniciar PC Link**. Descarga `pc-link.cfg` y guárdalo en `SD:/iz2s/pc-link.cfg`. Vuelve a abrir IZ2S y pulsa **R + L3**. Conecta el PC y la consola a la misma red local. Si otro panel de IZ2S usa PC Link, páusalo allí primero.
 
-Para FTP, pulsa **L + R3** en la consola y luego **Conectar FTP** en el panel.
+Después de iniciar IZ2S en la consola, pulsa **L + R3** y luego **Conectar FTP** en el panel. El FTP de IZ2S no está disponible para la primera copia a la SD.
 
 ## 10. ¿Por qué tarda en iniciar o aparece sd-verify?
 
@@ -48,7 +48,7 @@ Una caché nueva de shaders o del controlador puede necesitar compilación. Esta
 
 ## LayeredFS
 
-Después de **Civ7 → Load Game → CORE IS RUNNING**, cierra Civilization VII con **HOME → X**. Mantén **R** al iniciar un juego de Switch 2 para abrir IZ2S. Inicia los juegos normales de Switch 1 y Switch 2 **sin R** para usar mods.
+Después de **Civ7 → Load Game → CORE IS RUNNING**, cierra Civilization VII con **HOME → X**. En DualBoot, usa **R + A** sobre un juego de Switch 1 o Switch 2 para abrir IZ2S, o **L + A** para KaiHEN. Inicia los juegos normales de Switch 1 y Switch 2 **sin R ni L** para usar mods.
 
 LayeredFS funciona en la consola; no requiere un servidor ni mantener abierto el panel del PC. Tras reiniciar completamente la consola, actívalo de nuevo mediante Civ7 → Load Game, sin reinstalar el guardado cada vez.
 

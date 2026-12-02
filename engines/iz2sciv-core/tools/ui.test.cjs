@@ -5,7 +5,8 @@ const html=fs.readFileSync(path.join(root,'panel/ui/panel.html'),'utf8');
 function fixture({keysReady=false,importError='',preview=false,link=null,ftp=null,isUnavailable=()=>false,isPanelBusy=()=>false,resetSession,initial={},navigation=new Map()}={}){
  const elements=new Map();
  const element=()=>({hidden:false,disabled:false,checked:false,value:'',files:[],textContent:'',dataset:{},children:[],attributes:{},
-  classList:{toggle(){}},parentElement:{classList:{toggle(){}}},
+  classList:{toggle(){}},parentElement:{classList:{toggle(){}},dataset:{}},
+  closest(){return this.parentElement;},
   setAttribute(k,v){this.attributes[k]=v;},removeAttribute(k){delete this.attributes[k];},replaceChildren(){this.children=[];},append(x){this.children.push(x);},
   querySelector(){return {focus(){}};},focus(){this.focused=true;},click(){return this.onclick?.();}});
  for(const match of html.matchAll(/\bid="([^"]+)"/g))elements.set(match[1],element());
@@ -13,7 +14,7 @@ function fixture({keysReady=false,importError='',preview=false,link=null,ftp=nul
  const context={};vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(root,'panel/ui/iz2sciv.js'),'utf8'),context);
  const state={preview,platform:{loaderId:'iz2sciv-core'},log:[],iz2sciv:{phase:'idle',busy:false,sdReady:true,phy:'phy0',setup:{supported:true,keysReady,dependenciesReady:true,capabilitiesReady:true,networkManager:true,radios:['phy0']},...initial}};
  const calls=[];let ui;
- ui=context.IZ2S_IZ2SCIV.create({document,isUnavailable,isPanelBusy,resetSession,getLink:()=>link,getFtp:()=>ftp,setPcLink:enabled=>calls.push(['pc-link',enabled]),closeFtp:()=>calls.push('ftp-close'),openFiles:()=>calls.push('pc-files'),openFtp:()=>calls.push('ftp-files'),openLibrary:()=>calls.push('library'),downloadSd:async()=>{},downloadWifiReport:report=>calls.push({report}),act:async(route,body,options)=>{
+ ui=context.IZ2S_IZ2SCIV.create({document,isUnavailable,isPanelBusy,resetSession,getLink:()=>link,getFtp:()=>ftp,setPcLink:enabled=>calls.push(['pc-link',enabled]),closeFtp:()=>calls.push('ftp-close'),openFiles:()=>calls.push('pc-files'),openFtp:()=>calls.push('ftp-files'),openLibrary:()=>calls.push('library'),downloadSd:async mode=>calls.push({sdMode:mode}),downloadWifiReport:report=>calls.push({report}),act:async(route,body,options)=>{
   calls.push(body);
   if(body.action==='reset-connection'){Object.assign(state.iz2sciv,{phase:'connection-reset',loaderReady:false,installed:false});ui.render(state);}
   if(body.action==='import-keys'){
@@ -103,6 +104,44 @@ test('connection has one route and requires the lobby confirmation',()=>{
  f.$('lobby').checked=true;f.ui.render(f.state);
  assert.equal(f.$('start').disabled,false);
  assert.equal(f.$('route-loader'),undefined);
+});
+test('first installation can connect after a fresh lobby without save cleanup',async()=>{
+ const f=fixture({keysReady:true,initial:{prepared:true}});f.$('step-3').click();
+ assert.equal(f.$('scenario-first').checked,true);
+ assert.equal(f.$('previous-launcher').hidden,true);
+ f.$('lobby').checked=true;f.$('lobby').onchange();
+ assert.equal(f.$('start').disabled,false);
+ await f.$('start').click();
+ assert.deepEqual(f.calls.map(row=>row.action),['start']);
+});
+test('full reinstall requires the Civ7 save cleanup confirmation before connecting',async()=>{
+ const f=fixture({keysReady:true,initial:{prepared:true,installed:true}});
+ f.$('view-setup').click();f.$('step-3').click();
+ assert.equal(f.$('scenario-repeat').checked,true);
+ assert.equal(f.$('previous-launcher').hidden,false);
+ f.$('lobby').checked=true;f.$('lobby').onchange();
+ assert.equal(f.$('start').disabled,true);
+ await f.$('start').click();assert.equal(f.calls.length,0);
+ f.$('save-cleared').checked=true;f.$('save-cleared').onchange();
+ assert.equal(f.$('start').disabled,false);
+ await f.$('start').click();assert.deepEqual(f.calls.map(row=>row.action),['start']);
+});
+test('returning to console preparation clears stale lobby and save cleanup confirmations',()=>{
+ const f=fixture({keysReady:true,initial:{prepared:true,installed:true}});
+ f.$('view-setup').click();f.$('step-3').click();
+ f.$('lobby').checked=true;f.$('save-cleared').checked=true;f.ui.render(f.state);
+ assert.equal(f.$('start').disabled,false);
+ f.$('step-2').click();f.$('step-3').click();
+ assert.equal(f.$('lobby').checked,false);
+ assert.equal(f.$('save-cleared').checked,false);
+ assert.equal(f.$('start').disabled,true);
+});
+test('a fresh panel does not claim that its launch save is installed on the console',()=>{
+ const f=fixture();f.$('view-run').click();
+ assert.match(f.$('launch-note').textContent,/no confirmed matching save installation/);
+ assert.equal(f.$('services').hidden,false,'an existing launcher installed elsewhere may still use optional connections');
+ assert.equal(f.$('kaihen-ftp-install').hidden,true);
+ assert.doesNotMatch(f.$('launch-note').textContent,/already installed on the console/);
 });
 test('native installation progress is displayed separately from old LDN progress',()=>{
  const f=fixture();Object.assign(f.state.iz2sciv,{busy:true,phase:'install',operationProgress:{stage:'transferring',percent:50},progress:{line:19,total:19}});f.ui.render(f.state);
@@ -239,7 +278,9 @@ test('removed loader can clear old success and restart only after fresh lobby co
  assert.equal(f.$('lobby').checked,false);
  assert.equal(f.$('start').disabled,true);
  assert.deepEqual(f.calls.map(c=>c.action),['reset-connection']);
- f.$('lobby').checked=true;f.$('lobby').onchange();await f.$('start').click();
+ f.$('lobby').checked=true;f.$('lobby').onchange();
+ assert.equal(f.$('start').disabled,true,'a full repeat also requires save cleanup confirmation');
+ f.$('save-cleared').checked=true;f.$('save-cleared').onchange();await f.$('start').click();
  assert.deepEqual(f.calls.map(c=>c.action),['reset-connection','start']);
 });
 test('connection reset is blocked while busy, offline or in preview',async()=>{
@@ -292,6 +333,104 @@ test('preview navigates all four steps without sending console commands',async()
  f.$('lobby').checked=true;f.ui.render(f.state);await f.$('start').click();await f.$('install').click();
  assert.equal(f.calls.length,0);assert.equal(f.$('start').disabled,true);assert.equal(f.$('install').disabled,true);
 });
+test('mode choices work visually in preview and do not write to the console',async()=>{
+ const f=fixture({preview:true});
+ assert.match(html,/id="iz2sciv-preview"[^>]*>Preview: mode choices change this screen only/);
+ assert.equal(f.$('boot-mode-status').hidden,true);
+ assert.equal(f.$('boot-kaihen').disabled,false);
+ await f.$('boot-kaihen').onchange();
+ assert.equal(f.$('boot-kaihen').checked,true);
+ assert.equal(f.$('boot-summary').textContent,'Kaihen only');
+ assert.equal(f.$('kaihen-recovery').hidden,false);
+ assert.equal(f.$('boot-tools').hidden,true);
+ assert.equal(f.$('boot-setup-help'),undefined);
+ assert.match(f.$('boot-mode-status').textContent,/not been saved/);
+ assert.deepEqual(f.calls,[]);
+});
+test('a mode choice cannot open FTP before the console launcher is running',async()=>{
+ const ftp={online:false,host:'10.42.0.20'};
+ const f=fixture({ftp});
+ assert.equal(f.$('boot-kaihen').disabled,false);
+ await f.$('boot-kaihen').onchange();
+ assert.equal(f.$('boot-pending').hidden,true);
+ assert.match(f.$('boot-mode-status').textContent,/download the startup archive/);
+ assert.match(f.$('sd-mode-help').textContent,/KaiHEN-only mode/);
+ assert.doesNotMatch(f.$('sd-mode-help').textContent,/IZ2S|DualBoot/);
+ assert.equal(f.$('sd-title').textContent,'Prepare the SD card for KaiHEN');
+ assert.equal(f.$('download-sd').textContent,'Download startup archive for SD');
+ assert.equal(f.$('sd-folders-default').hidden,true);
+ assert.equal(f.$('sd-folders-kaihen').hidden,false);
+ assert.equal(f.$('sd-official-kaihen').hidden,false);
+ assert.equal(f.$('boot-tools').hidden,true);
+ assert.deepEqual(f.calls,[]);
+ ftp.online=true;f.ui.render(f.state);
+ assert.equal(f.$('boot-tools').hidden,false);
+ assert.equal(f.$('boot-compatibility').hidden,false);
+ assert.equal(f.$('boot-mode-check').disabled,false);
+ assert.equal(f.$('boot-kaihen').disabled,false);
+ await f.$('boot-kaihen').onchange();
+ assert.equal(f.$('boot-pending').hidden,true);
+ assert.equal(f.calls[0].mode,'kaihen');
+});
+test('offline preview can still switch the planned SD mode',async()=>{
+ const f=fixture({preview:true,isUnavailable:()=>true});
+ assert.equal(f.$('boot-summary').textContent,'IZ2S only');
+ assert.equal(f.$('kaihen-archive').hidden,true);
+ assert.equal(f.$('boot-tools').hidden,true);
+ assert.equal(f.$('boot-compatibility').hidden,true);
+ assert.equal(f.$('sd-official-kaihen').hidden,true);
+ assert.equal(f.$('boot-dual').disabled,false);
+ f.$('sd-copied').checked=true;
+ await f.$('boot-dual').onchange();
+ assert.equal(f.$('boot-summary').textContent,'DualBoot');
+ assert.equal(f.$('kaihen-archive').hidden,false);
+ assert.equal(f.$('sd-official-kaihen').hidden,false);
+ assert.equal(f.$('sd-copied').checked,false);
+ assert.match(f.$('sd-source').textContent,/Download both archives/);
+ assert.match(f.$('sd-copied-label').textContent,/official KaiHEN/);
+ assert.match(f.$('sd-mode-help').textContent,/both SD archives/);
+ assert.deepEqual(f.calls,[]);
+});
+test('SD download uses the selected mode and hides KaiHEN for IZ2S-only',async()=>{
+ const f=fixture({preview:true});
+ assert.equal(f.$('kaihen-archive').hidden,true);
+ assert.doesNotMatch(f.$('sd-mode-help').textContent,/KaiHEN|DualBoot/);
+ assert.equal(f.$('sd-title').textContent,'Prepare the SD card for IZ2S');
+ await f.$('download-sd').onclick();
+ assert.equal(f.calls[0].sdMode,'iz2s');
+ await f.$('boot-dual').onchange();
+ assert.equal(f.$('kaihen-archive').hidden,false);
+ await f.$('download-sd').onclick();
+ assert.equal(f.calls[1].sdMode,'dual');
+ await f.$('boot-kaihen').onchange();
+ assert.equal(f.$('download-sd').textContent,'Download startup archive for SD');
+ await f.$('download-sd').onclick();
+ assert.equal(f.calls[2].sdMode,'kaihen');
+ assert.doesNotMatch(f.$('sd-source').textContent,/IZ2S/);
+ assert.doesNotMatch(f.$('sd-copied-label').textContent,/IZ2S/);
+ assert.doesNotMatch(f.$('sd-mode-warning').textContent,/DualBoot|IZ2S/);
+ await f.$('boot-iz2s').onchange();
+ assert.equal(f.$('sd-folders-default').hidden,false);
+ assert.equal(f.$('sd-folders-kaihen').hidden,true);
+ assert.equal(f.$('sd-official-kaihen').hidden,true);
+});
+test('damaged boot settings never appear verified in the mode summary',()=>{
+ const f=fixture();
+ const status=f.api.bootModeUi({bootMode:'dual',bootModes:[{id:'iz2s',available:true},{id:'dual',available:true}],
+  bootModesChecked:true,kaihenReady:true,bootConfigReady:false},true);
+ assert.equal(status.effective,'iz2s');
+ assert.match(status.status,/need repair/);
+ assert.equal(status.availability.find(row=>row.id==='dual').label,'Mode settings need repair');
+});
+test('SD step links to the verified KaiHEN release and shows button glyphs',()=>{
+ assert.match(html,/id="iz2sciv-kaihen-archive"[^>]+href="https:\/\/github\.com\/ouncebrew\/kaihen\/releases\/download\/20261201\.1\/kaiHEN-20261201\.1\.zip"/);
+ assert.match(html,/id="iz2sciv-sd-official-kaihen"[^>]+hidden>[^<]+<code translate="no">sdcard\/<\/code>/);
+ assert.match(html,/id="iz2sciv-download-sd"[^>]*>Download IZ2S SD archive/);
+ assert.match(html,/id="iz2sciv-boot-hint"[\s\S]*?<span class="civ-boot-shortcut"><kbd>L<\/kbd><b>\+<\/b><kbd>A<\/kbd><span>opens Kaihen<\/span>/);
+ const primary=html.match(/<small id="iz2sciv-boot-hint">([\s\S]*?)<\/small>/)?.[1];
+ assert.doesNotMatch(primary,/<kbd>R<\/kbd><b>\+<\/b><kbd>L<\/kbd><b>\+<\/b><kbd>A<\/kbd>/);
+ assert.match(html,/id="iz2sciv-kaihen-recovery"[\s\S]*?<kbd>R<\/kbd><b>\+<\/b><kbd>L<\/kbd><b>\+<\/b><kbd>A<\/kbd>/);
+});
 test('one confirmed connection requests automatic save installation',async()=>{
  const f=fixture({keysReady:true,initial:{prepared:true}});f.$('step-3').click();
  f.$('lobby').checked=true;f.ui.render(f.state);await f.$('start').click();
@@ -316,14 +455,18 @@ test('launch view offers a full restart at step one without a partial connection
  assert.equal(f.$('launch-instructions').open,true);assert.equal(f.$('full-launch'),undefined);
  f.$('restart-run').click();assert.equal(f.$('flow').dataset.view,'setup');assert.equal(f.$('stage-1').hidden,false);assert.equal(f.calls.length,0);
 });
-test('PC Link and FTP each prioritize active connection tools and hide their own instructions',()=>{
+test('PC Link and FTP remain optional without hiding launch instructions',()=>{
  for(const transport of ['pc','ftp']){
   const link={online:transport==='pc',files:true,service:true,enabled:true},ftp={online:transport==='ftp',enabled:transport==='ftp'};
-  const f=fixture({link,ftp});assert.equal(f.$('flow').dataset.view,'run');assert.equal(f.$('services').hidden,false);assert.equal(f.$('launch-instructions').open,false);
+  const f=fixture({link,ftp});assert.equal(f.$('flow').dataset.view,'run');assert.equal(f.$('services').hidden,false);assert.equal(f.$('launch-instructions').open,true);
   assert.equal(f.$(transport==='pc'?'pc-link-guide':'ftp-guide').hidden,true);
   assert.equal(f.$('library').disabled,false);assert.equal(f.$('files').hidden,false);
   link.online=false;ftp.online=false;f.ui.render(f.state);assert.equal(f.$('launch-instructions').open,true);
  }
+});
+test('optional PC connections follow the launch guide in collapsed details',()=>{
+ assert.match(html,/<details id="iz2sciv-services"[^>]*hidden>/);
+ assert.ok(html.indexOf('id="iz2sciv-stage-5"')<html.indexOf('id="iz2sciv-services"'));
 });
 test('manual setup navigation is preserved across a PC Link reconnect',()=>{
  const link={online:false,service:true};const f=fixture({link,initial:{prepared:true}});f.$('step-3').click();

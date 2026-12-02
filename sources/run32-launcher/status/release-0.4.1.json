@@ -1,0 +1,37 @@
+{
+  "format": "iz2s.menu-version-rebuild.v1",
+  "release": "0.4.1",
+  "baseSourceCommit": "5111049d027a2f5b058a103a46ee1ec2a1a5d4cd",
+  "change": "Version-only baseline before Load Game optimization; fragment badge 0.4.1",
+  "before": {
+    "bytes": 907576,
+    "sha256": "360566315ea4c55f2f94a11c4d2cdf02ca9f2297183ee4cd873f98bf65693aaf"
+  },
+  "after": {
+    "bytes": 907576,
+    "sha256": "d5d24a67996ffee63f2e1399da541f0562a247765a6b41648f7a41a67d02a505"
+  },
+  "changedSections": [
+    "fragment"
+  ],
+  "abiAndNativeSectionsUnchanged": true,
+  "crcVerified": true,
+  "nativeHostUnchanged": true,
+  "romfsUnchanged": true,
+  "bootAnchorsUnchanged": true,
+  "consoleVerified": false,
+  "tools": {
+    "glslang": "Glslang Version: 11:16.4.0\nESSL Version: OpenGL ES GLSL 3.20 glslang Khronos. 16.4.0\nGLSL Version: 4.60 glslang Khronos. 16.4.0\nSPIR-V Version 0x00010600, Revision 1\nGLSL.std.450 Version 100, Revision 1\nKhronos Tool ID 8\nSPIR-V Generator Version 11\nGL_KHR_vulkan_glsl version 100\nARB_GL_gl_spirv version 100",
+    "spirv-val": "SPIRV-Tools v2026.3 vulkan-sdk-1.4.357.0-0-g9a49b0883\nTargets:\n  SPIR-V 1.0\n  SPIR-V 1.1\n  SPIR-V 1.2\n  SPIR-V 1.3\n  SPIR-V 1.4\n  SPIR-V 1.5\n  SPIR-V 1.6\n  SPIR-V 1.2 (under OpenCL 2.2 Full Profile semantics)\n  SPIR-V 1.0 (under Vulkan 1.0 semantics)\n  SPIR-V 1.3 (under Vulkan 1.1 semantics)\n  SPIR-V 1.4 (under Vulkan 1.1 semantics)\n  SPIR-V 1.5 (under Vulkan 1.2 semantics)\n  SPIR-V 1.6 (under Vulkan 1.3 semantics) SPIR-V 1.6 (under Vulkan 1.4 semantics)"
+  },
+  "inputs": {
+    "sources/run32-launcher/build.cjs": {
+      "bytes": 2716,
+      "sha256": "af7af086239a789abd0550a5060968ebfabf40a5891758c2044ee45d1d5f80e5"
+    },
+    "sources/run32-launcher/shaders/run10-chrome.glsl": {
+      "bytes": 9700,
+      "sha256": "af16e399ff52d658f1eed2b691e5c2b95c28cd586112ff85715f7fb06527e49a"
+    }
+  }
+}

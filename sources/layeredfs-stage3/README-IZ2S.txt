@@ -1,11 +1,11 @@
-IZ2S LayeredFS system candidate 2 — 2026-11-29
+IZ2S LayeredFS system sources — kaiHEN 20261201.1, protocol 14
 
-Base: 239cd43de9b435ddd076e01cd4ce129b1918cf69
-Upstream: ouncebrew/kaihen tag 20261128.1
-Commit: 455b5ac3810d0eae2316472a84b724f68d19a90b
+Initial IZ2S base: 239cd43de9b435ddd076e01cd4ce129b1918cf69
+Current upstream: ouncebrew/kaihen tag 20261201.1
+Commit: 605b6ba6066fb38fa6f451a872113ab4632a59fc
 
 Imported: bootstrap, HEN, RO, common, libkaihen and LayeredFS resident sources.
-upstream-files.json binds the original upstream files. Only three files have
+upstream-files.json binds the original upstream files. Four files have
 IZ2S runtime-path substitutions, listed in iz2s-path-overrides.json. Mod and
 status paths remain /kaihen/ as documented by upstream. No hbmenu substitution.
 
@@ -22,16 +22,16 @@ No plugin is required; the bootstrap skips an old plugin named layeredfs to
 avoid installing duplicate hooks. New RO implements the required private FS
 mapping/patch operations and preserves existing NRO/JIT commands and cleanup.
 
-The stage-2 embedded game/main, menu IZA, RomFS, libraries and game/exefs.nsp
-remain byte-identical. system-build.json binds the three new native outputs,
-all source inputs and every preserved package file. distribution/verify.cjs
-checks this in addition to the unchanged menu source binding and runtime hashes.
-The boot ABI is unchanged; all three fixed boot-anchor hashes change. Matching
-launch save required: boot revision iz2s-0.3.5-layeredfs-2. Saves from 239cd43d
-must refuse the new anchors. System-1 native outputs reproduce byte for byte;
-revision 2 updates the saved JS ownership guard and progress diagnostics. Its
-new save is required to use those JS changes, not to change the native ABI.
-No console validation or fix for 2162-0002/Load Game is claimed.
+The protocol 14 source update leaves the current IZ2S game loader, menu IZA,
+RomFS and shared libraries untouched. system-build.json binds native outputs,
+source inputs and every preserved package file; distribution/verify.cjs checks
+them before an SD package is made.
+The upstream 20261201.1 update adds protocol 14 command 27,
+GetFilesystemProcess, and changes only HEN and libkaihen sources. A build of
+20261201 and 20261201.1 with the same SDK produced identical bootstrap, RO,
+attach and resident images. HEN changes and therefore the boot anchor and SD
+manifest must be updated together. The Civ7 launch save must match the new
+anchor before installation. No console validation is claimed here.
 
 Tests (LIBOUNCE points to libounce-nx/nx with host-test TLS headers):
 LIBOUNCE=/path/to/libounce/nx sh sources/layeredfs-stage3/hen/test.sh
@@ -39,6 +39,6 @@ LIBOUNCE=/path/to/libounce/nx sh sources/layeredfs-stage3/ro/test.sh
 make -C sources/layeredfs-stage3/layeredfs test LIBOUNCE_NX=/path/to/sdk/libounce A64_PREFIX=/path/to/sdk/devkitA64/bin/aarch64-none-elf-
 node sources/layeredfs-stage3/verify.cjs
 
-User guide: tools/layeredfs/README.ru.md
+User guide: tools/layeredfs/README.md
 Upstream design: layeredfs/README.md and hen/README.md
 License: upstream LICENSE (GPL-2.0-only), libkaihen/LICENSE (ISC).

@@ -8,6 +8,35 @@ namespace LayeredFs {
 constexpr size_t CodeFsBindingCapacity = 4;
 constexpr size_t CodeFsDirectoryCapacity = 8;
 constexpr size_t CodeFsFileCapacity = 16;
+// Application IDs use a 01/04 high byte. Keep the frontend choice in the
+// existing one-word publication so FS never observes a mismatched ID/path.
+constexpr uint64_t HomebrewKaihenBit = uint64_t{1} << 63;
+inline uint64_t encodeHomebrewProgram(uint64_t program_id, bool kaihen) {
+    return program_id | (kaihen ? HomebrewKaihenBit : 0);
+}
+inline uint64_t decodeHomebrewProgram(uint64_t value) {
+    return value & ~HomebrewKaihenBit;
+}
+inline bool homebrewUsesKaihen(uint64_t value) {
+    return (value & HomebrewKaihenBit) != 0;
+}
+/// The most games whose own setting overrides [modules] attach.
+constexpr size_t CodeFsModuleOverrideCapacity = 64;
+
+/// A game whose own section of kaiHEN's configuration sets attach.
+struct CodeFsModuleOverride {
+    uint64_t program_id;
+    uint32_t attach;
+    uint32_t reserved;
+};
+
+/// [modules] attach of kaiHEN's configuration: whether a Switch 2 game's
+/// view gets kaiHEN's attach module, and the games that override it.
+struct CodeFsModuleSettings {
+    uint32_t attach;
+    uint32_t override_count;
+    CodeFsModuleOverride overrides[CodeFsModuleOverrideCapacity];
+};
 
 enum class CodeFsBindingState : uint32_t {
     Empty,
@@ -77,6 +106,14 @@ struct CodeFsBindingTable {
     // HEN publishes its package donor object's base address before swapping
     // it into Loader's CodeFS row. FS methods receive its +8 interface.
     uint64_t excluded_donor_object;
+    // HEN sets this to a Switch 1 game's program ID before it releases
+    // Loader for an R launch of that game, and clears it once the game's
+    // process exists. That game's code mounts serve nx-hbloader as its rtld
+    // (prepareCodeFsHomebrewMount).
+    uint64_t homebrew_program_id;
+    // HEN writes these before it turns forwarding on, and does not change
+    // them while the table is in use.
+    CodeFsModuleSettings modules;
     CodeFsBinding slots[CodeFsBindingCapacity];
     CodeFsDirectoryBinding directories[CodeFsDirectoryCapacity];
     CodeFsFileBinding files[CodeFsFileCapacity];
@@ -113,6 +150,10 @@ void releaseCodeFsBinding(CodeFsBindingLease* lease);
 /// Called before the FS object's final release. No slot is reused until all
 /// readers that entered before retirement have left.
 bool retireCodeFsBinding(CodeFsBindingTable* table, void* filesystem);
+
+/// Whether a game's view gets kaiHEN's attach module: the game's override,
+/// or else the default.
+bool codeFsAttachesModule(const CodeFsBindingTable* table, uint64_t program_id);
 
 /// Reject HEN's package donor even though its signed main.npdm carries a
 /// normal game ID. This is an additional guard, not proof of native origin.

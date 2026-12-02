@@ -26,6 +26,7 @@ struct CommandShape {
 bool getCommandShape(u32 cmd_id, CommandShape* out) {
     switch (cmd_id) {
     case RoCmd_Initialize:
+    case RoCmd_AttachProcess:
     case RoCmd_ProvisionHenControl:
         *out = {8, 1, 0};
         return true;
@@ -36,6 +37,9 @@ bool getCommandShape(u32 cmd_id, CommandShape* out) {
         return true;
     case RoCmd_LoadNro:
         *out = {40, 0, 0};
+        return true;
+    case RoCmd_MapJitImage:
+        *out = {40, 0, 1};
         return true;
     case RoCmd_MapJitCode:
     case RoCmd_UnmapJitCode:
@@ -54,6 +58,9 @@ bool getCommandShape(u32 cmd_id, CommandShape* out) {
     case RoCmd_UnloadNro:
     case RoCmd_UnloadNrr:
         *out = {16, 0, 0};
+        return true;
+    case RoCmd_WriteCode:
+        *out = {16, 0, 2};
         return true;
     default:
         return false;
@@ -114,23 +121,24 @@ void writeReplyMessage(void* base, Result rc, const void* data, u32 data_size, u
 
 } // namespace
 
-bool roParseRequest(const void* base, RoRequest* out) {
+RoParse roParseRequest(const void* base, RoRequest* out) {
     const HipcParsedRequest r = hipcParseRequest(const_cast<void*>(base));
     if (!isPlainRequest(r) || !r.meta.send_pid || r.meta.num_move_handles)
-        return false;
+        return RoParse::Rejected;
 
     const u8* end = nullptr;
     const CmifInHeader* header = getInHeader(base, r, &end);
     if (!header)
-        return false;
+        return RoParse::Rejected;
 
     CommandShape shape;
-    if (!getCommandShape(header->command_id, &shape) ||
-        r.meta.num_copy_handles != shape.num_copy_handles ||
+    if (!getCommandShape(header->command_id, &shape))
+        return RoParse::UnknownCommand;
+    if (r.meta.num_copy_handles != shape.num_copy_handles ||
         r.meta.num_send_buffers != shape.num_send_buffers ||
         reinterpret_cast<const u8*>(header + 1) + shape.payload_size > end ||
         !r.pid || (shape.num_copy_handles && !r.data.copy_handles[0]))
-        return false;
+        return RoParse::Rejected;
 
     RoRequest request = {};
     request.cmd_id = header->command_id;
@@ -138,11 +146,15 @@ bool roParseRequest(const void* base, RoRequest* out) {
     request.pid = r.pid;
     request.process = shape.num_copy_handles ? r.data.copy_handles[0] : 0;
 
-    // PublishJitAlias sends its bytes; PublishJitRanges sends the ranges, then the bytes.
+    // PublishJitAlias sends its bytes; PublishJitRanges and WriteCode send
+    // the ranges, then the bytes; MapJitImage sends its ranges.
     if (header->command_id == RoCmd_PublishJitAlias) {
         request.input = sendBufferAddress(r, 0);
         request.input_size = sendBufferSize(r, 0);
-    } else if (header->command_id == RoCmd_PublishJitRanges) {
+    } else if (header->command_id == RoCmd_MapJitImage) {
+        request.ranges = sendBufferAddress(r, 0);
+        request.ranges_size = sendBufferSize(r, 0);
+    } else if (header->command_id == RoCmd_PublishJitRanges || header->command_id == RoCmd_WriteCode) {
         request.ranges = sendBufferAddress(r, 0);
         request.ranges_size = sendBufferSize(r, 0);
         request.input = sendBufferAddress(r, 1);
@@ -156,7 +168,7 @@ bool roParseRequest(const void* base, RoRequest* out) {
         std::memcpy(&request.args[i], args + i * sizeof(u64), sizeof(u64));
 
     *out = request;
-    return true;
+    return RoParse::Accepted;
 }
 
 bool roReplyQueryPointerBufferSize(void* base) {
@@ -186,4 +198,22 @@ void roWriteHandleReply(void* base, Result rc, Handle handle) {
 void roWriteJitAliasReply(void* base, Result rc, const KaihenJitAliasInfo* info) {
     const bool send_info = R_SUCCEEDED(rc);
     writeReplyMessage(base, rc, send_info ? info : nullptr, send_info ? sizeof(*info) : 0, 0, INVALID_HANDLE);
+}
+
+const CmifInHeader* roGetRequestHeader(void* base, const HipcParsedRequest& request, size_t payload_size) {
+    const u8* end = reinterpret_cast<const u8*>(request.data.data_words + request.meta.num_data_words);
+    const auto* header = static_cast<const CmifInHeader*>(cmifGetAlignedDataStart(request.data.data_words, base));
+    if (end > static_cast<const u8*>(base) + MessageSize ||
+        reinterpret_cast<const u8*>(header + 1) + payload_size > end)
+        return nullptr;
+    return header;
+}
+
+bool roHasRequestShape(const HipcParsedRequest& request, u32 copy_handles, u32 send_buffers,
+                       u32 recv_buffers) {
+    const HipcMetadata& meta = request.meta;
+    return meta.type == CmifCommandType_Request && !meta.send_pid &&
+           meta.num_copy_handles == copy_handles && !meta.num_move_handles &&
+           !meta.num_send_statics && meta.num_send_buffers == send_buffers &&
+           meta.num_recv_buffers == recv_buffers && !meta.num_exch_buffers && !meta.num_recv_statics;
 }

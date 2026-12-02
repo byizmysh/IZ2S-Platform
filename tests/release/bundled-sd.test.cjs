@@ -37,6 +37,14 @@ test('NRO version consistency is checked independently of ZIP hashes',async t=>{
  file.bytes=Buffer.from(JSON.stringify(manifest));const root=await fixture(t,archive.encode(entries));
  await assert.rejects((await import('../../engines/iz2sciv-core/tools/sd-apps.mjs')).buildSdApplications(root),/ABI or version/);
 });
+test('NRO companion binding rejects a changed runtime even in a rehashed SD inventory',async t=>{
+ const entries=archive.decode(original.bytes),file=entries.find(f=>f.name==='iz2s/iz2sciv-sd-manifest.json');
+ const manifest=JSON.parse(file.bytes),app=manifest.apps.find(f=>f.id==='nx2-brerun');
+ const companion=entries.find(f=>f.name===app.path+'standin.nso');companion.bytes=Buffer.from(companion.bytes);companion.bytes[100]^=1;
+ manifest.files.find(f=>f.path===companion.name).sha256=archive.sha(companion.bytes);
+ file.bytes=Buffer.from(JSON.stringify(manifest));const root=await fixture(t,archive.encode(entries));
+ await assert.rejects((await import('../../engines/iz2sciv-core/tools/sd-apps.mjs')).buildSdApplications(root),/NRO companion/);
+});
 test('NX2 store export uses the pinned SD copy offline when PC modules are absent',async t=>{
  const root=await fixture(t),read=bundled.read;
  t.mock.method(bundled,'read',(_root,options)=>read(root,options));
@@ -44,6 +52,6 @@ test('NX2 store export uses the pinned SD copy offline when PC modules are absen
  t.mock.method(fs,'readFile',(file,...args)=>String(file).endsWith('modules/NX2BreRUN/switch/launcher.nro')
    ? Promise.reject(Object.assign(Error('Missing PC module'),{code:'ENOENT'})):readFile(file,...args));
  const result=await require('../../core/packages/repository-apps.cjs').download('nx2-brerun',{request:()=>assert.fail('Unexpected network download')});
- assert.equal(archive.sha(result.bytes),'b140bf9a7d94aade3bf5244c3b8434216eaa3b209b9e1deff9405b11af27bae0');
- assert.equal(result.name,'nx2-brerun-v0.8.14.nro');
+ assert.equal(archive.sha(result.bytes),'35b46c4bb038e19755fb8785b940712f9e86c336543e3ce4d834efc3c08d1c52');
+ assert.equal(result.name,'nx2-brerun-v0.9.nro');
 });

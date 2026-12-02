@@ -1,7 +1,7 @@
 {
   "id": "iz2s-platform",
   "repository": "https://github.com/byizmysh/IZ2S-Platform",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "shells": [
     "izlauncher"
   ],
@@ -9,24 +9,8 @@
     "iz2sciv-core"
   ],
   "optionalEngines": [],
-  "modules": [
-    "book-reader",
-    "blitbun",
-    "iz-file-deck",
-    "iz2s-cheese",
-    "izpsx",
-    "izps2",
-    "nx2-brerun"
-  ],
-  "moduleDirectories": [
-    "BookReader",
-    "BlitBun",
-    "Foldrift",
-    "iz2s-cheese",
-    "IZPSX",
-    "IZPS2",
-    "NX2BreRUN"
-  ],
+  "modules": [],
+  "moduleDirectories": [],
   "hostPlatforms": [
     "linux-x64",
     "linux-arm64"
@@ -37,18 +21,20 @@
     "linux-arm64"
   ],
   "experimentalInstallerPlatforms": [],
-  "publicationStatus": "published",
+  "publicationStatus": "local-candidate",
   "directComponents": [
     "iz2sciv-core"
   ],
-  "edition": "0.4.0",
+  "edition": "0.5.0",
   "gameSupport": {
     "civilization7": [
       "linux-x64",
       "linux-arm64"
     ]
   },
-  "releaseTarget": "source",
-  "buildId": "iz2s-0.4.0",
-  "packageFlavor": "standard"
+  "releaseTarget": "linux",
+  "buildId": "iz2s-0.5.0-dualboot-rc4",
+  "packageFlavor": "standard",
+  "archiveDirectory": "IZ2S-0.5.0-linux",
+  "applicationStorage": "bundled-sd"
 }

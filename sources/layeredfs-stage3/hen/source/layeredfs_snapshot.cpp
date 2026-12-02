@@ -9,6 +9,7 @@
 
 #include "layeredfs_install_plan.hpp"
 #include "../../layeredfs/romfs_compose.hpp"
+#include "../../layeredfs/romfs_image.hpp"
 #include "../../layeredfs/romfs_list.hpp"
 #include "../../layeredfs/storage_bindings.hpp"
 
@@ -37,6 +38,69 @@ Result readFile(void* source, u64 offset, void* output, size_t size) {
                                      FsReadOption_None, &read);
     if (R_FAILED(result)) return result;
     return read == size ? 0 : ShortRead;
+}
+
+/// Reads a title's RomFS image on SD, across its parts when it has them. One
+/// part is open at a time.
+class ImageSource {
+  public:
+    ImageSource(LayeredFsInstallation& installation, u64 program_id,
+                const LayeredFs::RomfsImageLayout& layout)
+        : installation_(installation), program_id_(program_id),
+          layout_(layout) {}
+    ~ImageSource() { close(); }
+    ImageSource(const ImageSource&) = delete;
+    ImageSource& operator=(const ImageSource&) = delete;
+
+    /// A SourceRead whose source is an ImageSource.
+    static Result read(void* source, u64 offset, void* output, size_t size) {
+        auto* self = static_cast<ImageSource*>(source);
+        self->last_result_ = 0;
+        if (!LayeredFs::readRomfsImage(self->layout_, readPart, self, offset,
+                                       output, size))
+            return 0;
+        return R_FAILED(self->last_result_) ? self->last_result_ : ShortRead;
+    }
+
+  private:
+    static int readPart(void* context, size_t part, u64 part_offset,
+                        void* output, size_t size) {
+        auto* self = static_cast<ImageSource*>(context);
+        if (!self->open_ || self->open_part_ != part) {
+            self->close();
+            self->last_result_ = self->installation_.openRomfsImagePart(
+                self->program_id_, self->layout_, part, &self->file_);
+            if (R_FAILED(self->last_result_)) return 1;
+            self->open_ = true;
+            self->open_part_ = part;
+        }
+        self->last_result_ = readFile(&self->file_, part_offset, output, size);
+        return R_FAILED(self->last_result_) ? 1 : 0;
+    }
+
+    void close() {
+        if (open_) fsFileClose(&file_);
+        open_ = false;
+    }
+
+    LayeredFsInstallation& installation_;
+    u64 program_id_;
+    const LayeredFs::RomfsImageLayout& layout_;
+    FsFile file_ = {};
+    bool open_ = false;
+    size_t open_part_ = 0;
+    Result last_result_ = 0;
+};
+
+/// An image is used only when its header fits its size. Nothing else reads
+/// an image that replaces the game's RomFS without loose files over it.
+Result checkRomfsImage(LayeredFsInstallation& installation, u64 program_id,
+                       const LayeredFs::RomfsImageLayout& layout) {
+    ImageSource source(installation, program_id, layout);
+    u8 header[LayeredFs::RomfsHeaderSize] = {};
+    const Result result = ImageSource::read(&source, 0, header, sizeof(header));
+    if (R_FAILED(result)) return result;
+    return LayeredFs::romfsHeaderFits(header, layout.size) ? 0 : InvalidInput;
 }
 
 /// Reads a RomFS for the composer or the image lister. Each path lookup
@@ -149,8 +213,11 @@ Result composeResult(const LayeredFs::ComposeResult& composed,
 struct ModSources {
     const LayeredFsLooseCatalog& loose;
     char romfs_root[LayeredFs::SdTreePathCapacity] = {};
+    /// Empty when the title has no image, and when its image replaces the
+    /// game's RomFS: the image is then the composer's base, not an input.
     const LayeredFsLooseCatalog& image;
-    /// Empty when the title has no image.
+    /// The image's file, or its folder when it is in parts. Empty when the
+    /// title has no image.
     char image_path[LayeredFs::SdTreePathCapacity] = {};
 
     u64 imageSource() const { return loose.count() + 1; }
@@ -162,32 +229,23 @@ bool addImageFile(void* context, const char* path, u64 data_offset,
         path, size, data_offset);
 }
 
-/// Lists the files of the title's romfs.bin into image, and formats its
-/// path. A title without an image gets an empty catalog and path.
+/// Lists the files of the title's romfs.bin into image.
 Result listRomfsImage(LayeredFsInstallation& installation, u64 program_id,
-                      LayeredFsLooseCatalog& image,
-                      char (&image_path)[LayeredFs::SdTreePathCapacity]) {
-    image_path[0] = 0;
-    if (!installation.hasRomfsImage(program_id)) return 0;
-
-    FsFile file = {};
-    s64 size = 0;
-    Result result = installation.openRomfsImage(program_id, &file, &size);
-    if (R_FAILED(result)) return result;
+                      const LayeredFs::RomfsImageLayout& layout,
+                      LayeredFsLooseCatalog& image) {
     LayeredFs::RomfsListResult listed = {};
     Result read_result = 0;
     {
-        CachedReader reader(&file, readFile, static_cast<u64>(size));
+        ImageSource source(installation, program_id, layout);
+        CachedReader reader(&source, ImageSource::read, layout.size);
         const RomfsReader romfs = reader.romfs();
         listed = LayeredFs::listRomfsFiles(romfs, addImageFile, &image);
         read_result = reader.lastResult();
     }
-    fsFileClose(&file);
 
     switch (listed.status) {
     case LayeredFs::RomfsListStatus::Success:
-        return formatLayeredFsRomfsImagePath(program_id, image_path)
-            ? 0 : InvalidInput;
+        return 0;
     case LayeredFs::RomfsListStatus::ReadFailed:
         return R_FAILED(read_result) ? read_result : InvalidInput;
     case LayeredFs::RomfsListStatus::VisitorStopped:
@@ -246,9 +304,9 @@ Result gatherInputs(const ModSources& sources,
 
 /// Writes the composition's memory (header, new entries, patches) to the
 /// view's cache file, and points every range at the SD file it reads: a
-/// loose file under the romfs folder, the RomFS image at the file's data
-/// offset, or the cache. The view stores each of those paths once. The
-/// composition's ranges are renamed in place.
+/// loose file under the romfs folder, or the cache. The view stores each of
+/// those paths once. The composition's ranges are renamed in place; those
+/// that read the RomFS image keep its identifier for nameImageRanges.
 Result nameRangeFiles(LayeredFsInstallation& installation, u64 program_id,
                       LayeredFs::RomfsComposition& composition,
                       const ModSources& sources, LayeredFsSnapshot& snapshot) {
@@ -274,8 +332,6 @@ Result nameRangeFiles(LayeredFsInstallation& installation, u64 program_id,
             range.bytes = nullptr;
         } else if (range.file_object == sources.imageSource()) {
             // file_offset is already the file's data offset in the image.
-            range.directory = sources.image_path;
-            range.file_object = 0;
         } else if (range.file_object) {
             range.directory = sources.romfs_root;
             range.name = sources.loose.path(range.file_object - 1);
@@ -283,6 +339,32 @@ Result nameRangeFiles(LayeredFsInstallation& installation, u64 program_id,
         }
     }
     return 0;
+}
+
+/// The ranges of a view whose title has a RomFS image, with the image named
+/// by path: its file, or each of its parts. The caller frees ranges.
+struct ImageRanges {
+    LayeredFs::OverlayRangeSpec* ranges = nullptr;
+    size_t count = 0;
+};
+
+Result nameImageRanges(const LayeredFs::RomfsComposition& composition,
+                       const LayeredFs::RomfsImageLayout& layout,
+                       const LayeredFs::RomfsImageNames& names,
+                       u64 image_source, LayeredFs::RomfsImageRole role,
+                       ImageRanges* output) {
+    const size_t count = LayeredFs::nameRomfsImageRanges(
+        composition.ranges(), composition.rangeCount(), layout, names,
+        image_source, role, nullptr, 0);
+    if (!count || count == LayeredFs::InvalidRomfsImageRanges)
+        return InvalidInput;
+    output->ranges = static_cast<LayeredFs::OverlayRangeSpec*>(
+        std::calloc(count, sizeof(LayeredFs::OverlayRangeSpec)));
+    if (!output->ranges) return NoMemory;
+    output->count = LayeredFs::nameRomfsImageRanges(
+        composition.ranges(), composition.rangeCount(), layout, names,
+        image_source, role, output->ranges, count);
+    return output->count == count ? 0 : InvalidInput;
 }
 
 bool copyMount(const u8* bytes, size_t byte_count, u64 remote_address,
@@ -340,6 +422,8 @@ LayeredFsSnapshot::~LayeredFsSnapshot() {
 Result buildLayeredFsSnapshot(LayeredFsInstallation& installation,
                               u64 program_id,
                               const LayeredFsLooseCatalog& catalog,
+                              const LayeredFs::RomfsImageLayout* image_layout,
+                              bool image_replaces,
                               const LayeredFsPreparedRomfs& prepared,
                               FsStorage* base,
                               u64 fs_data_address,
@@ -354,15 +438,22 @@ Result buildLayeredFsSnapshot(LayeredFsInstallation& installation,
     if (!snapshot) return NoMemory;
     snapshot->program_id = LayeredFs::baseApplicationId(program_id);
     snapshot->remote_address = fs_data_address;
+    // Without an image nothing replaces the game's RomFS.
+    const bool replaces = image_layout && image_replaces;
     LayeredFsLooseCatalog image;
     ModSources sources = {catalog, {}, image, {}};
     Result result = snapshot->program_id ? 0 : InvalidInput;
     if (R_SUCCEEDED(result) &&
         !formatLayeredFsRomfsRoot(program_id, sources.romfs_root))
         result = InvalidInput;
-    if (R_SUCCEEDED(result))
-        result = listRomfsImage(installation, program_id, image,
-                                sources.image_path);
+    if (R_SUCCEEDED(result) && image_layout &&
+        !formatLayeredFsRomfsImagePath(program_id, sources.image_path))
+        result = InvalidInput;
+    if (R_SUCCEEDED(result) && image_layout)
+        result = checkRomfsImage(installation, program_id, *image_layout);
+    if (R_SUCCEEDED(result) && image_layout && !replaces)
+        result = listRomfsImage(installation, program_id, *image_layout,
+                                image);
 
     // The composer carries each input's source identifier; the ranges name
     // the file by path afterwards.
@@ -370,9 +461,17 @@ Result buildLayeredFsSnapshot(LayeredFsInstallation& installation,
     size_t input_count = 0;
     if (R_SUCCEEDED(result))
         result = gatherInputs(sources, &inputs, &input_count);
-    if (R_SUCCEEDED(result) && !input_count) result = InvalidInput;
+    // An image that replaces the game's RomFS is a view by itself.
+    if (R_SUCCEEDED(result) && !input_count && !replaces)
+        result = InvalidInput;
     LayeredFs::RomfsComposition composition;
-    if (R_SUCCEEDED(result)) {
+    if (R_SUCCEEDED(result) && input_count && replaces) {
+        ImageSource source(installation, program_id, *image_layout);
+        CachedReader reader(&source, ImageSource::read, image_layout->size);
+        const RomfsReader romfs = reader.romfs();
+        result = composeResult(
+            composition.compose(romfs, inputs, input_count), reader);
+    } else if (R_SUCCEEDED(result) && input_count) {
         CachedReader reader(base, readStorage, prepared.original_size);
         const RomfsReader romfs = reader.romfs();
         result = composeResult(
@@ -382,14 +481,41 @@ Result buildLayeredFsSnapshot(LayeredFsInstallation& installation,
     // The inputs only point into the catalogs; the ranges name them directly.
     std::free(inputs);
     snapshot->input_count = input_count;
-    if (R_SUCCEEDED(result))
+    if (R_SUCCEEDED(result) && input_count)
         result = nameRangeFiles(installation, program_id, composition,
                                 sources, *snapshot);
-    if (R_SUCCEEDED(result)) {
-        result = packView(installation, prepared, composition.virtualSize(),
-                          composition.ranges(), composition.rangeCount(),
-                          fs_data_address, *snapshot);
+
+    const LayeredFs::OverlayRangeSpec* ranges = composition.ranges();
+    size_t range_count = composition.rangeCount();
+    u64 virtual_size = composition.virtualSize();
+    LayeredFs::RomfsImageNames names;
+    ImageRanges named;
+    if (R_SUCCEEDED(result) && image_layout) {
+        if (!LayeredFs::formatRomfsImageNames(*image_layout,
+                                              sources.image_path, &names))
+            result = InvalidInput;
+        if (R_SUCCEEDED(result))
+            result = nameImageRanges(
+                composition, *image_layout, names, sources.imageSource(),
+                replaces ? LayeredFs::RomfsImageRole::Base
+                         : LayeredFs::RomfsImageRole::Overlay,
+                &named);
+        ranges = named.ranges;
+        range_count = named.count;
     }
+    if (replaces) {
+        // The view is as long as the image, or as its composition. The
+        // packer takes no view shorter than the game's RomFS, so a shorter
+        // image leaves the game's bytes beyond its end, where the image's
+        // header sends no reader.
+        virtual_size = std::max(virtual_size, image_layout->size);
+        virtual_size = std::max(virtual_size, prepared.original_size);
+    }
+    if (R_SUCCEEDED(result)) {
+        result = packView(installation, prepared, virtual_size, ranges,
+                          range_count, fs_data_address, *snapshot);
+    }
+    std::free(named.ranges);
     if (R_FAILED(result)) {
         installation.discardSnapshot(snapshot);
         return result;

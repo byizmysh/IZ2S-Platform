@@ -10,6 +10,7 @@
 #include "../../layeredfs/resident_image.hpp"
 #include "../../layeredfs/codefs_hooks.hpp"
 #include "../../layeredfs/fs_sd_capture.hpp"
+#include "../../layeredfs/romfs_image.hpp"
 #include "layeredfs_trigger.hpp"
 #include "layeredfs_service_catalog.hpp"
 
@@ -90,11 +91,19 @@ class LayeredFsInstallation {
     // Views (layeredfs_views.cpp)
     LayeredFs::SdTreeScanResult scanLooseFiles(
         u64 program_id, LayeredFsLooseCatalog* catalog);
-    /// True when the title has a RomFS image (romfs.bin) on SD.
-    bool hasRomfsImage(u64 program_id);
-    /// Opens the title's RomFS image for reading. FS's path-not-found result
-    /// when it has none.
-    Result openRomfsImage(u64 program_id, FsFile* file, s64* size);
+    /// True when the title has a RomFS image (romfs.bin) on SD, with how it
+    /// is stored there: one file, or the parts of a folder. An empty file,
+    /// and a folder without a part "00", are not an image.
+    bool describeRomfsImage(u64 program_id,
+                            LayeredFs::RomfsImageLayout* layout);
+    /// Opens a part of the title's RomFS image for reading; part is zero
+    /// for an image in one file.
+    Result openRomfsImagePart(u64 program_id,
+                              const LayeredFs::RomfsImageLayout& layout,
+                              size_t part, FsFile* file);
+    /// True when the title's folder has the file that makes its RomFS image
+    /// replace the game's RomFS (formatLayeredFsRomfsReplacePath).
+    bool romfsImageReplaces(u64 program_id);
     /// Writes a view's metadata cache file (LayeredFsMetadataCacheDirectory).
     Result writeMetadataCache(const char* sd_path, const u8* bytes,
                               size_t size);

@@ -10,5 +10,9 @@
   },
   "hen/source/game_arm.cpp": {
     "/kaihen/bin/game/": "/iz2s/core/bin/game/"
+  },
+  "layeredfs/codefs_mount.hpp": {
+    "/kaihen/bin/attach/": "/iz2s/core/bin/attach/",
+    "/kaihen/bin/game/": "/iz2s/core/bin/game/"
   }
 }

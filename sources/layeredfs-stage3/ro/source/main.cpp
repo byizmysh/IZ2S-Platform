@@ -2,6 +2,7 @@
 #include <cstring>
 #include <switch.h>
 #include "ips_patches.hpp"
+#include "application_memory.h"
 #include "handle.hpp"
 #include "fs_memory.h"
 #include "session.h"
@@ -17,7 +18,7 @@ constexpr u64 RegistrationRetryNs = 50000000;
 struct RoPort {
     const char* name;
     u32 space;
-    bool fs_memory; ///< ro:dmnt: FS memory access and diagnostics.
+    bool fs_memory; ///< ro:dmnt: FS and application memory access, and diagnostics.
 };
 constexpr RoPort ServicePorts[PortCount] = {
     {"ldr:ro", 1, false},
@@ -143,7 +144,8 @@ class RoServer {
 
         Handle copied_client = INVALID_HANDLE;
         if (fs_memory_[client]) {
-            roFsMemoryDispatch(message, &fs_patch_sessions_[client]);
+            if (!roServeApplicationMemory(message, clients_, MaxSessions))
+                roFsMemoryDispatch(message, &fs_patch_sessions_[client]);
         } else {
             copied_client = roDispatch(clients_, MaxSessions, client, message);
         }

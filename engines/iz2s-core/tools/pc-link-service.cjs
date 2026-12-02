@@ -293,4 +293,12 @@ async function remove(out,id,format='.iza'){
  invalidateInventory();
  return result;
 }
-module.exports={setEnabled,consoleAddresses,prepare,configure,ensure,folder,status,snapshot,install,installNro,invalidateInventory,remove,reset,menuUpdate};
+async function launch(out,id,args=''){
+ const service=await ensure(out);
+ if(!service?.online||!service.files)throw Error('Open the IZ2S main menu and enable PC Link first.');
+ if(typeof id!=='string'||!/^nro-[a-f0-9]{16}$/.test(id))throw Error('Select an installed NRO.');
+ const r=await fetch(origin+'/installed/launch',{method:'POST',headers:{origin,'content-type':'application/json'},
+   body:JSON.stringify({id,arguments:args}),signal:AbortSignal.timeout(15000)});
+ const result=await r.json();if(!r.ok)throw Error(result.error||'Launch request failed');return result;
+}
+module.exports={launch,setEnabled,consoleAddresses,prepare,configure,ensure,folder,status,snapshot,install,installNro,invalidateInventory,remove,reset,menuUpdate};

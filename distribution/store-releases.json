@@ -21,8 +21,8 @@
   },
   "nx2-brerun": {
     "localPath": "modules/NX2BreRUN/switch/launcher.nro",
-    "name": "nx2-brerun-v0.8.14.nro",
-    "bytes": 47468460,
-    "sha256": "b140bf9a7d94aade3bf5244c3b8434216eaa3b209b9e1deff9405b11af27bae0"
+    "name": "nx2-brerun-v0.9.nro",
+    "bytes": 47546284,
+    "sha256": "35b46c4bb038e19755fb8785b940712f9e86c336543e3ce4d834efc3c08d1c52"
   }
 }

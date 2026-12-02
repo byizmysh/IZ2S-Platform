@@ -3,6 +3,7 @@
 #   ro/build/main                 RO
 #   hen/build/main                HEN
 #   bootstrap/build/bootstrap.bin the native bootstrap
+#   attach/build/subsdk           the attach module that LayeredFS adds to games
 #   libkaihen/build/            the homebrew API library the devkit ships
 #
 #   make                     with an installed devkit ($DEVKITPRO/libounce)
@@ -13,7 +14,7 @@ DEVKITPRO ?= /opt/devkitpro
 LIBOUNCE ?= $(DEVKITPRO)/libounce
 export DEVKITPRO LIBOUNCE
 
-COMPONENTS := libkaihen ro hen bootstrap
+COMPONENTS := libkaihen ro hen bootstrap attach
 
 all: $(COMPONENTS)
 

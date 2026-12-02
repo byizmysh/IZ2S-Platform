@@ -43,6 +43,8 @@ struct CodeFsIdentityResult {
     CodeFsIdentityStatus status;
     uint32_t fs_result;
     uint64_t program_id;
+    /// The policy's META flags mark a 64-bit process.
+    bool is_64bit;
 };
 
 /// Read the signed policy's ACI0 program ID from this CodeFS object.

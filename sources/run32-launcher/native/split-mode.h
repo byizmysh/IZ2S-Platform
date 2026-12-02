@@ -56,6 +56,29 @@ typedef struct {
     bool pending;
 } IzSplitSelection;
 
+enum {
+    /* A menu word after the clock and battery, before the wave data. */
+    SPLIT_MENU_STATUS_AT = 1024u + 0xf0090u,
+    SPLIT_MENU_UNAVAILABLE = 0u,
+    SPLIT_MENU_OFF = 1u,
+    SPLIT_MENU_PICK_FIRST = 2u,
+    SPLIT_MENU_PICK_SECOND = 3u,
+};
+
+static inline bool split_menu_publish(u8 *controls, u8 *snapshot, bool available,
+                                      bool enabled, const IzSplitSelection *selection)
+{
+    u32 status = SPLIT_MENU_UNAVAILABLE;
+    if (available)
+        status = !enabled ? SPLIT_MENU_OFF :
+                 selection->pending ? SPLIT_MENU_PICK_SECOND : SPLIT_MENU_PICK_FIRST;
+    const bool changed = GET(controls, SPLIT_MENU_STATUS_AT) != status;
+    if (changed) W(controls, SPLIT_MENU_STATUS_AT, status);
+    if (GET(snapshot, SPLIT_MENU_STATUS_AT) != status)
+        W(snapshot, SPLIT_MENU_STATUS_AT, status);
+    return changed;
+}
+
 typedef enum {
     SPLIT_PICK_UNSUPPORTED,
     SPLIT_PICK_LEFT,

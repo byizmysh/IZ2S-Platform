@@ -16,11 +16,15 @@ $cxx $flags -I"$nx/include" -I../libkaihen/include source/wire.cpp source/sessio
 $cxx $flags -I"$nx/include" -I../libkaihen/include source/mapping.cpp source/image.cpp tests/mapping_test.cpp -o build/tests/mapping
 build/tests/mapping
 build/tests/session
-$cxx $flags -I"$nx/include" -I../libkaihen/include source/wire.cpp tests/code_patch_test.cpp -o build/tests/code_patch
+$cxx $flags -I"$nx/include" -I../libkaihen/include source/wire.cpp source/process_memory.cpp tests/code_patch_test.cpp -o build/tests/code_patch
 build/tests/code_patch
+$cxx $flags -I"$nx/include" -I../libkaihen/include source/code_write.cpp source/process_memory.cpp tests/code_write_test.cpp -o build/tests/code_write
+$cxx $flags -I"$nx/include" -I../libkaihen/include source/application_memory.cpp source/process_memory.cpp source/wire.cpp tests/application_memory_test.cpp -o build/tests/application_memory
+build/tests/application_memory
+build/tests/code_write
 $cxx -std=gnu++20 -Wall -Wextra -Werror ../common/ips_patch.cpp \
     ../common/ips_patch_test.cpp -o build/tests/ips_patch
 build/tests/ips_patch
 $cxx $flags -I"$nx/include" -I../libkaihen/include source/mapping.cpp source/image.cpp tests/mapping_test.cpp -o build/tests/mapping
 build/tests/mapping
-echo 'RO wire, image, session, mapping, code patch and IPS tests: PASS'
+echo 'RO wire, image, session, mapping, code patch, code write, application memory and IPS tests: PASS'

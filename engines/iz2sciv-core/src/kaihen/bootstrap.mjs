@@ -8,13 +8,13 @@ import {check, khLog, hex, readU64LE, readU32LE, readNative,
     HEN_TITLE, RO_TITLE}
     from "./state.mjs";
 import {buildNroImage, tryWaitAdapterBytes, runNroOnRawThread} from "./ro.mjs";
-import {bareSendTransport, cmifSend} from "./wire.mjs";
-import {sendContext} from "./wire-context.mjs";
+import {cmifSend} from "./wire.mjs";
 import {readFs, writeFs, armEndpoint} from "./endpoint.mjs";
 import {copyLoaderRoot, exportHandle} from "./objects.mjs";
 import {openCodeFileSystem} from "./codefs.mjs";
-import {sdReadFile, openSdCard, sdGetEntryType, sdWriteFile}
+import {openSdCard, sdGetEntryType}
     from "./sdcard.mjs";
+import {takeVerifiedBootFile} from "../sd-verify.mjs";
 
 // thread-code.json (game SDK).
 export const PTHREAD = {
@@ -81,7 +81,7 @@ export async function runBootstrap(context, options = {}) {
         await khLog("BS fs_root = " + (plainOk ? "plain" :
             dedicatedOk ? "dedicated" : "neither (fallback dedicated)"));
     }
-    let text = sdReadFile(context, sd, SD_MANIFEST.bootstrap.path, 0x100000).bytes;
+    let text = takeVerifiedBootFile(context, SD_MANIFEST, 'bootstrap');
     check(text.length <= 0xff80,
         "bootstrap.bin exceeds the NRO text segment: " + text.length);
 

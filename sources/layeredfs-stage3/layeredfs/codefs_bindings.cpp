@@ -161,6 +161,17 @@ bool retireCodeFsBinding(CodeFsBindingTable* table, void* filesystem) {
     return false;
 }
 
+bool codeFsAttachesModule(const CodeFsBindingTable* table, uint64_t program_id) {
+    const CodeFsModuleSettings& settings = table->modules;
+    const uint32_t count = settings.override_count < CodeFsModuleOverrideCapacity
+        ? settings.override_count : static_cast<uint32_t>(CodeFsModuleOverrideCapacity);
+    for (uint32_t index = 0; index < count; index++) {
+        if (settings.overrides[index].program_id == program_id)
+            return settings.overrides[index].attach != 0;
+    }
+    return settings.attach != 0;
+}
+
 bool isCodeFsPackageDonor(const CodeFsBindingTable* table,
                           const void* filesystem_interface) {
     if (!table || !filesystem_interface) return false;

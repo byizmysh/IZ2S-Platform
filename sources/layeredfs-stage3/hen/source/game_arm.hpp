@@ -8,6 +8,8 @@
 #include "../../common/loader_gate.hpp"
 #include "game_trace.hpp"
 #include "bootstrap_barrier.hpp"
+#include "iz2s_frontend_choice.hpp"
+#include "iz2s_boot_mode.hpp"
 
 using GameMemory = ounce::RetainedMemory<ounce::MemoryWriter::RoProcess>;
 using GameGate = ounce::LoaderGate<ounce::MemoryWriter::RoProcess>;
@@ -32,6 +34,9 @@ class GameArm {
     /// them would rebind it; libounce does not send it on the override.
     Handle loaderRoot() const { return loader_root_; }
     Result start(Handle filesystem_root, Handle bootstrap_process);
+    /// [hbloader] override_key of kaiHEN's configuration: the HidNpadButton
+    /// that, held at a game's launch, opens hbmenu.
+    void setOverrideButton(u64 button) { override_button_ = button; }
     /// The FS-owned table is published only after the built-in resident and
     /// its CodeFS hooks are installed. Zero means LayeredFS is not active.
     Result setLayeredFsBindingTable(u64 address);
@@ -52,6 +57,10 @@ class GameArm {
         /// A game's code mount whose content attributes HEN does not
         /// handle. HEN releases Loader so that the game starts natively.
         UnsupportedGame = 2,
+        /// A Switch 1 game's code mount (01 ID, no content attributes).
+        /// HEN has LayeredFS serve nx-hbloader as the game's rtld, then
+        /// releases Loader.
+        Switch1Game = 3,
     };
 
     enum class InputChoice {
@@ -81,12 +90,13 @@ class GameArm {
     Result capturePolicy();
     Result pollProcessExit();
     Result publishCodeFsDonor(u64 object);
+    Result publishHomebrewProgram(u64 program_id, bool kaihen = false);
     Result restoreGate(Result result, State on_success = State::WaitProcess);
     void resumeAfterRestore(State target);
     Result inspectGameRequest(const u8 request[ounce::LoaderRequestSize], GameRequest& kind,
                               u64& title, u8& storage) const;
     Result initializeInput();
-    InputChoice sampleR();
+    InputChoice sampleOverrideButton();
     void fault(Result result);
 
     HenGameConfig configuration_ = {};
@@ -101,6 +111,7 @@ class GameArm {
     Handle loader_root_ = INVALID_HANDLE;
     u64 layeredfs_binding_table_ = 0;
     u64 published_donor_object_ = 0;
+    u64 published_homebrew_program_ = 0;
     ounce::DomainMountConfig current_mount_ = {};
     std::optional<GameMemory> memory_;
     std::optional<GamePackage> package_;
@@ -115,9 +126,12 @@ class GameArm {
     HenGameStatus status_ = {};
     GameTrace trace_ = {};
     BootstrapBarrier bootstrap_barrier_;
+    Iz2sFrontendChoice frontend_choice_;
+    bool kaihen_package_selected_ = false;
     State state_ = State::Inactive;
     bool first_closed_ = false;
     bool input_ready_ = false;
+    u64 override_button_ = HidNpadButton_R;
     u64 active_title_ = 0;
     u8 active_storage_ = 0;
     bool configured_ = false;

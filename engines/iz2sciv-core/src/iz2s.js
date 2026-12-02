@@ -21,11 +21,10 @@ import {launchRoFrontend} from "./kaihen/launch.mjs";
 import {activateRoProcess, verifyHandoff} from "./kaihen/activate.mjs";
 import {connectRoFrontend} from "./kaihen/ro.mjs";
 import {runBootstrap} from "./kaihen/bootstrap.mjs";
-import {openSdCard, sdReadFile}
-    from "./kaihen/sdcard.mjs";
 import {cmifSend} from "./kaihen/wire.mjs";
 import {SD_MANIFEST} from "./iz2s-runtime.mjs";
-import {verifySdRuntime} from "./sd-verify.mjs";
+import {verifySdRuntime, takeVerifiedBootFile} from "./sd-verify.mjs";
+import {isVerboseLogging} from "./core/logger.mjs";
 
 const {closeHandle, log} = coreRuntime;
 
@@ -73,7 +72,9 @@ export async function run() {
             await openInspectionDomain(context);
             await copyLoaderRoot(context);
             await instantSendProbe(context, RO_TITLE);
-            await dumpChainState(context);
+            // Best-effort forensic rereads are available with Y/verbose mode.
+            // Live compatibility checks above and below remain unconditional.
+            if (isVerboseLogging()) await dumpChainState(context);
         });
         await stage("api-workers", () => prepareApiWorkers(context));
         // Donor: the RO image from the SD card, the policy from the real
@@ -110,10 +111,10 @@ export async function run() {
             const npdm = await captureCodeFile(context, codefs.added,
                 "main.npdm");
             await khLog("captured main.npdm (" + npdm.size + " bytes)");
-            const roMain = sdReadFile(context, openSdCard(context), SD_MANIFEST.ro.path, 0x100000);
+            const roMain = takeVerifiedBootFile(context, SD_MANIFEST, 'ro');
             await codeDomain(context, codefs.handle, codefs.added);
             await prepareDonor(context,
-                {"main": roMain.bytes, "main.npdm": npdm.bytes});
+                {"main": roMain, "main.npdm": npdm.bytes});
             await donorDomainRow(context);
             verifyAdapterTypes(context);
         });
@@ -183,6 +184,7 @@ export async function run() {
         await khLog("completed stages: " + stages.join(" > "));
         throw error;
     } finally {
+        delete context.verifiedBootFiles;
         // A timeout, invalid thread tag, failed join or invalid startup record
         // does not prove that native users of these sessions have stopped.
         // Do not invalidate their storage or close their borrowed handles.

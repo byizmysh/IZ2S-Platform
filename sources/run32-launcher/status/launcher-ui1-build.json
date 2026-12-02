@@ -1,0 +1,462 @@
+{
+  "format": "iz2s.menu-ui.v1",
+  "revision": "0.4.2-launcher-ui1",
+  "baseCommit": "0ac093b9c88fa43851369348036c4c008bb61544",
+  "nativeMenu": {
+    "sources": {
+      "status/verify-seed.cjs": "b7e33a61cb51d99dee92c195bfc25c35349cd1040e40d4426ca3246f38c096ed",
+      "status/build-homebrew.py": "e30edb44db2b72548dbd189b1638971f0eb6e0ebf1e17eda03e0be04f1ed2856",
+      "status/build-split.py": "46e406b8cb509f4bfadddb17d1791cef844771815b873e83155cbefe759175cb",
+      "status/run32-system-status.patch": "9130a2dc67b9677519b68033ca2b636aa18e3b2a537167602ac0a61ec6b2f765",
+      "status/package-split.py": "408eae4fc3e66666bd55762bd5fc55c15fde5fda9f176256fdfa699938fd03a3",
+      "status/release-0.4.1.json": "b008c0e5874fe20d689fafe3d39163747774a74205e269c853c108d509673dec",
+      "status/app-versions-0.34.json": "a390ce452dfd4bc17abadb5208ae1a3a00d0f3816d030fa546aec9ee6f2f1236",
+      "status/menu-lifecycle.h": "8cd69a5af5fe2157c830d0b69119e18877c448156bb6a26d5f4bb1755ce25d18",
+      "status/launcher-opt4-build.json": "aab611f80529cbc40774c01f3674184dd93b3725e02a3b6fc4fc80cbd7362b26",
+      "status/menu-versions.h": "a98cf5df9abb142a52af8ce6398ed8f37b61713ec8f8cd7d8cfa0cc519ea51a5",
+      "status/remote-launch-build.json": "0aa0112cfc810ec90f59ed1e669107a53e7c31edca44183db42de87dbc7524eb",
+      "status/menu-status.h": "0fe74bcffb42578ffa0b1750cbb9bdc899fa4bac38d8d0e9d9c199824fc48a79",
+      "status/baseline-menu-build.json": "954507528cfe158dcdc54e919b094a747ac101857eeef870df044f4f5e5fef64",
+      "status/menu-startup-build.json": "92a5ed0bc56cc7d8b0923aa75fca96570b3e1272abd3a7caad09ac392e0725c1",
+      "status/menu-artwork.h": "142f145b9165b3fff4d9d1069bf049d930b6a640be044850775d6260ea4b9232",
+      "status/launcher-opt2-build.json": "1d2d177d52a96ed1e8176fc4730f69adecdaf9d7f00baad2f0c54ae0ce48968a",
+      "status/release-0.4.2.json": "c472c1ef1d19350bf446e3f65425a380fdc0c21195cf74a1bffff569fcadafc5",
+      "status/launcher-opt1-build.json": "9490269e08a34fc2041fd261d465d265c018014ed2c3d5ed2c1a4bc475e616d2",
+      "status/menu-nro-result.h": "6d96e8fef5f269ba9ef8ec485dabbac20616caee1aca0762896c4a9ceeb389d9",
+      "status/release-0.4.0.json": "531f08413b7ebade5634f05304d1dbd61b447260fb1fa02b78aca23eb4c8d65c",
+      "status/menu-idle.h": "605446fa69331ddabf8bfc9a0e349d6ea8bd8c67de1f0c992c3ba13c91c181f6",
+      "status/menu-pipeline-cache.h": "efa7970d2b51080382af0f30f4472f49189300901e4859ba3bc568fe366e40f7",
+      "status/tests/pipeline-cache.c": "b4519b155f46ad92adfe156a3c436fdc02f474bef6153825d1884fc858582c32",
+      "status/tests/shader-scenes.py": "fcca6046df980b6c6e7e560585cc40582b3c10784662f9af40d7e8a4016485f5",
+      "status/tests/catalog-io.py": "72b8d7fc0603de88ff0a9abd912c4ef16d556de2df9c70304efad4f6a0902ee4",
+      "status/tests/seed-package.cjs": "6671f2cf793b0f57385259a609cd983cbcece72379df90ed604432c04e661ad6",
+      "status/tests/split-audio.c": "bb8190f3d42fa86cf25cc57a7ee8d5e0b5b84c67a895d435fa4c5d842d4bf97f",
+      "status/tests/split-layout.c": "610ab0ba3b6f9e01e5bda5f24d67f83fb7ff2a9a0c109501111ec0ad8113a519",
+      "status/tests/status.c": "81108450111a7e539a6fc413e027f98f40c14eeb9744bc4fcb3f8ffbb768d0bd",
+      "status/tests/menu-artwork.c": "b7f58ba748168361307e7a75f0e64909c41d3dad064c3693521107fb71513694",
+      "status/tests/split-windows.c": "9719cebbe50043a6e03d4d6f7d139b5eadc16737cc6e4ea19118d86c0a016c3f",
+      "status/tests/split-compositor.c": "02a88e684b0be401011a59a8c9ec91e4d6ddd8b84a5ff26a929307548962f51e",
+      "status/tests/split-launcher.c": "02056bff65b31dd7f8d8274b2ad1cd20c1e51224b68b4358a8064881461b5ad0",
+      "status/tests/remote-launch.py": "395897cf3bfb5f78fabcd826e4a124f91ae9975632f7fb332f8e568c09209522",
+      "status/tests/shader-render.c": "b75eab3110748c85f9e14a12e5c0d59343af89303bc1f5ec3db985691e2b2f61",
+      "status/tests/catalog-file.c": "d0f60c7caa2ad3133b5467690c1f2dae4bacfb4bf41f40bd142bcc7c37312ec3",
+      "status/tests/menu-idle.c": "cc4afd38aab0a24932d628aa2cee970c4fbcb9ff60aa9beda103f9235ec58476",
+      "status/tests/stub/catalog-switch.h": "0a9a71e32ec4ddf8246e4e66280d21c52c4a12f3210521b376ba3bc076f0f2a4",
+      "status/tests/stub/switch.h": "62ac86431cb58d31cd549e4f112c7a30637e30636532176c9fa1f422fcdcc45f",
+      "native/split-mode.h": "93e8f29f1c0a3fb21de5c47bb97078a131cdbcbdc44d3125e6c2b264c7485877",
+      "native/apps.c": "2297340ace34dce81f6bd02e37e3ed420a390798bd51bf3db4fb21d7b8e8bade",
+      "native/split-composite.vert": "5efb3a27b3a808fb110d6774ea389a5261fc20e43ec24b24914d8543fd8e2427",
+      "native/apps.h": "d95f07bacc7af19f14161a188086bc67d772300642f5c88bb1b5cbaee925a461",
+      "native/split-audio.c": "2850c26c797df6a157ad6ff32fd3c1ec5b814f8a7855e7f6f61dbdfb693c19f3",
+      "native/split-compositor.h": "8cd2dec3386ca14f0c3ae616c5fd23a12c199631d6e0a66d199432bcc5a36611",
+      "native/split-windows.h": "1d5094c564816fd1d5cb0a1a7c72ee94c5b9e7980a9bbd3c126ed911ba8cf813",
+      "native/split-audio.h": "cb488a52659a3e3d15a0f4a705a082301dff76042b861da96ca63865c90280d7",
+      "native/split-input.h": "20b09b6fe2a0a53c4edae4ef6668a1091a6969c6487d4b067fe95eb3e40e287b",
+      "native/split-audio-switch.c": "ccb3b793e382523904b0fa6536aa3823208db00fcd25ae4509ba6be2d15ecbf0",
+      "native/split-layout.h": "beda4836e791d096abb90dc1737712f09be71d113a018977b5e13b9f15cebacc",
+      "native/split-composite.frag": "000ba13a879c1fa120252201b4322b06f6f4a1c19755ca4096b8da2d9a235b20",
+      "native/remote-launch.h": "740e7a37f8afea3cb6f793c9deaf8b50cb70849f7095b148fcea2d8e6293b8d3",
+      "native/catalog-file.h": "233a5063d54424fa82fd1a927765a8d5f417646a8b6064bbf9584ad610091558",
+      "native/font.c": "04ccd266928df0278c806b61c7f64308523ae8567db4dfa5a9724d8eb22cb2a2",
+      "native/ftp/socket_unistd.h": "8feff40cd004e18b81d90c3a6d7467384bc98c426064a5dd5ccb5adf84791add",
+      "native/ftp/UPSTREAM": "dbc8c37714f67f2604264c9be21a506abf11b2a00ae3e5e415e51095e8045cd4",
+      "native/ftp/vfs_sd.h": "1f39e153821a3e3d420ffc63ba726c948420fcf327042bd569df680ec708d91b",
+      "native/ftp/ftpsrv_vfs.h": "e4dc5656126381dff99bbf083a3283d9e1ef999a6d0463985ef3ee98f57d1891",
+      "native/ftp/ftpsrv.h": "5f8b83e1f5e26c2a361355d78e703210e39a8db34cd70bfb0f6e0d2d0b6d8e93",
+      "native/ftp/vfs_sd.c": "d59820f5e58df885a393f1d8935a3981df0a701d2b3658cf746e793b5ca28633",
+      "native/ftp/ftpsrv_socket.h": "83d0378579b4785b8ca63310f315825442356b54e33b674ee442257b3f4601b0",
+      "native/ftp/LICENSE": "5ca618cbc3309400c5a79ef5acb2a8467a5ae599ef23965738ffaba9522812ef",
+      "native/ftp/ftpsrv.c": "a1f2d40c62e1186767c4467edb06213ab4c315d19793371b7cae14aaa25f59bd",
+      "renderer/build.py": "b4ce04ebab87bbc9df784f8581a5772cd2d209f7f4f1f0dbfc4a05bed4ae9cfa",
+      "renderer/build-record.json": "787b99d9166834420f21a0b4e2c8aaf00e03f8f3e95cd8afdd0c5f77621ded63",
+      "renderer/test-native.py": "7ae3546d8f830c326481147bc5565bb6acb4d01ac68204555915a4985bc08569",
+      "renderer/integrate.py": "82c93441d3a0c375a0b328dee4a5b25c3baf52db201755467628c005864f5dc4"
+    },
+    "generatedBuilder": {
+      "path": "status/build-homebrew-split.py",
+      "sha256": "d646a7338c640a91c0ad16231f2533adde87f5e84bef169edcd522f94e4b8ab3"
+    },
+    "fontSha256": "b5d64817b6331723b5e59eaaa6db90057cbed58e9733f65687f110638192359f",
+    "menuSha256": "1b0743565a21e64107d6f1bd2fd4609f4efa69ad02ddc9c5b85e75bf6d176822",
+    "appVersionTableSha256": "97bf633bce8b35fc86c8216e0c3381691658675401c9c50135dd67f8bc2e692f",
+    "ouncevk": {
+      "path": "/home/k2/Antigravity/MyLoveSwitch/releases/IZ2S-0.4.2/launcher-ui1/source/sources/ouncevk-stage1/libouncevk.a",
+      "sha256": "60e878512e57624480d2c073568d95fdec1cc60dadc48770429062b20bb60359"
+    },
+    "appVersions": {
+      "path": "/home/k2/Antigravity/MyLoveSwitch/releases/IZ2S-0.4.2/launcher-ui1/source/sources/run32-launcher/status/app-versions-0.34.json",
+      "sha256": "a390ce452dfd4bc17abadb5208ae1a3a00d0f3816d030fa546aec9ee6f2f1236"
+    }
+  },
+  "nativeHost": {
+    "commands": [
+      [
+        "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/devkitA64/bin/aarch64-none-elf-gcc",
+        "-mcpu=cortex-a78c+crypto",
+        "-mtp=soft",
+        "-ffixed-x18",
+        "-fPIE",
+        "-c",
+        "/home/k2/Antigravity/MyLoveSwitch/releases/IZ2S-0.4.2/launcher-ui1/build/runtime-final/remote/builtin_runtime.S",
+        "-o",
+        "/home/k2/Antigravity/MyLoveSwitch/releases/IZ2S-0.4.2/launcher-ui1/build/runtime-final/remote/builtin_runtime.o"
+      ],
+      [
+        "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/devkitA64/bin/aarch64-none-elf-g++",
+        "-mcpu=cortex-a78c+crypto",
+        "-mtp=soft",
+        "-ffixed-x18",
+        "-fPIE",
+        "-specs=/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/switch.specs",
+        "-Wl,--gc-sections,-Map,/home/k2/Antigravity/MyLoveSwitch/releases/IZ2S-0.4.2/launcher-ui1/build/runtime-final/remote/main.map",
+        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/clean_main.o",
+        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/config.o",
+        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/cycle.o",
+        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/leak_check.o",
+        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/builtin_image.o",
+        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/dynlink.o",
+        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/entry.o",
+        "/home/k2/Antigravity/MyLoveSwitch/releases/IZ2S-0.4.2/launcher-ui1/build/runtime-final/remote/builtin_runtime.o",
+        "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/libounce/lib/libounce_core.a",
+        "-o",
+        "/home/k2/Antigravity/MyLoveSwitch/releases/IZ2S-0.4.2/launcher-ui1/build/runtime-final/remote/main.elf"
+      ],
+      [
+        "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/tools/bin/elf2nso",
+        "/home/k2/Antigravity/MyLoveSwitch/releases/IZ2S-0.4.2/launcher-ui1/build/runtime-final/remote/main.elf",
+        "/home/k2/Antigravity/MyLoveSwitch/releases/IZ2S-0.4.2/launcher-ui1/build/runtime-final/remote/main"
+      ]
+    ],
+    "inputs": {
+      "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/devkitA64/bin/aarch64-none-elf-gcc": {
+        "bytes": 2005696,
+        "sha256": "9504c291350607593defc0bf3d042d5ed5eb61668d2ca0b22594f7174d952a4b"
+      },
+      "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/devkitA64/bin/aarch64-none-elf-g++": {
+        "bytes": 2009792,
+        "sha256": "dfa6c965b63844addd83733c44100f677438c05fb286eb2c250535bcdec7402a"
+      },
+      "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/clean_main.o": {
+        "bytes": 39520,
+        "sha256": "c53efdd1a7126dff08c4d7c41bce29fab1dfa96c6f20da77c66ce8c31b3c8de8"
+      },
+      "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/config.o": {
+        "bytes": 2080,
+        "sha256": "0d4b7208106d229b539edbb4bf02b5fb303b84911372c52472d1c002aa681557"
+      },
+      "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/cycle.o": {
+        "bytes": 3088,
+        "sha256": "ca7253f947e6f886358bd6253a607f83f73faeea41ad30d712ed77bde40aae4b"
+      },
+      "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/leak_check.o": {
+        "bytes": 3088,
+        "sha256": "0874372209b37d9dc25cf2e47f632a5543782b54e34baaa24362255a5fce6959"
+      },
+      "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/builtin_image.o": {
+        "bytes": 2088,
+        "sha256": "00cc2386cd739043c98baa8f6010c2b415cdcd5aa8755fe1a600206abda861a0"
+      },
+      "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/dynlink.o": {
+        "bytes": 15408,
+        "sha256": "487acc6c8ee5ad17fa2b7054e0bfb4144719afbd5d24af3caf4c4dc1f10f0d8d"
+      },
+      "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/entry.o": {
+        "bytes": 1728,
+        "sha256": "8a4102a6521a0805ee2a3de4072ddf101fea9daf8c6e0a82f9f354e5c98e0cd9"
+      },
+      "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/libounce/lib/libounce_core.a": {
+        "bytes": 28400138,
+        "sha256": "fc5a75d3a338282b10a7b73e561f6919f6d5e14912f4ecb712a77dd43a2e7694"
+      },
+      "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/tools/bin/elf2nso": {
+        "bytes": 67792,
+        "sha256": "62c4c013ff7824796a8427157e11982ae86e21d63abe988c558fc7d543443b2c"
+      }
+    },
+    "menu": {
+      "bytes": 38055936,
+      "sha256": "4c37930203591aaffc9d16a39e158d6355f4fc0775c36a7c39de8f5f8ada0155"
+    },
+    "main": {
+      "bytes": 19729541,
+      "sha256": "918759eeef2793d972377be24b3218e1d88007825e53f4c04f00c37b01612237"
+    }
+  },
+  "shaders": {
+    "sources/run32-launcher/shaders/abi.glsl": "155508e0e8345c26bd483b16bcf6605d27ff1c2a2e24fd8860ca9182dcb6a446",
+    "sources/run32-launcher/shaders/app-menu.glsl": "750cc17d21c944c7af1703081d601dcf95d8c551a44a08b043695e857664ecda",
+    "sources/run32-launcher/shaders/app.comp": "7988199a384abb2ae778573395abe99f78b42d0ae93f44a3a3aee23ea53134bc",
+    "sources/run32-launcher/shaders/app.frag": "98b9603e0cfcaa9a8bd607f3d732e96862e539e21ed9d6b7f15d52df572ef2ba",
+    "sources/run32-launcher/shaders/app.vert": "7cc0effdbd4e1f49fedd369c01317576f9d81c0432b2637d9be8d990f719ddee",
+    "sources/run32-launcher/shaders/controller-hub-draw.glsl": "8efcf169867bf9bc6d14a0a411ca136bf59ec9b9e72ea1b8d91d16bce55a354b",
+    "sources/run32-launcher/shaders/controller-hub-input.glsl": "8d8788a0d6905058c2520b4c70842c4dacbc4ffed183adab184016f20ebd2280",
+    "sources/run32-launcher/shaders/controller-hub.glsl": "89fd23fc51717cd81bff45c0f25e15755a0d6b7667fc1026563130e6c58d35ee",
+    "sources/run32-launcher/shaders/draw.glsl": "5613644bc9ed32ec7799a640da94a7b9a4827f10c3b8de8c1575345752cf6f91",
+    "sources/run32-launcher/shaders/features.glsl": "5da2752d8df3faa209b19249a69a54f5ff646b80da2df13e580151edb359f03e",
+    "sources/run32-launcher/shaders/focus-icons.glsl": "de576c3bf9fe9f7612c8cd3e93737629e4706618ce73197da5e01f03b44eecb4",
+    "sources/run32-launcher/shaders/focus-layout.glsl": "1d494b5555eeb1ef2c5c981544a57f74555327c6054ab11b4f003835fef4432c",
+    "sources/run32-launcher/shaders/focus-library.glsl": "59652aa6a5081e32e52e20bfec6c69a7a9901e0c8d5e4128a7eee8df1ed478f9",
+    "sources/run32-launcher/shaders/focus-light.glsl": "75f115c8453e020c8bfa7a97d31d9265157dd39360d6b0d5f67a08dd7a499dfc",
+    "sources/run32-launcher/shaders/focus-type.glsl": "07683848b611a015965191411ddc0fc8d1ea3ffd4529dc058fd31cceacf68bac",
+    "sources/run32-launcher/shaders/focus-ui.glsl": "ee295ca4b216ea2fe0c64c0e03996b85e4fd30d91f99fa8ba42a58a41d867b98",
+    "sources/run32-launcher/shaders/hb.glsl": "0a39b938a4573b9401df95781050caf35269e8e0a7b62c7dedb1859f424adffb",
+    "sources/run32-launcher/shaders/iz-draw.glsl": "0230120ec4714a6e33c150668f52d68ff08eb6a50dea229e83d5a143a7e524bc",
+    "sources/run32-launcher/shaders/iz2-layout.glsl": "0109234d698f06940538d81c52d33d1aec501302469fab86f441accfeba6dece",
+    "sources/run32-launcher/shaders/iz2-menu.glsl": "0bf172f201d9539256324643fe87df891ff590c0e45a7bc6e30dd66becd2af11",
+    "sources/run32-launcher/shaders/launcher-layout.glsl": "1393fb5d865e5e34a946c7d44ecc027263f86d2e7b7caaa6cfc92b4be8887817",
+    "sources/run32-launcher/shaders/launcher-state.glsl": "30bb5f155e0b13a157d9ca9e8a9f504b7bd442eea2f11a396f78fc4d687109f1",
+    "sources/run32-launcher/shaders/launcher-text.glsl": "cb1162a4786e8fefa87885323b50b21d8b1e1a15dd1b3b2ccf35f3285cb6387b",
+    "sources/run32-launcher/shaders/load-progress-draw.glsl": "65ee2ce7a80ba9279dda99feb42648759502cffe130fa43b7429fea0895a50bd",
+    "sources/run32-launcher/shaders/load-progress-type.glsl": "0b05af16cd8eb39482078f8c01d2cc8f979e7ae26ec803f7f14d86d966c70e93",
+    "sources/run32-launcher/shaders/load-progress.glsl": "8cfc80e31fe61d8b35f9381850fc56c24053ef55b9990957d398c281a31eb326",
+    "sources/run32-launcher/shaders/menu-install.glsl": "f53a50261d22f393e3f863e6071a05dff14265e75a8a7a924ddbdd574fd18b28",
+    "sources/run32-launcher/shaders/menu-removal-draw.glsl": "b9700788356460390c21d9248fed39242a1366c6bb9577756117ce175416327a",
+    "sources/run32-launcher/shaders/menu-removal.glsl": "0cab79cfa735ff0f02c7d14659862020c9210f61c841af73a2f6e5bfed16fab5",
+    "sources/run32-launcher/shaders/mini-text.glsl": "95afb715a7b89be90a4fd442f169320b4bb3e9b18ec862a235a486c4f4c4e20a",
+    "sources/run32-launcher/shaders/nro-preview.glsl": "6fe5f0ef7c29762b26d2200fb6f9fa291e24c7420f2de642f4db4a544fc51de7",
+    "sources/run32-launcher/shaders/packed-coverage.glsl": "2956bb51da977c0d0530916b35acec0ffc68d60b0a46fc55b2cd74b15ba4cb90",
+    "sources/run32-launcher/shaders/pad-merge.glsl": "fb4e2eaee045560e8e7d5686ffabf89f04eef8c2c06abc4345a84eeba1fc1f35",
+    "sources/run32-launcher/shaders/pc-screen-draw.glsl": "10193c3d11893d5f47dcac4616749778f514c007a5570dcde17dd7c46e488449",
+    "sources/run32-launcher/shaders/pc-screen-input.glsl": "fca850b948f23f097ac6ecfd032fabe94371313247332571ffe4b06062c09494",
+    "sources/run32-launcher/shaders/pc-screen.glsl": "4671d51d618f14a8a2ab85d541c2a28cb1b9a5fed3a8025c849f5d5ccb995237",
+    "sources/run32-launcher/shaders/resilience-draw.glsl": "744f30260edd9ccc0040959355163ebb27a969144bab4bdb90adc104b6360736",
+    "sources/run32-launcher/shaders/resilience.glsl": "c6a9a495dff8534b79afb1697326a480674687a661df01ea14d4a8a69e523ee3",
+    "sources/run32-launcher/shaders/run10-chrome.glsl": "ae90a0a6b38b27bf069ca14c02f7753657e3de0fc9cda42d6caa0034e5b76f97",
+    "sources/run32-launcher/shaders/tiny-calc-draw.glsl": "415fae0c61c485a7fba03bbee5be5541867f2000c710420c894e57acf71ebee4",
+    "sources/run32-launcher/shaders/tiny-calc-input.glsl": "fb853f560899f52593f042923dffad36e6a3cc2d51b613b4fc6bf9b101cf7778",
+    "sources/run32-launcher/shaders/tiny-calc-number.glsl": "e8e6e54668b385ccdfb8176a4e8653d9025f838f5945dc2d0801507cb23104e5",
+    "sources/run32-launcher/shaders/tiny-calc.glsl": "bfddeb5a28f432c6e7907fb58e2b3adac88d7c798cc754a650ae254203c71697"
+  },
+  "layers": [
+    {
+      "name": "background",
+      "file": "00-background.frag.spv",
+      "bytes": 5652,
+      "sha256": "9288e8b1750720b453c16d376e83e2fc342863a84b7b421952b4222d09205828",
+      "vertex": "00-background.vert.spv",
+      "vertexBytes": 1176,
+      "vertexSha256": "46ca5fd866a82a182757051a9876924071f9cc829dfef5589ec35afd59b447cf",
+      "vertices": 3,
+      "scissor": [
+        0,
+        0,
+        1920,
+        1080
+      ]
+    },
+    {
+      "name": "content",
+      "file": "01-content.frag.spv",
+      "bytes": 106776,
+      "sha256": "19428a4786209fb267a23bb1afc651ec46ab427e19a1fd52bd4f2e3f66c2da8d",
+      "vertex": "01-content.vert.spv",
+      "vertexBytes": 1176,
+      "vertexSha256": "46ca5fd866a82a182757051a9876924071f9cc829dfef5589ec35afd59b447cf",
+      "vertices": 3,
+      "scissor": [
+        0,
+        110,
+        1920,
+        824
+      ]
+    },
+    {
+      "name": "header",
+      "file": "02-header.frag.spv",
+      "bytes": 55980,
+      "sha256": "564e05bca824b90427bb95dcfb6eddbdf9f7fac814ff2ef5418c21bf0f90a018",
+      "vertex": "02-header.vert.spv",
+      "vertexBytes": 1176,
+      "vertexSha256": "46ca5fd866a82a182757051a9876924071f9cc829dfef5589ec35afd59b447cf",
+      "vertices": 3,
+      "scissor": [
+        0,
+        12,
+        1920,
+        84
+      ]
+    },
+    {
+      "name": "footer",
+      "file": "03-footer.frag.spv",
+      "bytes": 72576,
+      "sha256": "ffb9615348c02ce8a3eb77f65348be43c535b42fddd3890a7607bbe9dbaf79e6",
+      "vertex": "03-footer.vert.spv",
+      "vertexBytes": 1176,
+      "vertexSha256": "46ca5fd866a82a182757051a9876924071f9cc829dfef5589ec35afd59b447cf",
+      "vertices": 3,
+      "scissor": [
+        0,
+        832,
+        1920,
+        210
+      ]
+    },
+    {
+      "name": "connections",
+      "file": "04-connections.frag.spv",
+      "bytes": 58652,
+      "sha256": "833c27050a1c48c72f5fec0965f07c9056d725561344bd9375cd48470b7f781d",
+      "vertex": "04-connections.vert.spv",
+      "vertexBytes": 5008,
+      "vertexSha256": "e7cbbb2a19af2be0dd303e33a960ea46e87d6b79f632b7ae52de950ccf6133ca",
+      "vertices": 3,
+      "scissor": [
+        0,
+        0,
+        1920,
+        1080
+      ]
+    },
+    {
+      "name": "search",
+      "file": "05-search.frag.spv",
+      "bytes": 27252,
+      "sha256": "16e08c7004d32e05daaad0fa8dcb47a060c15a6148c65e02fd64234ed174c1f3",
+      "vertex": "05-search.vert.spv",
+      "vertexBytes": 2852,
+      "vertexSha256": "4cd356186c675844ad5e8a9eb69b177ebad80ca8c3b40b3d2fe16f8541d86eed",
+      "vertices": 3,
+      "scissor": [
+        0,
+        0,
+        1920,
+        1080
+      ]
+    },
+    {
+      "name": "removal",
+      "file": "06-removal.frag.spv",
+      "bytes": 34136,
+      "sha256": "2f557b9678f8803c3d600345f3c2a49d26ded6f139c7e3e43f54b0133ef7bc9f",
+      "vertex": "06-removal.vert.spv",
+      "vertexBytes": 3228,
+      "vertexSha256": "76274f52d61becd45e7319401fb6fcfb3c938fd2882044e9d041925dd93e6bf8",
+      "vertices": 3,
+      "scissor": [
+        0,
+        0,
+        1920,
+        1080
+      ]
+    },
+    {
+      "name": "install",
+      "file": "07-install.frag.spv",
+      "bytes": 43732,
+      "sha256": "50978426d4b1e34e8ce6f06705896b7495f65dc62c1ece300a43db2a831e51ad",
+      "vertex": "07-install.vert.spv",
+      "vertexBytes": 3040,
+      "vertexSha256": "92addd968fac66076dbaf10d081eab0876b36071e02da7cb75b92c725794099c",
+      "vertices": 3,
+      "scissor": [
+        0,
+        0,
+        1920,
+        1080
+      ]
+    },
+    {
+      "name": "preview",
+      "file": "08-preview.frag.spv",
+      "bytes": 20072,
+      "sha256": "723bd6c1b0137255c5eca4c0dc9f4fa6cf94687b517a7fc20c240db4f57964eb",
+      "vertex": "08-preview.vert.spv",
+      "vertexBytes": 3348,
+      "vertexSha256": "f719b387fd9ac8a3619cb2fb14b655940a328ad05df2e14cec05d32260c8b58f",
+      "vertices": 3,
+      "scissor": [
+        0,
+        0,
+        1920,
+        1080
+      ]
+    },
+    {
+      "name": "error",
+      "file": "09-error.frag.spv",
+      "bytes": 26572,
+      "sha256": "2e409afc2e6e350cb09108703ff7154060268afce1a390ab49bfab919b045123",
+      "vertex": "09-error.vert.spv",
+      "vertexBytes": 2852,
+      "vertexSha256": "21e95ce53870026bb7f33cc2c62b52f4deaf7767f4f2260378b264b6fa097e50",
+      "vertices": 3,
+      "scissor": [
+        0,
+        0,
+        1920,
+        1080
+      ]
+    },
+    {
+      "name": "toast",
+      "file": "10-toast.frag.spv",
+      "bytes": 20792,
+      "sha256": "ae4df38abbb935b656f579a6124a3f7fbb8f05951a9778052dcee932533bb849",
+      "vertex": "10-toast.vert.spv",
+      "vertexBytes": 3072,
+      "vertexSha256": "240cc988dd027771c79c35c5901d055acf54ab6b9dc8d753651ba2b201a7093d",
+      "vertices": 3,
+      "scissor": [
+        1344,
+        847,
+        520,
+        155
+      ]
+    },
+    {
+      "name": "status",
+      "file": "11-status.frag.spv",
+      "bytes": 37496,
+      "sha256": "993667e25e8cc373ca0bcb3ab6814f7b5372724ae64ecd399a3e40a0e3678570",
+      "vertex": "11-status.vert.spv",
+      "vertexBytes": 5024,
+      "vertexSha256": "014321c66ba80c4501e340c0955228577b904ddffd042ca98aadd6288239b894",
+      "vertices": 3,
+      "scissor": [
+        0,
+        934,
+        1920,
+        96
+      ]
+    },
+    {
+      "name": "transition",
+      "file": "12-transition.frag.spv",
+      "bytes": 14184,
+      "sha256": "7df87f60b7ebf3bb92bfae08d1ba9c32025c1f4391cdf6f745e4f4ef4330ebe1",
+      "vertex": "12-transition.vert.spv",
+      "vertexBytes": 2852,
+      "vertexSha256": "d8e3f6f73242b2b5e095255aac07621bf87c608e034cdaf4de5cd0666939eca8",
+      "vertices": 3,
+      "scissor": [
+        0,
+        0,
+        1920,
+        1080
+      ]
+    }
+  ],
+  "baselineMenuReproduced": true,
+  "baselineHostReproduced": true,
+  "signedNpdmUnchanged": true,
+  "systemAdaptationsUnchanged": true,
+  "consoleVerified": false,
+  "behavior": {
+    "idleTargetHz": 30,
+    "waveClock": "elapsed monotonic time; two reserved words in existing atlas gap",
+    "clock": "five direct glyph reads; existing telemetry cadence",
+    "github": "bounded explicit bitmap rows and bilinear coverage",
+    "credit": "by Oz,ysh",
+    "newThreads": 0,
+    "newFilesystemRequestsPerFrame": 0,
+    "newLibraryPreloads": 0,
+    "inputComputeLogicUnchanged": true
+  },
+  "pc": {
+    "sceneCount": 14,
+    "maxChannelDifference": 1,
+    "nativeFaultInjectionCases": 58,
+    "computeEquivalence": "Old/new compute SPIR-V are byte-identical after eliminating unused constants, stripping debug names and compacting IDs."
+  }
+}

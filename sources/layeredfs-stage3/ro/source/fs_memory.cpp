@@ -12,6 +12,7 @@ extern "C" {
 #include <switch/sf/cmif.h>
 }
 #include "../../common/ro_dmnt.h"
+#include "process_memory.h"
 #include "session.h"
 #include "wire.h"
 #include "ips_patches.hpp"
@@ -27,25 +28,6 @@ constexpr u64 MaximumCodePatchSize = 16;
 // exFAT driver (layeredfs/fs_plan.cpp). Only their last page changes
 // permission.
 constexpr u64 PlannedFsTextSizes[] = {0x24e000, 0x23e000};
-constexpr size_t MessageSize = 0x100;
-
-// The earlier live FS patch endpoint used this exact publication sequence.
-// Keep it for executable aliases until a separate remote I-cache test
-// qualifies a different cache helper on native Switch 2.
-void publishFsCode(const void* address, u64 size) {
-#if defined(__aarch64__)
-    const u64 base = reinterpret_cast<u64>(address);
-    for (u64 offset = 0; offset < size; offset += sizeof(u32))
-        asm volatile("dc cvau, %0" :: "r"(base + offset) : "memory");
-    asm volatile("dsb ish" ::: "memory");
-    for (u64 offset = 0; offset < size; offset += sizeof(u32))
-        asm volatile("ic ivau, %0" :: "r"(base + offset) : "memory");
-    asm volatile("dsb ish; isb" ::: "memory");
-#else
-    armDCacheClean(const_cast<void*>(address), size);
-    armICacheInvalidate(const_cast<void*>(address), size);
-#endif
-}
 
 struct PatchRecord {
     PatchRecord* next;
@@ -194,65 +176,33 @@ Result checkMutableBlock(Handle process, const RoProcessMemoryRequest& request) 
     return 0;
 }
 
-/// The pages of a range, mapped into RO.
-struct MappedRange {
-    void* local;
-    u64 page_address;
-    u64 mapping_size;
-    u8* bytes; ///< The range itself, within the mapped pages.
-};
-
-Result mapRange(Handle process, u64 address, u64 size, MappedRange* out) {
-    const u64 page_address = address & ~(PageSize - 1);
-    const u64 within_page = address - page_address;
-    const u64 mapping_size = (within_page + size + PageSize - 1) & ~(PageSize - 1);
-
-    virtmemLock();
-    void* local = virtmemFindAslr(mapping_size, PageSize);
-    if (!local) {
-        virtmemUnlock();
-        return MAKERESULT(Module_Libnx, LibnxError_OutOfMemory);
-    }
-    const Result rc = svcMapProcessMemory(local, process, page_address, mapping_size);
-    virtmemUnlock();
-    if (R_FAILED(rc))
-        return rc;
-
-    *out = MappedRange{local, page_address, mapping_size, static_cast<u8*>(local) + within_page};
-    return 0;
-}
-
-Result unmapRange(Handle process, const MappedRange& range) {
-    return svcUnmapProcessMemory(range.local, process, range.page_address, range.mapping_size);
-}
-
 Result readFsMemory(Handle process, const RoProcessMemoryRequest& request, void* output, u64 capacity) {
     Result rc = checkFsRequest(process, request, MaximumReadSize, capacity);
     if (R_SUCCEEDED(rc))
         rc = checkCodeBlock(process, request, false);
-    MappedRange range;
+    RoMappedRange range;
     if (R_SUCCEEDED(rc))
-        rc = mapRange(process, request.address, request.size, &range);
+        rc = roMapProcessRange(process, request.address, request.size, &range);
     if (R_FAILED(rc))
         return rc;
 
     std::memcpy(output, range.bytes, request.size);
-    return unmapRange(process, range);
+    return roUnmapProcessRange(process, range);
 }
 
 Result writeFsMemory(Handle process, const RoProcessMemoryRequest& request, const void* input, u64 capacity) {
     Result rc = checkFsRequest(process, request, MaximumWriteSize, capacity);
     if (R_SUCCEEDED(rc))
         rc = checkCodeBlock(process, request, true);
-    MappedRange range;
+    RoMappedRange range;
     if (R_SUCCEEDED(rc))
-        rc = mapRange(process, request.address, request.size, &range);
+        rc = roMapProcessRange(process, request.address, request.size, &range);
     if (R_FAILED(rc))
         return rc;
 
     std::memcpy(range.bytes, input, request.size);
     armDCacheFlush(range.bytes, request.size);
-    return unmapRange(process, range);
+    return roUnmapProcessRange(process, range);
 }
 
 Result readFsHeap(Handle process, const RoProcessMemoryRequest& request,
@@ -262,13 +212,13 @@ Result readFsHeap(Handle process, const RoProcessMemoryRequest& request,
     Result rc = checkFsRequest(process, request, MaximumReadSize, capacity);
     if (R_SUCCEEDED(rc))
         rc = checkHeapBlock(process, request);
-    MappedRange range;
+    RoMappedRange range;
     if (R_SUCCEEDED(rc))
-        rc = mapRange(process, request.address, request.size, &range);
+        rc = roMapProcessRange(process, request.address, request.size, &range);
     if (R_FAILED(rc))
         return rc;
     std::memcpy(output, range.bytes, request.size);
-    return unmapRange(process, range);
+    return roUnmapProcessRange(process, range);
 }
 
 Result publishFsContext(Handle process,
@@ -282,9 +232,9 @@ Result publishFsContext(Handle process,
     Result rc = checkFsRequest(process, range, sizeof(u64), sizeof(u64));
     if (R_SUCCEEDED(rc))
         rc = checkHeapBlock(process, range);
-    MappedRange mapped;
+    RoMappedRange mapped;
     if (R_SUCCEEDED(rc))
-        rc = mapRange(process, range.address, range.size, &mapped);
+        rc = roMapProcessRange(process, range.address, range.size, &mapped);
     if (R_FAILED(rc))
         return rc;
 
@@ -304,7 +254,7 @@ Result publishFsContext(Handle process,
             armDCacheFlush(mapped.bytes, sizeof(u64));
         }
     }
-    const Result unmap = unmapRange(process, mapped);
+    const Result unmap = roUnmapProcessRange(process, mapped);
     return R_FAILED(unmap) ? unmap : rc;
 }
 
@@ -319,9 +269,9 @@ Result replaceFsData(Handle process, const RoProcessMemoryRequest& request,
     if (R_SUCCEEDED(rc))
         rc = mutable_code ? checkMutableBlock(process, request)
                           : checkHeapBlock(process, request);
-    MappedRange range;
+    RoMappedRange range;
     if (R_SUCCEEDED(rc))
-        rc = mapRange(process, request.address, request.size, &range);
+        rc = roMapProcessRange(process, request.address, request.size, &range);
     if (R_FAILED(rc))
         return rc;
 
@@ -336,7 +286,7 @@ Result replaceFsData(Handle process, const RoProcessMemoryRequest& request,
         std::memcpy(range.bytes, replacement, request.size);
         armDCacheFlush(range.bytes, request.size);
     }
-    const Result unmap_result = unmapRange(process, range);
+    const Result unmap_result = roUnmapProcessRange(process, range);
     return R_FAILED(unmap_result) ? unmap_result : rc;
 }
 
@@ -476,8 +426,8 @@ Result patchFsCode(Handle process, const RoProcessCodePatchRequest& patch, bool*
         request.address - remote.addr > remote.size - request.size)
         return RoResult_BadRequest;
 
-    MappedRange range;
-    rc = mapRange(process, request.address, request.size, &range);
+    RoMappedRange range;
+    rc = roMapProcessRange(process, request.address, request.size, &range);
     if (R_FAILED(rc))
         return rc;
 
@@ -498,12 +448,12 @@ Result patchFsCode(Handle process, const RoProcessCodePatchRequest& patch, bool*
             instructions[offset / sizeof(u32)] = replacement;
         }
         *changed = true;
-        publishFsCode(range.bytes, request.size);
+        roPublishCode(range.bytes, request.size);
         if (std::memcmp(range.bytes, patch.replacement, request.size))
             rc = RoResult_BadRequest;
     }
 
-    const Result unmap_result = unmapRange(process, range);
+    const Result unmap_result = roUnmapProcessRange(process, range);
     return R_FAILED(unmap_result) ? unmap_result : rc;
 }
 
@@ -558,30 +508,10 @@ Result restoreFsPatch(PatchRecord* record) {
     return patchFsCode(record->process, request, &changed);
 }
 
-/// The CMIF header, or null when it does not fit with @p payload_size bytes
-/// after it.
-const CmifInHeader* getHeader(void* message, const HipcParsedRequest& request, size_t payload_size) {
-    const u8* end = reinterpret_cast<const u8*>(request.data.data_words + request.meta.num_data_words);
-    const auto* header = static_cast<const CmifInHeader*>(cmifGetAlignedDataStart(request.data.data_words, message));
-    if (end > static_cast<const u8*>(message) + MessageSize ||
-        reinterpret_cast<const u8*>(header + 1) + payload_size > end)
-        return nullptr;
-    return header;
-}
-
-/// True for a Request without a PID or descriptors other than the given buffers.
-bool hasShape(const HipcParsedRequest& request, u32 copy_handles, u32 send_buffers, u32 recv_buffers) {
-    const HipcMetadata& meta = request.meta;
-    return meta.type == CmifCommandType_Request && !meta.send_pid &&
-           meta.num_copy_handles == copy_handles && !meta.num_move_handles &&
-           !meta.num_send_statics && meta.num_send_buffers == send_buffers &&
-           meta.num_recv_buffers == recv_buffers && !meta.num_exch_buffers && !meta.num_recv_statics;
-}
-
 /// Answers RoDiagnosticsCommand, if that is the request.
 bool serveDiagnostics(void* message, const HipcParsedRequest& request) {
-    const CmifInHeader* header = getHeader(message, request, 0);
-    if (!header || !hasShape(request, 0, 0, 1) || header->magic != CMIF_IN_HEADER_MAGIC ||
+    const CmifInHeader* header = roGetRequestHeader(message, request, 0);
+    if (!header || !roHasRequestShape(request, 0, 0, 1) || header->magic != CMIF_IN_HEADER_MAGIC ||
         header->command_id != RoDiagnosticsCommand)
         return false;
 
@@ -597,10 +527,13 @@ bool serveDiagnostics(void* message, const HipcParsedRequest& request) {
     return true;
 }
 
-/// Runs a read or write request, or returns RoResult_BadRequest for any other.
+/// Runs an FS memory request. Returns KAIHEN_RESULT_UNKNOWN_COMMAND for a
+/// command ID that ro:dmnt does not have.
 Result runMemoryCommand(void* message, const HipcParsedRequest& request,
                         RoFsPatchSession* owner, bool* retain_process) {
-    const CmifInHeader* header = getHeader(message, request, sizeof(RoProcessMemoryRequest));
+    // The command decides the payload, so it is identified first: an
+    // unknown command is UnknownCommand whatever its payload.
+    const CmifInHeader* header = roGetRequestHeader(message, request, 0);
     if (!header || header->magic != CMIF_IN_HEADER_MAGIC)
         return RoResult_BadRequest;
 
@@ -621,10 +554,13 @@ Result runMemoryCommand(void* message, const HipcParsedRequest& request,
     if (!read && !write && !patch_code && !unpatch_code && !query &&
         !read_heap && !replace_heap && !replace_mutable && !map_code &&
         !unmap_code && !set_text_permission && !publish_context)
+        return KAIHEN_RESULT_UNKNOWN_COMMAND;
+    header = roGetRequestHeader(message, request, sizeof(RoProcessMemoryRequest));
+    if (!header)
         return RoResult_BadRequest;
 
     if (unpatch_code) {
-        if (!hasShape(request, 0, 0, 0))
+        if (!roHasRequestShape(request, 0, 0, 0))
             return RoResult_BadRequest;
         RoProcessMemoryRequest range;
         std::memcpy(&range, header + 1, sizeof(range));
@@ -637,13 +573,13 @@ Result runMemoryCommand(void* message, const HipcParsedRequest& request,
         return rc;
     }
     if (unmap_code) {
-        if (!hasShape(request, 0, 0, 0))
+        if (!roHasRequestShape(request, 0, 0, 0))
             return RoResult_BadRequest;
         OuncehenFsCodeMapping mapping;
         std::memcpy(&mapping, header + 1, sizeof(mapping));
         return unmapFsCode(owner, mapping);
     }
-    if (!hasShape(request, 1, (replace_heap || replace_mutable) ? 2 : write ? 1 : 0,
+    if (!roHasRequestShape(request, 1, (replace_heap || replace_mutable) ? 2 : write ? 1 : 0,
                   (patch_code || read || query || read_heap) ? 1 : 0))
         return RoResult_BadRequest;
 
@@ -664,7 +600,7 @@ Result runMemoryCommand(void* message, const HipcParsedRequest& request,
     }
 
     if (patch_code) {
-        header = getHeader(message, request, sizeof(RoProcessCodePatchRequest));
+        header = roGetRequestHeader(message, request, sizeof(RoProcessCodePatchRequest));
         void* owned_out = hipcGetBufferAddress(&request.data.recv_buffers[0]);
         if (!header || !owned_out ||
             hipcGetBufferSize(&request.data.recv_buffers[0]) != sizeof(u8))
@@ -727,11 +663,11 @@ void roFsMemoryDispatch(void* message, RoFsPatchSession* owner) {
     if (serveDiagnostics(message, request))
         return;
 
-    const CmifInHeader* header = getHeader(message, request, 0);
+    const CmifInHeader* header = roGetRequestHeader(message, request, 0);
     if (header && header->magic == CMIF_IN_HEADER_MAGIC &&
         header->command_id == RoAdoptPatchFilesystemCommand) {
         Result rc = RoResult_BadRequest;
-        if (hasShape(request, 1, 0, 0))
+        if (roHasRequestShape(request, 1, 0, 0))
             rc = roAdoptPatchFilesystem(request.data.copy_handles[0]);
         closeRequestHandles(request, R_SUCCEEDED(rc));
         roWriteReply(message, rc, 0, false);

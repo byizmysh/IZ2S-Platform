@@ -601,7 +601,7 @@ let startupStamp = '';
 let inputDesign = 'arm', manualDesignStage = 1;
 
 let ftpConnection = null, ftpPoll = null, connectionAction = false;
-const iz2scivUI = globalThis.IZ2S_IZ2SCIV.create({document,act,getLink:()=>{const value=coreView.current();return value?.refreshError?{online:false,error:value.refreshError.message}:value?.pcLink;},openLibrary:()=>openCorePcTool('apps'),openFiles:()=>openCorePcTool('files'),openFtp:openFtpDialog,getFtp:()=>ftpConnection,refreshLink:()=>Promise.all([coreView.refresh(true),refreshFtpStatus()]),setPcLink,configureLink,downloadLinkConfig:config=>saveDownload(new Blob([config],{type:'text/plain'}),'pc-link.cfg'),closeFtp:disconnectFtp,resetSession:resetLauncherSession,isUnavailable:()=>serverUnavailable,isPanelBusy:()=>busy,showLog:()=>{iz2scivLogFull=true;renderActivity();$('session-activity').open=true;$('log').setAttribute('tabindex','-1');$('log').focus();$('session-activity').scrollIntoView({block:'nearest'});},downloadWifiReport:report=>saveDownload(new Blob([JSON.stringify(report,null,2)+'\n'],{type:'application/json'}),'iz2s-windows-wifi.json'),downloadSd:async()=>saveDownload(await api('/api/iz2sciv/sd-package',undefined,{responseType:'blob',timeoutMs:60000}),'iz2sciv-core-sd.zip')});
+const iz2scivUI = globalThis.IZ2S_IZ2SCIV.create({document,act,getLink:()=>{const value=coreView.current();return value?.refreshError?{online:false,error:value.refreshError.message}:value?.pcLink;},openLibrary:()=>openCorePcTool('apps'),openFiles:()=>openCorePcTool('files'),openFtp:openFtpDialog,getFtp:()=>ftpConnection,refreshLink:()=>Promise.all([coreView.refresh(true),refreshFtpStatus()]),setPcLink,configureLink,downloadLinkConfig:config=>saveDownload(new Blob([config],{type:'text/plain'}),'pc-link.cfg'),closeFtp:disconnectFtp,resetSession:resetLauncherSession,isUnavailable:()=>serverUnavailable,isPanelBusy:()=>busy,showLog:()=>{iz2scivLogFull=true;renderActivity();$('session-activity').open=true;$('log').setAttribute('tabindex','-1');$('log').focus();$('session-activity').scrollIntoView({block:'nearest'});},downloadWifiReport:report=>saveDownload(new Blob([JSON.stringify(report,null,2)+'\n'],{type:'application/json'}),'iz2s-windows-wifi.json'),downloadSd:async mode=>saveDownload(await api('/api/iz2sciv/sd-package?mode='+encodeURIComponent(mode),undefined,{responseType:'blob',timeoutMs:120000}),'iz2sciv-core-sd-'+mode+'.zip')});
 
 let workspaceReady = false;
 let workspaceRevision = 0;
@@ -1430,6 +1430,21 @@ function renderLibrary() {
     const retained=state.residentMemory?.apps?.find(app=>app.id===card.dataset.appId),memoryLabel=card.querySelector('.app-memory');
     if(memoryLabel){memoryLabel.hidden=!retained;setText(memoryLabel,retained?(state.connected?'Retained in RAM':'Previously retained')+' · '+(retained.bufferBytes/1048576).toFixed(1)+' MiB':'');}
     storageControls.update(card.querySelector('.app-storage'),packages.find(pkg=>pkg.id===card.dataset.appId));
+    let remoteLaunch=card.querySelector('.core-remote-launch');
+    if(state.coreLive&&sdRow?.format==='.nro'&&!coreSd&&!remoteLaunch){
+      remoteLaunch=element('button','quiet core-remote-launch');remoteLaunch.type='button';
+      setText(remoteLaunch,'Launch on console');
+      remoteLaunch.onclick=async()=>{
+        if(remoteLaunch.dataset.pending)return;
+        remoteLaunch.dataset.pending='true';remoteLaunch.disabled=true;
+        try{await api('/api/iz2s-core/pc/launch',{id:card.dataset.appId});notice('Launch requested. Check the console.');}
+        catch(error){notice(error.message);}
+        finally{delete remoteLaunch.dataset.pending;renderLibrary();}
+      };
+      card.querySelector('.app-detail-actions').prepend(remoteLaunch);
+    }
+    if(remoteLaunch){remoteLaunch.hidden=!state.coreLive||sdRow?.format!=='.nro'||!!coreSd;
+      remoteLaunch.disabled=!!remoteLaunch.dataset.pending||busy||serverUnavailable||!state.connected;}
     if (state.coreLive || (coreSd && sdRow?.format === '.nro')) {
       let remove = card.querySelector('.core-remove');
       if (presence.sd && !remove) {

@@ -2,8 +2,8 @@
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const os = require("node:os");
-const ID = 'izlauncher-0.4.0';
 const panelVersion = require('../distribution/profile.json').version;
+const ID = 'izlauncher-' + panelVersion;
 const {launcher} = require('../engines/iz2s-core/runtime/provenance.json');
 const {panelPort} = require('../panel/profile.json');
 function desktopEntry({ root, icon }) {

@@ -19,21 +19,60 @@ const plugin = {name: 'sd-device-fixture', setup(build) {
         export const sdOpenFile=(_c,_s,p)=>device.open(p);
         export const sdFileSize=(_c,h)=>BigInt(device.files.get(h).length);
         export const sdReadFileChunk=(_c,h,o,n)=>device.header(h,o,n);
+        export const sdReadOpenedFile=(_c,h,n)=>device.full(h).bytes;
         export const sdReadFile=(_c,_s,p)=>device.full(p);`
     }));
 }};
 const built = await esbuild.build({entryPoints: [new URL('../src/sd-verify.mjs', import.meta.url).pathname],
     bundle: true, write: false, format: 'cjs', platform: 'node', plugins: [plugin]});
 function fixture() {
-    const files = new Map(originals), open = new Set(), reads = [];
+    const files = new Map(originals), open = new Set(), reads = [], opened = [], context = {};
     const device = {files,
-        open: p => {open.add(p); return p;}, close: p => open.delete(p),
+        open: p => {if (!files.has(p)) throw Error('not found'); opened.push(p); open.add(p); return p;}, close: p => open.delete(p),
         header: (p, o, n) => {reads.push({p, n, kind: 'header'}); return Array.from(files.get(p).subarray(o, o + n));},
         full: p => {reads.push({p, n: files.get(p).length, kind: 'full'}); return {bytes: Array.from(files.get(p))};}};
     const module = {exports: {}};
     vm.runInNewContext(built.outputFiles[0].text, {module, exports: module.exports, device});
-    return {files, open, reads, verify: (manifest = runtime.manifest) => module.exports.verifySdRuntime({}, manifest)};
+    return {files, open, reads, opened, context,
+        take: (name, manifest = runtime.manifest) => module.exports.takeVerifiedBootFile(context, manifest, name),
+        verify: (manifest = runtime.manifest) => module.exports.verifySdRuntime(context, manifest)};
 }
+
+test('one open per file; reuse the verified bootstrap/RO snapshot once without another SD read', () => {
+    const f = fixture(); f.verify();
+    assert.equal(f.opened.length, Object.keys(runtime.manifest).length);
+    assert.equal(new Set(f.opened).size, f.opened.length);
+    const count = f.reads.length;
+    assert.deepEqual(Object.keys(f.context.verifiedBootFiles), ['bootstrap', 'ro']);
+    for (const name of ['bootstrap', 'ro']) {
+        const p = runtime.manifest[name].path;
+        f.files.set(p, Buffer.alloc(1));
+        assert.deepEqual(Buffer.from(f.take(name)), originals.get(p));
+        assert.throws(() => f.take(name), /Verified boot file unavailable/);
+    }
+    assert.equal(f.reads.length, count);
+    assert.equal(f.open.size, 0);
+});
+
+test('failed verification and missing anchors publish no reusable files', () => {
+    const f = fixture(); f.verify();
+    f.files.delete(runtime.manifest.resources.path);
+    assert.throws(() => f.verify(), /missing or inaccessible/);
+    assert.equal(f.context.verifiedBootFiles, undefined);
+    assert.equal(f.open.size, 0);
+    for (const name of Object.keys(policy.FIXED_FILES)) {
+        const manifest = structuredClone(runtime.manifest); delete manifest[name];
+        assert.throws(() => fixture().verify(manifest), /Missing boot core manifest/);
+    }
+});
+
+test('verified snapshot rejects another manifest identity', () => {
+    const f = fixture(); f.verify();
+    for (const change of [{path:'/different'}, {size:1}, {sha256:'0'.repeat(64)}]) {
+        const manifest = structuredClone(runtime.manifest); Object.assign(manifest.ro, change);
+        assert.throws(() => f.take('ro', manifest), /Verified boot file unavailable/);
+    }
+});
 
 test('real SD files pass with stale mutable sizes; only 848 mutable header bytes are read', () => {
     const f = fixture(), old = structuredClone(runtime.manifest);

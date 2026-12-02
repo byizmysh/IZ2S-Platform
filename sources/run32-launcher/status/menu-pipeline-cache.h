@@ -7,6 +7,7 @@
 #define IZ2_CACHE_LIMIT (16u*1024u*1024u)
 #define IZ2_CACHE_PATH "sdmc:/iz2s/cache/menu-vulkan-v3.bin"
 #define IZ2_CACHE_LEGACY_PATH "sdmc:/iz2s/cache/menu-vulkan.bin"
+#define IZ2_CACHE_SEED_PATH "sdmc:/iz2s/cache/menu-vulkan-seed.bin"
 #define IZ2_CACHE_MAGIC "IZVK0003"
 #define IZ2_CACHE_LEGACY_MAGIC "IZVK0002"
 enum { IZ2_CACHE_SHADER_COUNT = 6 };
@@ -21,21 +22,26 @@ static VkPipelineCache iz2_pipeline_cache;
 static PFN_vkDestroyPipelineCache iz2_cache_destroy;
 static PFN_vkGetPipelineCacheData iz2_cache_data;
 static Iz2CacheHeader iz2_cache_identity;
-static bool iz2_cache_hit,iz2_cache_saved,iz2_cache_from_tmp,iz2_cache_legacy_hit;
+static bool iz2_cache_hit,iz2_cache_saved,iz2_cache_from_tmp,iz2_cache_legacy_hit,iz2_cache_seed_hit;
 static const char *iz2_cache_write;
 static int iz2_cache_errno;
 static unsigned iz2_pipeline_hits,iz2_pipeline_requests;
 static IzFunction iz2_graphics_original,iz2_compute_original;
 static u64 iz2_start_tick,iz2_first_frame_tick;
+static u64 iz2_startup_screen_tick;
+static u64 iz2_entry_tick,iz2_runtime_ready_tick;
 static unsigned iz2_phase_count;
-static struct {const char *name;u64 tick;} iz2_phases[16];
+static struct {const char *name;u64 tick;} iz2_phases[64];
 static bool iz2_start_reported;
+static const char *iz2_pipeline_label;
+void iz2_menu_pipeline_label(const char *name){iz2_pipeline_label=name;}
 static void iz2_cache_close(void);
 static void iz2_start_mark(const char *name){
-    if(iz2_phase_count<16)iz2_phases[iz2_phase_count++]=(typeof(iz2_phases[0])){name,armGetSystemTick()};
+    if(iz2_phase_count<64)iz2_phases[iz2_phase_count++]=(typeof(iz2_phases[0])){name,armGetSystemTick()};
 }
 static void iz2_start_begin(void){
     iz2_start_tick=armGetSystemTick();iz2_phase_count=0;iz2_first_frame_tick=0;iz2_start_reported=false;
+    iz2_startup_screen_tick=0;
 }
 static void iz2_cache_shader_key(uint8_t key[32],const Iz2CacheShader shaders[IZ2_CACHE_SHADER_COUNT])
 {
@@ -63,7 +69,7 @@ static bool iz2_cache_valid(const Iz2CacheHeader *h,const uint8_t *data,size_t b
 }
 static void iz2_cache_open(IzContext *c,const uint8_t key[32],const void *image,size_t image_bytes){
     iz2_cache_hit=iz2_cache_saved=false;iz2_pipeline_cache=VK_NULL_HANDLE;
-    iz2_cache_from_tmp=iz2_cache_legacy_hit=false;iz2_cache_write="pending";iz2_cache_errno=0;
+    iz2_cache_from_tmp=iz2_cache_legacy_hit=iz2_cache_seed_hit=false;iz2_cache_write="pending";iz2_cache_errno=0;
     iz2_pipeline_hits=iz2_pipeline_requests=0;
     iz2_cache_device=(VkDevice)(uintptr_t)c->device;
     PFN_vkCreatePipelineCache create=(PFN_vkCreatePipelineCache)vkGetDeviceProcAddr(iz2_cache_device,"vkCreatePipelineCache");
@@ -79,16 +85,16 @@ static void iz2_cache_open(IzContext *c,const uint8_t key[32],const void *image,
     void *data=NULL;size_t bytes=0;
     Iz2CacheHeader legacy=iz2_cache_identity;
     bool legacy_key_ready=false;
-    const char *paths[]={IZ2_CACHE_PATH,IZ2_CACHE_PATH ".tmp",
+    const char *paths[]={IZ2_CACHE_PATH,IZ2_CACHE_PATH ".tmp",IZ2_CACHE_SEED_PATH,
                          IZ2_CACHE_LEGACY_PATH,IZ2_CACHE_LEGACY_PATH ".tmp"};
-    for(unsigned candidate=0;candidate<(image?4u:2u)&&!bytes;candidate++){
+    for(unsigned candidate=0;candidate<(image?5u:3u)&&!bytes;candidate++){
         FILE *f=fopen(paths[candidate],"rb");if(!f)continue;
         free(data);data=NULL;
         Iz2CacheHeader h;struct stat st;
         const Iz2CacheHeader *expected=&iz2_cache_identity;
         if(!fstat(fileno(f),&st)&&S_ISREG(st.st_mode)&&st.st_size>=(off_t)(sizeof h+32)&&
            st.st_size<=(off_t)(sizeof h+IZ2_CACHE_LIMIT)&&fread(&h,1,sizeof h,f)==sizeof h){
-            if(candidate>=2){
+            if(candidate>=3){
                 // A legacy cache is valid only for the exact menu image used
                 // to build it. A successful warm launch can migrate it.
                 if(!legacy_key_ready){
@@ -106,14 +112,15 @@ static void iz2_cache_open(IzContext *c,const uint8_t key[32],const void *image,
         }
         if(fclose(f))bytes=0;
         if(bytes){
-            iz2_cache_from_tmp=(candidate%2)==1;
+            iz2_cache_from_tmp=candidate==1||candidate==4;
+            iz2_cache_seed_hit=candidate==2;
             iz2_cache_legacy_hit=expected==&legacy;
         }
     }
     VkPipelineCacheCreateInfo info={.sType=VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO,.initialDataSize=bytes,.pInitialData=bytes?data:NULL};
     VkResult rc=create(iz2_cache_device,&info,NULL,&iz2_pipeline_cache);
     iz2_cache_hit=rc==VK_SUCCESS&&bytes>0;
-    if(!iz2_cache_hit)iz2_cache_from_tmp=iz2_cache_legacy_hit=false;
+    if(!iz2_cache_hit)iz2_cache_from_tmp=iz2_cache_legacy_hit=iz2_cache_seed_hit=false;
     if(rc!=VK_SUCCESS&&bytes){info.initialDataSize=0;info.pInitialData=NULL;rc=create(iz2_cache_device,&info,NULL,&iz2_pipeline_cache);}
     if(rc!=VK_SUCCESS)iz2_pipeline_cache=VK_NULL_HANDLE;
     free(data);
@@ -131,8 +138,9 @@ static u64 iz2_graphics_cached(u64 a,u64 b,u64 d,u64 e,u64 f,u64 g,u64 h,u64 i){
     info.pNext=&report;
     /* Menu UI: favour bounded startup compilation; application pipelines are untouched. */
     info.flags|=VK_PIPELINE_CREATE_DISABLE_OPTIMIZATION_BIT;
+    iz2_start_mark("graphics_pipeline_begin");
     u64 rc=iz2_graphics_original(a,b?b:(u64)(uintptr_t)iz2_pipeline_cache,d,(u64)(uintptr_t)&info,f,g,h,i);
-    iz2_pipeline_feedback(&feedback);iz2_start_mark("graphics_pipeline");return rc;
+    iz2_pipeline_feedback(&feedback);iz2_start_mark(iz2_pipeline_label?iz2_pipeline_label:"graphics_pipeline");return rc;
 }
 static u64 iz2_compute_cached(u64 a,u64 b,u64 d,u64 e,u64 f,u64 g,u64 h,u64 i){
     if(d!=1)return iz2_compute_original(a,b,d,e,f,g,h,i);
@@ -142,6 +150,7 @@ static u64 iz2_compute_cached(u64 a,u64 b,u64 d,u64 e,u64 f,u64 g,u64 h,u64 i){
     info.pNext=&report;
     /* Menu UI: favour bounded startup compilation; application pipelines are untouched. */
     info.flags|=VK_PIPELINE_CREATE_DISABLE_OPTIMIZATION_BIT;
+    iz2_start_mark("compute_pipeline_begin");
     u64 rc=iz2_compute_original(a,b?b:(u64)(uintptr_t)iz2_pipeline_cache,d,(u64)(uintptr_t)&info,f,g,h,i);
     iz2_pipeline_feedback(&feedback);iz2_start_mark("compute_pipeline");return rc;
 }
@@ -172,7 +181,9 @@ static void iz2_cache_save(void){
             else iz2_cache_errno=errno;
             return;
         }
-        if(!iz2_cache_legacy_hit){iz2_cache_write="reused";return;}
+        /* The seed is immutable and is never promoted, deleted or overwritten.
+           Publish a personal cache once, after a successful first frame. */
+        if(!iz2_cache_legacy_hit&&!iz2_cache_seed_hit){iz2_cache_write="reused";return;}
         // Preserve the old warm cache if an app opens before the idle save.
         if(!iz2_start_reported){iz2_cache_write="reused";return;}
     }
@@ -200,8 +211,25 @@ void iz2_menu_cache_retire(void){
     iz2_cache_save();
     iz2_cache_close();
 }
+void iz2_startup_stage(const char *name){if(!iz2_first_frame_tick)iz2_start_mark(name);}
 void iz2_startup_catalog_ready(void){iz2_start_mark("catalog");}
 void iz2_startup_artwork_ready(void){iz2_start_mark("catalog_artwork_ready");}
+static void iz2_start_write_report(const char *path){
+    FILE *f=fopen(path,"w");
+    if(f){
+        const double ms=1000.0/(double)armNsToTicks(UINT64_C(1000000000));
+        fprintf(f,"{\"scope\":\"native_menu\",\"build\":\"0.5.0-menu-version\",\"entryToMenuMs\":%.3f,\"runtimeSetupMs\":%.3f,\"entryToFirstPresentMs\":%.3f,\"cacheAccepted\":%s,\"entryToStartupScreenMs\":",
+                iz2_entry_tick?(double)(iz2_start_tick-iz2_entry_tick)*ms:0.0,
+                iz2_runtime_ready_tick?(double)(iz2_runtime_ready_tick-iz2_entry_tick)*ms:0.0,
+                iz2_entry_tick?(double)(iz2_first_frame_tick-iz2_entry_tick)*ms:0.0,iz2_cache_hit?"true":"false");
+        if(iz2_startup_screen_tick&&iz2_entry_tick)
+            fprintf(f,"%.3f",(double)(iz2_startup_screen_tick-iz2_entry_tick)*ms);
+        else fputs("null",f);
+        fputs(",\"stages\":[",f);
+        for(unsigned n=0;n<iz2_phase_count;n++)fprintf(f,"%s{\"name\":\"%s\",\"elapsedMs\":%.3f}",n?",":"",iz2_phases[n].name,(double)(iz2_phases[n].tick-iz2_start_tick)*1000.0/(double)armNsToTicks(UINT64_C(1000000000)));
+        fprintf(f,"],\"pipelineRequests\":%u,\"pipelineCacheHits\":%u,\"cacheRead\":\"%s\",\"cacheWrite\":\"%s\",\"cacheErrno\":%d}\n",iz2_pipeline_requests,iz2_pipeline_hits,iz2_cache_hit?(iz2_cache_seed_hit?"seed":iz2_cache_from_tmp?"temporary":iz2_cache_legacy_hit?"legacy":"primary"):"none",iz2_cache_write,iz2_cache_errno);fclose(f);
+    }
+}
 void iz2_startup_frame(u64 frames){
     if(!frames)return;
     if(!iz2_first_frame_tick){
@@ -213,12 +241,10 @@ void iz2_startup_frame(u64 frames){
     iz2_start_reported=true;
     /* One delayed report/cache save, never on the first-frame critical path. */
     iz2_menu_cache_retire();
-    FILE *f=fopen("sdmc:/iz2s/launcher-startup.json","w");
-    if(f){
-        fprintf(f,"{\"scope\":\"native_menu\",\"cacheAccepted\":%s,\"stages\":[",iz2_cache_hit?"true":"false");
-        for(unsigned n=0;n<iz2_phase_count;n++)fprintf(f,"%s{\"name\":\"%s\",\"elapsedMs\":%.3f}",n?",":"",iz2_phases[n].name,(double)(iz2_phases[n].tick-iz2_start_tick)*1000.0/(double)armNsToTicks(UINT64_C(1000000000)));
-        fprintf(f,"],\"pipelineRequests\":%u,\"pipelineCacheHits\":%u,\"cacheRead\":\"%s\",\"cacheWrite\":\"%s\",\"cacheErrno\":%d}\n",iz2_pipeline_requests,iz2_pipeline_hits,iz2_cache_hit?(iz2_cache_from_tmp?"temporary":"primary"):"none",iz2_cache_write,iz2_cache_errno);fclose(f);
-    }
+    iz2_start_write_report("sdmc:/iz2s/launcher-startup.json");
+    // Preserve the latest cold result across subsequent cached launches.
+    // Both writes happen once, after the first-frame critical path.
+    if(!iz2_cache_hit)iz2_start_write_report("sdmc:/iz2s/launcher-startup-cold.json");
 }
 static void iz2_cache_close(void){
     if(iz2_pipeline_cache&&iz2_cache_destroy)iz2_cache_destroy(iz2_cache_device,iz2_pipeline_cache,NULL);

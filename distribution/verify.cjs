@@ -11,6 +11,7 @@ async function verify(){
  for(const shell of profile.shells)require('../core/session/runtime-check.cjs').verify(root,shell);
  require('../core/console/sd-launcher/check.cjs').verifyRuntime();
  const core=await require('../engines/iz2s-core/runtime.cjs').verify();
+ require('../sources/run32-launcher/status/verify-seed.cjs').verify(root);
  await require('../tools/layeredfs/verify.cjs').verify();
  await require('../sources/layeredfs-stage3/verify.cjs').verify(root);
  // Bind the native menu and shaders to the sources used for this release.

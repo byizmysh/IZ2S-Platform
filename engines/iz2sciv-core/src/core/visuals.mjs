@@ -71,6 +71,7 @@ export function installLoaderLogPatch() {
     };
 
     patchedLog.clear = clearCurrentVisualLog;
+    patchedLog.displayPaced = true;
     hostWindow.log = patchedLog;
     globalThis.log = patchedLog;
     ensureOutput();
@@ -85,16 +86,32 @@ function forwardPersistedLog(message) {
     } catch (error) {}
 }
 
+let displayWait = null;
 function waitForDisplayFrame(hostWindow) {
+    if (displayWait) return displayWait;
     let requestFrame = hostWindow.requestAnimationFrame;
     let frameWindow = hostWindow;
     if (typeof requestFrame !== "function") {
         requestFrame = globalThis.requestAnimationFrame;
         frameWindow = globalThis;
     }
-    if (typeof requestFrame !== "function") return Promise.resolve();
-
-    return new Promise(resolve => requestFrame.call(frameWindow, resolve));
+    let resolveWait;
+    displayWait = new Promise(resolve => { resolveWait = resolve; });
+    const current = displayWait;
+    let frame = null, timer = null, finished = false;
+    const finish = () => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        if (frame !== null && typeof frameWindow.cancelAnimationFrame === 'function')
+            frameWindow.cancelAnimationFrame(frame);
+        displayWait = null;
+        resolveWait();
+    };
+    timer = setTimeout(finish, 50);
+    try { if (typeof requestFrame === 'function') frame = requestFrame.call(frameWindow, finish); }
+    catch (_) { /* timer still yields when the host cannot request a frame */ }
+    return current;
 }
 
 function formatTimestamp(date) {

@@ -25,16 +25,16 @@ jobs:
       - name: Verify PC Link ownership
         run: node --test engines/iz2s-core/tools/pc-link-service.test.cjs
       - name: Verify bootstrap lifetime and SD compatibility checks
-        run: node --test engines/iz2sciv-core/tools/bootstrap-lifetime.test.mjs engines/iz2sciv-core/tools/sd-verify.test.mjs
+        run: node --test engines/iz2sciv-core/tools/bootstrap-lifetime.test.mjs engines/iz2sciv-core/tools/sd-verify.test.mjs engines/iz2sciv-core/tools/load-game-log.test.mjs engines/iz2sciv-core/tools/load-game-memory.test.mjs engines/iz2sciv-core/tools/load-game-io.test.mjs
       - name: Prepare and verify the matching installation kit
         run: |
           node tools/prepare-install-kit.mjs "$PWD" "$RUNNER_TEMP/iz2s-kit"
           node --test tools/prepare-install-kit.test.mjs
       - name: Package and verify the installer without PC modules
         run: |
-          python3 tools/release/compact-linux.py --source "$PWD" --sd "$RUNNER_TEMP/iz2s-kit/iz2sciv-core-sd.zip" --output "$RUNNER_TEMP/IZ2S-0.4.0-linux.zip" --report "$RUNNER_TEMP/iz2s-package.json"
-          python3 -m zipfile -e "$RUNNER_TEMP/IZ2S-0.4.0-linux.zip" "$RUNNER_TEMP/iz2s-extracted"
-          cd "$RUNNER_TEMP/iz2s-extracted/IZ2S-0.4.0-linux"
+          python3 tools/release/compact-linux.py --source "$PWD" --sd "$RUNNER_TEMP/iz2s-kit/iz2sciv-core-sd.zip" --output "$RUNNER_TEMP/IZ2S-0.5.0-linux.zip" --report "$RUNNER_TEMP/iz2s-package.json"
+          unzip -q "$RUNNER_TEMP/IZ2S-0.5.0-linux.zip" -d "$RUNNER_TEMP/iz2s-extracted"
+          cd "$RUNNER_TEMP/iz2s-extracted/IZ2S-0.5.0-linux"
           test ! -e modules
           test ! -e sources/izps2
           node distribution/verify.cjs

@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import subprocess
 import tempfile
 
@@ -34,7 +35,27 @@ def apply_hooks(source, hooks):
     return source
 
 
-def integrate(source):
+def integrate_base(source):
+    source = apply_hooks(source, (
+        ('static IzOunceLaunch next_program;\n', '''static IzOunceLaunch next_program;
+extern void iz_remote_enable(bool allowed);
+extern bool iz_remote_take(IzOunceLaunch *value);
+'''),
+        ('bool iz_ounce_menu_frame(bool idle){\n', '''bool iz_ounce_menu_frame(bool idle){
+    const bool remote_idle=idle&&!store_busy&&!pending_local_import&&iz_pc_menu_idle()&&!iz_menu_trial();
+    iz_remote_enable(remote_idle);
+    if(remote_idle&&iz_remote_take(&next_program)){
+        NroOunceInfo platform;
+        if(envHasNextLoad()&&(!nroGetOunceInfo(next_program.header,next_program.header_bytes,&platform)||
+           platform.platform==NroPlatform_Switch2)){
+            next_program_ready=true;iz_remote_enable(false);return true;
+        }
+        fprintf(stderr,"IZLAUNCHER_REMOTE_REJECTED incompatible NRO\\n");
+    }
+'''),
+        ('\n    iz_ftp_close();\n', '\n    iz_remote_enable(false);\n    iz_ftp_close();\n'),
+        ('static u32 select_program(u32 token){\n', 'static u32 select_program(u32 token){\n    iz_remote_enable(false);\n'),
+    ))
     return apply_hooks(source, (
         ('#include <time.h>\n', '#include <time.h>\n#include "menu-status.h"\n#include "menu-nro-result.h"\n'),
         ('static bool next_program_ready;\n', '''static bool next_program_ready;
@@ -48,6 +69,10 @@ uint32_t iz2_nro_return_message(void) {
 }
 '''),
         ('#include "menu-factory.h"\n', '#include "menu-factory.h"\n#include "menu-pipeline-cache.h"\n#include "menu-lifecycle.h"\n'),
+        ('int main(int argc,char **argv){\n',
+         'int main(int argc,char **argv){\n    iz2_entry_tick=armGetSystemTick();\n'),
+        ('    iz_menu_update_init(iz_menu_factory_version);\n',
+         '    iz2_runtime_ready_tick=armGetSystemTick();\n    iz_menu_update_init(iz_menu_factory_version);\n'),
         ('static u32 run_menu(bool import){\n',
          '''static bool read_menu_atlas(const char *path,void *output,size_t size){
     FILE *file=fopen(path,"rb");
@@ -56,18 +81,22 @@ uint32_t iz2_nro_return_message(void) {
     return fclose(file)==0&&complete;
 }
 
-extern u64 iz_run_with_menu_snapshot(IzContext *c);
+extern u64 iz_run_with_menu_snapshot(IzContext *c, bool limit_card_motion);
 static u32 run_menu(bool import){
     iz2_start_begin();
     startup_import_pending |= import;
 '''),
         ('    result=(u32)iz_run(c);\n',
-         '    result=(u32)iz_run_with_menu_snapshot(c);\n    iz2_lifecycle_trace(c,"menu-exit",result);\n'),
+         '    result=(u32)iz_run_with_menu_snapshot(c,false);\n    iz2_lifecycle_trace(c,"menu-exit",result);\n'),
         ('    fprintf(stderr,"IZLAUNCHER_ADD_APP_RAIL version=run25-02\\n");\n'
          '    const Sb4Profile *profile=sb4GetProfile();\n'
          '    fprintf(stderr,"IZLAUNCHER_SB4_SDK version=%u backend=%s services=%u audio=%u originalImage=%u\\n",profile->version,profile->backend,profile->services,profile->audioFunctions,profile->originalSdkImageLoaded);\n',
          ''),
         ('    if(import)record_sd_import(iz_import_incoming(0));\n', '    iz2_start_mark("mount");\n'),
+        ('    result=iz_ounce_font_open("romfs:/menu/catalog-font.ttf");if(result)goto cleanup;\n',
+         '    result=iz_ounce_font_open("romfs:/menu/catalog-font.ttf");if(result)goto cleanup;\n    iz2_start_mark("font");\n'),
+        ('    image=read_resource(iz_menu_image(),&image_bytes);\n',
+         '    image=read_resource(iz_menu_image(),&image_bytes);\n    iz2_start_mark("menu_image");\n'),
         ('    c->platform_apps=iz_ounce_apps_page;c->platform_select=select_program;\n',
          '    extern void iz_ounce_apps_invalidate(void);\n'
          '    iz_ounce_apps_invalidate();\n'
@@ -145,14 +174,13 @@ static int add_packages(IzLocalAdd *message) {
     iz2_start_mark("resources");
     result=iz_ounce_platform_open(c);if(result)goto cleanup;
     iz2_start_mark("graphics_device");
-    fprintf(stderr,"IZLAUNCHER_PLATFORM_READY\\n");
-    fprintf(stderr,"IZLAUNCHER_FONTS legacy=0x%08x focus=0x%08x\\n",legacy_crc,focus_crc);
     *(u32*)(snapshot+0x70001c)=0x495a4335;
     IzLocalAdd *add=(void*)(snapshot+IZ_LOCAL_ADD_AT);
 '''),
         ('    free(legacy_atlas);free(atlas);free(image);free(c);\n', '    free(image);free(c);\n'),
         ('    result=iz_native_menu_build(c,header,image,&menu);if(result)goto cleanup;\n',
-         '''    const unsigned shader_sections[IZ2_CACHE_SHADER_COUNT]={
+         '''    extern u32 iz2_present_startup_screen(IzContext *context,bool *shown);
+    const unsigned shader_sections[IZ2_CACHE_SHADER_COUNT]={
         SEC_VERTEX,SEC_FRAGMENT,SEC_COMPUTE,SEC_BEGIN,SEC_AFTER,SEC_PAD
     };
     Iz2CacheShader shaders[IZ2_CACHE_SHADER_COUNT];
@@ -163,6 +191,15 @@ static int add_packages(IzLocalAdd *message) {
     u8 key[32];
     iz2_cache_shader_key(key,shaders);
     iz2_cache_install(c,key,image,image_bytes);
+    if(!iz2_cache_hit){
+        bool shown=false;
+        result=iz2_present_startup_screen(c,&shown);
+        if(result){iz2_cache_unhook(c);goto cleanup;}
+        if(shown){
+            iz2_startup_screen_tick=armGetSystemTick();
+            iz2_start_mark("startup_screen_present");
+        }
+    }
     result=iz_native_menu_build(c,header,image,&menu);
 '''
          '    iz2_cache_unhook(c);if(result)goto cleanup;\n    free(image);image=NULL;\n'
@@ -174,8 +211,14 @@ static int add_packages(IzLocalAdd *message) {
     ))
 
 
-def integrate_catalog(source):
+def integrate_catalog_base(source):
     return apply_hooks(source, (
+        (' u32 listing=iz_fs_dirs(fs,dirs,&dir_count);',
+         ' iz2_startup_stage("catalog_directories_begin");\n u32 listing=iz_fs_dirs(fs,dirs,&dir_count);\n iz2_startup_stage("catalog_directories_end");'),
+        ('  u32 listed=c->platform_apps(programs,IZ_MAX_APPS,(u32)sd_page*IZ_MAX_APPS,&platform_count,&program_total);',
+         '  iz2_startup_stage("catalog_nro_begin");\n  u32 listed=c->platform_apps(programs,IZ_MAX_APPS,(u32)sd_page*IZ_MAX_APPS,&platform_count,&program_total);\n  iz2_startup_stage("catalog_nro_end");'),
+        (' for(unsigned i=0;i<count&&!stopping(c);i++){',
+         ' iz2_startup_stage("catalog_iza_begin");\n for(unsigned i=0;i<count&&!stopping(c);i++){'),
         ('static void fallback_tile(IzContext*c,u8*tile,const u8*snapshot,const IzAppHeader*h){\n',
          'static void plain_tile(u8*tile,const u8*snapshot,const IzAppHeader*h){\n'),
         (' if(c->platform_title)c->platform_title(tile,h->name);\n', ''),
@@ -203,11 +246,16 @@ static MenuSelection menu_selection(IzContext*c,const u8*menu){
  c->state=2;u64 previous=0,first_release=0,next_scan=0,offer_frame=0;'''),
         ('u64 iz_run(IzContext*c){',
          '''#include "menu-idle.h"
-static u64 run_launcher(IzContext*c,bool snapshot_prepared);
-u64 iz_run(IzContext*c){return run_launcher(c,false);}
-u64 iz_run_with_menu_snapshot(IzContext*c){return run_launcher(c,true);}
-static u64 run_launcher(IzContext*c,bool snapshot_prepared){
+static u64 run_launcher(IzContext*c,bool snapshot_prepared,bool limit_card_motion);
+u64 iz_run(IzContext*c){return run_launcher(c,false,false);}
+u64 iz_run_with_menu_snapshot(IzContext*c,bool limit_card_motion){
+ return run_launcher(c,true,limit_card_motion);
+}
+static u64 run_launcher(IzContext*c,bool snapshot_prepared,bool limit_card_motion){
  Iz2MenuIdle menu_idle={0};
+ Iz2CardPulse card_pulse={0};
+ u64 menu_wave_origin=0;
+ bool menu_wave_started=false;
 #ifdef IZ_OUNCE_PRESENTATION
  bool audit_checked=false;
  unsigned audit_windows=0, audit_polls=0, audit_draws=0;
@@ -257,7 +305,7 @@ static u64 run_launcher(IzContext*c,bool snapshot_prepared){
   bool menu_redraw = false;
 '''),
         ('static u32 launch(IzFs*fs,Entry*entry,unsigned slot,Gpu*g,IzNative*n,IzCheckpointSession*checkpoint){\n',
-         'static u32 launch(IzFs*fs,Entry*entry,unsigned slot,Gpu*g,IzNative*n,IzCheckpointSession*checkpoint){\n#ifdef IZ_OUNCE_PRESENTATION\n iz2_menu_cache_retire();\n iz2_lifecycle_trace(fs->c,"launch-begin",0);\n#endif\n'),
+         'static u32 launch(IzFs*fs,Entry*entry,unsigned slot,Gpu*g,IzNative*n,IzCheckpointSession*checkpoint){\n#ifdef IZ_OUNCE_PRESENTATION\n extern void iz_remote_enable(bool); iz_remote_enable(false);\n iz2_menu_cache_retire();\n iz2_lifecycle_trace(fs->c,"launch-begin",0);\n#endif\n'),
         ('   u32 sdk_stopped=sdkm_stop(c);',
          '   iz2_lifecycle_trace(c,"stop-request",0);\n   u32 sdk_stopped=sdkm_stop(c);'),
         ('   rc=iz_native_unload(native);\n',
@@ -278,7 +326,7 @@ static u64 run_launcher(IzContext*c,bool snapshot_prepared){
          'extern void iz2_menu_audit_report(unsigned,unsigned,unsigned,unsigned,unsigned,unsigned);\n'
          'extern void iz2_lifecycle_trace(const IzContext *c,const char *phase,u32 result);\n'
          'extern void iz2_menu_cache_retire(void);\n'
-         'extern void iz2_startup_catalog_ready(void);\nextern void iz2_startup_frame(u64 frames);\n'
+         'extern void iz2_startup_stage(const char *name);\nextern void iz2_startup_catalog_ready(void);\nextern void iz2_startup_frame(u64 frames);\n'
          'extern void iz2_startup_artwork_ready(void);\n'
          'extern bool iz2_startup_import_if_idle(void);\n'
          'extern void iz_ounce_apps_invalidate(void);\n'
@@ -335,6 +383,13 @@ static u64 run_launcher(IzContext*c,bool snapshot_prepared){
        GET(controls,toast+4)!=GET(controls,toast+12)));
   const bool menu_owned = !presentation_paused && !menu_had_app && !c->active && !c->host_mode && !held;
   const bool live_scene = GET(controls,0x700004) != 0;
+  if(menu_owned){
+   if(!menu_wave_started||menu_tick<menu_wave_origin){menu_wave_origin=menu_tick;menu_wave_started=true;}
+   const float wave=iz2_menu_wave_seconds(menu_tick,menu_wave_origin,c->tick_hz);
+   /* Two words in the unused gap between status and visual interpolation. */
+   W(controls,1024u+0xf00c0u,0x495a5756u);
+   memcpy(controls+1024u+0xf00c4u,&wave,sizeof wave);
+  }
   const bool transition = GET(controls,836) || GET(controls,944) || GET(controls,960) ||
       GET(controls,964) || GET(controls,1012) || menu_epoch!=GET(controls,108);
 #ifdef IZ_OUNCE_PRESENTATION
@@ -356,7 +411,20 @@ static u64 run_launcher(IzContext*c,bool snapshot_prepared){
   const bool draw = iz2_menu_draw(&menu_idle, menu_tick, c->tick_hz,
       menu_owned && !live_scene && !transition && !menu_animating, menu_input, menu_redraw);
   if(presentation_paused||!draw)CALL(c,F_SLEEP,IZ2_MENU_IDLE_POLL_NS,0,0,0,0,0,0,0);
-  else{rc=present(c,c->active?gpu.commands:c->menu_commands);if(rc){c->poisoned=1;break;}if(c->active)sdkm_frame(c);}
+  else{
+   if(limit_card_motion && menu_owned && !live_scene &&
+      GET(controls,IZ2_CARD_ANIM_AT)==IZ2_CARD_ANIM_MAGIC){
+    const u32 tag=GET(controls,IZ2_CARD_TAG_AT);
+    if(tag && tag<=33u){
+     // iz2Animate adds FOCUS_DT before drawing the cover.
+     const float age=iz2_menu_card_age(&card_pulse,menu_tick,c->tick_hz,tag)-1.0f/60.0f;
+     memcpy(controls+IZ2_CARD_AGE_AT,&age,sizeof age);
+    }
+   }
+   rc=present(c,c->active?gpu.commands:c->menu_commands);
+   if(rc){c->poisoned=1;break;}
+   if(c->active)sdkm_frame(c);
+  }
   if(draw)c->frames++;
 #ifdef IZ_OUNCE_PRESENTATION
   if(menu_owned && !audit_checked && c->frames>120){
@@ -555,6 +623,18 @@ def compile_platform(link_step, work, env):
 
 
 def integrate_pc_link(source):
+    source = apply_hooks(source, (
+        ('static bool serve_file_request(int fd,', '''extern uint32_t iz_remote_offer(const uint8_t *data,size_t bytes);
+extern void iz_remote_reply(bool sent);
+static bool serve_file_request(int fd,'''),
+        ("    if(request[0]=='D'&&bytes>13){", '''    const bool remote=request[0]=='E'&&bytes>13;
+    if(remote){
+        bool reserved=false;for(unsigned i=1;i<13;i++)reserved|=request[i]!=0;
+        status=reserved?EINVAL:iz_remote_offer(request+13,bytes-13);
+    }else if(request[0]=='D'&&bytes>13){'''),
+        ('    free(body);\n    return ok;\n}',
+         '    if(remote&&!status)iz_remote_reply(ok);\n    free(body);\n    return ok;\n}'),
+    ))
     hooks = [
         ('static Thread worker;\n', 'static Thread worker;\nstatic UEvent channel_wake;\n'),
         ('        if(!begin_channel_job()){\n            svcSleepThread(100000000);\n',
@@ -664,6 +744,15 @@ def build_r_entry(elf, work, steps, env, output):
         file.write(result)
 
 
+RENDERER = runpy.run_path(str(STATUS_HEADER.parent.parent / 'renderer/integrate.py'))
+
+def integrate(source):
+    return RENDERER['main'](integrate_base(source))
+
+def integrate_catalog(source):
+    return RENDERER['catalog'](integrate_catalog_base(source))
+
+
 def build(base, record, output, r_entry, ouncevk=None, version_table=None):
     runtime = base / 'engines/iz2s-core/runtime'
     # Keep the validated native link baseline separate from current release metadata.
@@ -706,6 +795,8 @@ def build(base, record, output, r_entry, ouncevk=None, version_table=None):
 
     with tempfile.TemporaryDirectory(prefix='iz2s-status-') as tmp:
         work = Path(tmp)
+        renderer=runpy.run_path(str(STATUS_HEADER.parent.parent/'renderer/build.py'))
+        renderer['build'](work/'layers',work/'menu-layers.inc',base)
         patched = work / 'main.c'
         patched.write_text(integrate(source.read_text()))
         (work / OFFICIAL_HEADER).write_text(shipped_versions(base, version_table))
@@ -719,7 +810,7 @@ def build(base, record, output, r_entry, ouncevk=None, version_table=None):
         compiled_catalog = work / 'legacy-launcher.o'
         args = list(catalog_step['argv'])
         args[-1] = str(patched_catalog)
-        args.extend(['-DIZ_STORE_HOSTED', '-I', str(STATUS_HEADER.parent),
+        args.extend(['-DIZ_STORE_HOSTED', '-I', str(work), '-I', str(STATUS_HEADER.parent),
                      '-iquote', str(archived_catalog.parent), '-o', str(compiled_catalog)])
         subprocess.run(args,cwd=catalog_step['cwd'],env=env,check=True)
 
@@ -758,7 +849,7 @@ def build(base, record, output, r_entry, ouncevk=None, version_table=None):
         elf2nro = Path(package_step['argv'][0])
         nacp = work / 'izlauncher.nacp'
         icon = work / 'icon.jpg'
-        subprocess.run([elf2nro.with_name('nacptool'), '--create', 'IZ2S Launcher', 'IZMYSH', '0.3.5', nacp], check=True)
+        subprocess.run([elf2nro.with_name('nacptool'), '--create', 'IZ2S Launcher', 'IZMYSH', '0.5.0', nacp], check=True)
         subprocess.run(['magick', base / 'shells/izlauncher/app/assets/icon.png', '-background', '#10172b',
                         '-alpha', 'remove', '-resize', '256x256', '-quality', '90', icon], check=True)
         nro = work / 'IZ2S.nro'

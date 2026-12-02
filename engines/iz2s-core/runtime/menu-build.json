@@ -1,6 +1,6 @@
 {
   "format": "iz2s.menu-build.v1",
-  "menuId": "dbe8a97f7eb21db119d3183ae33840ff",
+  "menuId": "bebc9da7de3c492c33bec68ea37113b0",
   "runtimeBuildId": "run25-r939-13d8a39196ae388e",
   "inputs": {
     "engines/iz2s-core/source/izlauncher/legacy/native/abi.h": "8b6f4eee8758f23400c5e3047e77036ce5323b4262993cb6de83c50cf539a60f",
@@ -91,7 +91,7 @@
     "sources/run32-launcher/shaders/abi.glsl": "155508e0e8345c26bd483b16bcf6605d27ff1c2a2e24fd8860ca9182dcb6a446",
     "sources/run32-launcher/shaders/app-menu.glsl": "750cc17d21c944c7af1703081d601dcf95d8c551a44a08b043695e857664ecda",
     "sources/run32-launcher/shaders/app.comp": "7988199a384abb2ae778573395abe99f78b42d0ae93f44a3a3aee23ea53134bc",
-    "sources/run32-launcher/shaders/app.frag": "37fd8c4b935b450d13f2d95e05b4fca8cd84a12b3625d94aeebf7b1d71dc6ec0",
+    "sources/run32-launcher/shaders/app.frag": "98b9603e0cfcaa9a8bd607f3d732e96862e539e21ed9d6b7f15d52df572ef2ba",
     "sources/run32-launcher/shaders/app.vert": "7cc0effdbd4e1f49fedd369c01317576f9d81c0432b2637d9be8d990f719ddee",
     "sources/run32-launcher/shaders/controller-hub-draw.glsl": "8efcf169867bf9bc6d14a0a411ca136bf59ec9b9e72ea1b8d91d16bce55a354b",
     "sources/run32-launcher/shaders/controller-hub-input.glsl": "8d8788a0d6905058c2520b4c70842c4dacbc4ffed183adab184016f20ebd2280",
@@ -101,17 +101,17 @@
     "sources/run32-launcher/shaders/focus-icons.glsl": "de576c3bf9fe9f7612c8cd3e93737629e4706618ce73197da5e01f03b44eecb4",
     "sources/run32-launcher/shaders/focus-layout.glsl": "1d494b5555eeb1ef2c5c981544a57f74555327c6054ab11b4f003835fef4432c",
     "sources/run32-launcher/shaders/focus-library.glsl": "59652aa6a5081e32e52e20bfec6c69a7a9901e0c8d5e4128a7eee8df1ed478f9",
-    "sources/run32-launcher/shaders/focus-light.glsl": "5e3982f3f85fa358ffda67bfa504dc8a0b58b8c9faadc674780fe80be9b5b31f",
+    "sources/run32-launcher/shaders/focus-light.glsl": "75f115c8453e020c8bfa7a97d31d9265157dd39360d6b0d5f67a08dd7a499dfc",
     "sources/run32-launcher/shaders/focus-type.glsl": "07683848b611a015965191411ddc0fc8d1ea3ffd4529dc058fd31cceacf68bac",
-    "sources/run32-launcher/shaders/focus-ui.glsl": "def49075f6cd5c147a41ff0c265e6ccccedb1f609dd4fea79abc8a05243758f9",
+    "sources/run32-launcher/shaders/focus-ui.glsl": "ee295ca4b216ea2fe0c64c0e03996b85e4fd30d91f99fa8ba42a58a41d867b98",
     "sources/run32-launcher/shaders/hb.glsl": "0a39b938a4573b9401df95781050caf35269e8e0a7b62c7dedb1859f424adffb",
     "sources/run32-launcher/shaders/iz-draw.glsl": "0230120ec4714a6e33c150668f52d68ff08eb6a50dea229e83d5a143a7e524bc",
-    "sources/run32-launcher/shaders/iz2-layout.glsl": "6f7fedcfbde0966fcb872af8f4f1a0e615d9fe7762f6f1cd0816d6af608b9d75",
-    "sources/run32-launcher/shaders/iz2-menu.glsl": "0bf172f201d9539256324643fe87df891ff590c0e45a7bc6e30dd66becd2af11",
+    "sources/run32-launcher/shaders/iz2-layout.glsl": "0109234d698f06940538d81c52d33d1aec501302469fab86f441accfeba6dece",
+    "sources/run32-launcher/shaders/iz2-menu.glsl": "897150eac318821e2ca799d3133e3914de8af31ed6228af1f4059781dd5b9263",
     "sources/run32-launcher/shaders/launcher-layout.glsl": "1393fb5d865e5e34a946c7d44ecc027263f86d2e7b7caaa6cfc92b4be8887817",
     "sources/run32-launcher/shaders/launcher-state.glsl": "30bb5f155e0b13a157d9ca9e8a9f504b7bd442eea2f11a396f78fc4d687109f1",
     "sources/run32-launcher/shaders/launcher-text.glsl": "cb1162a4786e8fefa87885323b50b21d8b1e1a15dd1b3b2ccf35f3285cb6387b",
-    "sources/run32-launcher/shaders/load-progress-draw.glsl": "d43c3bab64f6d6316ebacd0d67145d256fea7b8837388179a1995d6a292fb5ef",
+    "sources/run32-launcher/shaders/load-progress-draw.glsl": "65ee2ce7a80ba9279dda99feb42648759502cffe130fa43b7429fea0895a50bd",
     "sources/run32-launcher/shaders/load-progress-type.glsl": "0b05af16cd8eb39482078f8c01d2cc8f979e7ae26ec803f7f14d86d966c70e93",
     "sources/run32-launcher/shaders/load-progress.glsl": "8cfc80e31fe61d8b35f9381850fc56c24053ef55b9990957d398c281a31eb326",
     "sources/run32-launcher/shaders/menu-install.glsl": "f53a50261d22f393e3f863e6071a05dff14265e75a8a7a924ddbdd574fd18b28",
@@ -125,7 +125,7 @@
     "sources/run32-launcher/shaders/pc-screen.glsl": "4671d51d618f14a8a2ab85d541c2a28cb1b9a5fed3a8025c849f5d5ccb995237",
     "sources/run32-launcher/shaders/resilience-draw.glsl": "744f30260edd9ccc0040959355163ebb27a969144bab4bdb90adc104b6360736",
     "sources/run32-launcher/shaders/resilience.glsl": "c6a9a495dff8534b79afb1697326a480674687a661df01ea14d4a8a69e523ee3",
-    "sources/run32-launcher/shaders/run10-chrome.glsl": "f235fc662cb76c5c154d5a9e64b9b2dc1aaf2ea8c2672639cab4615faf664f53",
+    "sources/run32-launcher/shaders/run10-chrome.glsl": "e923a3ddab6fac5bdce4a601f0de6130eb4d0000af93b175759417149c8d153c",
     "sources/run32-launcher/shaders/tiny-calc-draw.glsl": "415fae0c61c485a7fba03bbee5be5541867f2000c710420c894e57acf71ebee4",
     "sources/run32-launcher/shaders/tiny-calc-input.glsl": "fb853f560899f52593f042923dffad36e6a3cc2d51b613b4fc6bf9b101cf7778",
     "sources/run32-launcher/shaders/tiny-calc-number.glsl": "e8e6e54668b385ccdfb8176a4e8653d9025f838f5945dc2d0801507cb23104e5",
@@ -165,20 +165,20 @@
     "sources/run32-launcher/status/tests/split-layout.c": "610ab0ba3b6f9e01e5bda5f24d67f83fb7ff2a9a0c109501111ec0ad8113a519",
     "sources/run32-launcher/native/font.c": "04ccd266928df0278c806b61c7f64308523ae8567db4dfa5a9724d8eb22cb2a2",
     "sources/run32-launcher/native/split-compositor.h": "8cd2dec3386ca14f0c3ae616c5fd23a12c199631d6e0a66d199432bcc5a36611",
-    "sources/run32-launcher/status/tests/menu-idle.c": "32c88edddf5194bdf5841fdf69febd5b3544c7822c1c97f8fd7abd91d970494a",
+    "sources/run32-launcher/status/tests/menu-idle.c": "2852c386de515bcf5de7facdad72c59aaf5fab76a71dcf5b2bd27640cf530437",
     "sources/run32-launcher/status/menu-status.h": "0fe74bcffb42578ffa0b1750cbb9bdc899fa4bac38d8d0e9d9c199824fc48a79",
-    "sources/run32-launcher/status/build-split.py": "1ecc3df971640b3e54543f338043d4e9159aa2d95a4739f4d7cff1557cb514f9",
+    "sources/run32-launcher/status/build-split.py": "6fc4668a4d283817fd567c1dd899947e39bf0c015516690c2048cfdffee6dd99",
     "sources/run32-launcher/status/tests/split-launcher.c": "02056bff65b31dd7f8d8274b2ad1cd20c1e51224b68b4358a8064881461b5ad0",
     "sources/run32-launcher/native/split-audio.c": "2850c26c797df6a157ad6ff32fd3c1ec5b814f8a7855e7f6f61dbdfb693c19f3",
     "sources/run32-launcher/status/tests/split-compositor.c": "02a88e684b0be401011a59a8c9ec91e4d6ddd8b84a5ff26a929307548962f51e",
-    "sources/run32-launcher/status/menu-idle.h": "d8fca75450874ed0247b4b9c656aeee47795ebf6b9b4d07bbbfc408457399b8d",
+    "sources/run32-launcher/status/menu-idle.h": "71e3b954dece0c1a7d33d573ca16f9b7f7bc0e6c446dc287f5675127ee7eacf4",
     "sources/run32-launcher/native/split-audio.h": "cb488a52659a3e3d15a0f4a705a082301dff76042b861da96ca63865c90280d7",
-    "sources/run32-launcher/status/build-homebrew.py": "1978a1d133273c21c70b0cb209fc7078ac39aaa314d875dc2c6fd1f20b17ad77",
-    "sources/run32-launcher/native/split-mode.h": "93e8f29f1c0a3fb21de5c47bb97078a131cdbcbdc44d3125e6c2b264c7485877",
-    "sources/run32-launcher/status/tests/pipeline-cache.c": "aa8da7211dbc698ceac066fe46463b8f7d55235685df6ad1c049aac36c4f30f9",
+    "sources/run32-launcher/status/build-homebrew.py": "1c5c520af88b20159c3d7b34b8d986bbce2f13b674f3abe0e8b21f5f1a71e8a9",
+    "sources/run32-launcher/native/split-mode.h": "635d77fbeb4009ea3597bd8b28f8e99e629c6c96f376607efac9828372d8ee23",
+    "sources/run32-launcher/status/tests/pipeline-cache.c": "b4519b155f46ad92adfe156a3c436fdc02f474bef6153825d1884fc858582c32",
     "sources/run32-launcher/status/tests/status.c": "81108450111a7e539a6fc413e027f98f40c14eeb9744bc4fcb3f8ffbb768d0bd",
-    "sources/run32-launcher/status/menu-pipeline-cache.h": "ccda8ee09bb8040974abe95b8697886fa480c8c0cf57dd89e73f1ab4fbd2f3cd",
-    "sources/run32-launcher/native/apps.c": "c34508cdbb6d2de177efa83dc1175ea66c6209bdb6cc59f0dbb16e3e92d9cb15",
+    "sources/run32-launcher/status/menu-pipeline-cache.h": "2515ec1195778553938af39777e99a028283ad21a29ba00fcd1d6bcea2890d6e",
+    "sources/run32-launcher/native/apps.c": "2297340ace34dce81f6bd02e37e3ed420a390798bd51bf3db4fb21d7b8e8bade",
     "sources/run32-launcher/native/ftp/ftpsrv_socket.h": "83d0378579b4785b8ca63310f315825442356b54e33b674ee442257b3f4601b0",
     "sources/run32-launcher/native/ftp/ftpsrv_vfs.h": "e4dc5656126381dff99bbf083a3283d9e1ef999a6d0463985ef3ee98f57d1891",
     "sources/run32-launcher/native/ftp/UPSTREAM": "dbc8c37714f67f2604264c9be21a506abf11b2a00ae3e5e415e51095e8045cd4",
@@ -188,7 +188,7 @@
     "sources/run32-launcher/native/ftp/ftpsrv.h": "5f8b83e1f5e26c2a361355d78e703210e39a8db34cd70bfb0f6e0d2d0b6d8e93",
     "sources/run32-launcher/native/ftp/ftpsrv.c": "a1f2d40c62e1186767c4467edb06213ab4c315d19793371b7cae14aaa25f59bd",
     "sources/run32-launcher/native/ftp/vfs_sd.h": "1f39e153821a3e3d420ffc63ba726c948420fcf327042bd569df680ec708d91b",
-    "sources/run32-launcher/status/app-versions-0.34.json": "a390ce452dfd4bc17abadb5208ae1a3a00d0f3816d030fa546aec9ee6f2f1236",
+    "sources/run32-launcher/status/app-versions-0.34.json": "8e05971d5fbaa0125013a28bd13ba448da8b3bb288e80eb4ef610d7c33eb91f2",
     "sources/ouncevk-stage1/launcher-build.json": "d02b054c5a61b275c01beaff664042827235e4794567b99a4fa3e7219266d882",
     "sources/ouncevk-stage1/host-tests.txt": "3a8758d65ee73fe213d673f42d62cca6279f67ff0ea0419e72901e5db7027154",
     "sources/ouncevk-stage1/configure-local-tools.py": "f4c25bd33333ba22a70b1831d98d3aee7f9792168505144805bcf987da8844ee",
@@ -284,16 +284,283 @@
     "sources/run32-launcher/status/menu-artwork.h": "142f145b9165b3fff4d9d1069bf049d930b6a640be044850775d6260ea4b9232",
     "sources/run32-launcher/status/tests/menu-artwork.c": "b7f58ba748168361307e7a75f0e64909c41d3dad064c3693521107fb71513694",
     "sources/run32-launcher/status/menu-startup-build.json": "92a5ed0bc56cc7d8b0923aa75fca96570b3e1272abd3a7caad09ac392e0725c1",
-    "sources/run32-launcher/status/release-0.4.0.json": "531f08413b7ebade5634f05304d1dbd61b447260fb1fa02b78aca23eb4c8d65c"
+    "sources/run32-launcher/status/release-0.4.0.json": "531f08413b7ebade5634f05304d1dbd61b447260fb1fa02b78aca23eb4c8d65c",
+    "sources/run32-launcher/status/release-0.4.1.json": "b008c0e5874fe20d689fafe3d39163747774a74205e269c853c108d509673dec",
+    "sources/run32-launcher/status/release-0.4.2.json": "c472c1ef1d19350bf446e3f65425a380fdc0c21195cf74a1bffff569fcadafc5",
+    "sources/run32-launcher/native/remote-launch.h": "740e7a37f8afea3cb6f793c9deaf8b50cb70849f7095b148fcea2d8e6293b8d3",
+    "sources/run32-launcher/status/remote-launch-build.json": "0aa0112cfc810ec90f59ed1e669107a53e7c31edca44183db42de87dbc7524eb",
+    "sources/run32-launcher/status/launcher-opt1-build.json": "9490269e08a34fc2041fd261d465d265c018014ed2c3d5ed2c1a4bc475e616d2",
+    "sources/run32-launcher/status/verify-seed.cjs": "b7e33a61cb51d99dee92c195bfc25c35349cd1040e40d4426ca3246f38c096ed",
+    "sources/run32-launcher/status/tests/catalog-io.py": "72b8d7fc0603de88ff0a9abd912c4ef16d556de2df9c70304efad4f6a0902ee4",
+    "sources/run32-launcher/status/launcher-opt2-build.json": "1d2d177d52a96ed1e8176fc4730f69adecdaf9d7f00baad2f0c54ae0ce48968a",
+    "sources/run32-launcher/shaders/packed-coverage.glsl": "2956bb51da977c0d0530916b35acec0ffc68d60b0a46fc55b2cd74b15ba4cb90",
+    "sources/run32-launcher/status/tests/shader-scenes.py": "fcca6046df980b6c6e7e560585cc40582b3c10784662f9af40d7e8a4016485f5",
+    "sources/run32-launcher/status/tests/shader-render.c": "b75eab3110748c85f9e14a12e5c0d59343af89303bc1f5ec3db985691e2b2f61",
+    "sources/run32-launcher/status/tests/seed-package.cjs": "6671f2cf793b0f57385259a609cd983cbcece72379df90ed604432c04e661ad6",
+    "sources/run32-launcher/renderer/build-record.json": "787b99d9166834420f21a0b4e2c8aaf00e03f8f3e95cd8afdd0c5f77621ded63",
+    "sources/run32-launcher/renderer/build.py": "b4ce04ebab87bbc9df784f8581a5772cd2d209f7f4f1f0dbfc4a05bed4ae9cfa",
+    "sources/run32-launcher/renderer/integrate.py": "8798297c7294f96ef9093edfcfe225f815698c0eb5d504d7cd0f40d9a2d09e37",
+    "sources/run32-launcher/renderer/test-native.py": "7ae3546d8f830c326481147bc5565bb6acb4d01ac68204555915a4985bc08569",
+    "sources/run32-launcher/status/launcher-opt4-build.json": "aab611f80529cbc40774c01f3674184dd93b3725e02a3b6fc4fc80cbd7362b26",
+    "sources/run32-launcher/native/catalog-file.h": "233a5063d54424fa82fd1a927765a8d5f417646a8b6064bbf9584ad610091558",
+    "sources/run32-launcher/status/tests/catalog-file.c": "d0f60c7caa2ad3133b5467690c1f2dae4bacfb4bf41f40bd142bcc7c37312ec3",
+    "sources/run32-launcher/status/tests/stub/catalog-switch.h": "0a9a71e32ec4ddf8246e4e66280d21c52c4a12f3210521b376ba3bc076f0f2a4",
+    "sources/run32-launcher/status/launcher-ui1-build.json": "0641cbc5cae38af4619e37f3d85de79022b26035449543ca2f14783c6987cf73",
+    "sources/run32-launcher/status/menu-startup-screen.h": "829c09117eedaa3e992c5dd671127fda449af0dd5acbb2d6250c348faaa6e664",
+    "sources/run32-launcher/status/launcher-ui2-build.json": "f48f6c4045991cb7757b540387360e3b8a57d44ac791d350c9eeb913446a6f49",
+    "sources/run32-launcher/status/menu-0.5.0-build.json": "d774fd55b84725f186f16a0215492d3013e15179c42ae14956fd84b4a5cf71f5"
   },
   "outputs": {
-    "engines/iz2s-core/runtime/package/game/main": "f9bfc91e0cf4e5dab7154cdd4b902432d7e8dccaa45d5e0f0647c04e6e940f78",
-    "engines/iz2s-core/runtime/package/iz2s/izlauncher.iza": "360566315ea4c55f2f94a11c4d2cdf02ca9f2297183ee4cd873f98bf65693aaf",
+    "engines/iz2s-core/runtime/package/game/main": "2e76e15c8da5aa1fa990e355faa43f632b54efaca69d5a06d004fb90b2289dc6",
+    "engines/iz2s-core/runtime/package/iz2s/izlauncher.iza": "bfd9de1fb045603527e77265474fbcaf57a91bb73b3d6418874253145a36c9b3",
     "engines/iz2s-core/runtime/package/iz2s/izlauncher.romfs": "a62414cd775f524e1032e1a7899eb81ddc169f225dd4ce2ba50933a6ec393868",
-    "engines/iz2s-core/runtime/package/game/exefs.nsp": "ca4dd469dd026bfa3f3340d0ba920194116b8ee97eac07d8e312ea347fcb60c4"
+    "engines/iz2s-core/runtime/package/game/exefs.nsp": "abdc38b280fd8bf83dee59390be2740243e650189a01b6e4a237efd7570c1900"
   },
-  "componentRevision": "IZ2S-0.4.0",
-  "baseMenuId": "d93be0d07903c6806d8d8a73a0601f96",
+  "componentRevision": "0.5.0",
+  "baseMenuId": "ea7351424054171144acec13a69dea74",
   "validation": "engines/iz2s-core/runtime/run32-component-validation.json",
-  "versionedMenuBuild": "sources/run32-launcher/status/release-0.4.0.json"
+  "versionedMenuBuild": "sources/run32-launcher/status/menu-0.5.0-build.json",
+  "nativeHostBuild": "sources/run32-launcher/status/menu-0.5.0-build.json",
+  "shaderBuild": "sources/run32-launcher/status/menu-0.5.0-build.json",
+  "rendererBuild": "sources/run32-launcher/status/launcher-ui2-build.json",
+  "catalogIoBuild": "sources/run32-launcher/status/launcher-opt4-build.json",
+  "uiBuild": "sources/run32-launcher/status/menu-0.5.0-build.json",
+  "preservedPackage": {
+    "engines/iz2s-core/runtime/package/attach/subsdk": {
+      "bytes": 1211,
+      "sha256": "81a533d46ef2aa61ac0e38ce40a9d9ce262e3119b171af3fbf6c1a1571e03cc2"
+    },
+    "engines/iz2s-core/runtime/package/bootstrap.bin": {
+      "bytes": 28048,
+      "sha256": "857e54575aaf64b6140a145e62e338474cdbd1a52a448aae72a8624036800cc8"
+    },
+    "engines/iz2s-core/runtime/package/core/main": {
+      "bytes": 233389,
+      "sha256": "2eef701a8e05db19428ff2d2367d88ea401c5d69da25e7c907b75d90d958a372"
+    },
+    "engines/iz2s-core/runtime/package/iz2s/lib/libEGL.so.1": {
+      "bytes": 12288,
+      "sha256": "02df70d8d7d7a5d150de2fb72455fe04fab0bb2f7451e6606f4da2c31e1e3120"
+    },
+    "engines/iz2s-core/runtime/package/iz2s/lib/libGL.so.1": {
+      "bytes": 12288,
+      "sha256": "66d8131cdbea276cfd1147a6a9ee7cc6f918bda7249c2b43b5beb3f63b3856ae"
+    },
+    "engines/iz2s-core/runtime/package/iz2s/lib/libGLESv2.so.2": {
+      "bytes": 12288,
+      "sha256": "a55d9de52f315899143cd5d8c8ff785ac16a31aef68ccc6942c4065264d2bdc2"
+    },
+    "engines/iz2s-core/runtime/package/iz2s/lib/libounce.so.1": {
+      "bytes": 2355200,
+      "sha256": "8b69349df178a1861d782a47aabfc7668cbc32e2f7a0061783e1fe641b94e881"
+    },
+    "engines/iz2s-core/runtime/package/iz2s/lib/libouncevk-gl.so.1": {
+      "bytes": 12644352,
+      "sha256": "65b927e5f5117450690f7d7c09ceafa939486ac935a22d79e349028098168f4b"
+    },
+    "engines/iz2s-core/runtime/package/iz2s/lib/libouncevk.so.1": {
+      "bytes": 9277440,
+      "sha256": "9bc713564fbcf8b26cb0ff3733996d989b864d519e1c9ac05a3256fc0af664fb"
+    },
+    "engines/iz2s-core/runtime/package/iz2s/lib/libstdc++.so.6": {
+      "bytes": 2756608,
+      "sha256": "559276ade71fcec0a6f72304871d8774843448aec1154465132efb3318117c8c"
+    },
+    "engines/iz2s-core/runtime/package/iz2s/lib/libvulkan.so.1": {
+      "bytes": 12288,
+      "sha256": "93f7b556817df5f7b0aa0a32a75aabd923a907714d82b3ae85a12c4f70ca67c0"
+    },
+    "engines/iz2s-core/runtime/package/iz2s/modules/foldrift/launcher.iza": {
+      "bytes": 278156,
+      "sha256": "27a71ee6ef7e3004eb152d732fba73a8814b21e036a7aeb50dc25871fd8c3b5d"
+    },
+    "engines/iz2s-core/runtime/package/iz2s/modules/foldrift/launcher.iza.sig": {
+      "bytes": 64,
+      "sha256": "8362eb08a0104a44af5519555058b132cccdcbf24f8bfa30779a65f244087369"
+    },
+    "engines/iz2s-core/runtime/package/licenses/IZ2S-NRO-runtime-stage2.txt": {
+      "bytes": 480,
+      "sha256": "2b030f0000bdd5a46123ddf3406fab15666de2dbacc6c1006e9d0904b8db3c92"
+    },
+    "engines/iz2s-core/runtime/package/licenses/Octicons-MIT.txt": {
+      "bytes": 1068,
+      "sha256": "da259c8bd0de62713ccdcf88910aebca810644f98c2c912bad814fc79ea778df"
+    },
+    "engines/iz2s-core/runtime/package/licenses/bzip2/LICENSE": {
+      "bytes": 1896,
+      "sha256": "c6dbbf828498be844a89eaa3b84adbab3199e342eb5cb2ed2f0d4ba7ec0f38a3"
+    },
+    "engines/iz2s-core/runtime/package/licenses/expat-MIT.txt": {
+      "bytes": 1144,
+      "sha256": "46336ab2fec900803e2f1a4253e325ac01d998efb09bc6906651f7259e636f76"
+    },
+    "engines/iz2s-core/runtime/package/licenses/freetype/FTL.TXT": {
+      "bytes": 6743,
+      "sha256": "08c135755dd589039470f1fdbb400daaabaaa50d0b366d19cebff4d22986baa1"
+    },
+    "engines/iz2s-core/runtime/package/licenses/freetype/GPLv2.TXT": {
+      "bytes": 17994,
+      "sha256": "c4120c6752c910c299e3bd9cb3a46ff262c268303ca2069b61f92f10a5656c18"
+    },
+    "engines/iz2s-core/runtime/package/licenses/freetype/LICENSE.TXT": {
+      "bytes": 2074,
+      "sha256": "2e3bbb7d7c5c396368dd0853a790ec29ce5b8647163dde42a0493fb0d6556b2b"
+    },
+    "engines/iz2s-core/runtime/package/licenses/ftpd-Unlicense.txt": {
+      "bytes": 1211,
+      "sha256": "60d2c28d19d2bdf7bbaa59829e7a595234265e8111a01ccb74d25d6c4d2d013a"
+    },
+    "engines/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt": {
+      "bytes": 1971,
+      "sha256": "ba8f810f2455c2f08e2d56bb49b72f37fcf68f1f4fade38977cfd7372050ad64"
+    },
+    "engines/iz2s-core/runtime/package/licenses/kaiHEN-GPL-2.0.txt": {
+      "bytes": 18092,
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+    },
+    "engines/iz2s-core/runtime/package/licenses/libarchive/LICENSE": {
+      "bytes": 3086,
+      "sha256": "b2cdf763345de2de34cebf54394df3c61a105c3b71288603c251f2fa638200ba"
+    },
+    "engines/iz2s-core/runtime/package/licenses/libconfig/COPYING.LIB": {
+      "bytes": 26528,
+      "sha256": "d80c9d084ebfb50ea1ed91bfbc2410d6ce542097a32c43b00781b83adcb8c77f"
+    },
+    "engines/iz2s-core/runtime/package/licenses/libjpeg-turbo/LICENSE.md": {
+      "bytes": 5213,
+      "sha256": "7d8683a7f048e715e08b4cada8b7f0d9a6ab8afad88ed09c1143ef764ecbc0f2"
+    },
+    "engines/iz2s-core/runtime/package/licenses/libkaihen-ISC.txt": {
+      "bytes": 737,
+      "sha256": "dd76999221b671901d57147c9b917237f63a131af5822496845f9878a3fd6b6e"
+    },
+    "engines/iz2s-core/runtime/package/licenses/liblzma-0BSD.txt": {
+      "bytes": 607,
+      "sha256": "0b01625d853911cd0e2e088dcfb743261034a091bb379246cb25a14cc4c74bf1"
+    },
+    "engines/iz2s-core/runtime/package/licenses/libnx-ISC.txt": {
+      "bytes": 731,
+      "sha256": "5b6675f85016009624d29c9222201d3c0fc6a2d5c59253367f27d3e15011cdb2"
+    },
+    "engines/iz2s-core/runtime/package/licenses/libogg-BSD.txt": {
+      "bytes": 1466,
+      "sha256": "d2ab5758336489da61c12cc5bb757da5339c4ae9001f9bb0562b4370249af814"
+    },
+    "engines/iz2s-core/runtime/package/licenses/libounce-ISC.txt": {
+      "bytes": 739,
+      "sha256": "c125684a685ad177fb5c4650ab33981702b6eaf8aec6aba0a9dfe1b0f103ad16"
+    },
+    "engines/iz2s-core/runtime/package/licenses/libpng/LICENSE": {
+      "bytes": 5345,
+      "sha256": "16d9daaafbf63a31a5bdc91d4600972548fef5aaa1244202393288dbd079c49a"
+    },
+    "engines/iz2s-core/runtime/package/licenses/libstdc++-GCC-runtime-exception.txt": {
+      "bytes": 3324,
+      "sha256": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74"
+    },
+    "engines/iz2s-core/runtime/package/licenses/libstdc++-GPL-3.0.txt": {
+      "bytes": 35147,
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    "engines/iz2s-core/runtime/package/licenses/libvorbis-BSD.txt": {
+      "bytes": 1470,
+      "sha256": "ec1815db59fcd302846df949d7424876cb2e2dc5ed1606c5fb0b36787b1cf43a"
+    },
+    "engines/iz2s-core/runtime/package/licenses/libwebp-BSD.txt": {
+      "bytes": 1496,
+      "sha256": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf"
+    },
+    "engines/iz2s-core/runtime/package/licenses/libzstd/COPYING": {
+      "bytes": 18091,
+      "sha256": "f9c375a1be4a41f7b70301dd83c91cb89e41567478859b77eef375a52d782505"
+    },
+    "engines/iz2s-core/runtime/package/licenses/libzstd/LICENSE": {
+      "bytes": 1549,
+      "sha256": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8"
+    },
+    "engines/iz2s-core/runtime/package/licenses/lz4-BSD.txt": {
+      "bytes": 1311,
+      "sha256": "d15d99c8dc6b0ec22174c0e563a95bc40f9363ca7f9d9d793bb5c5a8e8d0af71"
+    },
+    "engines/iz2s-core/runtime/package/licenses/mimalloc-MIT.txt": {
+      "bytes": 1096,
+      "sha256": "82ade5d7d9b029044b5fbbc326207fc47c2d44ee4dd71e8a559c36d728217de9"
+    },
+    "engines/iz2s-core/runtime/package/licenses/nanosvg-zlib.md": {
+      "bytes": 387,
+      "sha256": "a81768be9e16832f22a632db8a9316cdbd8d12b0fe7b1749ab116f16b6be5061"
+    },
+    "engines/iz2s-core/runtime/package/licenses/notosans-OFL.txt": {
+      "bytes": 4374,
+      "sha256": "f2095b08bed08b23a6fe26112fcd679a2bee3f002eef077eb05d215ed1051bd8"
+    },
+    "engines/iz2s-core/runtime/package/licenses/nx-hbloader-ISC.md": {
+      "bytes": 737,
+      "sha256": "db88a9c4d4d3148cbe397ca0acb7886e7aebcc8b984d4ce3b949e9caabdc7223"
+    },
+    "engines/iz2s-core/runtime/package/licenses/nx-hbmenu-ISC.md": {
+      "bytes": 736,
+      "sha256": "2e71cd947fbfdf7a8d3f8f386c1f7b52d06a1de1ded03c39141e651b9c25d819"
+    },
+    "engines/iz2s-core/runtime/package/licenses/oniguruma-BSD.txt": {
+      "bytes": 1340,
+      "sha256": "ae266a1ad1c2ef50baf14a1a2993e926cd46d09c6cc8b0b3a8498e44da2746b8"
+    },
+    "engines/iz2s-core/runtime/package/licenses/ounceshell-GPL-3.0.txt": {
+      "bytes": 34915,
+      "sha256": "cc8d9e517e07489053ef15db5bf78652b30c0490b85fa9d670eb301fe0b10bd5"
+    },
+    "engines/iz2s-core/runtime/package/licenses/ouncevk-shared/README.md": {
+      "bytes": 5437,
+      "sha256": "e402176ce55904b11aedb2c10eac1e1955a9a8a78e5b8e12785c4b19a6b9e1ab"
+    },
+    "engines/iz2s-core/runtime/package/licenses/ouncevk-shared/mesa-license.rst": {
+      "bytes": 1816,
+      "sha256": "0d1a0472ecc81830e75c20d59b0ea02841e3db21255e0ebad97ab682c54d6615"
+    },
+    "engines/iz2s-core/runtime/package/licenses/ouncevk-shared/zlib-license.txt": {
+      "bytes": 1646,
+      "sha256": "807c3a7dd7f6203b3dae80e28c3064f231c333685488541825b040081087fc4d"
+    },
+    "engines/iz2s-core/runtime/package/licenses/ouncevk/IZ2S-stage1.txt": {
+      "bytes": 385,
+      "sha256": "bacdf67f7686ecd85883010e053691eb59f904a4c00aba5ef9e81ced56bc94a7"
+    },
+    "engines/iz2s-core/runtime/package/licenses/ouncevk/README.md": {
+      "bytes": 3546,
+      "sha256": "cca7c02ca1295fdcaa031a41bc63461ed9fdbde14aedc28e9f871389e57a6e4d"
+    },
+    "engines/iz2s-core/runtime/package/licenses/ouncevk/mesa-license.rst": {
+      "bytes": 1816,
+      "sha256": "0d1a0472ecc81830e75c20d59b0ea02841e3db21255e0ebad97ab682c54d6615"
+    },
+    "engines/iz2s-core/runtime/package/licenses/ouncevk/zlib-license.txt": {
+      "bytes": 1646,
+      "sha256": "807c3a7dd7f6203b3dae80e28c3064f231c333685488541825b040081087fc4d"
+    },
+    "engines/iz2s-core/runtime/package/licenses/physfs-zlib.txt": {
+      "bytes": 898,
+      "sha256": "111b286674ab4720fd1b693ef8628a94bca8f06484d5fe3d75bd6db22fdc1cb2"
+    },
+    "engines/iz2s-core/runtime/package/licenses/sdl2-zlib.txt": {
+      "bytes": 884,
+      "sha256": "9928507f684c1965d07f2b6ef4b4723d5efc2f6b4ab731f743a413c51c319927"
+    },
+    "engines/iz2s-core/runtime/package/licenses/sdl2_image/COPYING.txt": {
+      "bytes": 996,
+      "sha256": "13240ed78c8726c510b9634976430d3d3a9ea2d1ced3214119766e9e71568a35"
+    },
+    "engines/iz2s-core/runtime/package/licenses/sdl2_ttf/LICENSE.txt": {
+      "bytes": 878,
+      "sha256": "a0e8ce06504966e45088ee1cc7583cc8af9aac615d4cf56d47d847da9cb15139"
+    },
+    "engines/iz2s-core/runtime/package/licenses/zlib/LICENSE": {
+      "bytes": 1646,
+      "sha256": "807c3a7dd7f6203b3dae80e28c3064f231c333685488541825b040081087fc4d"
+    },
+    "engines/iz2s-core/runtime/package/ro/main": {
+      "bytes": 44396,
+      "sha256": "e26ff82457c9ff34d85064d8bff381206165d5a1d0d3d34c3dbff5bced4a5f45"
+    }
+  }
 }

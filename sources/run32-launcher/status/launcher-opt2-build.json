@@ -1,0 +1,681 @@
+{
+  "format": "iz2s.menu-shader-optimization.v1",
+  "revision": "0.4.2-launcher-opt2",
+  "baseCommit": "ccc8f715f5c40e74d552b2ab7c4963ed5e89041a",
+  "before": {
+    "bytes": 907576,
+    "sha256": "201fc7da41633eccaa9909129d05cd30dd95a8765dca2c6bff54b2ff2375144a"
+  },
+  "after": {
+    "bytes": 756572,
+    "sha256": "0b3a73bf106dcd769d09cd710c615d10d1ec49ba935e638323739747a66f37b9"
+  },
+  "changedSections": [
+    "fragment"
+  ],
+  "nativeBuild": "0.4.2-launcher-opt1",
+  "nativeHostUnchanged": true,
+  "romfsUnchanged": true,
+  "abiUnchanged": true,
+  "systemAdaptationsUnchanged": true,
+  "shaderInputs": {
+    "sources/run32-launcher/shaders/abi.glsl": {
+      "bytes": 855,
+      "sha256": "155508e0e8345c26bd483b16bcf6605d27ff1c2a2e24fd8860ca9182dcb6a446"
+    },
+    "sources/run32-launcher/shaders/app-menu.glsl": {
+      "bytes": 4875,
+      "sha256": "750cc17d21c944c7af1703081d601dcf95d8c551a44a08b043695e857664ecda"
+    },
+    "sources/run32-launcher/shaders/app.comp": {
+      "bytes": 8026,
+      "sha256": "7988199a384abb2ae778573395abe99f78b42d0ae93f44a3a3aee23ea53134bc"
+    },
+    "sources/run32-launcher/shaders/app.frag": {
+      "bytes": 5958,
+      "sha256": "98b9603e0cfcaa9a8bd607f3d732e96862e539e21ed9d6b7f15d52df572ef2ba"
+    },
+    "sources/run32-launcher/shaders/app.vert": {
+      "bytes": 144,
+      "sha256": "7cc0effdbd4e1f49fedd369c01317576f9d81c0432b2637d9be8d990f719ddee"
+    },
+    "sources/run32-launcher/shaders/controller-hub-draw.glsl": {
+      "bytes": 7274,
+      "sha256": "8efcf169867bf9bc6d14a0a411ca136bf59ec9b9e72ea1b8d91d16bce55a354b"
+    },
+    "sources/run32-launcher/shaders/controller-hub-input.glsl": {
+      "bytes": 2542,
+      "sha256": "8d8788a0d6905058c2520b4c70842c4dacbc4ffed183adab184016f20ebd2280"
+    },
+    "sources/run32-launcher/shaders/controller-hub.glsl": {
+      "bytes": 1629,
+      "sha256": "89fd23fc51717cd81bff45c0f25e15755a0d6b7667fc1026563130e6c58d35ee"
+    },
+    "sources/run32-launcher/shaders/draw.glsl": {
+      "bytes": 783,
+      "sha256": "5613644bc9ed32ec7799a640da94a7b9a4827f10c3b8de8c1575345752cf6f91"
+    },
+    "sources/run32-launcher/shaders/features.glsl": {
+      "bytes": 64,
+      "sha256": "5da2752d8df3faa209b19249a69a54f5ff646b80da2df13e580151edb359f03e"
+    },
+    "sources/run32-launcher/shaders/focus-icons.glsl": {
+      "bytes": 859,
+      "sha256": "de576c3bf9fe9f7612c8cd3e93737629e4706618ce73197da5e01f03b44eecb4"
+    },
+    "sources/run32-launcher/shaders/focus-layout.glsl": {
+      "bytes": 1688,
+      "sha256": "1d494b5555eeb1ef2c5c981544a57f74555327c6054ab11b4f003835fef4432c"
+    },
+    "sources/run32-launcher/shaders/focus-library.glsl": {
+      "bytes": 2837,
+      "sha256": "59652aa6a5081e32e52e20bfec6c69a7a9901e0c8d5e4128a7eee8df1ed478f9"
+    },
+    "sources/run32-launcher/shaders/focus-light.glsl": {
+      "bytes": 1331,
+      "sha256": "5e3982f3f85fa358ffda67bfa504dc8a0b58b8c9faadc674780fe80be9b5b31f"
+    },
+    "sources/run32-launcher/shaders/focus-type.glsl": {
+      "bytes": 2421,
+      "sha256": "07683848b611a015965191411ddc0fc8d1ea3ffd4529dc058fd31cceacf68bac"
+    },
+    "sources/run32-launcher/shaders/focus-ui.glsl": {
+      "bytes": 2676,
+      "sha256": "ee295ca4b216ea2fe0c64c0e03996b85e4fd30d91f99fa8ba42a58a41d867b98"
+    },
+    "sources/run32-launcher/shaders/hb.glsl": {
+      "bytes": 6078,
+      "sha256": "0a39b938a4573b9401df95781050caf35269e8e0a7b62c7dedb1859f424adffb"
+    },
+    "sources/run32-launcher/shaders/iz-draw.glsl": {
+      "bytes": 857,
+      "sha256": "0230120ec4714a6e33c150668f52d68ff08eb6a50dea229e83d5a143a7e524bc"
+    },
+    "sources/run32-launcher/shaders/iz2-layout.glsl": {
+      "bytes": 5056,
+      "sha256": "6f7fedcfbde0966fcb872af8f4f1a0e615d9fe7762f6f1cd0816d6af608b9d75"
+    },
+    "sources/run32-launcher/shaders/iz2-menu.glsl": {
+      "bytes": 21212,
+      "sha256": "0bf172f201d9539256324643fe87df891ff590c0e45a7bc6e30dd66becd2af11"
+    },
+    "sources/run32-launcher/shaders/launcher-layout.glsl": {
+      "bytes": 420,
+      "sha256": "1393fb5d865e5e34a946c7d44ecc027263f86d2e7b7caaa6cfc92b4be8887817"
+    },
+    "sources/run32-launcher/shaders/launcher-state.glsl": {
+      "bytes": 81,
+      "sha256": "30bb5f155e0b13a157d9ca9e8a9f504b7bd442eea2f11a396f78fc4d687109f1"
+    },
+    "sources/run32-launcher/shaders/launcher-text.glsl": {
+      "bytes": 586,
+      "sha256": "cb1162a4786e8fefa87885323b50b21d8b1e1a15dd1b3b2ccf35f3285cb6387b"
+    },
+    "sources/run32-launcher/shaders/load-progress-draw.glsl": {
+      "bytes": 2395,
+      "sha256": "65ee2ce7a80ba9279dda99feb42648759502cffe130fa43b7429fea0895a50bd"
+    },
+    "sources/run32-launcher/shaders/load-progress-type.glsl": {
+      "bytes": 1664,
+      "sha256": "0b05af16cd8eb39482078f8c01d2cc8f979e7ae26ec803f7f14d86d966c70e93"
+    },
+    "sources/run32-launcher/shaders/load-progress.glsl": {
+      "bytes": 370,
+      "sha256": "8cfc80e31fe61d8b35f9381850fc56c24053ef55b9990957d398c281a31eb326"
+    },
+    "sources/run32-launcher/shaders/menu-install.glsl": {
+      "bytes": 10296,
+      "sha256": "f53a50261d22f393e3f863e6071a05dff14265e75a8a7a924ddbdd574fd18b28"
+    },
+    "sources/run32-launcher/shaders/menu-removal-draw.glsl": {
+      "bytes": 3248,
+      "sha256": "b9700788356460390c21d9248fed39242a1366c6bb9577756117ce175416327a"
+    },
+    "sources/run32-launcher/shaders/menu-removal.glsl": {
+      "bytes": 1332,
+      "sha256": "0cab79cfa735ff0f02c7d14659862020c9210f61c841af73a2f6e5bfed16fab5"
+    },
+    "sources/run32-launcher/shaders/mini-text.glsl": {
+      "bytes": 455,
+      "sha256": "95afb715a7b89be90a4fd442f169320b4bb3e9b18ec862a235a486c4f4c4e20a"
+    },
+    "sources/run32-launcher/shaders/nro-preview.glsl": {
+      "bytes": 2555,
+      "sha256": "6fe5f0ef7c29762b26d2200fb6f9fa291e24c7420f2de642f4db4a544fc51de7"
+    },
+    "sources/run32-launcher/shaders/packed-coverage.glsl": {
+      "bytes": 1261,
+      "sha256": "2956bb51da977c0d0530916b35acec0ffc68d60b0a46fc55b2cd74b15ba4cb90"
+    },
+    "sources/run32-launcher/shaders/pad-merge.glsl": {
+      "bytes": 1102,
+      "sha256": "fb4e2eaee045560e8e7d5686ffabf89f04eef8c2c06abc4345a84eeba1fc1f35"
+    },
+    "sources/run32-launcher/shaders/pc-screen-draw.glsl": {
+      "bytes": 7742,
+      "sha256": "10193c3d11893d5f47dcac4616749778f514c007a5570dcde17dd7c46e488449"
+    },
+    "sources/run32-launcher/shaders/pc-screen-input.glsl": {
+      "bytes": 7337,
+      "sha256": "fca850b948f23f097ac6ecfd032fabe94371313247332571ffe4b06062c09494"
+    },
+    "sources/run32-launcher/shaders/pc-screen.glsl": {
+      "bytes": 545,
+      "sha256": "4671d51d618f14a8a2ab85d541c2a28cb1b9a5fed3a8025c849f5d5ccb995237"
+    },
+    "sources/run32-launcher/shaders/resilience-draw.glsl": {
+      "bytes": 3088,
+      "sha256": "744f30260edd9ccc0040959355163ebb27a969144bab4bdb90adc104b6360736"
+    },
+    "sources/run32-launcher/shaders/resilience.glsl": {
+      "bytes": 6605,
+      "sha256": "c6a9a495dff8534b79afb1697326a480674687a661df01ea14d4a8a69e523ee3"
+    },
+    "sources/run32-launcher/shaders/run10-chrome.glsl": {
+      "bytes": 9700,
+      "sha256": "8c04b3900adc1051ea25b097ba812e3664eac386610b58e8ec4adfd039877c69"
+    },
+    "sources/run32-launcher/shaders/tiny-calc-draw.glsl": {
+      "bytes": 2521,
+      "sha256": "415fae0c61c485a7fba03bbee5be5541867f2000c710420c894e57acf71ebee4"
+    },
+    "sources/run32-launcher/shaders/tiny-calc-input.glsl": {
+      "bytes": 2237,
+      "sha256": "fb853f560899f52593f042923dffad36e6a3cc2d51b613b4fc6bf9b101cf7778"
+    },
+    "sources/run32-launcher/shaders/tiny-calc-number.glsl": {
+      "bytes": 6510,
+      "sha256": "e8e6e54668b385ccdfb8176a4e8653d9025f838f5945dc2d0801507cb23104e5"
+    },
+    "sources/run32-launcher/shaders/tiny-calc.glsl": {
+      "bytes": 916,
+      "sha256": "bfddeb5a28f432c6e7907fb58e2b3adac88d7c798cc754a650ae254203c71697"
+    }
+  },
+  "buildTool": {
+    "path": "sources/run32-launcher/build.cjs",
+    "bytes": 2716,
+    "sha256": "af7af086239a789abd0550a5060968ebfabf40a5891758c2044ee45d1d5f80e5"
+  },
+  "tools": {
+    "glslang": "Glslang Version: 11:16.4.0\nESSL Version: OpenGL ES GLSL 3.20 glslang Khronos. 16.4.0\nGLSL Version: 4.60 glslang Khronos. 16.4.0\nSPIR-V Version 0x00010600, Revision 1\nGLSL.std.450 Version 100, Revision 1\nKhronos Tool ID 8\nSPIR-V Generator Version 11\nGL_KHR_vulkan_glsl version 100\nARB_GL_gl_spirv version 100\n",
+    "spirvVal": "SPIRV-Tools v2026.3 vulkan-sdk-1.4.357.0-0-g9a49b0883\nTargets:\n  SPIR-V 1.0\n  SPIR-V 1.1\n  SPIR-V 1.2\n  SPIR-V 1.3\n  SPIR-V 1.4\n  SPIR-V 1.5\n  SPIR-V 1.6\n  SPIR-V 1.2 (under OpenCL 2.2 Full Profile semantics)\n  SPIR-V 1.0 (under Vulkan 1.0 semantics)\n  SPIR-V 1.3 (under Vulkan 1.1 semantics)\n  SPIR-V 1.4 (under Vulkan 1.1 semantics)\n  SPIR-V 1.5 (under Vulkan 1.2 semantics)\n  SPIR-V 1.6 (under Vulkan 1.3 semantics) SPIR-V 1.6 (under Vulkan 1.4 semantics)\n"
+  },
+  "cache": {
+    "seedIncluded": false,
+    "reason": "No console cache for changed shader; previous seed must not be relabelled",
+    "runtimeValidationUnchanged": true
+  },
+  "pc": {
+    "scenes": 31,
+    "pixelDifferences": 0,
+    "measurements": [
+      {
+        "scene": "catalog",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 412.746,
+          "renderMs": 1.294,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 323.137,
+          "renderMs": 1.287,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "empty",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 394.715,
+          "renderMs": 1.13,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 289.051,
+          "renderMs": 1.09,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "scroll",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 433.637,
+          "renderMs": 1.807,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 318.713,
+          "renderMs": 1.278,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "search",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 422.677,
+          "renderMs": 1.577,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 304.944,
+          "renderMs": 1.566,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "no-match",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 392.657,
+          "renderMs": 1.103,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 363.346,
+          "renderMs": 1.092,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "nro-preview",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 403.913,
+          "renderMs": 1.359,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 287.03,
+          "renderMs": 1.356,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "remove-sd",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 396.634,
+          "renderMs": 1.643,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 292.235,
+          "renderMs": 1.622,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "remove-ram",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 395.61,
+          "renderMs": 1.646,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 281.699,
+          "renderMs": 1.63,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "remove-error",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 393.098,
+          "renderMs": 1.352,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 282.066,
+          "renderMs": 1.314,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "install",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 406.906,
+          "renderMs": 1.57,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 281.253,
+          "renderMs": 1.535,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "launch-error-1",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 469.626,
+          "renderMs": 1.55,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 344.208,
+          "renderMs": 1.56,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "launch-error-2",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 408.312,
+          "renderMs": 1.493,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 288.023,
+          "renderMs": 1.49,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "launch-error-3",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 456.798,
+          "renderMs": 1.588,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 283.65,
+          "renderMs": 1.565,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "launch-error-4",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 417.423,
+          "renderMs": 1.623,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 281.254,
+          "renderMs": 1.598,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "launch-error-5",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 432.507,
+          "renderMs": 1.662,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 315.525,
+          "renderMs": 1.649,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "launch-error-6",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 458.609,
+          "renderMs": 1.621,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 285.007,
+          "renderMs": 1.602,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "launch-error-7",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 420.583,
+          "renderMs": 1.653,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 284.691,
+          "renderMs": 1.648,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "launch-error-8",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 405.682,
+          "renderMs": 1.688,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 283.785,
+          "renderMs": 1.663,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "launch-error-9",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 443.965,
+          "renderMs": 1.638,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 313.335,
+          "renderMs": 1.677,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "launch-error-10",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 410.996,
+          "renderMs": 1.718,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 323.205,
+          "renderMs": 1.674,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "launch-error-11",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 418.374,
+          "renderMs": 1.689,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 307.626,
+          "renderMs": 1.719,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "progress-1",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 467.503,
+          "renderMs": 1.314,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 306.609,
+          "renderMs": 1.321,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "progress-4",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 432.999,
+          "renderMs": 1.332,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 302.454,
+          "renderMs": 1.295,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "progress-6",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 424.134,
+          "renderMs": 1.327,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 316.648,
+          "renderMs": 1.326,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "progress-7",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 396.382,
+          "renderMs": 1.304,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 287.815,
+          "renderMs": 1.305,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "toast",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 483.73,
+          "renderMs": 1.51,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 319.895,
+          "renderMs": 1.43,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "network",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 396.948,
+          "renderMs": 1.299,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 286.566,
+          "renderMs": 1.3,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "status",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 490.802,
+          "renderMs": 1.306,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 310.046,
+          "renderMs": 1.316,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "launch-transition-0.1",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 406.215,
+          "renderMs": 1.394,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 299.046,
+          "renderMs": 1.377,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "launch-transition-0.5",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 415.757,
+          "renderMs": 1.359,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 279.553,
+          "renderMs": 1.347,
+          "frames": 12
+        }
+      },
+      {
+        "scene": "launch-transition-0.9",
+        "maxDifference": 0,
+        "differentChannels": 0,
+        "baseline": {
+          "pipelineMs": 428.116,
+          "renderMs": 1.363,
+          "frames": 12
+        },
+        "candidate": {
+          "pipelineMs": 318.168,
+          "renderMs": 1.346,
+          "frames": 12
+        }
+      }
+    ]
+  },
+  "consoleVerified": false
+}

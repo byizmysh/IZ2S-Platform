@@ -10,13 +10,24 @@
 #include <switch/types.h>
 
 /// The version of HEN's protocol, in HenStatus::protocol_version.
-#define HEN_PROTOCOL_VERSION 13
+#define HEN_PROTOCOL_VERSION 14
 
 #define HEN_PLUGIN_NAME_SIZE 64
 #define HEN_MAX_PLUGINS 16
 
 /// Private request on the plugin's control session to create a client session.
 #define HEN_PLUGIN_CONTROL_CREATE_SESSION 0
+
+/// What RO and HEN answer for a command ID they do not have, as Horizon's
+/// CMIF services do: sf (module 10), UnknownCommandId (221). A client can
+/// test for it to detect a command that an older RO or HEN lacks; releases up
+/// to 20261129 answered such a command with libnx's BadInput.
+#define KAIHEN_RESULT_UNKNOWN_COMMAND 0x1ba0a
+
+/// What KaihenRoCommand_WriteCode answers when the code at a range is not the
+/// expected bytes: HomebrewUser (module 348), description 1. RO then wrote
+/// none of the request's ranges.
+#define KAIHEN_RESULT_CODE_MISMATCH 0x35c
 
 typedef struct {
     char name[HEN_PLUGIN_NAME_SIZE];
@@ -49,13 +60,62 @@ typedef enum {
     /// that the loader or the program loaded for it. hbloader sends it when
     /// a program returns. The reply value is the number of NROs unloaded.
     KaihenRoCommand_ReleaseNros = 65016,
+    /// Maps an image whose code and data must stay together. Input:
+    /// destination, source, size and range count; a send buffer contains
+    /// KaihenJitImageRange[]. The pages that no range covers are R.
+    /// KaihenRoCommand_UnmapJitCode unmaps the image.
+    KaihenRoCommand_MapJitImage = 65017,
+    /// Writes into the caller's own code: its executable and read-only
+    /// module segments, which the process cannot write itself. Input: range
+    /// count; send buffers contain KaihenCodeWrite[] and the bytes of each
+    /// range in order, its expected bytes first when it has
+    /// KaihenCodeWriteFlag_CheckExpected. The reply value is the number of
+    /// ranges written.
+    KaihenRoCommand_WriteCode = 65018,
+    /// Gives RO the caller's process handle, copied as Initialize copies it,
+    /// without making the session the process's NRO context: the process
+    /// can still send Initialize on a session of its own, as a game that
+    /// loads NROs through nn::ro does. The session can send kaiHEN's
+    /// commands but not the NRO and NRR commands, and RO finds the process
+    /// for KaihenRoMemoryCommand_GetApplicationProcess while it is open. A
+    /// module in a game sends it to attach the game to kaiHEN.
+    KaihenRoCommand_AttachProcess = 65019,
 } KaihenRoCommand;
+
+/// The most ranges, bytes per range and bytes in all that one
+/// KaihenRoCommand_WriteCode request may carry.
+#define KAIHEN_CODE_WRITE_MAX_RANGES 64
+#define KAIHEN_CODE_WRITE_MAX_RANGE_SIZE 0x1000
+#define KAIHEN_CODE_WRITE_MAX_PAYLOAD 0x10000
+
+typedef enum {
+    /// The range's expected bytes precede its replacement in the payload.
+    /// RO compares every such range before it writes any.
+    KaihenCodeWriteFlag_CheckExpected = BIT(0),
+} KaihenCodeWriteFlag;
+
+/// A range of KaihenRoCommand_WriteCode: an address in the caller's own
+/// code, and KaihenCodeWriteFlag bits. Ranges are written in list order.
+typedef struct {
+    u64 address;
+    u32 size;
+    u32 flags;
+} KaihenCodeWrite;
 
 /// A byte range within a JIT mapping. Payload bytes follow range order.
 typedef struct {
     u64 offset;
     u64 size;
 } KaihenJitRange;
+
+/// Pages of an image and their permission: Perm_R, Perm_Rw or Perm_Rx.
+/// Ranges are page-aligned and in ascending order, and do not overlap.
+typedef struct {
+    u64 offset;
+    u64 size;
+    u32 permission;
+    u32 reserved;
+} KaihenJitImageRange;
 
 /// RO's local view of a persistent JIT alias, returned by MapJitAlias.
 typedef struct {
@@ -68,9 +128,52 @@ typedef struct {
 
 #ifdef __cplusplus
 static_assert(sizeof(KaihenJitAliasInfo) == 24, "JIT alias info layout");
+static_assert(sizeof(KaihenJitImageRange) == 24, "JIT image range layout");
+static_assert(sizeof(KaihenCodeWrite) == 16, "code write layout");
 #else
 _Static_assert(sizeof(KaihenJitAliasInfo) == 24, "JIT alias info layout");
+_Static_assert(sizeof(KaihenJitImageRange) == 24, "JIT image range layout");
+_Static_assert(sizeof(KaihenCodeWrite) == 16, "code write layout");
 #endif
+
+/// RO's commands for the running application's memory, on its ro:dmnt
+/// service, as dmnt:cht offers a cheat program on Atmosphère. Each takes a
+/// COPY of the application's process handle, except GetApplicationProcess,
+/// which returns one. RO answers only for an application process: one with
+/// a game's program ID, of which only one runs at a time.
+typedef enum {
+    /// Input: the application's process ID. Returns a COPY of its process
+    /// handle when the application has an ldr:ro session with RO, as a game
+    /// that loads NROs, every program that hbloader starts and, while
+    /// [modules] attach of kaiHEN's configuration is on, every Switch 2 game
+    /// have. Otherwise returns NotFound.
+    KaihenRoMemoryCommand_GetApplicationProcess = 0x524f0030,
+    /// Input: KaihenApplicationMemoryRange with size 0. Returns MemoryInfo
+    /// of the region that holds the address, in a receive buffer.
+    KaihenRoMemoryCommand_QueryApplicationMemory = 0x524f0031,
+    /// Input: KaihenApplicationMemoryRange. Returns the bytes in a receive
+    /// buffer of the range's size.
+    KaihenRoMemoryCommand_ReadApplicationMemory = 0x524f0032,
+    /// Input: KaihenApplicationMemoryRange, and the bytes in a send buffer of
+    /// the range's size. Writes to executable memory are published to every
+    /// core's instruction fetch.
+    KaihenRoMemoryCommand_WriteApplicationMemory = 0x524f0033,
+} KaihenRoMemoryCommand;
+
+/// The most bytes that one read or write of application memory may carry.
+/// A range lies within one memory region of the application's code or data,
+/// or of code that it generates. The kernel does not let RO map heap memory:
+/// code inside the application reaches its heap directly.
+#define KAIHEN_APPLICATION_READ_MAX 0x400000
+#define KAIHEN_APPLICATION_WRITE_MAX 0x10000
+
+/// A range of the application's memory. process_id must be that of the
+/// process handle that the request copies.
+typedef struct {
+    u64 process_id;
+    u64 address;
+    u64 size;
+} KaihenApplicationMemoryRange;
 
 /// HEN's commands on a homebrew session.
 typedef enum {
@@ -103,6 +206,9 @@ typedef enum {
     /// Returns a COPY of the current application's process handle when RO
     /// has supplied that handle to HEN. Otherwise returns NotFound.
     HenHomebrewCommand_GetCurrentGameProcessHandle = 26,
+    /// Returns a COPY of FS's process handle, for kaihen/patch.h. Returns
+    /// NotInitialized until the bootstrap has given HEN the handle.
+    HenHomebrewCommand_GetFilesystemProcess = 27,
 } HenHomebrewCommand;
 
 typedef struct {
@@ -144,7 +250,7 @@ typedef enum {
 
 /// Why LayeredFS is disabled (HenLayeredFsPhase_Disabled).
 typedef enum {
-    /// sdmc:/kaihen/layeredfs/disabled exists, or reading it failed.
+    /// [layeredfs] enabled = 0 in sdmc:/kaihen/config/kaihen.ini.
     HenLayeredFsDisabledReason_UserSwitch = 1,
     /// Publishing a view into FS failed, and HEN stopped publishing views.
     /// (A slow preparation does not disable LayeredFS: that launch starts

@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 
 
 def sha(data):
@@ -24,16 +25,19 @@ def build(source, sd_file, output):
     inventory['files'] = {name: row for name, row in original['files'].items() if not excluded(name)}
     generated = {}
     profile = json.loads((source / 'distribution/profile.json').read_text())
+    bundled_sd_source = not profile['moduleDirectories']
     profile.update(releaseTarget='linux', moduleDirectories=[], modules=[], applicationStorage='bundled-sd')
     generated['distribution/profile.json'] = (json.dumps(profile, ensure_ascii=False, indent=2) + '\n').encode()
     build_record = json.loads((source / 'engines/iz2s-core/runtime/menu-build.json').read_text())
     relocated = {}
     for name, expected in build_record['inputs'].items():
         if name.startswith('modules/'):
-            data = (source / name).read_bytes()
+            target = 'sources/menu-inputs/' + name[len('modules/'):]
+            # Compact repository snapshots already keep these build inputs here.
+            # Preserve the recorded digest; never recreate or replace the source.
+            data = (source / (target if bundled_sd_source else name)).read_bytes()
             if sha(data) != expected:
                 raise ValueError('Menu input changed: ' + name)
-            target = 'sources/menu-inputs/' + name[len('modules/'):]
             generated[target] = data
             relocated[name] = target
     sd = sd_file.read_bytes()
@@ -42,6 +46,8 @@ def build(source, sd_file, output):
         if len({entry.filename for entry in entries}) != len(entries):
             raise ValueError('Duplicate SD ZIP member')
         manifest = json.loads(archive.read('iz2s/iz2sciv-sd-manifest.json'))
+        if manifest.get('buildId') != profile.get('buildId'):
+            raise ValueError('SD archive and panel have different build IDs')
         if len(manifest['files']) + 1 != len(entries):
             raise ValueError('Incomplete SD inventory')
         for row in manifest['files']:
@@ -73,7 +79,10 @@ def build(source, sd_file, output):
     for name, data in generated.items():
         inventory['files'][name] = {'bytes': len(data), 'sha256': sha(data), 'executable': False}
     generated['distribution/files.json'] = (json.dumps(inventory, ensure_ascii=False, indent=2) + '\n').encode()
-    prefix = 'IZ2S-' + profile['version'] + '-linux/'
+    directory = profile.get('archiveDirectory', 'IZ2S-' + profile['version'] + '-linux')
+    if not isinstance(directory, str) or not re.fullmatch(r'IZ2S-[A-Za-z0-9._+-]+-linux', directory):
+        raise ValueError('Invalid archive directory')
+    prefix = directory + '/'
     temporary = output.with_suffix('.zip.compact-tmp')
     expected = {}
     with ZipFile(temporary, 'x', compresslevel=6) as archive:

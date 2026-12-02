@@ -14,7 +14,7 @@
 
 ## 3. SD 压缩包应该解压到哪里？
 
-在电脑上解压 `IZ2S-0.4.0-linux.zip`，在 `install.sh` 旁找到 `iz2sciv-core-sd.zip`。将这个 SD 压缩包解压到卡的根目录，使路径以 `SD:/iz2s/` 开头。需要时也可以从面板重新下载。更新时合并文件夹并替换压缩包中同名文件。保留 `Nintendo`、其他应用、BIOS、游戏、存档和设置；保留随附许可证，写入完成后安全弹出。
+在电脑上解压 `IZ2S-0.5.0-linux.zip`，在 `install.sh` 旁找到 `iz2sciv-core-sd.zip`。将这个 SD 压缩包解压到卡的根目录，使路径以 `SD:/iz2s/` 开头。需要时也可以从面板重新下载。更新时合并文件夹并替换压缩包中同名文件。保留 `Nintendo`、其他应用、BIOS、游戏、存档和设置；保留随附许可证，写入完成后安全弹出。KaiHEN 需单独下载；DualBoot 已验证兼容 KaiHEN 20261201.1。
 
 ## 4. 什么时候要完整重做安装流程？
 
@@ -26,7 +26,7 @@
 
 ## 6. 自动安装会删除其他游戏存档吗？
 
-自动安装只替换 `IZ2SCIV.Civ7Save`。如果完整重做安装流程，请在第 3 步通过系统设置清除所选用户的所有《文明 VII》存档。
+自动安装只替换 `IZ2SCIV.Civ7Save`。如果完整重做安装流程或从其他加载器迁移，请在第 3 步手动清除所选用户的所有《文明 VII》存档。此操作也会删除该用户的个人《文明 VII》存档。
 
 ## 7. 找不到主机 IP 怎么办？
 
@@ -34,13 +34,13 @@
 
 ## 8. 安装后如何启动？
 
-安装或替换启动存档后，请完整重启主机一次，然后打开 Civilization VII 并选择 Load Game。按照面板提示等待 IZ2S CORE IS RUNNING，通过 HOME → X 关闭 Civilization VII，然后按住 R 打开一款 Switch 2 游戏。必要时再重复一次按住 R 的启动操作。完整的错误处理与重试步骤见[安装指南](docs/INSTALLATION.md#4-launch-iz2s)。
+安装或替换启动存档后，请完整重启主机一次，然后打开 Civilization VII 并选择 Load Game。等待 IZ2S CORE IS RUNNING，再通过 HOME → X 关闭 Civilization VII，不要再次重启主机。在 DualBoot 模式下，对 Switch 1 或 Switch 2 游戏按住 R 并按 A 可打开 IZ2S；按住 L 并按 A 可打开 KaiHEN。仅 KaiHEN 模式下，R + A 打开 KaiHEN，R + L + A 打开备用 IZ2S。必要时再重复一次按住相应按键的启动操作。完整的错误处理与重试步骤见[安装指南](docs/INSTALLATION.md#4-launch-iz2s)。
 
 ## 9. 如何配置 PC Link 或 FTP？
 
 要使用 PC Link，请打开**启动 → 配置 PC Link**，输入主机的本地 IPv4 地址，然后点击**启动 PC Link**。下载 `pc-link.cfg` 并保存到 `SD:/iz2s/pc-link.cfg`。重新打开 IZ2S，然后按 **R + L3**。电脑和主机须在同一本地网络。如果另一 IZ2S 面板正在使用 PC Link，请先在该面板暂停它。
 
-使用 FTP 时，请在主机上按 **L + R3**，再在面板中点击**连接 FTP**。
+在主机上启动 IZ2S 后，按 **L + R3**，再在面板中点击**连接 FTP**。首次复制文件到 SD 卡时，IZ2S 自带的 FTP 尚不可用。
 
 ## 10. 为什么启动慢，或者出现 sd-verify？
 
@@ -48,7 +48,7 @@
 
 ## LayeredFS
 
-完成 **Civ7 → Load Game → CORE IS RUNNING** 后，通过 **HOME → X** 关闭 Civilization VII。按住 **R** 启动 Switch 2 游戏可打开 IZ2S。使用模组时，请正常启动 Switch 1 或 Switch 2 游戏，**不要按 R**。
+完成 **Civ7 → Load Game → CORE IS RUNNING** 后，通过 **HOME → X** 关闭 Civilization VII。在 DualBoot 模式下，对 Switch 1 或 Switch 2 游戏使用 **R + A** 可打开 IZ2S，使用 **L + A** 可打开 KaiHEN。使用模组时，请正常启动 Switch 1 或 Switch 2 游戏，**不要按 R 或 L**。
 
 LayeredFS 在主机上运行，无需电脑服务器，也无需保持电脑面板开启。主机完全重启后，再次通过 Civ7 → Load Game 激活即可，无需每次重新安装启动存档。
 

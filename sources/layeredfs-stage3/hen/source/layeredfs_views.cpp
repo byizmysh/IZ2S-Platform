@@ -19,6 +19,22 @@ bool alignVersion(u64 value, u64* aligned) {
     return true;
 }
 
+/// Formats the SD path of a part of the title's RomFS image: the image's
+/// file, or the part's file in the image's folder.
+bool formatRomfsImagePartPath(
+    u64 program_id, bool in_parts, size_t part,
+    char (&path)[LayeredFs::SdTreePathCapacity]) {
+    if (!formatLayeredFsRomfsImagePath(program_id, path)) return false;
+    if (!in_parts) return part == 0;
+    char name[LayeredFs::RomfsImagePartNameSize] = {};
+    const size_t length = __builtin_strlen(path);
+    if (!LayeredFs::formatRomfsImagePartName(part, name) ||
+        length + sizeof(name) > sizeof(path))
+        return false;
+    __builtin_memcpy(path + length, name, sizeof(name));
+    return true;
+}
+
 u64 nextPublicationRequest(u64 completed) {
     const u64 sequence =
         (completed & LayeredFs::ResidentRequestSequenceMask) + 1;
@@ -52,26 +68,55 @@ LayeredFs::SdTreeScanResult LayeredFsInstallation::scanLooseFiles(
     return scanLayeredFsLooseFiles(&sd_, program_id, catalog);
 }
 
-bool LayeredFsInstallation::hasRomfsImage(u64 program_id) {
+bool LayeredFsInstallation::describeRomfsImage(
+    u64 program_id, LayeredFs::RomfsImageLayout* layout) {
+    char path[LayeredFs::SdTreePathCapacity] = {};
+    FsDirEntryType type = FsDirEntryType_Dir;
+    if (!layout || !forwarding_active_ || !serviceIsActive(&sd_.s) ||
+        !formatLayeredFsRomfsImagePath(program_id, path) ||
+        R_FAILED(fsFsGetEntryType(&sd_, path, &type)))
+        return false;
+
+    *layout = {};
+    const bool in_parts = type == FsDirEntryType_Dir;
+    // A folder's parts end at the first name that is not there.
+    const size_t limit = in_parts ? LayeredFs::MaxRomfsImageParts : 1;
+    for (size_t part = 0; part < limit; part++) {
+        FsFile file = {};
+        if (!formatRomfsImagePartPath(program_id, in_parts, part, path) ||
+            R_FAILED(fsFsOpenFile(&sd_, path, FsOpenMode_Read, &file)))
+            break;
+        s64 size = 0;
+        const Result result = fsFileGetSize(&file, &size);
+        fsFileClose(&file);
+        if (R_FAILED(result) || size <= 0) return false;
+        const bool added = in_parts
+            ? LayeredFs::addRomfsImagePart(layout, static_cast<u64>(size))
+            : LayeredFs::setRomfsImageFile(layout, static_cast<u64>(size));
+        if (!added) return false;
+    }
+    return layout->size != 0;
+}
+
+Result LayeredFsInstallation::openRomfsImagePart(
+    u64 program_id, const LayeredFs::RomfsImageLayout& layout, size_t part,
+    FsFile* file) {
+    char path[LayeredFs::SdTreePathCapacity] = {};
+    const bool in_parts = layout.part_count != 0;
+    if (!forwarding_active_ || !serviceIsActive(&sd_.s) || !file ||
+        part >= (in_parts ? layout.part_count : 1) ||
+        !formatRomfsImagePartPath(program_id, in_parts, part, path))
+        return InvalidState;
+    return fsFsOpenFile(&sd_, path, FsOpenMode_Read, file);
+}
+
+bool LayeredFsInstallation::romfsImageReplaces(u64 program_id) {
     char path[LayeredFs::SdTreePathCapacity] = {};
     FsDirEntryType type = FsDirEntryType_Dir;
     return forwarding_active_ && serviceIsActive(&sd_.s) &&
-           formatLayeredFsRomfsImagePath(program_id, path) &&
+           formatLayeredFsRomfsReplacePath(program_id, path) &&
            R_SUCCEEDED(fsFsGetEntryType(&sd_, path, &type)) &&
            type == FsDirEntryType_File;
-}
-
-Result LayeredFsInstallation::openRomfsImage(u64 program_id, FsFile* file,
-                                             s64* size) {
-    char path[LayeredFs::SdTreePathCapacity] = {};
-    if (!forwarding_active_ || !serviceIsActive(&sd_.s) || !file || !size ||
-        !formatLayeredFsRomfsImagePath(program_id, path))
-        return InvalidState;
-    Result result = fsFsOpenFile(&sd_, path, FsOpenMode_Read, file);
-    if (R_FAILED(result)) return result;
-    result = fsFileGetSize(file, size);
-    if (R_FAILED(result)) fsFileClose(file);
-    return result;
 }
 
 Result LayeredFsInstallation::writeMetadataCache(const char* sd_path,

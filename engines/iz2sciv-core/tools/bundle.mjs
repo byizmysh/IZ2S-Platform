@@ -60,6 +60,7 @@ export async function buildPayload({
 } = {}) {
     const entryPath = path.resolve(entry);
     const build = minifyBundle => esbuild.build({
+        absWorkingDir: ROOT,
         entryPoints: [entryPath],
         bundle: true,
         platform: "browser",
@@ -109,7 +110,7 @@ export async function buildPayload({
 
     const modules = Object.keys(result.metafile.inputs)
         .filter(file => !file.includes("node_modules"))
-        .map(file => path.relative(ROOT, path.resolve(file)));
+        .map(file => path.relative(ROOT, path.resolve(ROOT, file)));
 
     return {
         payload,

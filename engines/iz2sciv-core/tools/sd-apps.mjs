@@ -7,7 +7,8 @@ const require = createRequire(import.meta.url);
 const archive = require('../../../core/archive.cjs');
 const {directImage} = require('../../iz2s-core/sd-compat.cjs');
 const storage = require('../../../core/module-storage.cjs');
-const {moduleProgram} = require('../../iz2s-core/tools/nro-package.cjs');
+const nro = require('../../iz2s-core/tools/nro-package.cjs');
+const {relative} = require('../../../core/descriptors.cjs');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 export const APP_IDS = Object.freeze(['iz2s-cheese', 'izpsx', 'iz-file-deck', 'nx2-brerun']);
 
@@ -32,6 +33,15 @@ export async function buildSdApplications(base = root) {
                 const metadata = await nro.metadata(program.length, (at, size) => program.subarray(at, at + size));
                 if (!nro.switch2Program(program) || metadata.version !== app.version)
                     throw Error('Bundled NRO ABI or version differs');
+                const seen = new Set(['launcher.nro']);
+                for (const asset of app.assets || []) {
+                    relative(asset.path);
+                    if (seen.has(asset.path.toLowerCase())) throw Error('Duplicate NRO companion');
+                    seen.add(asset.path.toLowerCase());
+                    const data = bundled.files.get(app.path + asset.path);
+                    if (!data || data.length !== asset.bytes || archive.sha(data) !== asset.sha256)
+                        throw Error('Bundled NRO companion differs');
+                }
             } else {
                 const header = iza.decode(program);
                 if (header.id !== app.id) throw Error('Bundled IZA identity differs');
@@ -72,11 +82,19 @@ export async function buildSdApplications(base = root) {
         }
         const image = directImage(checked.descriptor, checked.files);
         if (!image) {
-            const program = await moduleProgram(checked, archive.switchApp(checked));
+            const app = archive.switchApp(checked);
+            const program = await nro.moduleProgram(checked, app);
             if (!program) throw Error('Bundled SD application has no prebuilt launcher: ' + id);
+            const metadata = await nro.metadata(program.length, (at, size) => program.subarray(at, at + size));
+            // The module uses semver; preserve an upstream NACP such as "0.9" verbatim.
+            if (metadata.version !== version && metadata.version + '.0' !== version)
+                throw Error('NRO release version differs from the module: ' + id);
+            const companions = nro.moduleCompanions(checked, app);
             entries.push({name:prefix + 'launcher.nro', bytes:program});
-            apps.push({id, version, path:prefix, format:'.nro',
-                launcher:{bytes:program.length, sha256:archive.sha(program)}, assets:[]});
+            for (const file of companions) entries.push({name:prefix + file.name, bytes:file.bytes});
+            apps.push({id, version:metadata.version, path:prefix, format:'.nro',
+                launcher:{bytes:program.length, sha256:archive.sha(program)},
+                assets:companions.map(file => ({path:file.name, bytes:file.bytes.length, sha256:archive.sha(file.bytes)}))});
             continue;
         }
         const launcher = {bytes: image.bytes.length, sha256: archive.sha(image.bytes)};

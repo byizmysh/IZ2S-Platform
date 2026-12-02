@@ -2,7 +2,7 @@
 
 This is the panel's sole entry engine in **IZ2S 0.4.0**, paired with menu **0.4.0**, release revision `IZ2S-0.4.0`. Target: Switch 2 firmware **23.0.1**, **Nintendo Switch 1 cartridge of Civilization VII 1.0.0**.
 
-Use the current [English installation guide](../../docs/INSTALLATION.md) or [русскую инструкцию](../../docs/INSTALLATION.ru.md). The panel has four steps: SD card, PC preparation, connection with automatic save installation, and launch. Initial LDN delivery requires native Linux and a compatible Wi-Fi radio.
+Use the current [English installation guide](../../docs/INSTALLATION.md). The panel has four steps: SD card, PC preparation, connection with automatic save installation, and launch. Initial LDN delivery requires native Linux and a compatible Wi-Fi radio.
 
 ## Runtime and SD layout
 

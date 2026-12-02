@@ -13,3 +13,13 @@ $cxx $flags -I"$nx/include" -I../libkaihen/include tests/mount_request_test.cpp 
 build/tests/mount_request
 $cxx $flags -I"$nx/include" -I../libkaihen/include tests/sm_request_test.cpp -o build/tests/sm_request
 build/tests/sm_request
+$cxx $flags -I"$nx/include" source/config.cpp tests/config_test.cpp -o build/tests/config
+build/tests/config
+$cxx $flags tests/iz2s_boot_mode.cpp -o build/tests/iz2s_boot_mode
+if [ -n "${IZ2S_KAIHEN_MAIN:-}" ]; then
+    build/tests/iz2s_boot_mode "$IZ2S_KAIHEN_MAIN"
+else
+    build/tests/iz2s_boot_mode
+fi
+$cxx $flags tests/iz2s_frontend_choice.cpp -o build/tests/iz2s_frontend_choice
+build/tests/iz2s_frontend_choice

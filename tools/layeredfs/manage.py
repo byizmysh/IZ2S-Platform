@@ -17,6 +17,18 @@ RECEIPT = 'iz2s-layeredfs-receipt.json'
 MAX_FILES = 65536
 MAX_BYTES = 8 * 1024**3
 
+import importlib.util
+_spec = importlib.util.spec_from_file_location('iz2s_layeredfs_settings', Path(__file__).with_name('settings.py'))
+settings = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(settings)
+
+
+def configuration(root):
+    p = safe_path(root, settings.PATH)
+    value = bounded_text(p, settings.MAX_SIZE, 'strict')
+    return settings.inspect((value or '').encode(), safe_path(root, settings.LEGACY).exists())
+
+
 
 def folder_id(program_id):
     if not re.fullmatch(r'(01|04)[0-9a-fA-F]{14}', program_id):
@@ -44,7 +56,7 @@ def safe_path(root, relative=''):
     return current
 
 
-def bounded_text(path, limit=32768):
+def bounded_text(path, limit=32768, errors='replace'):
     try:
         with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as stream:
             if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
@@ -52,17 +64,19 @@ def bounded_text(path, limit=32768):
             data = stream.read(limit + 1)
         if len(data) > limit:
             raise ValueError('Status/receipt exceeds size limit')
-        return data.decode('utf-8', errors='replace')
+        return data.decode('utf-8', errors=errors)
     except FileNotFoundError:
         return None
 
 
 def inspect(root, program_id=None):
+    config = configuration(root)
     result = {
         'readiness': 'unknown-offline',
         'packagedSystemSupportsLayeredFS': True,
         'note': 'Files and saved reports cannot establish live readiness or game compatibility.',
-        'disableRequestedForNextHenStart': safe_path(root, 'kaihen/layeredfs/disabled').exists(),
+        'disableRequestedForNextHenStart': not config['enabled'],
+        'configuration': config,
         'upstreamStatusTextHistorical': bounded_text(safe_path(root, 'kaihen/layeredfs/status.txt')),
         'probeReportHistorical': bounded_text(safe_path(root, 'iz2s/layeredfs/probe-status.json')),
     }
@@ -71,7 +85,7 @@ def inspect(root, program_id=None):
         base = 'kaihen/contents/' + title
         result.update(folderId=title, supportedGame='not-established', path=base)
         result['entries'] = {}
-        for name in ('romfs', 'romfs.bin', 'exefs', 'exefs.nsp'):
+        for name in ('romfs', 'romfs.bin', 'romfs.replace', 'exefs', 'exefs.nsp'):
             p = safe_path(root, base + '/' + name)
             result['entries'][name] = ('directory' if p.is_dir() else 'file' if p.is_file()
                                        else 'invalid' if p.exists() else 'absent')
@@ -137,20 +151,41 @@ def mutation(root, games_closed):
         yield
 
 
-def set_disabled(root, disabled, games_closed=False):
+def configure(root, games_closed=False, **changes):
     with mutation(root, games_closed):
-        target = safe_path(root, 'kaihen/layeredfs/disabled')
-        if target.exists():
-            if not target.is_file() or target.stat().st_size != 0:
-                raise ValueError('Existing disabled marker is not an empty regular file; left untouched')
-            if not disabled:
-                target.unlink()
-        elif disabled:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            with target.open('xb') as stream:
-                stream.flush(); os.fsync(stream.fileno())
-    return {'disableRequestedForNextHenStart': disabled, 'liveStateChanged': False,
-            'note': 'Requires a new HEN start. This does not install or activate LayeredFS.'}
+        target = safe_path(root, settings.PATH)
+        legacy = safe_path(root, settings.LEGACY)
+        if legacy.exists() and (not legacy.is_file() or legacy.stat().st_size != 0):
+            raise ValueError('Existing disabled marker is not an empty regular file; left untouched')
+        value = bounded_text(target, settings.MAX_SIZE, 'strict')
+        original = (value or '').encode()
+        updated = settings.change(original, legacy.exists(), **changes)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(prefix='.iz2s-config-', dir=target.parent)
+        try:
+            with os.fdopen(fd, 'wb') as stream:
+                stream.write(updated); stream.flush(); os.fsync(stream.fileno())
+            if bounded_text(target, settings.MAX_SIZE, 'strict') != value:
+                raise ValueError('Configuration changed during update')
+            os.replace(tmp, target)
+            if target.read_bytes() != updated:
+                raise ValueError('Configuration readback mismatch')
+            # Keep the legacy marker for disabled settings so older releases
+            # also respect them. Only an explicit enable request removes it.
+            if changes.get('enabled') is True and legacy.exists():
+                legacy.unlink()
+            if changes.get('enabled') is False and not legacy.exists():
+                legacy.parent.mkdir(parents=True, exist_ok=True)
+                legacy.touch(exist_ok=False)
+        finally:
+            if os.path.exists(tmp): os.unlink(tmp)
+    return configuration(root)
+
+
+def set_disabled(root, disabled, games_closed=False):
+    result = configure(root, games_closed, enabled=not disabled)
+    return {'disableRequestedForNextHenStart': not result['enabled'], 'liveStateChanged': False,
+            'configuration': result, 'note': 'Requires a new HEN start; current games are unchanged.'}
 
 
 def import_romfs(root, program_id, source, games_closed=False):
@@ -215,7 +250,7 @@ def park_title(root, program_id, parked, games_closed=False):
         if not source.is_dir() or destination.exists():
             raise ValueError('Source missing or destination already exists; nothing moved')
         # Validate only the four known top-level targets, without scanning SD.
-        for name in ('romfs', 'romfs.bin', 'exefs', 'exefs.nsp'):
+        for name in ('romfs', 'romfs.bin', 'romfs.replace', 'exefs', 'exefs.nsp'):
             safe_path(source, name)
         destination.parent.mkdir(parents=True, exist_ok=True)
         source.rename(destination)
@@ -242,17 +277,23 @@ def verify_romfs(root, program_id):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['status', 'import-romfs', 'verify-romfs', 'disable', 'enable-request', 'park-title', 'restore-title'])
+    parser.add_argument('action', choices=['status', 'configure', 'import-romfs', 'verify-romfs', 'disable', 'enable-request', 'park-title', 'restore-title'])
     parser.add_argument('--sd-root', type=Path, required=True)
     parser.add_argument('--program-id')
     parser.add_argument('--from-dir', type=Path)
     parser.add_argument('--games-closed', action='store_true')
+    parser.add_argument('--enabled', choices=['0', '1'])
+    parser.add_argument('--override-key', choices=settings.BUTTONS)
+    parser.add_argument('--attach', choices=['0', '1'])
     args = parser.parse_args(argv)
     try:
         root = safe_path(args.sd_root)
         if not root.is_dir() or not safe_path(root, 'iz2s').is_dir():
             raise ValueError('Select the mounted SD root (or test staging root) containing iz2s/')
         if args.action == 'status': result = inspect(root, args.program_id)
+        elif args.action == 'configure':
+            result = configure(root, args.games_closed, enabled=None if args.enabled is None else args.enabled == '1',
+                override_key=args.override_key, attach=None if args.attach is None else args.attach == '1', program_id=args.program_id)
         elif args.action in ('disable', 'enable-request'):
             result = set_disabled(root, args.action == 'disable', args.games_closed)
         else:

@@ -10,7 +10,7 @@ vec3 focusBackground(vec2 p){
  col=mix(col,tint,.19*(1.0-smoothstep(0.0,.87,length(wash))));
 
  // Parallel blue ribbons cross the color field; their hue stays tied to IZ2S.
- float t=c.motion.x;
+ float t=c.atlas[IZ2_WAVE]==IZ2_WAVE_MAGIC?uintBitsToFloat(c.atlas[IZ2_WAVE+1u]):c.motion.x;
  float path=.87-.83*uv.x+.14*sin(uv.x*5.0+t*.65);
  float spread=.14+.095*sin(uv.x*6.0-t*.76);
  float band=(uv.y-path)/spread+.5;

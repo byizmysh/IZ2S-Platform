@@ -1,0 +1,77 @@
+{
+  "format": "iz2s.component-provenance.v1",
+  "version": "0.9.0",
+  "upstreamVersion": "0.9",
+  "baseDevelopmentVersion": "0.9.36",
+  "input": "local release export: nx2-brerun-v0.9.nro",
+  "bytes": 47546284,
+  "sha256": "35b46c4bb038e19755fb8785b940712f9e86c336543e3ce4d834efc3c08d1c52",
+  "inputZip": {
+    "name": "nx2-brerun-v0.9.zip",
+    "sha256": "b2f980484170eaf588b0f13f09910b6fcd1c46fd8b04f9ecd63f45289b621116"
+  },
+  "sdPath": "iz2s/modules/nx2-brerun/launcher.nro",
+  "binaryModified": false,
+  "publicReleaseVerified": false,
+  "buildSourceCommit": "44d44778251764fc27941f5877b94c69209a7d3b",
+  "sourceChangesFromBase": [
+    "Release version in build.sh: 0.9.36 -> 0.9",
+    "README.md",
+    "CONSOLE_TEST.txt",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "consoleLaunchAtPackagedPathVerified": false,
+  "companions": [
+    {
+      "path": "standin.nso",
+      "bytes": 24061,
+      "sha256": "2b3b354016a0ecd265067edc8981f7dff1edcb3147e50c6ce8b2486e52f92b3c"
+    },
+    {
+      "path": "LICENSE-standin",
+      "bytes": 18092,
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+    },
+    {
+      "path": "README-standin.md",
+      "bytes": 1336,
+      "sha256": "9b4b2eb674e048a1e1cb598a3b337e055c927eed9d5a261f89a0120061029289"
+    },
+    {
+      "path": "standin-upstream.json",
+      "bytes": 2364,
+      "sha256": "4e5b84dfbe28481c483e70d0312200f8270b0e14f3b1c569b93b37cf927d574a"
+    },
+    {
+      "path": "SAVES.md",
+      "bytes": 1032,
+      "sha256": "1d46157d0ee57298c9e90901368077d84673929a59158930a31987379fa2df51"
+    }
+  ],
+  "licenses": [
+    "LICENSE-standin",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "licenses/common/GCC-Runtime-Exception-3.1.txt",
+    "licenses/common/GPL-2.0.txt",
+    "licenses/common/GPL-3.0.txt",
+    "licenses/common/Newlib.txt",
+    "licenses/common/Noto-Sans-OFL-1.1.txt",
+    "licenses/common/libnx-ISC.txt",
+    "licenses/common/libounce-ISC.txt",
+    "licenses/common/mimalloc-MIT.txt",
+    "licenses/common/ouncevk-Mesa.rst",
+    "licenses/common/zlib.txt",
+    "licenses/switch1/Boost-BSL-1.0.txt",
+    "licenses/switch1/LZ4-BSD-2-Clause.txt",
+    "licenses/switch1/Maxwell-shader-compiler-MPL-2.0.md",
+    "licenses/switch1/SPIRV-Cross.txt",
+    "licenses/switch1/SPIRV-Headers-MIT.txt",
+    "licenses/switch1/dav1d-BSD-2-Clause.txt",
+    "licenses/switch1/fmt-MIT.rst",
+    "licenses/switch1/range-v3-BSL-1.0.txt",
+    "licenses/switch1/sirit-BSD-3-Clause.txt",
+    "LICENSE-NX-BreRun",
+    "LICENSE-SeedSwap"
+  ]
+}

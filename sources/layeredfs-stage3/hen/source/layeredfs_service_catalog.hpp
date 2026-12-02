@@ -57,7 +57,14 @@ bool formatLayeredFsRomfsRoot(
     u64 program_id, char (&output)[LayeredFs::SdTreePathCapacity]);
 
 /// Formats the path of the title's RomFS image,
-/// "/kaihen/contents/<id>/romfs.bin". Its files lie under the loose files
+/// "/kaihen/contents/<id>/romfs.bin": a file, or a folder that holds the
+/// image in parts (romfs_image.hpp). Its files lie under the loose files
 /// and over the game's, as with Atmosphere's romfs.bin.
 bool formatLayeredFsRomfsImagePath(
+    u64 program_id, char (&output)[LayeredFs::SdTreePathCapacity]);
+
+/// Formats the path of the file that makes the title's RomFS image replace
+/// the game's RomFS, "/kaihen/contents/<id>/romfs.replace". The file's
+/// contents are not read.
+bool formatLayeredFsRomfsReplacePath(
     u64 program_id, char (&output)[LayeredFs::SdTreePathCapacity]);

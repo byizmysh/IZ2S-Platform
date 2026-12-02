@@ -59,10 +59,20 @@ function writeStr(buf, str) {
 // removed it as dead code because nothing in their tree references it —
 // keep it for the chain build.
 function read_bytes(addr, len) {
-    const out = [];
-    for (let i = 0; i < len; i++) {
-        out.push(Number(read8(addr + BigInt(i))));
+    const out = new Array(len);
+    let i = 0;
+    // These are completed IPC snapshots in our buffers, not live registers.
+    // read8 and read32 both use the same native read64 primitive. Decode four
+    // bytes per aligned call; use the original byte reads for head and tail.
+    while (i < len && ((addr + BigInt(i)) & 3n)) {
+        out[i] = Number(read8(addr + BigInt(i))); i++;
     }
+    for (; i + 4 <= len; i += 4) {
+        const word = Number(read32(addr + BigInt(i)));
+        out[i] = word & 255; out[i + 1] = (word >>> 8) & 255;
+        out[i + 2] = (word >>> 16) & 255; out[i + 3] = word >>> 24;
+    }
+    for (; i < len; i++) out[i] = Number(read8(addr + BigInt(i)));
     return out;
 }
 

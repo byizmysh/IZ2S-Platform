@@ -150,7 +150,7 @@ function create(options) {
       await loaded;
       if(preview)throw Error('Preview cannot send commands or change console files.');
       const command=body.action;
-      if(!['reset-connection','refresh','import-keys','configure','prepare','permissions','confirm-sd','start','check-loader','install','launch','check-launcher','layeredfs-reports','find-addresses','select-host','auto-host','restore-network','wifi-status','wifi-restart'].includes(command))throw Error('Unknown IZ2SCiv action');
+      if(!['reset-connection','refresh','import-keys','configure','prepare','permissions','confirm-sd','start','check-loader','install','launch','check-launcher','layeredfs-reports','layeredfs-config-read','layeredfs-config-save','find-addresses','select-host','auto-host','restore-network','wifi-status','wifi-restart'].includes(command))throw Error('Unknown IZ2SCiv action');
       if(command==='wifi-status'){await refreshWifi(true);return {ok:true};}
       if(command==='wifi-restart'&&platform!=='win32')throw Error('Windows Wi-Fi control is only available on Windows.');
       if(platform==='win32'&&['start','prepare','permissions'].includes(command))throw Error('Native Windows LDN delivery is not available. Restarting Wi-Fi does not install the loader. Open Awaiting payload using a supported initial loader first.');
@@ -208,6 +208,18 @@ function create(options) {
           await run('pkexec',['setcap','cap_net_admin,cap_net_raw=ep',helper]);
           await ldn.refresh(true);
           if(!(await ldn.snapshot()).civswitchLdn.setup.capabilitiesReady)throw Error('Network permissions were not granted.');
+        } else if(command==='layeredfs-config-read'||command==='layeredfs-config-save'){
+          const hint=await require('../iz2s-core/tools/ftp-connect.cjs').credentials(saved.host||undefined);
+          assertRunning();
+          const args=[path.join(root,'tools/layeredfs/ftp-settings.py'),hint.host];
+          if(command==='layeredfs-config-save'){
+            if(body.gamesClosed!==true)throw Error('Close games other than the IZ2S FTP host before changing settings.');
+            args.push(JSON.stringify(body.settings));
+          }
+          const output=await run(options.python||require('../../core/platform/python.cjs').command(root,{platform}),args);
+          const settings=JSON.parse(output);
+          if(typeof settings.enabled!=='boolean'||settings.liveReadiness!=='unknown')throw Error('Invalid settings response');
+          saved.layeredFsSettings=settings;
         } else if(command==='layeredfs-reports'){
           // Explicit button only: no discovery scan, periodic polling or SD walk.
           const hint=await require('../iz2s-core/tools/ftp-connect.cjs').credentials(saved.host||undefined);

@@ -1,0 +1,111 @@
+{
+  "format": "iz2s.launch-script-build.v1",
+  "revision": "iz2s-0.5.0-dualboot-rc4",
+  "baseSourceCommit": "66e686c807e8364299db7ee28f5da4a9939fa04c",
+  "inputs": {
+    "engines/iz2sciv-core/boot-revision.json": {
+      "bytes": 44,
+      "sha256": "81ec46ee3983fb8857d9ac855c2e221381a2989c5b425707931bf6f4146e0a01"
+    },
+    "engines/iz2sciv-core/persist/core.js": {
+      "bytes": 65650,
+      "sha256": "0bdd6c61edb2b8b29a6dd938a795aa6c9d8fd023dcbb36e2f0b0dc6fa7c75060"
+    },
+    "engines/iz2sciv-core/src/core/ipc/storage.js": {
+      "bytes": 5676,
+      "sha256": "bd9a197640585dbaea6970d58d9883f2a34466264b1599a8ba00654a873d2a67"
+    },
+    "engines/iz2sciv-core/src/core/memory.js": {
+      "bytes": 2955,
+      "sha256": "a5450bc684813a77cfc3d1184e3bbfc19d9703d93d5dc4c2f9b74038a4084ad3"
+    },
+    "engines/iz2sciv-core/src/core/visuals.mjs": {
+      "bytes": 12720,
+      "sha256": "22e4f2a3fb6c83771564d5582693eb9bb16f60b2c288f30b8ba33470412b8293"
+    },
+    "engines/iz2sciv-core/src/iz2s.js": {
+      "bytes": 14364,
+      "sha256": "6da3420bd9ff4b202846c1e4d1d58fa2268b21a3ea08c615111dbb812cf0c38a"
+    },
+    "engines/iz2sciv-core/src/kaihen/bootstrap.mjs": {
+      "bytes": 14931,
+      "sha256": "014df651a0e0931904c4fd8f026bde1d8d3d18821d4bb205d3ef81c4cb836ece"
+    },
+    "engines/iz2sciv-core/src/kaihen/endpoint.mjs": {
+      "bytes": 9638,
+      "sha256": "de224e3bff4f62213ee5f1d71ee6f9646ac6c4fda80a7fb76d2e9189194429a1"
+    },
+    "engines/iz2sciv-core/src/kaihen/sdcard.mjs": {
+      "bytes": 13730,
+      "sha256": "cfed2ead27e19ceca37be2fd92e6afef1d9e8ea56e8d816c2f39fd249538311b"
+    },
+    "engines/iz2sciv-core/src/kaihen/state.mjs": {
+      "bytes": 7052,
+      "sha256": "cb38deabd2be2602550c822fd0fc7fd49ee79dc7440fc8607e0e67069be019ed"
+    },
+    "engines/iz2sciv-core/src/sd-verify.mjs": {
+      "bytes": 2888,
+      "sha256": "49a34f6e68b15aa9553be6863df9539fb89780319a70e76e151b0c817ed57471"
+    },
+    "engines/iz2sciv-core/tools/bootstrap-lifetime.test.mjs": {
+      "bytes": 9139,
+      "sha256": "acccac769a8dea747209fa6776f206e6054b6b404acc4b511a7522a2bdce6555"
+    },
+    "engines/iz2sciv-core/tools/persist-build.mjs": {
+      "bytes": 14974,
+      "sha256": "b9288569e92a42a2dff1e6cf1efe95c466b3d9af52246c8d8bb65ed5dff9a681"
+    },
+    "engines/iz2sciv-core/tools/sd-verify.test.mjs": {
+      "bytes": 8667,
+      "sha256": "19638f28fab5e735e876882526c1c6b582adc3c6c5c674b133314859c5a94ee2"
+    },
+    "engines/iz2sciv-core/tools/load-game-io.test.mjs": {
+      "bytes": 7103,
+      "sha256": "cd770ce8e6c57fa0e9fbd06b40f6bb9282ad083ed185f310ce3f5dd6e3fc89ac"
+    },
+    "engines/iz2sciv-core/tools/load-game-log.test.mjs": {
+      "bytes": 6021,
+      "sha256": "d4565bd901129c23e40d6a7f95b1652a247a1c7ad9a2eaf1f7cd27ebdc414690"
+    },
+    "engines/iz2sciv-core/tools/load-game-memory.test.mjs": {
+      "bytes": 1358,
+      "sha256": "d9e77c3178e8b0c7b8a3219eafdbb1b09e517cfecd879ebbf0545a13d731fbb1"
+    },
+    "engines/iz2sciv-core/tools/bundle.mjs": {
+      "bytes": 6222,
+      "sha256": "5691fcd7897abf0146990f243af3bcbf8ea300261ef29be17ee259e08095eddf"
+    },
+    "engines/iz2sciv-core/src/kaihen/layout.mjs": {
+      "bytes": 10681,
+      "sha256": "bc8d00ee4d1b6067dee6c53497510441474539c4305bd731717b98e56fac19d5"
+    },
+    "engines/iz2sciv-core/tools/loader-scan-cpu.test.mjs": {
+      "bytes": 10254,
+      "sha256": "4eeda7a5f379de4030cad52b2fa7fa2cc31f1b1eb1c4b70220a7121f299cc1b6"
+    },
+    "engines/iz2sciv-core/tools/fixtures/loader-scan-full-opt1.mjs": {
+      "bytes": 9464,
+      "sha256": "44c152995406b136465bba36a59f41923322a4535d134c96db6aba22fa4852d1"
+    }
+  },
+  "nativePackageUnchanged": false,
+  "requiresSaveReinstallation": true,
+  "consoleVerified": false,
+  "sourceOfNativeComponents": "engines/iz2s-core/runtime/system-build.json",
+  "saveCompatibilityScope": "HEN protocol 14 and the dual frontend boot revision require a matching IZ2S 0.5 launch save and a full console restart before Load Game.",
+  "previousSourceCommit": "dc521e8f184beb568c1a7d0787d3841209f72e32",
+  "optimization": {
+    "fullScan": true,
+    "memoryReadOrderUnchanged": true,
+    "readSizeUnchanged": true,
+    "lowWordPrefilter": true,
+    "exact64BitChecksRetained": true,
+    "newAwaits": 0,
+    "timingFields": [
+      "readCopyMs",
+      "scanMs",
+      "totalMs"
+    ],
+    "sourceOfBaselineFixture": "dc521e8f184beb568c1a7d0787d3841209f72e32:engines/iz2sciv-core/src/kaihen/layout.mjs"
+  }
+}

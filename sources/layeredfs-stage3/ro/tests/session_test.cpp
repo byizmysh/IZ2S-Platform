@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 // ldr:ro contexts and the homebrew services session against mocked kernel
 // calls and providers. Replies are checked word by word.
+#include "../source/code_write.h"
 #include "../source/session.h"
 #include "switch/result.h"
 extern "C" {
@@ -11,7 +12,7 @@ extern "C" {
 #include <assert.h>
 #include <string.h>
 
-static Handle g_closed[8];
+static Handle g_closed[16];
 static u32 g_closeCount;
 static u32 g_mapCount, g_unmapCount;
 // roUnmapImage fails with this result for the image at this address.
@@ -22,6 +23,17 @@ static u32 g_jitMapCount, g_jitUnmapCount;
 static u32 g_aliasMapCount, g_aliasUnmapCount, g_aliasFlushCount;
 static Result g_aliasUnmapResult;
 alignas(4096) static u8 g_aliasMemory[0x4000];
+
+// MapJitImage maps its images at ImageBase and above, from 0x44444000 below.
+constexpr u64 ImageBase = 0x70000000;
+struct PermissionCall {
+    u64 address;
+    u64 size;
+    u32 permission;
+};
+static PermissionCall g_imagePermissions[8];
+static u32 g_imagePermissionCount, g_imageMapCount, g_imageUnmapCount;
+static u32 g_imagePermissionFailure = UINT32_MAX;
 static Handle g_controlHandle;
 Result roControlAdopt(Handle handle, u64* pid) {
     g_controlHandle = handle;
@@ -47,6 +59,11 @@ Result svcGetProcessId(u64* pid, Handle handle) {
 }
 
 Result svcMapProcessCodeMemory(Handle process, u64 destination, u64 source, u64 size) {
+    if (destination >= ImageBase) {
+        assert(process == 42 && source == destination - 0x44444000 && size == 0x4000);
+        g_imageMapCount++;
+        return 0;
+    }
     assert(process == 42 && destination >= 0x56789000 &&
            destination < 0x56789000 + RoMaxJit * 0x2000ULL &&
            (destination - 0x56789000) % 0x2000 == 0 &&
@@ -56,6 +73,11 @@ Result svcMapProcessCodeMemory(Handle process, u64 destination, u64 source, u64 
 }
 
 Result svcSetProcessMemoryPermission(Handle process, u64 destination, u64 size, u32 permission) {
+    if (destination >= ImageBase) {
+        assert(process == 42 && g_imagePermissionCount < 8);
+        g_imagePermissions[g_imagePermissionCount] = {destination, size, permission};
+        return g_imagePermissionCount++ == g_imagePermissionFailure ? KERNELRESULT(InvalidMemoryState) : 0;
+    }
     assert(process == 42 && destination >= 0x56789000 &&
            destination < 0x56789000 + RoMaxJit * 0x2000ULL &&
            (destination - 0x56789000) % 0x2000 == 0 &&
@@ -64,6 +86,11 @@ Result svcSetProcessMemoryPermission(Handle process, u64 destination, u64 size, 
 }
 
 Result svcUnmapProcessCodeMemory(Handle process, u64 destination, u64 source, u64 size) {
+    if (destination >= ImageBase) {
+        assert(process == 42 && source == destination - 0x44444000 && size == 0x4000);
+        g_imageUnmapCount++;
+        return 0;
+    }
     assert(process == 42 && destination >= 0x56789000 &&
            destination < 0x56789000 + RoMaxJit * 0x2000ULL &&
            (destination - 0x56789000) % 0x2000 == 0 &&
@@ -105,8 +132,24 @@ extern "C" void armDCacheFlush(void* address, size_t size) {
     g_aliasFlushCount++;
 }
 
+// The WriteCode request that the test sends.
+static const KaihenCodeWrite* g_codeWrites;
+static const u32* g_codeBytes;
+static u32 g_codeWriteCount;
+Result roWriteProcessCode(Handle process, const RoCodeWriteRequest& request, u64* out_written) {
+    assert(process == 42 && request.count == 2);
+    assert(request.ranges == g_codeWrites && request.ranges_size == 2 * sizeof(KaihenCodeWrite));
+    assert(request.payload == g_codeBytes && request.payload_size == 2 * sizeof(u32));
+    g_codeWriteCount++;
+    *out_written = request.count;
+    return 0;
+}
+
 // Sends one of the JIT commands that take a destination, source and size.
 static void jitRequest(u32* words, u32 command, u64 destination, u64 source, u64 size);
+
+// Sends MapJitImage for a four-page image at ImageBase.
+static void imageRequest(u32* words, const KaihenJitImageRange* ranges, u64 count, u32 ranges_size);
 
 Result roMapImage(Handle process, const RoImageRequest& request, RoLoadedImage* record,
                   const RoLoadedImage* existing, u32 existing_count, u64* base) {
@@ -243,7 +286,7 @@ int main(void) {
 
     jitRequest(words, RoCmd_MapJitCode, 0x56789000, 0x12345000, 0x2000);
     roDispatch(sessions, 2, 0, words);
-    assert(words[6] == 0 && g_jitMapCount == 1 && sessions[0].jit[0].size == 0x2000);
+    assert(words[6] == 0 && g_jitMapCount == 1);
 
     request(words, RoCmd_MapJitAlias, 14, 1, 0);
     words[14] = 0x56789000;
@@ -251,7 +294,7 @@ int main(void) {
     roDispatch(sessions, 2, 0, words);
     assert(words[6] == 0 && words[8] == (u32)(u64)g_aliasMemory);
     assert(words[10] == 0 && words[11] == Perm_Rw && words[12] == 0);
-    assert(g_aliasMapCount == 1 && sessions[0].jit[0].alias == g_aliasMemory);
+    assert(g_aliasMapCount == 1);
 
     const u32 replacement = 0x52800560;
     memset(words, 0, sizeof(words));
@@ -320,6 +363,29 @@ int main(void) {
     assert(words[6] == RoResult_BadRequest && *(u32*)g_aliasMemory == 0x52800540 &&
            g_aliasFlushCount == 3);
 
+    // WriteCode passes its ranges and bytes to roWriteProcessCode for the
+    // context's process, and answers the number of ranges written.
+    static const KaihenCodeWrite code_writes[2] = {{0x7100000000, 4, 0}, {0x7100000010, 4, 0}};
+    static const u32 code_bytes[2] = {0xd503201f, 0xd65f03c0};
+    g_codeWrites = code_writes;
+    g_codeBytes = code_bytes;
+    memset(words, 0, sizeof(words));
+    HipcRequest write = hipcMakeRequestInline(words,
+        .type = CmifCommandType_RequestWithContext,
+        .num_send_buffers = 2,
+        .num_data_words = 12,
+        .send_pid = true);
+    words[3] = 213;
+    write.send_buffers[0] = hipcMakeBuffer(code_writes, sizeof(code_writes), HipcBufferMode_Normal);
+    write.send_buffers[1] = hipcMakeBuffer(code_bytes, sizeof(code_bytes), HipcBufferMode_Normal);
+    CmifInHeader* write_header = (CmifInHeader*)cmifGetAlignedDataStart(write.data_words, words);
+    write_header->magic = CMIF_IN_HEADER_MAGIC;
+    write_header->version = 1;
+    write_header->command_id = RoCmd_WriteCode;
+    ((u64*)(write_header + 1))[1] = 2;
+    roDispatch(sessions, 2, 0, words);
+    assert(words[6] == 0 && words[8] == 2 && g_codeWriteCount == 1);
+
     // Only a recorded mapping can be unmapped.
     jitRequest(words, RoCmd_UnmapJitCode, 0x56789000, 0x12345000, 0x1000);
     roDispatch(sessions, 2, 0, words);
@@ -327,8 +393,7 @@ int main(void) {
 
     jitRequest(words, RoCmd_UnmapJitCode, 0x56789000, 0x12345000, 0x2000);
     roDispatch(sessions, 2, 0, words);
-    assert(words[6] == 0 && g_jitUnmapCount == 1 && g_aliasUnmapCount == 1 &&
-           sessions[0].jit[0].size == 0);
+    assert(words[6] == 0 && g_jitUnmapCount == 1 && g_aliasUnmapCount == 1);
 
     // The loader releases what an NRO left mapped.
     jitRequest(words, RoCmd_MapJitCode, 0x56789000, 0x12345000, 0x2000);
@@ -345,38 +410,100 @@ int main(void) {
     roDispatch(sessions, 2, 0, words);
     assert(words[6] == 0 && words[8] == 2 && g_jitUnmapCount == 3 &&
            g_aliasUnmapCount == 2);
-    assert(sessions[0].jit[0].size == 0 && sessions[0].jit[1].size == 0);
     request(words, RoCmd_ReleaseJitCode, 10, 1, 0);
     roDispatch(sessions, 2, 0, words);
     assert(words[6] == 0 && words[8] == 0 && g_jitUnmapCount == 3);
 
-    // All 512 client JIT slots can be used, the next map fails without
-    // touching the kernel, and ReleaseJitCode makes every slot reusable.
+    // One client can use RoMaxJitPerClient JIT slots, the next map fails
+    // without touching the kernel while the rest of the table stays free for
+    // other clients, and ReleaseJitCode makes every slot reusable.
     const u32 maps_before_capacity_test = g_jitMapCount;
-    for (u32 i = 0; i < RoMaxJit; i++) {
+    for (u32 i = 0; i < RoMaxJitPerClient; i++) {
         const u64 destination = 0x56789000ULL + i * 0x2000ULL;
         jitRequest(words, RoCmd_MapJitCode, destination,
                    destination - 0x44444000ULL, 0x2000);
         roDispatch(sessions, 2, 0, words);
-        assert(words[6] == 0 && sessions[0].jit[i].destination == destination);
+        assert(words[6] == 0);
     }
-    assert(g_jitMapCount == maps_before_capacity_test + RoMaxJit);
+    assert(g_jitMapCount == maps_before_capacity_test + RoMaxJitPerClient);
     jitRequest(words, RoCmd_MapJitCode, 0x60000000, 0x1bbbc000, 0x2000);
     roDispatch(sessions, 2, 0, words);
     assert(words[6] == RoResult_OutOfAddressSpace &&
-           g_jitMapCount == maps_before_capacity_test + RoMaxJit);
+           g_jitMapCount == maps_before_capacity_test + RoMaxJitPerClient);
+    static_assert(RoMaxJitPerClient < RoMaxJit,
+                  "the cap, not a full table, refused that map");
 
     request(words, RoCmd_ReleaseJitCode, 10, 1, 0);
     roDispatch(sessions, 2, 0, words);
-    assert(words[6] == 0 && words[8] == RoMaxJit);
-    for (u32 i = 0; i < RoMaxJit; i++)
-        assert(sessions[0].jit[i].size == 0);
+    assert(words[6] == 0 && words[8] == RoMaxJitPerClient);
     jitRequest(words, RoCmd_MapJitCode, 0x56789000, 0x12345000, 0x2000);
     roDispatch(sessions, 2, 0, words);
-    assert(words[6] == 0 && sessions[0].jit[0].size == 0x2000);
+    assert(words[6] == 0);
     request(words, RoCmd_ReleaseJitCode, 10, 1, 0);
     roDispatch(sessions, 2, 0, words);
     assert(words[6] == 0 && words[8] == 1);
+
+    // An image is one mapping: each range gets its permission, and the
+    // pages between and after the ranges are R.
+    const KaihenJitImageRange image_ranges[2] = {{0, 0x1000, Perm_Rx, 0}, {0x2000, 0x1000, Perm_Rw, 0}};
+    imageRequest(words, image_ranges, 2, sizeof(image_ranges));
+    roDispatch(sessions, 2, 0, words);
+    assert(words[6] == 0 && g_imageMapCount == 1 && g_imagePermissionCount == 4);
+    const PermissionCall expected[4] = {
+        {ImageBase, 0x1000, Perm_Rx},
+        {ImageBase + 0x1000, 0x1000, Perm_R},
+        {ImageBase + 0x2000, 0x1000, Perm_Rw},
+        {ImageBase + 0x3000, 0x1000, Perm_R},
+    };
+    for (u32 i = 0; i < 4; i++) {
+        assert(g_imagePermissions[i].address == expected[i].address &&
+               g_imagePermissions[i].size == expected[i].size &&
+               g_imagePermissions[i].permission == expected[i].permission);
+    }
+    jitRequest(words, RoCmd_UnmapJitCode, ImageBase, ImageBase - 0x44444000, 0x4000);
+    roDispatch(sessions, 2, 0, words);
+    assert(words[6] == 0 && g_imageUnmapCount == 1);
+
+    // Ranges with RWX or W, that overlap, are out of order, unaligned or
+    // outside the image, or that do not fill the buffer are rejected before
+    // any system call.
+    const KaihenJitImageRange bad_ranges[][2] = {
+        {{0, 0x1000, Perm_R | Perm_W | Perm_X, 0}, {0x2000, 0x1000, Perm_Rw, 0}},
+        {{0, 0x1000, Perm_Rx, 0}, {0x2000, 0x1000, Perm_W, 0}},
+        {{0, 0x2000, Perm_Rx, 0}, {0x1000, 0x1000, Perm_Rw, 0}},
+        {{0x2000, 0x1000, Perm_Rx, 0}, {0, 0x1000, Perm_Rw, 0}},
+        {{0, 0x800, Perm_Rx, 0}, {0x2000, 0x1000, Perm_Rw, 0}},
+        {{0, 0x1000, Perm_Rx, 0}, {0x3000, 0x2000, Perm_Rw, 0}},
+    };
+    for (const auto& ranges : bad_ranges) {
+        imageRequest(words, ranges, 2, sizeof(ranges));
+        roDispatch(sessions, 2, 0, words);
+        assert(words[6] == RoResult_BadRequest);
+    }
+    imageRequest(words, image_ranges, 2, sizeof(image_ranges[0]));
+    roDispatch(sessions, 2, 0, words);
+    assert(words[6] == RoResult_BadRequest && g_imageMapCount == 1 && g_imagePermissionCount == 4);
+
+    // A permission that fails unmaps the image again, and nothing is recorded.
+    g_imagePermissionCount = 0;
+    g_imagePermissionFailure = 2;
+    imageRequest(words, image_ranges, 2, sizeof(image_ranges));
+    roDispatch(sessions, 2, 0, words);
+    assert(words[6] == KERNELRESULT(InvalidMemoryState) && g_imageMapCount == 2 &&
+           g_imagePermissionCount == 3 && g_imageUnmapCount == 2);
+    g_imagePermissionCount = 0;
+    g_imagePermissionFailure = UINT32_MAX;
+    request(words, RoCmd_ReleaseJitCode, 10, 1, 0);
+    roDispatch(sessions, 2, 0, words);
+    assert(words[6] == 0 && words[8] == 0);
+
+    // ReleaseJitCode unmaps images too.
+    imageRequest(words, image_ranges, 2, sizeof(image_ranges));
+    roDispatch(sessions, 2, 0, words);
+    assert(words[6] == 0 && g_imageMapCount == 3);
+    request(words, RoCmd_ReleaseJitCode, 10, 1, 0);
+    roDispatch(sessions, 2, 0, words);
+    assert(words[6] == 0 && words[8] == 1 && g_imageUnmapCount == 3);
 
     request(words, RoCmd_UnloadNrr, 12, 1, 0);
     words[14] = 0x22345000;
@@ -395,7 +522,7 @@ int main(void) {
 
     assert(R_SUCCEEDED(roSessionClose(&sessions[0])));
     assert(g_aliasUnmapCount == 3 &&
-           g_jitUnmapCount == 3 + RoMaxJit + 1);
+           g_jitUnmapCount == 3 + RoMaxJitPerClient + 1);
     assert(g_closeCount == 2 && g_closed[1] == 42);
     assert(sessions[0].process_handle == 0);
     request(words, RoCmd_ProvisionHenControl, 10, 3, 55);
@@ -433,15 +560,53 @@ int main(void) {
     assert(roSessionClose(&sessions[0]) == g_aliasUnmapResult);
     assert(g_closeCount == 5 && g_closed[4] == 42);
     assert(sessions[0].process_handle == 0 && sessions[0].process_id == 0);
-    assert(sessions[0].jit[0].size == 0 && sessions[0].jit[0].alias == nullptr);
     const RoDiagnostics diagnostics = roGetDiagnostics();
     assert(diagnostics.cleanup_failures == 1 &&
            diagnostics.last_cleanup_result == g_aliasUnmapResult);
 
-    // The cleared context serves the next client.
+    // The cleared context serves the next client, without the old client's
+    // JIT mappings.
     request(words, RoCmd_Initialize, 10, 3, 42);
     roDispatch(sessions, 2, 0, words);
     assert(words[6] == 0 && sessions[0].process_handle == 42);
+    const u32 jit_unmaps_before_release = g_jitUnmapCount;
+    request(words, RoCmd_ReleaseJitCode, 10, 1, 0);
+    roDispatch(sessions, 2, 0, words);
+    assert(words[6] == 0 && words[8] == 0 && g_jitUnmapCount == jit_unmaps_before_release);
+
+    // A module attaches the game: its session keeps the process handle
+    // without being the NRO context, so the game's own Initialize still
+    // succeeds on another session.
+    RoSession game[3] = {};
+    request(words, RoCmd_AttachProcess, 10, 3, 42);
+    roDispatch(game, 3, 0, words);
+    assert(words[6] == 0 && game[0].process_handle == 42 && game[0].attached);
+    request(words, RoCmd_Initialize, 10, 3, 43);
+    roDispatch(game, 3, 1, words);
+    assert(words[6] == 0 && game[1].process_handle == 43 && !game[1].attached);
+    // A second NRO context for the process is still refused.
+    request(words, RoCmd_Initialize, 10, 3, 42);
+    roDispatch(game, 3, 2, words);
+    assert(words[6] == RoResult_BadRequest && game[2].process_handle == 0);
+    // The attached session cannot load NROs, and stays attached.
+    request(words, RoCmd_LoadNrr, 14, 1, 0);
+    words[14] = 0x22345000;
+    words[16] = 0x1000;
+    roDispatch(game, 3, 0, words);
+    assert(words[6] == RoResult_BadRequest && game[0].nrr_size[0] == 0);
+    request(words, RoCmd_Initialize, 10, 3, 42);
+    roDispatch(game, 3, 0, words);
+    assert(words[6] == RoResult_BadRequest && game[0].attached);
+    // It can use kaiHEN's commands, and RO finds the process through it.
+    request(words, RoCmd_GetHomebrewSession, 10, 1, 0);
+    copied = roDispatch(game, 3, 0, words);
+    assert(words[6] == 0 && copied == 77);
+    svcCloseHandle(copied);
+    assert(roFindClientProcess(game, 3, 213) != INVALID_HANDLE);
+    roSessionClose(&game[0]);
+    roSessionClose(&game[1]);
+    assert(!game[0].attached && game[0].process_handle == 0 &&
+           roFindClientProcess(game, 3, 213) == INVALID_HANDLE);
     return 0;
 }
 
@@ -450,4 +615,24 @@ static void jitRequest(u32* words, u32 command, u64 destination, u64 source, u64
     words[14] = static_cast<u32>(destination);
     words[16] = static_cast<u32>(source);
     words[18] = static_cast<u32>(size);
+}
+
+static void imageRequest(u32* words, const KaihenJitImageRange* ranges, u64 count, u32 ranges_size) {
+    memset(words, 0, 64 * sizeof(*words));
+    HipcRequest image = hipcMakeRequestInline(words,
+        .type = CmifCommandType_RequestWithContext,
+        .num_send_buffers = 1,
+        .num_data_words = 18,
+        .send_pid = true);
+    words[3] = 213;
+    image.send_buffers[0] = hipcMakeBuffer(ranges, ranges_size, HipcBufferMode_Normal);
+    CmifInHeader* header = (CmifInHeader*)cmifGetAlignedDataStart(image.data_words, words);
+    header->magic = CMIF_IN_HEADER_MAGIC;
+    header->version = 1;
+    header->command_id = RoCmd_MapJitImage;
+    u64* args = (u64*)(header + 1);
+    args[1] = ImageBase;
+    args[2] = ImageBase - 0x44444000;
+    args[3] = 0x4000;
+    args[4] = count;
 }

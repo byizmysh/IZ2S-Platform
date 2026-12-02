@@ -96,8 +96,10 @@ async function prepareArchive(checked,candidate,extracted,{includeLibrary}={}) {
   if(program){
     await fs.mkdir(folder,{recursive:true});
     await fs.writeFile(path.join(folder,'launcher.nro'),program,{flag:'wx'});
+    const companions=require('./nro-package.cjs').moduleCompanions(checked,app);
+    await archive.writeFiles(folder,companions);
     return {id:descriptor.id,folder,format:'.nro',version:descriptor.version,
-      bytes:program.length,sha256:archive.sha(program),sourceSha256:sha256,assets:0};
+      bytes:program.length,sha256:archive.sha(program),sourceSha256:sha256,assets:companions.length};
   }
   const policy=compat.eligibility(manifest,descriptor,files,{sha256,archiveFiles:checked.files});
   assert(policy.compatible,policy.reason);

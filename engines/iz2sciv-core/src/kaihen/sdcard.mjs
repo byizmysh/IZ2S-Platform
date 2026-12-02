@@ -158,6 +158,19 @@ export function sdCommit(context, sd) {
 
 // -- Full-file operations ------------------------------------------------------
 
+// Read a previously opened, size-checked file without repeating Open/GetSize.
+// Keep one output array: repeated concat copied the growing prefix per chunk.
+export function sdReadOpenedFile(context, handle, size) {
+    check(Number.isSafeInteger(size) && size > 0 && size <= 0x100000,
+        "file read size out of bounds");
+    const out = new Array(size);
+    for (let at = 0; at < size; at += 0x10000) {
+        const part = sdReadFileChunk(context, handle, at, Math.min(0x10000, size - at));
+        for (let i = 0; i < part.length; i++) out[at + i] = part[i];
+    }
+    return out;
+}
+
 // Read an entire SD file (bounded) for on-console use (bootstrap, donor).
 export function sdReadFile(context, sd, path, maxLen) {
     const handle = sdOpenFile(context, sd, path, 1);
@@ -165,13 +178,7 @@ export function sdReadFile(context, sd, path, maxLen) {
         const size = sdFileSize(context, handle);
         check(size > 0n && size <= BigInt(maxLen || 0x100000),
             path + " size " + size + " out of bounds");
-        const parts = [];
-        for (let at = 0n; at < size; at += 0x10000n)
-            parts.push(sdReadFileChunk(context, handle, Number(at),
-                Number(size - at > 0x10000n ? 0x10000n : size - at)));
-        let out = [];
-        for (const part of parts) out = out.concat(part);
-        return {bytes: out, size: Number(size)};
+        return {bytes: sdReadOpenedFile(context, handle, Number(size)), size: Number(size)};
     } finally {
         closeHandle(handle);
     }

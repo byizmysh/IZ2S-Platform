@@ -1,6 +1,6 @@
 # Source layout and notices
 
-The root tree contains the 0.4.0 Civilization VII PC panel, runtime JavaScript, installers, descriptors, resources and retained native source files. Production JavaScript dependencies remain next to their owning components, with their licenses. The source archive retains `modules/`, `sources/izps2/` and `sources/applications/` for development. The Linux installer excludes PC modules and the IZPS2 development tree; it installs console applications through the embedded SD ZIP.
+The root tree contains the 0.5.0 Civilization VII PC panel, runtime JavaScript, installers, descriptors, resources and retained native source files. Production JavaScript dependencies remain next to their owning components, with their licenses. The development source tree retains `modules/`, `sources/izps2/` and `sources/applications/` for development. The Linux installer excludes PC modules and the IZPS2 development tree; it installs console applications through the embedded SD ZIP.
 
 `sources/izpsx/`, `sources/izps2/` and `sources/applications/iz2s-cheese/` retain the published source trees for IZPSX 0.5.3, IZPS2 0.5.0 and IZ2S Cheese 0.8.7, including original authors, licenses, dependencies and build records. Exact upstream tags and downloaded archive checksums are recorded in `distribution/application-origins.json`. IZPSX and Cheese prebuilt launchers and companions retain the official IZA bytes. IZPS2 uses the explicitly recorded stability overlay; its hashes and retained diagnostics are recorded in distribution/application-origins.json. The module catalog's shader/native sections and icon are extracted from those same images for library metadata.
 
@@ -22,10 +22,18 @@ See [LICENSE-SCOPE.md](LICENSE-SCOPE.md), [AUTHORS.md](AUTHORS.md), [THIRD_PARTY
 
 `sources/ouncevk-stage1/` contains the six applied graphics cleanup patches, original commit attribution, the static archive used for IZA, input hashes and host cleanup tests. `sources/nro-runtime-stage2/shared-libraries.json` lists the eight unmodified shared libraries from KaiHEN 20261127.1. Their license texts are under `engines/iz2s-core/runtime/package/licenses/`, including the GCC Runtime Library Exception and the shared OunceVK notices. These added records do not remove the complete-runtime rebuild limitations stated above.
 
-## Release 0.4.0
+## Historical baseline: release 0.4.2
 
-`sources/layeredfs-stage3/` contains the Kaihen 20261128.1 integration and explicit IZ2S overrides; its system build inputs/outputs remain unchanged. The new version-badge fragment is built with `sources/run32-launcher/build.cjs`; `sources/run32-launcher/status/release-0.4.0.json` records the shader rebuild and preserved IZA/native sections. Historical 0.3.5 build records continue to describe the retained native host. The boot revision intentionally stays `iz2s-0.3.5-layeredfs-3`. This is not a full native runtime rebuild.
+This version starts from IZ2S 0.4.1 load-game-opt1, commit `66e686c807e8364299db7ee28f5da4a9939fa04c`. Its Load Game JavaScript logic is preserved; only the launch revision identifier changes to `iz2s-0.4.2-kaihen-20261201`. `engines/iz2sciv-core/startup-build.json` records those inputs. The later opt2 changes are not included.
 
-## Bundled NX2 BreRUN 0.8.14
+`sources/layeredfs-stage3/` contains the Kaihen 20261201 sources pinned to `75a072bef5a611182dba22a8612d200f64edc55f`, with explicit IZ2S path overrides, the Civ7 exit barrier and legacy disabled-marker compatibility. `engines/iz2s-core/runtime/system-build.json` binds the HEN, RO, bootstrap and optional attach outputs. `sources/run32-launcher/status/remote-launch-build.json` records the native menu update and the byte-identical reproduction of its previous menu and host baseline. The launcher retains the load-game-opt1 script from `66e686c807e8364299db7ee28f5da4a9939fa04c`. Historical validation records retain the versions and hashes actually tested.
 
-The unmodified local NRO and its three license notices come from the recorded 0.8.14 ZIP. `modules/NX2BreRUN/PROVENANCE.json` in the source archive (or `LICENSES/applications/NX2BreRUN/PROVENANCE.json` in the Linux installer) binds both inputs by SHA-256. Its build checkout contains uncommitted changes and no immutable source snapshot accompanied this binary; the present checkout HEAD is not claimed as its exact build source. Full corresponding-source and rebuild verification for this component remain pending.
+## Release 0.5.0
+
+The shared console environment uses KaiHEN 20261201.1, commit `605b6ba6066fb38fa6f451a872113ab4632a59fc`, and HEN protocol 14. `engines/iz2s-core/runtime/system-build.json` records its sources and binary identities. The panel and the SD kit use the same environment and boot contract. The official KaiHEN frontend is downloaded separately.
+
+`sources/run32-launcher/status/menu-0.5.0-build.json` and `engines/iz2s-core/runtime/menu-build.json` bind the current menu sources, native executable, IZA image and ROMFS. The current menu includes Options, bounded card animation and the retained rendering and cleanup changes. The preceding sections describe historical inputs, not the current release versions.
+
+## Bundled NX2 BreRun 0.9.0
+
+The unmodified release NRO, `standin.nso`, and their licenses come from `nx2-brerun-v0.9.zip`. The release uses NACP version `0.9` (0.9.0) and is based on development build `0.9.36`, source commit `44d44778251764fc27941f5877b94c69209a7d3b`. `modules/NX2BreRUN/PROVENANCE.json` (at `LICENSES/applications/NX2BreRUN/PROVENANCE.json` in the Linux installer) records the release archive and executable SHA-256. The executable is included once, inside the embedded SD ZIP. Source-to-binary reproducibility is not asserted by this package update.

@@ -38,12 +38,16 @@ export async function armEndpoint(context) {
         dataEntryOffset: saved.dataEntryOffset || DATA_ENTRY,
         pointer: 0, armed: false
     };
-    ep.readBuf = allocPage(0x1000);
-    ep.writeBuf = allocPage(0x1000);
+    // readFs/writeFs submit descriptors up to one 16 KiB data bucket.
+    ep.readBuf = allocPage(0x4000);
+    ep.writeBuf = allocPage(0x4000);
+    // This endpoint serializes synchronous sends and consumes each reply
+    // before the next send. Do not allocate a fresh packet per memory access.
+    ep.packet = allocPage(0x2000);
 
     async function storageRead(offset, length, stage) {
         const reply = ipcStorageRead(context.candidateHandle, BigInt(offset),
-            length, ep.readBuf);
+            length, ep.readBuf, ep.packet);
         check(reply.transport === 0 && reply.error === 0,
             stage + " control read failed transport=" + hex(reply.transport || 0) +
             " result=" + hex(reply.error || 0));
@@ -53,7 +57,7 @@ export async function armEndpoint(context) {
     async function storageWrite(offset, bytes, stage) {
         writeNative(ep.writeBuf, bytes);
         const reply = ipcStorageWrite(context.candidateHandle, BigInt(offset),
-            ep.writeBuf, bytes.length);
+            ep.writeBuf, bytes.length, ep.packet);
         check(reply.transport === 0 && (reply.error === 0 || reply.error === undefined),
             stage + " control write failed transport=" + hex(reply.transport || 0) +
             " result=" + hex(reply.error || 0));
@@ -144,14 +148,13 @@ export async function readFs(context, address, length) {
     check(ep && ep.armed, "endpoint is not armed");
     check(Number.isInteger(length) && length > 0 && length <= 0x600000 &&
         validAddress(address, length), "invalid FS read range " + hex(address) + "+" + length);
-    const parts = [];
+    const out = new Array(length);
     for (let at = 0; at < length; at += 0x4000) {
         await setPointer(ep, address + at);
-        parts.push(await ep.storageRead(ep.dataOffset,
-            Math.min(0x4000, length - at), "readFs"));
+        const part = await ep.storageRead(ep.dataOffset,
+            Math.min(0x4000, length - at), "readFs");
+        for (let i = 0; i < part.length; i++) out[at + i] = part[i];
     }
-    let out = [];
-    for (const part of parts) out = out.concat(part);
     return out;
 }
 

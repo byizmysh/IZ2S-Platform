@@ -152,11 +152,17 @@ static void sdk_input(IzContext*c''')
    if(request){
     split_selection.pending = false;
     if(c->host_mode&&request<=c->count''')
+    source = replace_once(source,
+        '  const bool draw = iz2_menu_draw(&menu_idle, menu_tick, c->tick_hz,',
+        '''  if (menu_owned)
+   menu_redraw |= split_menu_publish(controls, (void *)(uintptr_t)c->snapshot,
+                                     !c->ram_only, split_enabled, &split_selection);
+  const bool draw = iz2_menu_draw(&menu_idle, menu_tick, c->tick_hz,''')
     return source
 
 
 def split_host(source):
-    revision = 'iz2s-0.3.5-ftp-autostart-1'
+    revision = 'iz2s-0.5.0-release'
     source = replace_once(source, 'IZLAUNCHER_RUNTIME_ENTRY\\n', f'IZLAUNCHER_RUNTIME_ENTRY build={revision}\\n')
     source = replace_once(source, 'IZLAUNCHER_MENU_READY services=', f'IZLAUNCHER_MENU_READY build={revision} services=')
     source = replace_once(source, 'void iz_ounce_activity_record(const char *name,const char *action){',
@@ -230,9 +236,10 @@ def build(base, record, output, menu_only=False, ouncevk=None, version_table=Non
     status = output / 'status'
     shutil.copytree(overlay / 'status', status, ignore=shutil.ignore_patterns('__pycache__'))
     shutil.copytree(overlay / 'native', output / 'native')
+    shutil.copytree(overlay / 'renderer', output / 'renderer', ignore=shutil.ignore_patterns('__pycache__'))
     source_hashes = {
         file.relative_to(output).as_posix(): hashlib.sha256(file.read_bytes()).hexdigest()
-        for folder in (status, output / 'native') for file in folder.rglob('*') if file.is_file()
+        for folder in (status, output / 'native', output / 'renderer') for file in folder.rglob('*') if file.is_file()
     }
     compile_shaders(output / 'native')
     font_hash = compile_split_font(base, output / 'native')

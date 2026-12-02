@@ -5,6 +5,7 @@ layout(location=0) out vec4 outColor;
 #include "launcher-state.glsl"
 #define HB_READONLY
 #include "hb.glsl"
+#include "packed-coverage.glsl"
 #include "resilience.glsl"
 #include "launcher-text.glsl"
 #include "iz-draw.glsl"

@@ -13,6 +13,36 @@ caller process handle received during Initialize into HEN when creating that
 session; homebrew obtains it through HEN command 18. RO keeps its
 control connection independently of individual loading clients.
 
+Command 65018 (`KaihenRoCommand_WriteCode`) writes into the caller's own
+static code and read-only segments, which the process cannot write itself:
+a mod's hooks, for example. RO checks every range, and its expected bytes
+when it has them, before it writes any, then publishes the instructions to
+every core. `kaihenWriteCode` in libkaihen sends it.
+
+Command 65019 (`KaihenRoCommand_AttachProcess`) binds a session to the
+caller's process, with its process handle, without making it the process's
+NRO context. As with stock RO, a process has one NRO context, which its
+Initialize creates; an attached session leaves that to the game, so a game
+that uses `nn::ro` still works. The attached session can send kaiHEN's
+commands but not the NRO and NRR commands. A module that kaiHEN loads into a
+game sends it, so that RO holds the game's process handle while it runs.
+
+On `ro:dmnt`, the `KaihenRoMemoryCommand` commands give a cheat or mod program
+the running application's memory, as Atmosphère's `dmnt:cht` does: the
+application's process handle, found among RO's ldr:ro clients, and queries,
+reads and writes of its code and data, its modules' and the code it
+generates. Each request copies the process handle, and RO answers only for a
+process with a game's program ID. A write to executable memory is published
+as WriteCode publishes. Heap memory is not available: `svcMapProcessMemory`
+needs the state flag CanMapProcess, which heap (Normal) memory does not have,
+as on Switch 1. A mod or cheat module that runs inside the game uses the heap
+directly.
+
+RO serves `ro:dmnt` under the name of the native RO's endpoint, but with
+kaiHEN's commands only: the FS memory commands, diagnostics and the
+application memory commands above. It answers the native endpoint's
+commands with UnknownCommand.
+
 The native bootstrap starts RO; see the top-level README.
 
 ## Build and tests
@@ -44,11 +74,15 @@ console. The AArch64 NSO build passes with warnings treated as errors.
 - `control.cpp`: retained HEN connection and fresh client-session courier.
 - `session.cpp`: client process context, NRR records, JIT commands, and
   command dispatch.
+- `code_write.cpp`: WriteCode, the writes into a client's own code.
+- `application_memory.cpp`: the application-memory commands on `ro:dmnt`.
+- `process_memory.cpp`: RO's views of another process's memory, and the
+  publication of code written through them.
 - `mapping.cpp`: NRO address search, mapping, permissions, cache
   publication, and teardown.
 - `image.cpp`: the existing supported NRO layout.
-- `fs_memory.cpp`: the private `ro:dmnt` endpoint: FS code memory reads and
-  writes for kaiHEN (`../include/ro_dmnt.h`), and RO's diagnostics.
+- `fs_memory.cpp`: the private `ro:dmnt` commands: FS code memory reads and
+  writes for kaiHEN (`../common/ro_dmnt.h`), and RO's diagnostics.
 
 Mapping cleanup remains explicit because unmapping can fail. As in the
 source implementation, a failed partial cleanup retains its ownership

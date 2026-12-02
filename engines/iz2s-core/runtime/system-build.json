@@ -1,9 +1,9 @@
 {
   "format": "iz2s.system-build.v1",
-  "upstreamCommit": "455b5ac3810d0eae2316472a84b724f68d19a90b",
-  "upstreamTag": "20261128.1",
-  "baseCommit": "239cd43de9b435ddd076e01cd4ce129b1918cf69",
-  "bootRevision": "iz2s-0.3.5-layeredfs-3",
+  "upstreamCommit": "605b6ba6066fb38fa6f451a872113ab4632a59fc",
+  "upstreamTag": "20261201.1",
+  "baseCommit": "66e686c807e8364299db7ee28f5da4a9939fa04c",
+  "bootRevision": "iz2s-0.5.0-dualboot-rc4",
   "consoleVerified": false,
   "compiler": "aarch64-none-elf-g++ (devkitA64) 15.2.0",
   "sdkFiles": {
@@ -1042,12 +1042,32 @@
       "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
     },
     "sources/layeredfs-stage3/Makefile": {
-      "bytes": 859,
-      "sha256": "e869f2fd67740b3ed446ae9d503bff7dcab40f621507425479d0b30f752866ec"
+      "bytes": 947,
+      "sha256": "c88dc59291afb053f10db3d7d0b2c0d7451558edc1ce9305e8e38c7225f618d3"
     },
     "sources/layeredfs-stage3/README.md": {
-      "bytes": 3793,
-      "sha256": "c5cfab18feeb07a0368ffe678f5c4f03240fc093cc925889bb74ebac9dcc1b0e"
+      "bytes": 4253,
+      "sha256": "ce82a3e2f2b2950239eed6d2f793558f1062b894adbdaed530c67c2316f4ebb7"
+    },
+    "sources/layeredfs-stage3/attach/Makefile": {
+      "bytes": 1479,
+      "sha256": "8845197583ba40cd5fb5a67ac705a6529c5e8b19b2f0108fd8e7eb3497b71176"
+    },
+    "sources/layeredfs-stage3/attach/README.md": {
+      "bytes": 1501,
+      "sha256": "f5f53da589a93101cbc47099c4a0f6985f4e8fc422c5eb36030fac97bfca7b5f"
+    },
+    "sources/layeredfs-stage3/attach/attach.ld": {
+      "bytes": 1545,
+      "sha256": "d483cc9403141440ce7f3541c90a6ea47f2c8b344ccca62ad49eb11ff9e6717a"
+    },
+    "sources/layeredfs-stage3/attach/source/attach.c": {
+      "bytes": 2885,
+      "sha256": "d3767d7a68cd41dba1cf4cb7d3c9a93347aba951bc89de861acd9099ac0fcfcc"
+    },
+    "sources/layeredfs-stage3/attach/source/crt0.s": {
+      "bytes": 783,
+      "sha256": "de10d522eecc167faa6ce5e64a625f69cfdb5c7bdb04d5afe6479b33d5de8268"
     },
     "sources/layeredfs-stage3/bootstrap/Makefile": {
       "bytes": 1299,
@@ -1154,12 +1174,12 @@
       "sha256": "1010502e5ce3168d64f3c829a4659699f570456adcff09e9adf267c64c02e21b"
     },
     "sources/layeredfs-stage3/hen/Makefile": {
-      "bytes": 3291,
-      "sha256": "b85778c5632e2a935419f4057415aad9bcdf910e23e26db8356b3e88e6776be5"
+      "bytes": 3325,
+      "sha256": "73906c3a22fe050b46fef85229df4da287b80d473a09bfcb64d37062c4e646b6"
     },
     "sources/layeredfs-stage3/hen/README.md": {
-      "bytes": 3683,
-      "sha256": "8a73aa94a17989909283e64f9d73970d08e54d18d451dba398edf9718058b800"
+      "bytes": 5793,
+      "sha256": "7de571443905b895968b034ddd6b001ee2198d6e75db3e09eb3901019b85c596"
     },
     "sources/layeredfs-stage3/hen/source/application_launch_hook.cpp": {
       "bytes": 4875,
@@ -1169,17 +1189,29 @@
       "bytes": 1391,
       "sha256": "622cdc5a28c8217fb519fc7f8715eca5ff737739b22054932db30eab93ed1fb6"
     },
+    "sources/layeredfs-stage3/hen/source/config.cpp": {
+      "bytes": 6714,
+      "sha256": "3a4b64012b34d19d5a49f1a71b03ff661d13664a18370ace28c6dcd1f6348938"
+    },
+    "sources/layeredfs-stage3/hen/source/config.hpp": {
+      "bytes": 3523,
+      "sha256": "1313de3cad7c1f25d374c654e60015ee8088071132de19e4702c2591ac070fc5"
+    },
+    "sources/layeredfs-stage3/hen/source/config_file.cpp": {
+      "bytes": 2166,
+      "sha256": "7126d395e7528d3f77c9cc668d2baec087e07cb9fe4b33a00436ea3d65ba5303"
+    },
     "sources/layeredfs-stage3/hen/source/game_arm.cpp": {
-      "bytes": 27380,
-      "sha256": "b9f7d6f94eed36d976c1bba81513e53406aed6da1d769f7e31e129498bbb5975"
+      "bytes": 46262,
+      "sha256": "726d57a6af6e3831ddbb3ebebe719c600a39035e6c6cd5aea58c8204325dac74"
     },
     "sources/layeredfs-stage3/hen/source/game_arm.hpp": {
-      "bytes": 5090,
-      "sha256": "97d8c30a9ee05ae57c35bc3a3ef64e64ac8eaee0878fc80fb7a30f039a56a409"
+      "bytes": 5810,
+      "sha256": "b6504a22561d5a520d1ec068694053f5d0aa631e66cbeabf947de1187ed832ce"
     },
     "sources/layeredfs-stage3/hen/source/game_trace.hpp": {
-      "bytes": 1821,
-      "sha256": "b60f8643a58db2a89b18e99300874104a52c7c8b18e12315047c1e79fb802940"
+      "bytes": 1867,
+      "sha256": "0c71778f8a2157e05708d65733049ae17907ef3d4d1bbf4368316baeaa6bd5aa"
     },
     "sources/layeredfs-stage3/hen/source/launch_watchdog.cpp": {
       "bytes": 4092,
@@ -1190,12 +1222,12 @@
       "sha256": "885f76e2b7064ca960720d1311ef8041f9518624547be0737ca2d3688272c22a"
     },
     "sources/layeredfs-stage3/hen/source/layeredfs_controller.cpp": {
-      "bytes": 20734,
-      "sha256": "c5b05776c27e811c7ac7a82211df2f3bc5567ea971e0a7d3bc1b28007c4b4321"
+      "bytes": 22840,
+      "sha256": "017e1df3f8960b8b05fe3273efffef76ce2c3111104ec2d5774d559333305237"
     },
     "sources/layeredfs-stage3/hen/source/layeredfs_controller.hpp": {
-      "bytes": 3415,
-      "sha256": "8c9f72b96439dd5e650e01eab281afefdce23efdc303759c53cbaeeba0c63f90"
+      "bytes": 3953,
+      "sha256": "0b5c1a43bf73428019bcbd4e5ed61634ffa352e379aec5303bf9913cab6acf3f"
     },
     "sources/layeredfs-stage3/hen/source/layeredfs_heap_channel.cpp": {
       "bytes": 2088,
@@ -1218,8 +1250,8 @@
       "sha256": "c4b5ef8ede0950321ad0f043c8df09cd5f7f146581979bad4363fbce7ce3da4b"
     },
     "sources/layeredfs-stage3/hen/source/layeredfs_install_plan.hpp": {
-      "bytes": 6686,
-      "sha256": "c7444408ddbb0941ea51223611a59cc036e4c9de539b476ebb9b1d97dc7efef4"
+      "bytes": 7250,
+      "sha256": "96a3e336290653fc5b689821c5bad4f2feb5f9c1b160036078211a53cbf51e59"
     },
     "sources/layeredfs-stage3/hen/source/layeredfs_program_context.cpp": {
       "bytes": 9446,
@@ -1230,20 +1262,20 @@
       "sha256": "56612f5000ed0fe8361a7438fc6b693adf24f7f5ec7ee904411b02b614fba0d8"
     },
     "sources/layeredfs-stage3/hen/source/layeredfs_service_catalog.cpp": {
-      "bytes": 6969,
-      "sha256": "aa2b2f5de6a4bc87a58761ca48edf80dbdd9e64fd650d4a3a2abf026a29e7eee"
+      "bytes": 7332,
+      "sha256": "7222bf6d192b649703c4675775dc1cff39f5a0cc15c7b15c9bbd7559cc87e965"
     },
     "sources/layeredfs-stage3/hen/source/layeredfs_service_catalog.hpp": {
-      "bytes": 2590,
-      "sha256": "d1982a8ba689bea8029b97236da0bc9626844eb3402cc627e7b8ec661fb45c69"
+      "bytes": 2945,
+      "sha256": "ebd089a6addbba504d1f37b19da43d8b6d18b8eeafbb38c2f1b28fcc4d1c4f29"
     },
     "sources/layeredfs-stage3/hen/source/layeredfs_snapshot.cpp": {
-      "bytes": 16388,
-      "sha256": "88d842d29fc3dd99beee93765920d15dc686b4a615e246a3cf55f062669d9778"
+      "bytes": 22220,
+      "sha256": "4767a2bbcdaab23e196eb87cc91f7a41679a790dfc7d70e26e9b14a20d123ec8"
     },
     "sources/layeredfs-stage3/hen/source/layeredfs_snapshot.hpp": {
-      "bytes": 2064,
-      "sha256": "c5ec310853a41766c6aa4ed0ecf38ac57d67bd9aa688b37cc55bffc084a40805"
+      "bytes": 2530,
+      "sha256": "5d5b3c97add0d4686cda4beef7e2871134a3d102f78573543aba08a64df31097"
     },
     "sources/layeredfs-stage3/hen/source/layeredfs_trigger.cpp": {
       "bytes": 8133,
@@ -1262,20 +1294,20 @@
       "sha256": "c2811402f3a6da42df8422a16414ac25fafe8de30627d562caada9bc6c6d0249"
     },
     "sources/layeredfs-stage3/hen/source/layeredfs_views.cpp": {
-      "bytes": 17381,
-      "sha256": "97dcaed3d232d31937c282f34055c2f4b3247383683cf93158738f3015c02fd3"
+      "bytes": 19316,
+      "sha256": "15015ec166e7b3bf45127d01bbacac9d33ce4a1033e32915b1aae4a973281d14"
     },
     "sources/layeredfs-stage3/hen/source/main.cpp": {
       "bytes": 813,
       "sha256": "20e2360000f5b05accf11f6bbfa16f4c3437ce0c43c4c62d85fe69d36eb537e2"
     },
     "sources/layeredfs-stage3/hen/source/server.cpp": {
-      "bytes": 22050,
-      "sha256": "5c97f3c08d003def9db3912b26e9e4e9e60976379db7d4bd7325d0e4d9e435e5"
+      "bytes": 23554,
+      "sha256": "55cf8ac323f61ac9b250bc3df50fdbbedaa94de2ce3c43f02ba8ad9f2df815f6"
     },
     "sources/layeredfs-stage3/hen/source/server.hpp": {
-      "bytes": 4881,
-      "sha256": "08c3552a494cffd54bc4e93382fbe8f65ac793fee7d8144fd8fe861adb268135"
+      "bytes": 4988,
+      "sha256": "ddf487486ee5179416ff901f03f8c5e458a5faf40ebbef927044d8b00636650e"
     },
     "sources/layeredfs-stage3/hen/source/sm_proxy.cpp": {
       "bytes": 5756,
@@ -1290,8 +1322,12 @@
       "sha256": "ce09a05905557fa95035d3fdda0dfaf444f345c0f1f7435c0320091ff1f42aa9"
     },
     "sources/layeredfs-stage3/hen/test.sh": {
-      "bytes": 777,
-      "sha256": "91e21b9129748f3ccabe331f36c2ebfae932f2fcb80c5d04305631fbaf33ab22"
+      "bytes": 1195,
+      "sha256": "dcafb2466b4d4bcf80ec8d49393e39347f99c4143ff0f6a91442117152bdc9b0"
+    },
+    "sources/layeredfs-stage3/hen/tests/config_test.cpp": {
+      "bytes": 4370,
+      "sha256": "d136b10b74cbb7545922c70734babec217beab88ab6934713dbe6ebe23a5d10b"
     },
     "sources/layeredfs-stage3/hen/tests/mount_request_test.cpp": {
       "bytes": 6546,
@@ -1306,24 +1342,24 @@
       "sha256": "020c2606e8ed484089c2083e0be438b9d0736bee1558a6b76af0d58bd23f69cf"
     },
     "sources/layeredfs-stage3/layeredfs/Makefile": {
-      "bytes": 19689,
-      "sha256": "b9ae2eb5655487067ccdd541197adeab322e1e9aafac53fbb14acc648a7c79cf"
+      "bytes": 20684,
+      "sha256": "34d279b5b70af49329e86abaef548774281143c0ffe069417c8e70a791119599"
     },
     "sources/layeredfs-stage3/layeredfs/README.md": {
-      "bytes": 10291,
-      "sha256": "d82411a70b58fd8f99b6dc778f8f25e689cd028037b137747c2f405f86b4f17b"
+      "bytes": 12706,
+      "sha256": "a0be5d607038283af72ed888523366ceb362b9f0f492a433c0fece54334a7ea1"
     },
     "sources/layeredfs-stage3/layeredfs/codefs_bindings.cpp": {
-      "bytes": 14590,
-      "sha256": "98cc3f1b6f0724c1d64da87ff07e08b535a8c0b33ebf29060d8d94754392369b"
+      "bytes": 15121,
+      "sha256": "72632034e7fb7d3bfee58aecc26d0d2bdbad834662f126fb4b2339ecd79e9b4b"
     },
     "sources/layeredfs-stage3/layeredfs/codefs_bindings.hpp": {
-      "bytes": 5299,
-      "sha256": "55df69615d20f59ef0fd9c831a2db7a5b955af80074481f70f56852a3b937253"
+      "bytes": 7041,
+      "sha256": "68638e591c038b91c43e24be5e477e3f20c6d35f451f1ef65b702f2a05d8fcaf"
     },
     "sources/layeredfs-stage3/layeredfs/codefs_bindings_test.cpp": {
-      "bytes": 4941,
-      "sha256": "cd23d8890d2351f7d2a778e9b0fee9c8fc577df6e91d832ec5cc33db92a547a5"
+      "bytes": 6105,
+      "sha256": "3d459c4bfe67902ae1e1f7e415f315df751c21ae064925b01bb7a679f1bd4189"
     },
     "sources/layeredfs-stage3/layeredfs/codefs_directory_view.cpp": {
       "bytes": 2233,
@@ -1350,12 +1386,12 @@
       "sha256": "d221753d8d0a61545e96ffd2eee4bf261b79f2700f511fa0d6ed0e685214f6af"
     },
     "sources/layeredfs-stage3/layeredfs/codefs_identity.cpp": {
-      "bytes": 4301,
-      "sha256": "318ceb143e4c765529a80f6569043f0070a52ddb759080841a22feaf4c628fe1"
+      "bytes": 4477,
+      "sha256": "22143319655e63d3f6245b9c938a2ea1d4ec08eff7bb6fd9d4be3057ead0e537"
     },
     "sources/layeredfs-stage3/layeredfs/codefs_identity.hpp": {
-      "bytes": 1448,
-      "sha256": "638ddf9ebe699c67acda00fb7067ac622089feadc56994b1b6e604473a02018c"
+      "bytes": 1522,
+      "sha256": "8fb832b8123c44d3affb6293abddd8a736ef7b480fd026a688fdf981c9f88904"
     },
     "sources/layeredfs-stage3/layeredfs/codefs_identity_test.cpp": {
       "bytes": 4283,
@@ -1378,16 +1414,16 @@
       "sha256": "d63bd9b8a359c74f5283ae2e9f9148a8a9dd03f7e9c994dfc3b154415283041d"
     },
     "sources/layeredfs-stage3/layeredfs/codefs_mount.cpp": {
-      "bytes": 10478,
-      "sha256": "bad016b929303957ecb8c12622e01d7594164a19fc1d475c47f566cca2d238c0"
+      "bytes": 18398,
+      "sha256": "f15a0bbb16422b5274a00d5e63035228c4221d8d9b5bc5adbda68964d6171c44"
     },
     "sources/layeredfs-stage3/layeredfs/codefs_mount.hpp": {
-      "bytes": 2451,
-      "sha256": "1bf6d0dd07edd0a14f91149e36f4a1145d7ea0ac8b589d5d453062739bdfe936"
+      "bytes": 4381,
+      "sha256": "7e22499d5c0eae945455de41e30361a4e14c6bbc19a29114fb3ce03f601eea8a"
     },
     "sources/layeredfs-stage3/layeredfs/codefs_mount_test.cpp": {
-      "bytes": 12207,
-      "sha256": "a8000a2a8aade181af06936bb065aba88da587ad793879a4d17d99a6d3696068"
+      "bytes": 25177,
+      "sha256": "81ad5ccf2c8f910a49c9e5ddd747e014e4490a1719905de207f189f41ea83670"
     },
     "sources/layeredfs-stage3/layeredfs/codefs_nso.cpp": {
       "bytes": 16558,
@@ -1418,8 +1454,8 @@
       "sha256": "b0ec8bc7f8ed9f46cea94dc7c65a1e6b0be86867aeafc34515fe0839bbe36813"
     },
     "sources/layeredfs-stage3/layeredfs/codefs_runtime.cpp": {
-      "bytes": 13535,
-      "sha256": "73aeabe6780bf74084876a3f20ee19869efb5bfc0f35c4cd5da0610a17ddedd8"
+      "bytes": 15350,
+      "sha256": "42c49bc0d8cb7af2203eb9cb04c63574301a0b2b329c195e32c23ffb6d7e306b"
     },
     "sources/layeredfs-stage3/layeredfs/codefs_scan.cpp": {
       "bytes": 2911,
@@ -1434,16 +1470,16 @@
       "sha256": "8b0b74546bfaf4dfd29f6422752cf3466211a2069495b3426fd968e56bd983eb"
     },
     "sources/layeredfs-stage3/layeredfs/codefs_view.cpp": {
-      "bytes": 6962,
-      "sha256": "940f49bf2e2aa57834f5ebd251218069f2ffd019f4e8058e5981174e4eb9d3d8"
+      "bytes": 10812,
+      "sha256": "857c9128313c97f1539347bfcb7ee5f4d112efc2876901f71a59263b4df7d14b"
     },
     "sources/layeredfs-stage3/layeredfs/codefs_view.hpp": {
-      "bytes": 2557,
-      "sha256": "63c0761b2afd3fb461132ac7ba93f94024463a4452f1ef1ec2d9aa4729d0a755"
+      "bytes": 3545,
+      "sha256": "3e8d4ff24508f33667a3ca172b6d07a63305ab9cc5ed23e4f672346577d789bb"
     },
     "sources/layeredfs-stage3/layeredfs/codefs_view_test.cpp": {
-      "bytes": 6703,
-      "sha256": "237a42acaf0ce6296f06f5a9c6d252878690ccac0e2ba6163ab960a12ea4ac06"
+      "bytes": 11082,
+      "sha256": "2fe2a245179adbe4fdb79fcfbde306c6d1aaea65487a50fcc778a8c88d36668b"
     },
     "sources/layeredfs-stage3/layeredfs/codefs_virtual_file.cpp": {
       "bytes": 4797,
@@ -1593,6 +1629,18 @@
       "bytes": 25353,
       "sha256": "4bc1488af86caf025f7de82ee33eca790042f629193071e315f87215bf623147"
     },
+    "sources/layeredfs-stage3/layeredfs/romfs_image.cpp": {
+      "bytes": 8289,
+      "sha256": "eef3b9f181b8dc886b003abeff6af6dd14abd0040aa5391b766a073800d99a91"
+    },
+    "sources/layeredfs-stage3/layeredfs/romfs_image.hpp": {
+      "bytes": 5190,
+      "sha256": "f28a770a203a60c4f11d75c7fe329b5affa88c3b81d66ccd9780d9d8ead0c040"
+    },
+    "sources/layeredfs-stage3/layeredfs/romfs_image_test.cpp": {
+      "bytes": 29273,
+      "sha256": "fb510a155846521f930afa6790f1c56281849f7b6893397a2bac87664a07b33c"
+    },
     "sources/layeredfs-stage3/layeredfs/romfs_list.cpp": {
       "bytes": 7523,
       "sha256": "e449a60306505116e6321c4530277880b6eb696bd94687b8bc28f836936a043f"
@@ -1665,6 +1713,14 @@
       "bytes": 4759,
       "sha256": "1a4bfeca2a1d908ac5e01686605705bb1e03e4a4be4a9a5476091db5f29bb89a"
     },
+    "sources/layeredfs-stage3/layeredfs/signed_policy.cpp": {
+      "bytes": 4204,
+      "sha256": "18113381a2927b016021a03e3e8d5cc89bd13e040f6dc8fe9bd67d07cb3a5b1f"
+    },
+    "sources/layeredfs-stage3/layeredfs/signed_policy.hpp": {
+      "bytes": 618,
+      "sha256": "d85ea337a97bb47c3380e610ccf7dea3248cf8fab1200bc96d60e5c345daced7"
+    },
     "sources/layeredfs-stage3/layeredfs/stage_tail.cpp": {
       "bytes": 2741,
       "sha256": "9c3bf33c9fa36aac4cf5448656141e037ee3c98aa1897688173b09b09c6fb522"
@@ -1710,8 +1766,8 @@
       "sha256": "a1dc6cb42339538f0d07fc5bb8cffea181559c8079e1cb4fc5c3d657df782ca4"
     },
     "sources/layeredfs-stage3/libkaihen/JIT.md": {
-      "bytes": 2466,
-      "sha256": "5bb7d576878d3e4e78e6c12cbda3249e49e8aec4f68cd1adecb251167f4f8c54"
+      "bytes": 2971,
+      "sha256": "79a091f367b8bf6223b877b39eb550e2cf5bb2784a6fb2a95276ee387e9d03d1"
     },
     "sources/layeredfs-stage3/libkaihen/LICENSE": {
       "bytes": 737,
@@ -1722,12 +1778,12 @@
       "sha256": "e0eea520aaccd11e57f7f839437481d7e363cfa13732589a0f586f2482c18144"
     },
     "sources/layeredfs-stage3/libkaihen/PLUGINS.md": {
-      "bytes": 4549,
-      "sha256": "e6eb6177ead3f64c8305fc4cf77ea3d6a6778490af49abe143d076208ef7568b"
+      "bytes": 5685,
+      "sha256": "7f6d49be3c5fefb5f4383822dff1ade0390c7077271e693a01e203adb504b303"
     },
     "sources/layeredfs-stage3/libkaihen/include/kaihen.h": {
-      "bytes": 7723,
-      "sha256": "9135836dac33e290b6f532544d65473ae8b9166028f556b69d872dd8383a49f0"
+      "bytes": 16380,
+      "sha256": "9af7de945bab32b9025c90d23948506e5208c08a844e61eb3952e86478626f93"
     },
     "sources/layeredfs-stage3/libkaihen/include/kaihen/patch.h": {
       "bytes": 15407,
@@ -1742,8 +1798,8 @@
       "sha256": "b933c1e3d73ba0f9cf1b229541ed5d872d382b3690a12faa32b7d00c5041294a"
     },
     "sources/layeredfs-stage3/libkaihen/include/kaihen/protocol.h": {
-      "bytes": 7822,
-      "sha256": "1c7605a727a04155b39c1c5c73930f8a9270d758c1508f2987001f79984a0a8e"
+      "bytes": 13146,
+      "sha256": "7c2827af33e0098426a27d4330a1272dc52c8609a8b5c5576dd340e90acd8a5c"
     },
     "sources/layeredfs-stage3/libkaihen/source/cmif_server.hpp": {
       "bytes": 4851,
@@ -1770,8 +1826,24 @@
       "sha256": "61ab94597c5c0f82e37eb8a3357cf3a0e581866457c7999ba41be25ca87f556b"
     },
     "sources/layeredfs-stage3/ro/README.md": {
-      "bytes": 2860,
-      "sha256": "30a2962c88393f14c893e5366e2dcd467d5e49e7490fe9ac1b2a81cbfd8feaca"
+      "bytes": 4914,
+      "sha256": "c7b4577e01297257a11bb8e7b3514cfd23448031c728f86bfd16a30d2005d513"
+    },
+    "sources/layeredfs-stage3/ro/source/application_memory.cpp": {
+      "bytes": 7863,
+      "sha256": "0493c8947577a436242f59aea7507f1c8cdb39066db0f944d5c2dc8fae3b4f04"
+    },
+    "sources/layeredfs-stage3/ro/source/application_memory.h": {
+      "bytes": 730,
+      "sha256": "b2f0aeb84f538c7239afde84c13e19caa0baf51d379bc613942bc6930054829a"
+    },
+    "sources/layeredfs-stage3/ro/source/code_write.cpp": {
+      "bytes": 3758,
+      "sha256": "141afd0f34a9bfbb06d0b36ee4b23b9254d106a5cf0b6eeb67fd9a53523f0457"
+    },
+    "sources/layeredfs-stage3/ro/source/code_write.h": {
+      "bytes": 1179,
+      "sha256": "b6d49d88d30147a881830a8506a2ae44acb0373477e3b8f21f9a4f53de43b872"
     },
     "sources/layeredfs-stage3/ro/source/control.cpp": {
       "bytes": 1019,
@@ -1782,8 +1854,8 @@
       "sha256": "9d3646a5d387be899000de1126d841cd1cad1a5027fabad9d0a3b590c6de199a"
     },
     "sources/layeredfs-stage3/ro/source/fs_memory.cpp": {
-      "bytes": 31254,
-      "sha256": "d9c775e182ab93251319480e41084fef4cf1775069c796e250e77861857247c3"
+      "bytes": 28682,
+      "sha256": "d9d936fd3881333a3d6b47bb4edffdcf9b99c52d674483fc8d9a6637f970d6ef"
     },
     "sources/layeredfs-stage3/ro/source/fs_memory.h": {
       "bytes": 450,
@@ -1810,12 +1882,20 @@
       "sha256": "b1069c75e3a6488de9d63a384416c635854f09a790fba25dcb833af1626b96a0"
     },
     "sources/layeredfs-stage3/ro/source/main.cpp": {
-      "bytes": 5599,
-      "sha256": "a4dd5678e5c4dd43766bacf0eeb9981604f5a63198f2b94b3905bc2566d42bdd"
+      "bytes": 5727,
+      "sha256": "07ea3dd461c884caedcf5003f4a7658559ee2cc48b006db9f23a65b9b1fc8f0e"
     },
     "sources/layeredfs-stage3/ro/source/mapping.cpp": {
       "bytes": 20618,
       "sha256": "1e8705c15918698c40061577dc04524417b910ee81d3d6a210832d3c370c3a6a"
+    },
+    "sources/layeredfs-stage3/ro/source/process_memory.cpp": {
+      "bytes": 2864,
+      "sha256": "1c886b155cea164cb57881d61ab271529915df0b4f474e4c61903e3e46027502"
+    },
+    "sources/layeredfs-stage3/ro/source/process_memory.h": {
+      "bytes": 1591,
+      "sha256": "0bc82f46086735a119454758cb85887afce6affa0fdc8128f8c97df379e11ae9"
     },
     "sources/layeredfs-stage3/ro/source/results.h": {
       "bytes": 1536,
@@ -1826,28 +1906,36 @@
       "sha256": "dd724a60c164f5696717faef25f72bc2f8544317d01043c18c87270634f4d022"
     },
     "sources/layeredfs-stage3/ro/source/session.cpp": {
-      "bytes": 18812,
-      "sha256": "7037a5061be72ed6bb3f42460e1b3b887b60705c20b9deb07fcbfb4ad48193d1"
+      "bytes": 24642,
+      "sha256": "c3d9f0774bc4d40640caf688cd9b6a60d52d6b34968b9c796bece28a417cba95"
     },
     "sources/layeredfs-stage3/ro/source/session.h": {
-      "bytes": 3575,
-      "sha256": "64a0f056a167c49f13ac7b277a3f4b89510a06ac3bcf0eb54d30d0065ca0a6b2"
+      "bytes": 4308,
+      "sha256": "dc0f4b6cf9f0737ec8d7f8d7eb28c4b122e2fae3d4dce28a1178fb3b80dedb20"
     },
     "sources/layeredfs-stage3/ro/source/wire.cpp": {
-      "bytes": 6847,
-      "sha256": "3ff26275be1a090b708b9e94cb79bae69c9a3e61f48f30bc6abc915933709617"
+      "bytes": 8382,
+      "sha256": "b1435163ae774eb466bc14bd9cdb4e5e78f9d930244b46cf81f06edc4d97d142"
     },
     "sources/layeredfs-stage3/ro/source/wire.h": {
-      "bytes": 2715,
-      "sha256": "19da3f493081194e9fd5d72b7bcfd845685d56a47b9ee50c5e38260c5205b553"
+      "bytes": 3824,
+      "sha256": "9f81b97f9a096f2d7a501399f56935d8eb21b43c8cad6635be682fcc46c140a9"
     },
     "sources/layeredfs-stage3/ro/test.sh": {
-      "bytes": 1551,
-      "sha256": "9ee63f70ef0e533112e56358227864238838a1c18b200252664fb56dcd7d1185"
+      "bytes": 2005,
+      "sha256": "41988f6e3b3cd0942fb54fe99c16709bbaa3887e765ba3861e3c8a9e9452a64c"
+    },
+    "sources/layeredfs-stage3/ro/tests/application_memory_test.cpp": {
+      "bytes": 11242,
+      "sha256": "01bb8deee6c14e3d8d01391e3aa85e2552462c4eec091ea5bb609b381d85c2eb"
     },
     "sources/layeredfs-stage3/ro/tests/code_patch_test.cpp": {
-      "bytes": 10205,
-      "sha256": "707d7ce758751c3b6840cf91a67b32eb744d5780b1cae601256ca9096102671b"
+      "bytes": 11045,
+      "sha256": "48fea221578c7cde4b5669d5c39f39d7ace6654c3ea4e97587a66151ace4d592"
+    },
+    "sources/layeredfs-stage3/ro/tests/code_write_test.cpp": {
+      "bytes": 8056,
+      "sha256": "7acca4682991c2acba937b55f7e438d75c725b9a0bb433740d08ecf7cc80a864"
     },
     "sources/layeredfs-stage3/ro/tests/image_test.cpp": {
       "bytes": 1388,
@@ -1858,36 +1946,52 @@
       "sha256": "39b00c8fb857cc3e9d84be54d52a96309cec4c5833c8ef35d824a072ab1e52eb"
     },
     "sources/layeredfs-stage3/ro/tests/session_test.cpp": {
-      "bytes": 19080,
-      "sha256": "1b8292ca17b77894bb3277399cf0a2e82ec5f5448dd628758f5888de77605b19"
+      "bytes": 27645,
+      "sha256": "07e5b118f55802b67287c74da3ed042dea50976d88f8fff144c9909107c78a77"
     },
     "sources/layeredfs-stage3/ro/tests/wire_test.cpp": {
-      "bytes": 2816,
-      "sha256": "846732467f7d7aa9ed281f870fd810ff1670cffdd422637c2b7ed20e15dfff1a"
+      "bytes": 3162,
+      "sha256": "85689fb9e2e7b53ecf2b85a6561fe5a185853c56a5ff9dde0ae9eba39344176a"
     },
     "sources/layeredfs-stage3/build.py": {
-      "bytes": 4971,
-      "sha256": "77956e683acd074b52f19663f94620335cbe8f9bfe861afc7aa69b8b7d2d39a5"
+      "bytes": 5022,
+      "sha256": "84864ea021622edfb40e8c49e02d1521316ffdc430ee958cd61ed9fcfde022e1"
     },
     "sources/layeredfs-stage3/upstream-files.json": {
-      "bytes": 33555,
-      "sha256": "3819175629c92fc7d0e1d3ade3888237e6d572134d4986f625b3e55489aede63"
+      "bytes": 37070,
+      "sha256": "9a0340c983e85cfe79b73ea4131b1a7db78d7e3b600a9a458a359e06bf1c3a06"
     },
     "sources/layeredfs-stage3/iz2s-path-overrides.json": {
-      "bytes": 436,
-      "sha256": "8ebe987e5aec0a12377bbe81a4e2a46645e2bbb43d28f9f26f6d759582bd0bf9"
+      "bytes": 576,
+      "sha256": "ea1b8a7c8dcd4f913794c0db4177e66917f037ee50f776f6ab1976f883ff2c9a"
     },
     "sources/layeredfs-stage3/iz2s-local-overrides.json": {
-      "bytes": 2681,
-      "sha256": "631adde985d24a2df5f777b14c2a40f7e2e1cc43d9f3b60a7bc6c64a2bb85434"
+      "bytes": 63506,
+      "sha256": "f9f0b6fe86d40e64ffcb5655f8579637d3d6574154b5ff8b0a4bba73761af253"
     },
     "sources/layeredfs-stage3/hen/source/bootstrap_barrier.hpp": {
       "bytes": 1368,
       "sha256": "5ff1800ee32739e2ba188691c8d4e2f116b2b20fa85db6ebac6177887709994e"
     },
+    "sources/layeredfs-stage3/hen/source/iz2s_boot_mode.hpp": {
+      "bytes": 3924,
+      "sha256": "82452a59973a2e05fc8ebdbc8c7a6875904892c9ca003632ae76833ccfb74036"
+    },
+    "sources/layeredfs-stage3/hen/source/iz2s_frontend_choice.hpp": {
+      "bytes": 1593,
+      "sha256": "480f10549de0373495b59a687e259d6b4bd50c3395419fa55b6f6d7104e40da2"
+    },
+    "sources/layeredfs-stage3/hen/tests/iz2s_boot_mode.cpp": {
+      "bytes": 3605,
+      "sha256": "eddbfabb0e17def5bc41dc8256843b2558e908031b28e73f66ca17565b0d5da3"
+    },
+    "sources/layeredfs-stage3/hen/tests/iz2s_frontend_choice.cpp": {
+      "bytes": 1610,
+      "sha256": "01705a5436bbdb8f9097a1ffbfa114a27d6247ab3b192cc747fdbc26b2ea034b"
+    },
     "engines/iz2sciv-core/boot-revision.json": {
-      "bytes": 43,
-      "sha256": "f1d313d006025dd14b2fb6d9d6cfa8e03f9f82c1a35b3bca24c4446dad131a34"
+      "bytes": 44,
+      "sha256": "81ec46ee3983fb8857d9ac855c2e221381a2989c5b425707931bf6f4146e0a01"
     }
   },
   "outputs": {
@@ -1896,12 +2000,16 @@
       "sha256": "857e54575aaf64b6140a145e62e338474cdbd1a52a448aae72a8624036800cc8"
     },
     "engines/iz2s-core/runtime/package/core/main": {
-      "bytes": 215558,
-      "sha256": "ed729028a2937c380f13fe5163a7962d8c5dd538c09d2321552d5501156d6516"
+      "bytes": 233389,
+      "sha256": "2eef701a8e05db19428ff2d2367d88ea401c5d69da25e7c907b75d90d958a372"
     },
     "engines/iz2s-core/runtime/package/ro/main": {
-      "bytes": 40742,
-      "sha256": "afa004797e324c1551e65e494588505006981cb95d8b90fca99c7cbcf384bc9e"
+      "bytes": 44396,
+      "sha256": "e26ff82457c9ff34d85064d8bff381206165d5a1d0d3d34c3dbff5bced4a5f45"
+    },
+    "engines/iz2s-core/runtime/package/attach/subsdk": {
+      "bytes": 1211,
+      "sha256": "81a533d46ef2aa61ac0e38ce40a9d9ce262e3119b171af3fbf6c1a1571e03cc2"
     }
   },
   "residentImages": {
@@ -1910,26 +2018,74 @@
       "sha256": "ff7a2046fab281fae1ec9664089f8fa64b2543fb776a4457913759b8f2ce32e3"
     },
     "builtin-resident.bin": {
-      "bytes": 28000,
-      "sha256": "4b887cefc319a81956f605660a2b1010aef96092c86e753ba073e45ce33b0687"
+      "bytes": 32688,
+      "sha256": "ad820de02f1792f760c6f669d8706ed8daba288d43fb89a84d6a042ce753e509"
+    }
+  },
+  "reusedSystemOutputs": {
+    "engines/iz2s-core/runtime/package/ro/main": {
+      "packaged": {
+        "bytes": 44396,
+        "sha256": "e26ff82457c9ff34d85064d8bff381206165d5a1d0d3d34c3dbff5bced4a5f45"
+      },
+      "freshRebuild": {
+        "bytes": 44365,
+        "sha256": "226ab3834afd5b0803b08b513969e347b07a794a4384c1511d64dfad84ba3e3f"
+      },
+      "reason": "Retained the tested 0.4.2 boot component; the 20261201.1 source did not alter this component."
+    },
+    "engines/iz2s-core/runtime/package/attach/subsdk": {
+      "packaged": {
+        "bytes": 1211,
+        "sha256": "81a533d46ef2aa61ac0e38ce40a9d9ce262e3119b171af3fbf6c1a1571e03cc2"
+      },
+      "freshRebuild": {
+        "bytes": 1211,
+        "sha256": "d4b27d1b7da39f50fa6f11d97ce98ad88203d3a4a7bf242e48adee552368fabe"
+      },
+      "reason": "Retained the tested 0.4.2 boot component; the 20261201.1 source did not alter this component."
     }
   },
   "preservedPackage": {
-    "engines/iz2s-core/runtime/package/game/exefs.nsp": {
-      "bytes": 19454547,
-      "sha256": "ca4dd469dd026bfa3f3340d0ba920194116b8ee97eac07d8e312ea347fcb60c4"
-    },
-    "engines/iz2s-core/runtime/package/game/main": {
-      "bytes": 19452615,
-      "sha256": "f9bfc91e0cf4e5dab7154cdd4b902432d7e8dccaa45d5e0f0647c04e6e940f78"
-    },
     "engines/iz2s-core/runtime/package/iz2s/izlauncher.iza": {
-      "bytes": 907576,
-      "sha256": "360566315ea4c55f2f94a11c4d2cdf02ca9f2297183ee4cd873f98bf65693aaf"
+      "bytes": 764136,
+      "sha256": "bfd9de1fb045603527e77265474fbcaf57a91bb73b3d6418874253145a36c9b3"
     },
     "engines/iz2s-core/runtime/package/iz2s/izlauncher.romfs": {
       "bytes": 26734392,
       "sha256": "a62414cd775f524e1032e1a7899eb81ddc169f225dd4ce2ba50933a6ec393868"
+    },
+    "engines/iz2s-core/runtime/package/iz2s/lib/libEGL.so.1": {
+      "bytes": 12288,
+      "sha256": "02df70d8d7d7a5d150de2fb72455fe04fab0bb2f7451e6606f4da2c31e1e3120"
+    },
+    "engines/iz2s-core/runtime/package/iz2s/lib/libGL.so.1": {
+      "bytes": 12288,
+      "sha256": "66d8131cdbea276cfd1147a6a9ee7cc6f918bda7249c2b43b5beb3f63b3856ae"
+    },
+    "engines/iz2s-core/runtime/package/iz2s/lib/libGLESv2.so.2": {
+      "bytes": 12288,
+      "sha256": "a55d9de52f315899143cd5d8c8ff785ac16a31aef68ccc6942c4065264d2bdc2"
+    },
+    "engines/iz2s-core/runtime/package/iz2s/lib/libounce.so.1": {
+      "bytes": 2355200,
+      "sha256": "8b69349df178a1861d782a47aabfc7668cbc32e2f7a0061783e1fe641b94e881"
+    },
+    "engines/iz2s-core/runtime/package/iz2s/lib/libouncevk-gl.so.1": {
+      "bytes": 12644352,
+      "sha256": "65b927e5f5117450690f7d7c09ceafa939486ac935a22d79e349028098168f4b"
+    },
+    "engines/iz2s-core/runtime/package/iz2s/lib/libouncevk.so.1": {
+      "bytes": 9277440,
+      "sha256": "9bc713564fbcf8b26cb0ff3733996d989b864d519e1c9ac05a3256fc0af664fb"
+    },
+    "engines/iz2s-core/runtime/package/iz2s/lib/libstdc++.so.6": {
+      "bytes": 2756608,
+      "sha256": "559276ade71fcec0a6f72304871d8774843448aec1154465132efb3318117c8c"
+    },
+    "engines/iz2s-core/runtime/package/iz2s/lib/libvulkan.so.1": {
+      "bytes": 12288,
+      "sha256": "93f7b556817df5f7b0aa0a32a75aabd923a907714d82b3ae85a12c4f70ca67c0"
     },
     "engines/iz2s-core/runtime/package/iz2s/modules/foldrift/launcher.iza": {
       "bytes": 278156,
@@ -1938,6 +2094,10 @@
     "engines/iz2s-core/runtime/package/iz2s/modules/foldrift/launcher.iza.sig": {
       "bytes": 64,
       "sha256": "8362eb08a0104a44af5519555058b132cccdcbf24f8bfa30779a65f244087369"
+    },
+    "engines/iz2s-core/runtime/package/licenses/IZ2S-NRO-runtime-stage2.txt": {
+      "bytes": 480,
+      "sha256": "2b030f0000bdd5a46123ddf3406fab15666de2dbacc6c1006e9d0904b8db3c92"
     },
     "engines/iz2s-core/runtime/package/licenses/Octicons-MIT.txt": {
       "bytes": 1068,
@@ -2011,6 +2171,14 @@
       "bytes": 5345,
       "sha256": "16d9daaafbf63a31a5bdc91d4600972548fef5aaa1244202393288dbd079c49a"
     },
+    "engines/iz2s-core/runtime/package/licenses/libstdc++-GCC-runtime-exception.txt": {
+      "bytes": 3324,
+      "sha256": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74"
+    },
+    "engines/iz2s-core/runtime/package/licenses/libstdc++-GPL-3.0.txt": {
+      "bytes": 35147,
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
     "engines/iz2s-core/runtime/package/licenses/libvorbis-BSD.txt": {
       "bytes": 1470,
       "sha256": "ec1815db59fcd302846df949d7424876cb2e2dc5ed1606c5fb0b36787b1cf43a"
@@ -2059,6 +2227,22 @@
       "bytes": 34915,
       "sha256": "cc8d9e517e07489053ef15db5bf78652b30c0490b85fa9d670eb301fe0b10bd5"
     },
+    "engines/iz2s-core/runtime/package/licenses/ouncevk-shared/README.md": {
+      "bytes": 5437,
+      "sha256": "e402176ce55904b11aedb2c10eac1e1955a9a8a78e5b8e12785c4b19a6b9e1ab"
+    },
+    "engines/iz2s-core/runtime/package/licenses/ouncevk-shared/mesa-license.rst": {
+      "bytes": 1816,
+      "sha256": "0d1a0472ecc81830e75c20d59b0ea02841e3db21255e0ebad97ab682c54d6615"
+    },
+    "engines/iz2s-core/runtime/package/licenses/ouncevk-shared/zlib-license.txt": {
+      "bytes": 1646,
+      "sha256": "807c3a7dd7f6203b3dae80e28c3064f231c333685488541825b040081087fc4d"
+    },
+    "engines/iz2s-core/runtime/package/licenses/ouncevk/IZ2S-stage1.txt": {
+      "bytes": 385,
+      "sha256": "bacdf67f7686ecd85883010e053691eb59f904a4c00aba5ef9e81ced56bc94a7"
+    },
     "engines/iz2s-core/runtime/package/licenses/ouncevk/README.md": {
       "bytes": 3546,
       "sha256": "cca7c02ca1295fdcaa031a41bc63461ed9fdbde14aedc28e9f871389e57a6e4d"
@@ -2090,83 +2274,21 @@
     "engines/iz2s-core/runtime/package/licenses/zlib/LICENSE": {
       "bytes": 1646,
       "sha256": "807c3a7dd7f6203b3dae80e28c3064f231c333685488541825b040081087fc4d"
-    },
-    "engines/iz2s-core/runtime/package/programs/hbmenu-original-20261114d.nro": {
-      "bytes": 11782782,
-      "sha256": "274df7a0e95334c4746f98552e57d3d9c897d9ae98b7d247aa8e1841e63cb797"
-    },
-    "engines/iz2s-core/runtime/package/licenses/ouncevk/IZ2S-stage1.txt": {
-      "bytes": 385,
-      "sha256": "bacdf67f7686ecd85883010e053691eb59f904a4c00aba5ef9e81ced56bc94a7"
-    },
-    "engines/iz2s-core/runtime/package/iz2s/lib/libEGL.so.1": {
-      "bytes": 12288,
-      "sha256": "02df70d8d7d7a5d150de2fb72455fe04fab0bb2f7451e6606f4da2c31e1e3120"
-    },
-    "engines/iz2s-core/runtime/package/iz2s/lib/libGL.so.1": {
-      "bytes": 12288,
-      "sha256": "66d8131cdbea276cfd1147a6a9ee7cc6f918bda7249c2b43b5beb3f63b3856ae"
-    },
-    "engines/iz2s-core/runtime/package/iz2s/lib/libGLESv2.so.2": {
-      "bytes": 12288,
-      "sha256": "a55d9de52f315899143cd5d8c8ff785ac16a31aef68ccc6942c4065264d2bdc2"
-    },
-    "engines/iz2s-core/runtime/package/iz2s/lib/libounce.so.1": {
-      "bytes": 2355200,
-      "sha256": "8b69349df178a1861d782a47aabfc7668cbc32e2f7a0061783e1fe641b94e881"
-    },
-    "engines/iz2s-core/runtime/package/iz2s/lib/libouncevk-gl.so.1": {
-      "bytes": 12644352,
-      "sha256": "65b927e5f5117450690f7d7c09ceafa939486ac935a22d79e349028098168f4b"
-    },
-    "engines/iz2s-core/runtime/package/iz2s/lib/libouncevk.so.1": {
-      "bytes": 9277440,
-      "sha256": "9bc713564fbcf8b26cb0ff3733996d989b864d519e1c9ac05a3256fc0af664fb"
-    },
-    "engines/iz2s-core/runtime/package/iz2s/lib/libstdc++.so.6": {
-      "bytes": 2756608,
-      "sha256": "559276ade71fcec0a6f72304871d8774843448aec1154465132efb3318117c8c"
-    },
-    "engines/iz2s-core/runtime/package/iz2s/lib/libvulkan.so.1": {
-      "bytes": 12288,
-      "sha256": "93f7b556817df5f7b0aa0a32a75aabd923a907714d82b3ae85a12c4f70ca67c0"
-    },
-    "engines/iz2s-core/runtime/package/licenses/libstdc++-GCC-runtime-exception.txt": {
-      "bytes": 3324,
-      "sha256": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74"
-    },
-    "engines/iz2s-core/runtime/package/licenses/libstdc++-GPL-3.0.txt": {
-      "bytes": 35147,
-      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
-    },
-    "engines/iz2s-core/runtime/package/licenses/ouncevk-shared/README.md": {
-      "bytes": 5437,
-      "sha256": "e402176ce55904b11aedb2c10eac1e1955a9a8a78e5b8e12785c4b19a6b9e1ab"
-    },
-    "engines/iz2s-core/runtime/package/licenses/ouncevk-shared/mesa-license.rst": {
-      "bytes": 1816,
-      "sha256": "0d1a0472ecc81830e75c20d59b0ea02841e3db21255e0ebad97ab682c54d6615"
-    },
-    "engines/iz2s-core/runtime/package/licenses/ouncevk-shared/zlib-license.txt": {
-      "bytes": 1646,
-      "sha256": "807c3a7dd7f6203b3dae80e28c3064f231c333685488541825b040081087fc4d"
-    },
-    "engines/iz2s-core/runtime/package/licenses/IZ2S-NRO-runtime-stage2.txt": {
-      "bytes": 480,
-      "sha256": "2b030f0000bdd5a46123ddf3406fab15666de2dbacc6c1006e9d0904b8db3c92"
     }
   },
-  "twoIndependentBuildsIdentical": true,
-  "versionedMenuReplacement": {
-    "record": "sources/run32-launcher/status/release-0.4.0.json",
-    "previous": {
-      "bytes": 907576,
-      "sha256": "57bc7f271f66d85c713a260b308f53a214321aa05e33ee4ff92aefade69203b3"
+  "integration": {
+    "baseCommit": "66e686c807e8364299db7ee28f5da4a9939fa04c",
+    "nativeMenuBuild": "sources/run32-launcher/status/menu-0.5.0-build.json",
+    "requiresMatchingLaunchSave": true,
+    "frontendSelection": "R opens IZ2S; L opens pinned Kaihen in Dual mode"
+  },
+  "menuRevision": {
+    "record": "sources/run32-launcher/status/menu-0.5.0-build.json",
+    "menuId": "bebc9da7de3c492c33bec68ea37113b0",
+    "currentMenu": {
+      "bytes": 764136,
+      "sha256": "bfd9de1fb045603527e77265474fbcaf57a91bb73b3d6418874253145a36c9b3"
     },
-    "current": {
-      "bytes": 907576,
-      "sha256": "360566315ea4c55f2f94a11c4d2cdf02ca9f2297183ee4cd873f98bf65693aaf"
-    },
-    "note": "Only this menu artifact was rebuilt after the system integration; native inputs and outputs are unchanged."
+    "consoleVerified": false
   }
 }

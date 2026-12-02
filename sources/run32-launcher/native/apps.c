@@ -15,6 +15,7 @@
 #include <stdatomic.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "catalog-file.h"
 
 typedef struct {IzPlatformApp app;char path[512];u8 header[128];u64 bytes;char version[16];} Program;
 enum { MAX_PROGRAMS=IZ_MAX_PROGRAMS, MAX_DEPTH=8 };
@@ -69,28 +70,26 @@ static u64 read_le(const u8 *bytes, unsigned length){
     for(unsigned i=0;i<length;i++)value|=(u64)bytes[i]<<(i*8);
     return value;
 }
-static void read_nacp(Program *program,FILE *file){
+static void read_nacp(Program *program,IzCatalogFile *file){
     u64 image=read_le(program->header+24,4);
     if(image>program->bytes||program->bytes-image<56||image>LONG_MAX)return;
     u8 aset[56];
-    if(!fseek(file,(long)image,SEEK_SET)&&fread(aset,1,sizeof aset,file)==sizeof aset&&!memcmp(aset,"ASET",4)){
+    if(catalog_read(file,image,aset,sizeof aset)==sizeof aset&&!memcmp(aset,"ASET",4)){
         u64 offset=read_le(aset+24,8),size=read_le(aset+32,8);
         if(offset>=sizeof aset&&offset<=program->bytes-image&&size>=0x300&&
            size<=program->bytes-image-offset&&image+offset<=LONG_MAX){
-            /* Read presentation metadata while the validated NACP is already open.
-               Launch preparation still revalidates the file and header separately. */
-            if(size>=0x3070&&image+offset+0x3060<=LONG_MAX&&
-               !fseek(file,(long)(image+offset+0x3060),SEEK_SET)){
-                char version[16]={0};
-                if(fread(version,1,sizeof version,file)==sizeof version&&memchr(version,0,sizeof version))
-                    memcpy(program->version,version,sizeof version);
-            }
+            /* One bounded sequential read for all titles and the version.
+               No executable data or icon is read here. Launch still reopens
+               the file and validates its header independently. */
+            u8 metadata[0x3070];
+            const size_t wanted=size<sizeof metadata?(size_t)size:sizeof metadata;
+            const size_t got=catalog_read(file,image+offset,metadata,wanted);
+            if(got>=0x3070&&memchr(metadata+0x3060,0,16))
+                memcpy(program->version,metadata+0x3060,16);
             for(unsigned i=0;i<16&&(u64)(i+1)*0x300<=size;i++){
-                char title[256];
-                if(image+offset+(u64)i*0x300>LONG_MAX||
-                   fseek(file,(long)(image+offset+i*0x300),SEEK_SET)||
-                   fread(title,1,sizeof title,file)!=sizeof title)break;
-                const char *end=memchr(title,0,sizeof title);
+                if(got<(size_t)i*0x300+256)break;
+                const char *title=(const char*)metadata+i*0x300;
+                const char *end=memchr(title,0,256);
                 if(end&&end!=title&&strcspn(title,"\r\n\t")==strlen(title)){
                     size_t n=(size_t)(end-title);
                     if(n>=sizeof program->app.name)n=sizeof program->app.name-1;
@@ -120,11 +119,13 @@ static u32 add_program(const char *path,const char *name){
     }
     if(base>=sizeof(p.app.name))base=sizeof(p.app.name)-1;
     memcpy(p.app.name,name,base);
-    FILE *file=fopen(path,"rb");
-    if(!file)return 0;
-    const bool valid=read_header(file,p.header,sizeof p.header,&read,&p.bytes);
-    if(valid)read_nacp(&p,file);
-    if(fclose(file)||!valid)return 0;
+    IzCatalogFile file;
+    if(!catalog_open(&file,path))return 0;
+    p.bytes=file.bytes;
+    if(p.bytes>=sizeof p.header)read=catalog_read(&file,0,p.header,sizeof p.header);
+    const bool valid=iz_nro_header(p.header,read,p.bytes);
+    if(valid)read_nacp(&p,&file);
+    if(!catalog_close(&file)||!valid)return 0;
     for(u32 i=0;i<program_count;i++)if(!strcmp(programs[i].app.id,p.app.id))return 0;
     if(program_count==MAX_PROGRAMS)return 0xe860;
     if(program_count==allocated){
@@ -134,6 +135,19 @@ static u32 add_program(const char *path,const char *name){
         programs=larger;allocated=next;
     }
     programs[program_count++]=p;return 0;
+}
+/* readdir already returns the entry type on SD. Only filesystems that do
+   not provide it need a separate lookup. Never follow symbolic links. */
+static mode_t entry_mode(const char *path,const struct dirent *entry){
+#if defined(_DIRENT_HAVE_D_TYPE) && defined(DT_REG) && defined(DT_DIR)
+    if(entry->d_type==DT_REG)return S_IFREG;
+    if(entry->d_type==DT_DIR)return S_IFDIR;
+    if(entry->d_type!=DT_UNKNOWN)return 0;
+#else
+    (void)entry;
+#endif
+    struct stat st;
+    return lstat(path,&st)?(mode_t)-1:st.st_mode;
 }
 static u32 scan_directory(const char *path,unsigned depth){
     DIR *directory=opendir(path);
@@ -149,10 +163,11 @@ static u32 scan_directory(const char *path,unsigned depth){
 #endif
         char child[512];int length=snprintf(child,sizeof child,"%s/%s",path,entry->d_name);
         if(length<0||(size_t)length>=sizeof child)continue;
-        struct stat st;if(lstat(child,&st)){rc=0xe862;continue;}
-        if(S_ISDIR(st.st_mode)){
+        const mode_t mode=entry_mode(child,entry);
+        if(mode==(mode_t)-1){rc=0xe862;continue;}
+        if(S_ISDIR(mode)){
             if(depth<MAX_DEPTH){u32 child_rc=scan_directory(child,depth+1);if(child_rc)rc=child_rc;}
-        }else if(nro&&S_ISREG(st.st_mode)){u32 child_rc=add_program(child,entry->d_name);if(child_rc)rc=child_rc;}
+        }else if(nro&&S_ISREG(mode)){u32 child_rc=add_program(child,entry->d_name);if(child_rc)rc=child_rc;}
         if(rc==0xe860||rc==0xe861)break;
     }
     if(closedir(directory)&&!rc)rc=0xe862;
@@ -170,17 +185,16 @@ static u32 scan_modules(void){
         if(row->d_type==DT_REG)continue;
 #endif
         char folder[512],path[512];
-        struct stat info;
         int n=snprintf(folder,sizeof folder,"%s/%s",root,row->d_name);
-        if(n<0||(size_t)n>=sizeof folder||lstat(folder,&info)||!S_ISDIR(info.st_mode))continue;
+        if(n<0||(size_t)n>=sizeof folder||!S_ISDIR(entry_mode(folder,row)))continue;
         const char *program="launcher.nro";
         n=snprintf(path,sizeof path,"%s/%s",folder,program);
         if(n<0||(size_t)n>=sizeof path)continue;
-        if(lstat(path,&info)||!S_ISREG(info.st_mode)){
+        if(!catalog_regular(path)){
             if(strcmp(row->d_name,"nx2-brerun"))continue;
             program="nx2-brerun.nro";
             n=snprintf(path,sizeof path,"%s/%s",folder,program);
-            if(n<0||(size_t)n>=sizeof path||lstat(path,&info)||!S_ISREG(info.st_mode))continue;
+            if(n<0||(size_t)n>=sizeof path||!catalog_regular(path))continue;
         }
         result=add_program(path,program);
         if(result)break;
@@ -291,4 +305,53 @@ u32 iz_ounce_apps_remove(u32 token){
 #else
     return 0;
 #endif
+}
+
+
+/* Worker prepares one explicit request; the menu owns the actual transition. */
+#include "remote-launch.h"
+static atomic_uint remote_state;
+static atomic_bool remote_allowed;
+static atomic_uint remote_epoch;
+static unsigned remote_request_epoch;
+static IzOunceLaunch remote_launch;
+void iz_remote_enable(bool allowed){
+    bool was_allowed=atomic_exchange(&remote_allowed,allowed);
+    if(!allowed&&was_allowed){
+        atomic_fetch_add(&remote_epoch,1);
+        unsigned ready=2;atomic_compare_exchange_strong(&remote_state,&ready,0);
+    }
+}
+uint32_t iz_remote_offer(const unsigned char *data,size_t bytes){
+    char path[512],args[516];unsigned empty=0;
+    if(!iz_remote_parse(data,bytes,path,args))return EINVAL;
+    if(!atomic_load(&remote_allowed)||!atomic_compare_exchange_strong(&remote_state,&empty,1))return EBUSY;
+    remote_request_epoch=atomic_load(&remote_epoch);
+    IzOunceLaunch value={0};u64 size=0;uint32_t rc=0;
+    FILE *file=fopen(path,"rb");
+    if(!file)rc=ENOENT;
+    else{
+        bool ok=read_header(file,value.header,sizeof value.header,&value.header_bytes,&size);
+        if(fclose(file)||!ok)rc=EINVAL;
+    }
+    if(!rc&&!iz_nro_arguments(path,value.arguments,sizeof value.arguments))rc=EINVAL;
+    if(!rc&&args[0]){
+        size_t used=strlen(value.arguments),extra=strlen(args);
+        if(used+1+extra>=sizeof value.arguments)rc=EINVAL;
+        else{value.arguments[used]=' ';memcpy(value.arguments+used+1,args,extra+1);}
+    }
+    if(!rc&&(!atomic_load(&remote_allowed)||remote_request_epoch!=atomic_load(&remote_epoch)))rc=EBUSY;
+    if(!rc){strcpy(value.path,path);remote_launch=value;}
+    else atomic_store(&remote_state,0);
+    return rc;
+}
+void iz_remote_reply(bool sent){
+    atomic_store(&remote_state,sent&&atomic_load(&remote_allowed)&&
+                 remote_request_epoch==atomic_load(&remote_epoch)?2:0);
+}
+bool iz_remote_take(IzOunceLaunch *value){
+    unsigned ready=2;
+    if(!atomic_compare_exchange_strong(&remote_state,&ready,3))return false;
+    bool current=remote_request_epoch==atomic_load(&remote_epoch);
+    if(current)*value=remote_launch;atomic_store(&remote_state,0);return current;
 }

@@ -29,6 +29,24 @@ plugins after it, because the plugin may still hold `mig:usr`; HEN is
 running already, so startup goes on. `/kaihen/plugin-status.txt` has one line for each plugin:
 running, not listed, or not started, with the stage and result of a failure.
 
+A plugin that reads or writes the running game, as a cheat engine does,
+uses RO's `ro:dmnt` service: `kaihenOpenProcessMemoryService`,
+`kaihenGetApplicationProcess` with the PID from
+`pmdmntGetApplicationProcessId`, and the query, read and write functions in
+`kaihen.h`. RO finds every Switch 2 game while kaiHEN's attach module is on:
+`[modules] attach = 1` in `sdmc:/kaihen/config/kaihen.ini`, which is off by
+default, so a plugin's instructions should say to turn it on
+(`../attach/README.md`). They reach the game's code and data, not its heap, which the
+kernel does not let RO map; a module that runs inside the game uses the heap
+directly. Close the game's process handle when the game exits: while a
+handle is open, the exited game's memory stays allocated.
+
+A plugin that patches FS's code with `kaihen/patch.h` needs FS's process
+handle. It opens `ldr:ro`, sends `kaihenAttachProcess`, gets HEN's session
+with `kaihenOpenHomebrewSession` and calls `henGetFilesystemProcess`.
+Startup gives HEN the handle after the plugins are ready, so the plugin asks
+again after NotInitialized, from a thread of its own or between requests.
+
 ## Optional IPC service
 
 The ordinary `pluginRuntimeInitialize(&ready)` path does not publish a

@@ -31,6 +31,25 @@ async function moduleProgram(checked, app) {
   return program;
 }
 
+function moduleCompanions(checked, app) {
+  const {relative} = require('../../../core/descriptors.cjs');
+  const rows = app.manifest.companions ?? [];
+  assert(Array.isArray(rows) && rows.length <= 64, 'Invalid NRO companion list');
+  const seen = new Set(['launcher.nro', 'app.json', 'icon.png']);
+  return rows.map(row => {
+    relative(row.path);
+    const key = row.path.toLowerCase();
+    assert(!seen.has(key), 'Duplicate or reserved NRO companion');
+    seen.add(key);
+    assert(checked.descriptor.switch.files.includes(app.prefix + row.path), 'Undeclared NRO companion');
+    const file = app.files.find(file => file.name === row.path);
+    assert(file && Number.isSafeInteger(row.bytes) && row.bytes > 0 && file.bytes.length === row.bytes &&
+      /^[a-f0-9]{64}$/.test(row.sha256) &&
+      createHash('sha256').update(file.bytes).digest('hex') === row.sha256, 'NRO companion checksum differs');
+    return file;
+  });
+}
+
 function validate(header, size) {
   assert(header.length >= 128 && size <= MAX_NRO && header.toString('ascii', 16, 20) === 'NRO0',
     'Invalid or unsupported NRO image');
@@ -176,4 +195,4 @@ async function install(io, fileName, bytes) {
   }
 }
 
-module.exports = {MAX_NRO, idFor, rowId, metadata, installedPath, inventory, install, remove, moduleProgram, switch2Program};
+module.exports = {MAX_NRO, idFor, rowId, metadata, installedPath, inventory, install, remove, moduleProgram, moduleCompanions, switch2Program};

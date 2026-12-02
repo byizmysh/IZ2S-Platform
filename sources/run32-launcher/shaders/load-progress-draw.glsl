@@ -1,13 +1,8 @@
 #include "load-progress-type.glsl"
-float loadProgressGlyphPixel(ivec2 q,uint glyph,uint weight){
- if(any(lessThan(q,ivec2(0)))||any(greaterThanEqual(q,ivec2(32))))return 0.0;
- ivec2 at=q+ivec2(int(glyph%32u)*32,LOAD_GLYPH_Y+int(weight)*96+int(glyph/32u)*32);
- uint pixel=uint(at.y)*1024u+uint(at.x);return float((c.atlas[98304u+(pixel>>4u)]>>((pixel&15u)*2u))&3u)/3.0;
-}
 float loadProgressGlyph(vec2 q,uint glyph,uint weight){
  q.x+=float(LOAD_GLYPH_X);
- ivec2 at=ivec2(floor(q));vec2 f=fract(q);
- return mix(mix(loadProgressGlyphPixel(at,glyph,weight),loadProgressGlyphPixel(at+ivec2(1,0),glyph,weight),f.x),mix(loadProgressGlyphPixel(at+ivec2(0,1),glyph,weight),loadProgressGlyphPixel(at+ivec2(1),glyph,weight),f.x),f.y);
+ uint first=(uint(LOAD_GLYPH_Y)+weight*96u+(glyph/32u)*32u)*1024u+(glyph%32u)*32u;
+ return packedCoverage(q,ivec2(32),98304u,first,1024u,2u);
 }
 float loadProgressText(vec2 p,vec2 origin,uint row,float available){
  if(p.y<origin.y||p.y>=origin.y+32.0||p.x<origin.x||p.x>=origin.x+available)return 0.0;

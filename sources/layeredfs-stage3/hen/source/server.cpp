@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include <cstring>
 #include "server.hpp"
+#include "../../common/sd_writer.hpp"
 
 namespace {
 
@@ -363,6 +364,7 @@ void HenServer::serveControlCommand(const ReceivedRequest& request, CommandReply
         }
         break;
     default:
+        reply.result = KAIHEN_RESULT_UNKNOWN_COMMAND;
         break;
     }
 }
@@ -399,6 +401,9 @@ void HenServer::serveHomebrewCommand(const ReceivedRequest& request, u32 index,
         break;
     case HenHomebrewCommand_GetCurrentGameProcessHandle:
         reply.result = getCurrentGameProcessHandle(&reply.copy_handle);
+        break;
+    case HenHomebrewCommand_GetFilesystemProcess:
+        reply.result = getFilesystemProcess(&reply.copy_handle);
         break;
     case HenHomebrewCommand_GetServiceManager:
         // A session of the program's own on the SM proxy, never the master:
@@ -446,6 +451,7 @@ void HenServer::serveHomebrewCommand(const ReceivedRequest& request, u32 index,
         break;
     }
     default:
+        reply.result = KAIHEN_RESULT_UNKNOWN_COMMAND;
         break;
     }
 }
@@ -495,6 +501,20 @@ Result HenServer::adoptFilesystemRoot(Handle copied_root) {
     }
     fs_root_ = copied_root;
     layeredfs_.setFilesystemRoot(fs_root_);
+
+    // The configuration is read once, before game arming and LayeredFS
+    // start. A file that cannot be read leaves the defaults.
+    KaihenConfigProblems problems;
+    if (R_FAILED(loadKaihenConfig(fs_root_, &config_, &problems)))
+        config_ = KaihenConfig{};
+    // IZ2S compatibility: old installs may still use the disabled marker.
+    // Any result except missing keeps mods off, including unreadable markers.
+    SdReader legacy_disabled;
+    u64 legacy_size = 0;
+    if (legacy_disabled.begin(fs_root_, "/kaihen/layeredfs/disabled", &legacy_size)
+        != MAKERESULT(2, 1)) config_.layeredfs_enabled = false;
+    layeredfs_.setConfig(config_);
+    game_.setOverrideButton(config_.hbloader_override_button);
     return 0;
 }
 
@@ -568,6 +588,18 @@ Result HenServer::getCurrentGameProcessHandle(Handle* out_process) {
         }
     }
     return MAKERESULT(Module_Libnx, LibnxError_NotFound);
+}
+
+/// Returns HEN's FS process handle, so that a plugin or a program can use
+/// RO's FS patch commands (kaihen/patch.h). Every HEN client gets it, as it
+/// gets FS's root and Loader's root. HEN keeps the handle; the IPC reply
+/// makes the caller's COPY.
+Result HenServer::getFilesystemProcess(Handle* out_process) {
+    *out_process = game_.filesystemProcessHandle();
+    if (*out_process == INVALID_HANDLE) {
+        return MAKERESULT(Module_Libnx, LibnxError_NotInitialized);
+    }
+    return 0;
 }
 
 /// Asks the named plugin for a new client session.

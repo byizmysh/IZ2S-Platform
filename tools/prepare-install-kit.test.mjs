@@ -38,6 +38,42 @@ test('missing launcher resources stop package verification', () => {
   assert.throws(() => verifyFiles(runtime,
     entries.filter(entry => entry.name !== 'iz2s/izlauncher.romfs')), /Missing SD runtime file: resources/);
 });
+test('standard SD package excludes the separately downloaded Kaihen release', () => {
+  const manifest = verifyFiles(runtime, entries);
+  assert.equal(manifest.officialKaihenIncluded, false);
+  assert.equal(manifest.officialKaihen.tag, '20261201.1');
+  assert(entries.every(entry => entry.name.startsWith('iz2s/') || entry.name.startsWith('dualboot/defaults/')));
+  assert(!entries.some(entry => entry.name.startsWith('iz2s/licenses/kaihen-20261201.1/')));
+  const changed = entries.map(entry => {
+    if (entry.name !== 'iz2s/iz2sciv-sd-manifest.json') return entry;
+    const metadata = JSON.parse(entry.bytes);
+    metadata.officialKaihenIncluded = true;
+    return {...entry, bytes: Buffer.from(JSON.stringify(metadata))};
+  });
+  assert.throws(() => verifyFiles(runtime, changed), /downloaded from the official release/);
+});
+test('fresh SD installation defaults to IZ2S without bundling Kaihen', () => {
+  const files = new Map(entries.map(entry => [entry.name, entry.bytes]));
+  const hash = 'b988d45167ac52e1fa777fe71fcde1a21c92d29512f0540c1f7402a3462e161e';
+  assert.equal(files.get('dualboot/defaults/boot-mode.txt')?.toString(), 'iz2s\n');
+  assert.equal(files.get('dualboot/defaults/kaihen-loader.sha256')?.toString(), hash + '\n');
+  assert.equal(files.get('dualboot/defaults/kaihen-loader-compat.txt')?.toString(),
+    'protocol=14 sha256=' + hash + '\n');
+  assert.equal(files.has('hbmenu.nro'), false);
+});
+test('unlisted SD root files are rejected', () => {
+  const extra = [...entries, {name: 'other-loader.nro', bytes: Buffer.from('NRO0')}];
+  assert.throws(() => verifyFiles(runtime, extra), /Incomplete SD inventory/);
+});
+test('Kaihen protocol requirement is checked before packaging', () => {
+  const changed = entries.map(entry => {
+    if (entry.name !== 'iz2s/iz2sciv-sd-manifest.json') return entry;
+    const manifest = JSON.parse(entry.bytes);
+    manifest.protocolVersion = 13;
+    return {...entry, bytes: Buffer.from(JSON.stringify(manifest))};
+  });
+  assert.throws(() => verifyFiles(runtime, changed), /protocol 14/);
+});
 test('ambiguous embedded runtime cannot silently select the first copy', () => {
   const declaration = 'var runtime=' + JSON.stringify(runtime) + ';';
   assert.throws(() => embeddedRuntime(declaration + declaration, parse), /exactly one embedded runtime/);

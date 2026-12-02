@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <new>
 #include <switch/arm/counter.h>
+#include "config.hpp"
 #include "layeredfs_install_plan.hpp"
 #include "layeredfs_snapshot.hpp"
 #include "layeredfs_view_prep.hpp"
@@ -13,6 +14,7 @@
 #include "../../layeredfs/program_id.hpp"
 #include "../../layeredfs/storage_bindings.hpp"
 #include "../../common/sd_writer.hpp"
+#include "layeredfs_heap_channel.hpp"
 
 namespace {
 
@@ -24,7 +26,6 @@ constexpr u64 OverlayPreparationBudgetNs = 10000000000ull;
 /// checked between stages, so that it catches a stage that blocks.
 constexpr u64 LaunchHoldLimitNs = 15000000000ull;
 /// Its existence switches LayeredFS off at the next start of HEN.
-constexpr char LayeredFsSwitchPath[] = "/kaihen/layeredfs/disabled";
 /// HEN's account of LayeredFS for the user, rewritten when the state changes.
 constexpr char LayeredFsStatusPath[] = "/kaihen/layeredfs/status.txt";
 constexpr Result FsPathNotFound = MAKERESULT(2, 1); // FS: path not found
@@ -73,6 +74,42 @@ void LayeredFsController::closeInstallation() {
 
 void LayeredFsController::setFilesystemRoot(Handle fs_root) {
     fs_root_ = fs_root;
+}
+
+void LayeredFsController::setConfig(const KaihenConfig& config) {
+    enabled_ = config.layeredfs_enabled;
+    module_settings_ = {};
+    module_settings_.attach = config.modules_attach;
+    static_assert(KaihenMaxGameSections <= LayeredFs::CodeFsModuleOverrideCapacity);
+    for (size_t index = 0; index < config.game_count; index++) {
+        const KaihenGameSettings& game = config.games[index];
+        if (!game.has_attach) continue;
+        LayeredFs::CodeFsModuleOverride& entry =
+            module_settings_.overrides[module_settings_.override_count++];
+        entry = {game.program_id, game.attach, 0};
+    }
+}
+
+/// Writes the [modules] settings into the resident's CodeFS binding table,
+/// before forwarding starts, so that the first code mount already sees them.
+Result LayeredFsController::publishModuleSettings(u64 binding_table) {
+    const u64 address = binding_table +
+        offsetof(LayeredFs::CodeFsBindingTable, modules);
+    const ounce::RetainedMemoryConfig& memory = game_.memoryChannel();
+    LayeredFsHeapChannel channel(memory.storage, memory.pointer_offset,
+                                 memory.data_offset);
+    R_TRY(channel.begin());
+    Result result = channel.write(address, &module_settings_,
+                                  sizeof(module_settings_));
+    if (R_SUCCEEDED(result)) {
+        LayeredFs::CodeFsModuleSettings observed = {};
+        result = channel.read(address, &observed, sizeof(observed));
+        if (R_SUCCEEDED(result) &&
+            __builtin_memcmp(&observed, &module_settings_, sizeof(observed)))
+            result = MAKERESULT(Module_Libnx, LibnxError_IoError);
+    }
+    const Result restore = channel.restore();
+    return R_FAILED(result) ? result : restore;
 }
 
 void LayeredFsController::setServiceManager(Handle sm_session) {
@@ -211,10 +248,16 @@ Result LayeredFsController::prepareApplicationOverlay(u64 program_id) {
             MAKERESULT(Module_Libnx, LibnxError_BadInput);
     const u32 file_count = static_cast<u32>(resources.catalog->count());
     application_hook_.recordOverlay(OverlayStage_Scan, 0, file_count);
-    const bool has_image = installation_->hasRomfsImage(program_id);
+    LayeredFs::RomfsImageLayout image = {};
+    const bool has_image = installation_->describeRomfsImage(program_id,
+                                                             &image);
+    const bool image_replaces =
+        has_image && installation_->romfsImageReplaces(program_id);
     last_folder_id_ = LayeredFs::contentsFolderId(program_id);
     last_loose_files_ = file_count;
     last_has_image_ = has_image;
+    last_image_parts_ = static_cast<u32>(image.part_count);
+    last_image_replaces_ = image_replaces;
     writeStatusFile();
     // A title with only a romfs.bin has no loose files but still gets a view.
     if (!file_count && !has_image) return 0;
@@ -241,7 +284,8 @@ Result LayeredFsController::prepareApplicationOverlay(u64 program_id) {
         OverlayStage_BuildSnapshot, 0, file_count);
     LayeredFsSnapshot* snapshot = nullptr;
     result = buildLayeredFsSnapshot(
-        *installation_, program_id, *resources.catalog, prepared,
+        *installation_, program_id, *resources.catalog,
+        has_image ? &image : nullptr, image_replaces, prepared,
         &resources.base, installation_->nextVersionAddress(), &snapshot);
     if (R_FAILED(result)) return result;
     if (armGetSystemTick() >= deadline) {
@@ -343,17 +387,6 @@ void LayeredFsController::failInstallation(Result result) {
     writeStatusFile();
 }
 
-/// True when the user switched LayeredFS off with LayeredFsSwitchPath. A
-/// card that cannot be read counts as switched off, with the read's result.
-bool LayeredFsController::switchedOffByUser(Result* out_result) const {
-    SdReader reader;
-    u64 size = 0;
-    const Result result = reader.begin(fs_root_, LayeredFsSwitchPath, &size);
-    if (result == FsPathNotFound) return false;
-    *out_result = R_SUCCEEDED(result) ? 0 : result;
-    return true;
-}
-
 /// Turns mods off for the rest of this boot. Launches stop being held once
 /// the current one is released, and views already bound stay until their
 /// games exit.
@@ -399,11 +432,20 @@ void LayeredFsController::writeStatusFile() const {
         if (!last_folder_id_) {
             length = std::snprintf(text, sizeof(text), "LayeredFS: on\n");
         } else {
+            char image[80] = "";
+            if (last_has_image_ && last_image_parts_) {
+                std::snprintf(image, sizeof(image), ", romfs.bin in %u part%s",
+                              static_cast<unsigned>(last_image_parts_),
+                              last_image_parts_ == 1 ? "" : "s");
+            } else if (last_has_image_) {
+                std::snprintf(image, sizeof(image), ", romfs.bin");
+            }
             length = std::snprintf(text, sizeof(text),
                 "LayeredFS: on\nLast game: mods read from "
-                "sdmc:/kaihen/contents/%016lx/ (%u loose RomFS files%s)\n",
+                "sdmc:/kaihen/contents/%016lx/ (%u loose RomFS files%s%s)\n",
                 last_folder_id_, static_cast<unsigned>(last_loose_files_),
-                last_has_image_ ? ", romfs.bin" : "");
+                image,
+                last_image_replaces_ ? ", replacing the game's RomFS" : "");
         }
         break;
     case HenLayeredFsPhase_Unsafe:
@@ -416,9 +458,8 @@ void LayeredFsController::writeStatusFile() const {
         switch (status.disabled_reason) {
         case HenLayeredFsDisabledReason_UserSwitch:
             length = std::snprintf(text, sizeof(text),
-                "LayeredFS: off, because sdmc:%s exists%s.\n",
-                LayeredFsSwitchPath,
-                status.result ? " or could not be checked" : "");
+                "LayeredFS: off, because [layeredfs] enabled = 0 in sdmc:%s.\n",
+                KaihenConfigPath);
             break;
         case HenLayeredFsDisabledReason_PublicationFailed:
             length = std::snprintf(text, sizeof(text),
@@ -455,10 +496,8 @@ void LayeredFsController::stepInstallation() {
     const ounce::RetainedMemoryConfig& memory = game_.memoryChannel();
     switch (status_.phase) {
     case HenLayeredFsPhase_Waiting: {
-        Result switch_result = 0;
-        if (switchedOffByUser(&switch_result)) {
-            disable(HenLayeredFsDisabledReason_UserSwitch,
-                             switch_result);
+        if (!enabled_) {
+            disable(HenLayeredFsDisabledReason_UserSwitch, 0);
             return;
         }
         status_.phase = HenLayeredFsPhase_Preparing;
@@ -509,6 +548,9 @@ void LayeredFsController::stepInstallation() {
         // Launches are held only once LayeredFS is Ready, and never without
         // the watchdog that bounds the hold.
         result = launch_watchdog_.start();
+        if (R_SUCCEEDED(result))
+            result = publishModuleSettings(
+                installation_->plan()->codefs_binding_table);
         if (R_SUCCEEDED(result))
             result = installation_->activateForwarding();
         if (R_SUCCEEDED(result)) {

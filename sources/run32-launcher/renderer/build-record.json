@@ -1,0 +1,610 @@
+{
+  "format": "iz2s.menu-layers.v1",
+  "revision": "0.4.2-launcher-render2",
+  "baseCommit": "91ca0871106e1e514271c544cfef0e287e650233",
+  "nativeMenu": {
+    "sources": {
+      "status/verify-seed.cjs": "b7e33a61cb51d99dee92c195bfc25c35349cd1040e40d4426ca3246f38c096ed",
+      "status/build-homebrew.py": "33fe2d2e40c262c787774afbe739e7053c3b3078e825cd06865fa316ee160859",
+      "status/build-split.py": "46e406b8cb509f4bfadddb17d1791cef844771815b873e83155cbefe759175cb",
+      "status/run32-system-status.patch": "9130a2dc67b9677519b68033ca2b636aa18e3b2a537167602ac0a61ec6b2f765",
+      "status/package-split.py": "408eae4fc3e66666bd55762bd5fc55c15fde5fda9f176256fdfa699938fd03a3",
+      "status/release-0.4.1.json": "b008c0e5874fe20d689fafe3d39163747774a74205e269c853c108d509673dec",
+      "status/app-versions-0.34.json": "a390ce452dfd4bc17abadb5208ae1a3a00d0f3816d030fa546aec9ee6f2f1236",
+      "status/menu-lifecycle.h": "8cd69a5af5fe2157c830d0b69119e18877c448156bb6a26d5f4bb1755ce25d18",
+      "status/menu-versions.h": "a98cf5df9abb142a52af8ce6398ed8f37b61713ec8f8cd7d8cfa0cc519ea51a5",
+      "status/remote-launch-build.json": "0aa0112cfc810ec90f59ed1e669107a53e7c31edca44183db42de87dbc7524eb",
+      "status/menu-status.h": "0fe74bcffb42578ffa0b1750cbb9bdc899fa4bac38d8d0e9d9c199824fc48a79",
+      "status/baseline-menu-build.json": "954507528cfe158dcdc54e919b094a747ac101857eeef870df044f4f5e5fef64",
+      "status/menu-startup-build.json": "92a5ed0bc56cc7d8b0923aa75fca96570b3e1272abd3a7caad09ac392e0725c1",
+      "status/menu-artwork.h": "142f145b9165b3fff4d9d1069bf049d930b6a640be044850775d6260ea4b9232",
+      "status/launcher-opt2-build.json": "1d2d177d52a96ed1e8176fc4730f69adecdaf9d7f00baad2f0c54ae0ce48968a",
+      "status/release-0.4.2.json": "c472c1ef1d19350bf446e3f65425a380fdc0c21195cf74a1bffff569fcadafc5",
+      "status/launcher-opt1-build.json": "9490269e08a34fc2041fd261d465d265c018014ed2c3d5ed2c1a4bc475e616d2",
+      "status/menu-nro-result.h": "6d96e8fef5f269ba9ef8ec485dabbac20616caee1aca0762896c4a9ceeb389d9",
+      "status/release-0.4.0.json": "531f08413b7ebade5634f05304d1dbd61b447260fb1fa02b78aca23eb4c8d65c",
+      "status/menu-idle.h": "d8fca75450874ed0247b4b9c656aeee47795ebf6b9b4d07bbbfc408457399b8d",
+      "status/menu-pipeline-cache.h": "7e4575c672746541e4253384a62425af452db694616dfaa19d431a787cfa8267",
+      "status/tests/pipeline-cache.c": "b4519b155f46ad92adfe156a3c436fdc02f474bef6153825d1884fc858582c32",
+      "status/tests/shader-scenes.py": "fb129fc3c8f45ec244c2df127e5df52c132ee5edde00d8eb96cb8f35ed159467",
+      "status/tests/catalog-io.py": "e33b6061220ff1c0d5126e42695bc7b547e9a72615e675aeae0aaa1c97dcc25e",
+      "status/tests/seed-package.cjs": "6671f2cf793b0f57385259a609cd983cbcece72379df90ed604432c04e661ad6",
+      "status/tests/split-audio.c": "bb8190f3d42fa86cf25cc57a7ee8d5e0b5b84c67a895d435fa4c5d842d4bf97f",
+      "status/tests/split-layout.c": "610ab0ba3b6f9e01e5bda5f24d67f83fb7ff2a9a0c109501111ec0ad8113a519",
+      "status/tests/status.c": "81108450111a7e539a6fc413e027f98f40c14eeb9744bc4fcb3f8ffbb768d0bd",
+      "status/tests/menu-artwork.c": "b7f58ba748168361307e7a75f0e64909c41d3dad064c3693521107fb71513694",
+      "status/tests/split-windows.c": "9719cebbe50043a6e03d4d6f7d139b5eadc16737cc6e4ea19118d86c0a016c3f",
+      "status/tests/split-compositor.c": "02a88e684b0be401011a59a8c9ec91e4d6ddd8b84a5ff26a929307548962f51e",
+      "status/tests/split-launcher.c": "02056bff65b31dd7f8d8274b2ad1cd20c1e51224b68b4358a8064881461b5ad0",
+      "status/tests/remote-launch.py": "395897cf3bfb5f78fabcd826e4a124f91ae9975632f7fb332f8e568c09209522",
+      "status/tests/shader-render.c": "b75eab3110748c85f9e14a12e5c0d59343af89303bc1f5ec3db985691e2b2f61",
+      "status/tests/menu-idle.c": "32c88edddf5194bdf5841fdf69febd5b3544c7822c1c97f8fd7abd91d970494a",
+      "status/tests/stub/switch.h": "62ac86431cb58d31cd549e4f112c7a30637e30636532176c9fa1f422fcdcc45f",
+      "native/split-mode.h": "93e8f29f1c0a3fb21de5c47bb97078a131cdbcbdc44d3125e6c2b264c7485877",
+      "native/apps.c": "cfe35471227b1205b2b40995e6d0669b0b21c3e47498fd35d3417c67bd461ced",
+      "native/split-composite.vert": "5efb3a27b3a808fb110d6774ea389a5261fc20e43ec24b24914d8543fd8e2427",
+      "native/apps.h": "d95f07bacc7af19f14161a188086bc67d772300642f5c88bb1b5cbaee925a461",
+      "native/split-audio.c": "2850c26c797df6a157ad6ff32fd3c1ec5b814f8a7855e7f6f61dbdfb693c19f3",
+      "native/split-compositor.h": "8cd2dec3386ca14f0c3ae616c5fd23a12c199631d6e0a66d199432bcc5a36611",
+      "native/split-windows.h": "1d5094c564816fd1d5cb0a1a7c72ee94c5b9e7980a9bbd3c126ed911ba8cf813",
+      "native/split-audio.h": "cb488a52659a3e3d15a0f4a705a082301dff76042b861da96ca63865c90280d7",
+      "native/split-input.h": "20b09b6fe2a0a53c4edae4ef6668a1091a6969c6487d4b067fe95eb3e40e287b",
+      "native/split-audio-switch.c": "ccb3b793e382523904b0fa6536aa3823208db00fcd25ae4509ba6be2d15ecbf0",
+      "native/split-layout.h": "beda4836e791d096abb90dc1737712f09be71d113a018977b5e13b9f15cebacc",
+      "native/split-composite.frag": "000ba13a879c1fa120252201b4322b06f6f4a1c19755ca4096b8da2d9a235b20",
+      "native/remote-launch.h": "740e7a37f8afea3cb6f793c9deaf8b50cb70849f7095b148fcea2d8e6293b8d3",
+      "native/font.c": "04ccd266928df0278c806b61c7f64308523ae8567db4dfa5a9724d8eb22cb2a2",
+      "native/ftp/socket_unistd.h": "8feff40cd004e18b81d90c3a6d7467384bc98c426064a5dd5ccb5adf84791add",
+      "native/ftp/UPSTREAM": "dbc8c37714f67f2604264c9be21a506abf11b2a00ae3e5e415e51095e8045cd4",
+      "native/ftp/vfs_sd.h": "1f39e153821a3e3d420ffc63ba726c948420fcf327042bd569df680ec708d91b",
+      "native/ftp/ftpsrv_vfs.h": "e4dc5656126381dff99bbf083a3283d9e1ef999a6d0463985ef3ee98f57d1891",
+      "native/ftp/ftpsrv.h": "5f8b83e1f5e26c2a361355d78e703210e39a8db34cd70bfb0f6e0d2d0b6d8e93",
+      "native/ftp/vfs_sd.c": "d59820f5e58df885a393f1d8935a3981df0a701d2b3658cf746e793b5ca28633",
+      "native/ftp/ftpsrv_socket.h": "83d0378579b4785b8ca63310f315825442356b54e33b674ee442257b3f4601b0",
+      "native/ftp/LICENSE": "5ca618cbc3309400c5a79ef5acb2a8467a5ae599ef23965738ffaba9522812ef",
+      "native/ftp/ftpsrv.c": "a1f2d40c62e1186767c4467edb06213ab4c315d19793371b7cae14aaa25f59bd",
+      "renderer/build.py": "b4ce04ebab87bbc9df784f8581a5772cd2d209f7f4f1f0dbfc4a05bed4ae9cfa",
+      "renderer/build-record.json": "df4b40eb300482bd2d02a63ad3cfdefd3876a93e3d95997a16e9e7cf4463fbf6",
+      "renderer/test-native.py": "7ae3546d8f830c326481147bc5565bb6acb4d01ac68204555915a4985bc08569",
+      "renderer/integrate.py": "82c93441d3a0c375a0b328dee4a5b25c3baf52db201755467628c005864f5dc4"
+    },
+    "generatedBuilder": {
+      "path": "status/build-homebrew-split.py",
+      "sha256": "85ab47168cf1ca09470121d0800c3bf99f43dcfd94660ffd4892b3756f42fe37"
+    },
+    "fontSha256": "b5d64817b6331723b5e59eaaa6db90057cbed58e9733f65687f110638192359f",
+    "menuSha256": "a59f2972ac69191f282ccb5c164d2acef078d6185d9f4e2d43416950121f33db",
+    "appVersionTableSha256": "97bf633bce8b35fc86c8216e0c3381691658675401c9c50135dd67f8bc2e692f",
+    "ouncevk": {
+      "path": "/home/k2/Antigravity/MyLoveSwitch/releases/IZ2S-0.4.2/launcher-render2/source/sources/ouncevk-stage1/libouncevk.a",
+      "sha256": "60e878512e57624480d2c073568d95fdec1cc60dadc48770429062b20bb60359"
+    },
+    "appVersions": {
+      "path": "/home/k2/Antigravity/MyLoveSwitch/releases/IZ2S-0.4.2/launcher-render2/source/sources/run32-launcher/status/app-versions-0.34.json",
+      "sha256": "a390ce452dfd4bc17abadb5208ae1a3a00d0f3816d030fa546aec9ee6f2f1236"
+    }
+  },
+  "nativeHost": {
+    "commands": [
+      [
+        "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/devkitA64/bin/aarch64-none-elf-gcc",
+        "-mcpu=cortex-a78c+crypto",
+        "-mtp=soft",
+        "-ffixed-x18",
+        "-fPIE",
+        "-c",
+        "/home/k2/Antigravity/MyLoveSwitch/releases/IZ2S-0.4.2/launcher-render2/build/runtime-final/remote/builtin_runtime.S",
+        "-o",
+        "/home/k2/Antigravity/MyLoveSwitch/releases/IZ2S-0.4.2/launcher-render2/build/runtime-final/remote/builtin_runtime.o"
+      ],
+      [
+        "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/devkitA64/bin/aarch64-none-elf-g++",
+        "-mcpu=cortex-a78c+crypto",
+        "-mtp=soft",
+        "-ffixed-x18",
+        "-fPIE",
+        "-specs=/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/switch.specs",
+        "-Wl,--gc-sections,-Map,/home/k2/Antigravity/MyLoveSwitch/releases/IZ2S-0.4.2/launcher-render2/build/runtime-final/remote/main.map",
+        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/clean_main.o",
+        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/config.o",
+        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/cycle.o",
+        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/leak_check.o",
+        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/builtin_image.o",
+        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/dynlink.o",
+        "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/entry.o",
+        "/home/k2/Antigravity/MyLoveSwitch/releases/IZ2S-0.4.2/launcher-render2/build/runtime-final/remote/builtin_runtime.o",
+        "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/libounce/lib/libounce_core.a",
+        "-o",
+        "/home/k2/Antigravity/MyLoveSwitch/releases/IZ2S-0.4.2/launcher-render2/build/runtime-final/remote/main.elf"
+      ],
+      [
+        "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/tools/bin/elf2nso",
+        "/home/k2/Antigravity/MyLoveSwitch/releases/IZ2S-0.4.2/launcher-render2/build/runtime-final/remote/main.elf",
+        "/home/k2/Antigravity/MyLoveSwitch/releases/IZ2S-0.4.2/launcher-render2/build/runtime-final/remote/main"
+      ]
+    ],
+    "inputs": {
+      "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/devkitA64/bin/aarch64-none-elf-gcc": {
+        "bytes": 2005696,
+        "sha256": "9504c291350607593defc0bf3d042d5ed5eb61668d2ca0b22594f7174d952a4b"
+      },
+      "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/devkitA64/bin/aarch64-none-elf-g++": {
+        "bytes": 2009792,
+        "sha256": "dfa6c965b63844addd83733c44100f677438c05fb286eb2c250535bcdec7402a"
+      },
+      "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/clean_main.o": {
+        "bytes": 39520,
+        "sha256": "c53efdd1a7126dff08c4d7c41bce29fab1dfa96c6f20da77c66ce8c31b3c8de8"
+      },
+      "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/config.o": {
+        "bytes": 2080,
+        "sha256": "0d4b7208106d229b539edbb4bf02b5fb303b84911372c52472d1c002aa681557"
+      },
+      "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/cycle.o": {
+        "bytes": 3088,
+        "sha256": "ca7253f947e6f886358bd6253a607f83f73faeea41ad30d712ed77bde40aae4b"
+      },
+      "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/leak_check.o": {
+        "bytes": 3088,
+        "sha256": "0874372209b37d9dc25cf2e47f632a5543782b54e34baaa24362255a5fce6959"
+      },
+      "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/builtin_image.o": {
+        "bytes": 2088,
+        "sha256": "00cc2386cd739043c98baa8f6010c2b415cdcd5aa8755fe1a600206abda861a0"
+      },
+      "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/dynlink.o": {
+        "bytes": 15408,
+        "sha256": "487acc6c8ee5ad17fa2b7054e0bfb4144719afbd5d24af3caf4c4dc1f10f0d8d"
+      },
+      "/home/k2/Antigravity/MyLoveSwitch/outputs/IZ2S-0.3.5-local/runtime-build/loader/entry.o": {
+        "bytes": 1728,
+        "sha256": "8a4102a6521a0805ee2a3de4072ddf101fea9daf8c6e0a82f9f354e5c98e0cd9"
+      },
+      "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/libounce/lib/libounce_core.a": {
+        "bytes": 28400138,
+        "sha256": "fc5a75d3a338282b10a7b73e561f6919f6d5e14912f4ecb712a77dd43a2e7694"
+      },
+      "/home/k2/Antigravity/MyLoveSwitch/iz2s-panel/iz2s-platform-run23/engines/izhen/sdk/devkitpro/tools/bin/elf2nso": {
+        "bytes": 67792,
+        "sha256": "62c4c013ff7824796a8427157e11982ae86e21d63abe988c558fc7d543443b2c"
+      }
+    },
+    "menu": {
+      "bytes": 38043648,
+      "sha256": "0cadf454f344177c34091c8778e33309397e05f8cd74d13e64ef0cf9abe5d20f"
+    },
+    "main": {
+      "bytes": 19724112,
+      "sha256": "6df92793ab70bd9596c60008035be817a09e04b0b26940fc19f78145e50ad307"
+    }
+  },
+  "baselineHostReproduced": true,
+  "signedNpdmUnchanged": true,
+  "systemAdaptationsUnchanged": true,
+  "consoleVerified": false,
+  "layers": [
+    {
+      "name": "background",
+      "file": "00-background.frag.spv",
+      "bytes": 5392,
+      "sha256": "64aa040a4913d76581c408f1ac2073ba4dd533bfc6c81599676f39ffd05240df",
+      "vertex": "00-background.vert.spv",
+      "vertexBytes": 1176,
+      "vertexSha256": "853a4adeab7375f091cd049345daaabf79d85e0c490ae80a1f47ef4cdfd1cb58",
+      "vertices": 3,
+      "scissor": [
+        0,
+        0,
+        1920,
+        1080
+      ]
+    },
+    {
+      "name": "content",
+      "file": "01-content.frag.spv",
+      "bytes": 106776,
+      "sha256": "abac1d5c33ae9d08b011a85c300cce7bdc8609edc0a8c13833bfb810c836f6c9",
+      "vertex": "01-content.vert.spv",
+      "vertexBytes": 1176,
+      "vertexSha256": "853a4adeab7375f091cd049345daaabf79d85e0c490ae80a1f47ef4cdfd1cb58",
+      "vertices": 3,
+      "scissor": [
+        0,
+        110,
+        1920,
+        824
+      ]
+    },
+    {
+      "name": "header",
+      "file": "02-header.frag.spv",
+      "bytes": 49656,
+      "sha256": "cf42179a47fc4face2bdf91201970c072fe912d9841f6d90161ba1c8bc3c7bb5",
+      "vertex": "02-header.vert.spv",
+      "vertexBytes": 1176,
+      "vertexSha256": "853a4adeab7375f091cd049345daaabf79d85e0c490ae80a1f47ef4cdfd1cb58",
+      "vertices": 3,
+      "scissor": [
+        0,
+        12,
+        1920,
+        84
+      ]
+    },
+    {
+      "name": "footer",
+      "file": "03-footer.frag.spv",
+      "bytes": 68276,
+      "sha256": "c6744f60c55f5c47fc3bf48aada603c71dc09d38ecec5e2747cb1e73408e9122",
+      "vertex": "03-footer.vert.spv",
+      "vertexBytes": 1176,
+      "vertexSha256": "853a4adeab7375f091cd049345daaabf79d85e0c490ae80a1f47ef4cdfd1cb58",
+      "vertices": 3,
+      "scissor": [
+        0,
+        832,
+        1920,
+        210
+      ]
+    },
+    {
+      "name": "connections",
+      "file": "04-connections.frag.spv",
+      "bytes": 58652,
+      "sha256": "b1adbc5cac427d03a518ca6dafd7b4637d62f2f62d522d0aa0eede2f6b9f7c49",
+      "vertex": "04-connections.vert.spv",
+      "vertexBytes": 5008,
+      "vertexSha256": "6639931afa5636cebbd087135f71466868642808d9c0cfbd2194129cbfab2ac1",
+      "vertices": 3,
+      "scissor": [
+        0,
+        0,
+        1920,
+        1080
+      ]
+    },
+    {
+      "name": "search",
+      "file": "05-search.frag.spv",
+      "bytes": 27252,
+      "sha256": "ad31564fd0e35091140d59cb43112dc6fffc5149489d6d7a72f3a8919482fcc2",
+      "vertex": "05-search.vert.spv",
+      "vertexBytes": 2852,
+      "vertexSha256": "62a8c77e199a1cf0f70cc7c287e1041a75c935894cb9aa88db221e7f9343c5ae",
+      "vertices": 3,
+      "scissor": [
+        0,
+        0,
+        1920,
+        1080
+      ]
+    },
+    {
+      "name": "removal",
+      "file": "06-removal.frag.spv",
+      "bytes": 34136,
+      "sha256": "f4fd6dc3d28a9b8931f6f3459631fc15e85760bdc72271c3d60bb7991f927a47",
+      "vertex": "06-removal.vert.spv",
+      "vertexBytes": 3228,
+      "vertexSha256": "2134edb51f2e366ff35a3a4735c7d25d137137661f8026454d4992c03eacbfd5",
+      "vertices": 3,
+      "scissor": [
+        0,
+        0,
+        1920,
+        1080
+      ]
+    },
+    {
+      "name": "install",
+      "file": "07-install.frag.spv",
+      "bytes": 43732,
+      "sha256": "e3f4bc8f280e99cec235a7700ffdea93fade7be599bd581ba3ce7ff63d000b5e",
+      "vertex": "07-install.vert.spv",
+      "vertexBytes": 3040,
+      "vertexSha256": "0de0ae9276a3eabec0691d208bb933653b756aa63bccd9086f754e9302851d2b",
+      "vertices": 3,
+      "scissor": [
+        0,
+        0,
+        1920,
+        1080
+      ]
+    },
+    {
+      "name": "preview",
+      "file": "08-preview.frag.spv",
+      "bytes": 20072,
+      "sha256": "53cf7a9d5a7436b80fc68816d78a4702d012c545270c5af8126953c4b72c12f2",
+      "vertex": "08-preview.vert.spv",
+      "vertexBytes": 3348,
+      "vertexSha256": "6aeefd650eb8ed24648347a0c110d8b0bd0a8ebfccce249f264277e64f3e0473",
+      "vertices": 3,
+      "scissor": [
+        0,
+        0,
+        1920,
+        1080
+      ]
+    },
+    {
+      "name": "error",
+      "file": "09-error.frag.spv",
+      "bytes": 26572,
+      "sha256": "7ae9cc1ee9e2078ff0fd9ea88d96202e238cb963c27a33fce333387310879aef",
+      "vertex": "09-error.vert.spv",
+      "vertexBytes": 2852,
+      "vertexSha256": "75e3231567ba7333c34b836ac6eb74fca34511169ca38f79132a686ed5bd1666",
+      "vertices": 3,
+      "scissor": [
+        0,
+        0,
+        1920,
+        1080
+      ]
+    },
+    {
+      "name": "toast",
+      "file": "10-toast.frag.spv",
+      "bytes": 20792,
+      "sha256": "dcbfd64761a8386963e519a7b5879f9eab1f1545dae09cdafdec504fff9e16c1",
+      "vertex": "10-toast.vert.spv",
+      "vertexBytes": 3072,
+      "vertexSha256": "214ccd888c12d7fcf7fd08c047a3b468184ab6e29ce614cb9b41c063dea3f8c7",
+      "vertices": 3,
+      "scissor": [
+        1344,
+        847,
+        520,
+        155
+      ]
+    },
+    {
+      "name": "status",
+      "file": "11-status.frag.spv",
+      "bytes": 37496,
+      "sha256": "01dedaa2335f61cb0e0953bd2cd89926cb10489f0b5ebeada39f07734090a82b",
+      "vertex": "11-status.vert.spv",
+      "vertexBytes": 5024,
+      "vertexSha256": "c3dcc1fa584f17abe5fbb424ed86c0d22762a4acf4889f3661c27b532de8913b",
+      "vertices": 3,
+      "scissor": [
+        0,
+        934,
+        1920,
+        96
+      ]
+    },
+    {
+      "name": "transition",
+      "file": "12-transition.frag.spv",
+      "bytes": 14184,
+      "sha256": "7d9fa33901b93854b974f7b24c6407c1ad2651a8a0032a92ef1a96abc5381686",
+      "vertex": "12-transition.vert.spv",
+      "vertexBytes": 2852,
+      "vertexSha256": "07034a3b5eb725ddb4d3d0ad66663d19198c6075e1b41a95ecccb6cf9f5bd1f7",
+      "vertices": 3,
+      "scissor": [
+        0,
+        0,
+        1920,
+        1080
+      ]
+    }
+  ],
+  "identity": {
+    "menu": {
+      "bytes": 756572,
+      "sha256": "0b3a73bf106dcd769d09cd710c615d10d1ec49ba935e638323739747a66f37b9"
+    },
+    "fallback": "Every other validated menu retains the original renderer",
+    "cache": "SHA256 of image and every embedded vertex/fragment; old image-only caches never accepted for new layers"
+  },
+  "behavior": {
+    "inputComputeUnchanged": true,
+    "sameQueueSubmission": true,
+    "newThreads": 0,
+    "newFilesystemRequestsPerFrame": 0,
+    "newLibraryPreloads": 0,
+    "passes": 1,
+    "drawCalls": 13,
+    "verticesPerLayer": 3,
+    "scissor": "Static per-pipeline bounds, no shared diagonal",
+    "visibility": "Vertex-stage culling from post-input state"
+  },
+  "pc": {
+    "performance": {
+      "consoleBefore": {
+        "scope": "native_menu",
+        "build": "0.4.2-launcher-render1",
+        "entryToMenuMs": 6.137,
+        "runtimeSetupMs": 5.867,
+        "entryToFirstPresentMs": 415.087,
+        "cacheAccepted": true,
+        "stages": [
+          {
+            "name": "mount",
+            "elapsedMs": 1.521
+          },
+          {
+            "name": "font",
+            "elapsedMs": 3.777
+          },
+          {
+            "name": "menu_image",
+            "elapsedMs": 6.761
+          },
+          {
+            "name": "resources",
+            "elapsedMs": 11.933
+          },
+          {
+            "name": "graphics_device",
+            "elapsedMs": 54.224
+          },
+          {
+            "name": "pipeline_cache",
+            "elapsedMs": 68.481
+          },
+          {
+            "name": "graphics_pipeline_begin",
+            "elapsedMs": 72.263
+          },
+          {
+            "name": "background",
+            "elapsedMs": 72.32
+          },
+          {
+            "name": "graphics_pipeline_begin",
+            "elapsedMs": 72.604
+          },
+          {
+            "name": "content",
+            "elapsedMs": 72.687
+          },
+          {
+            "name": "graphics_pipeline_begin",
+            "elapsedMs": 72.824
+          },
+          {
+            "name": "header",
+            "elapsedMs": 72.879
+          },
+          {
+            "name": "graphics_pipeline_begin",
+            "elapsedMs": 73.067
+          },
+          {
+            "name": "footer",
+            "elapsedMs": 73.153
+          },
+          {
+            "name": "graphics_pipeline_begin",
+            "elapsedMs": 73.325
+          },
+          {
+            "name": "connections",
+            "elapsedMs": 73.397
+          },
+          {
+            "name": "graphics_pipeline_begin",
+            "elapsedMs": 73.491
+          },
+          {
+            "name": "search",
+            "elapsedMs": 73.521
+          },
+          {
+            "name": "graphics_pipeline_begin",
+            "elapsedMs": 73.63
+          },
+          {
+            "name": "removal",
+            "elapsedMs": 73.666
+          },
+          {
+            "name": "graphics_pipeline_begin",
+            "elapsedMs": 73.804
+          },
+          {
+            "name": "install",
+            "elapsedMs": 73.881
+          },
+          {
+            "name": "graphics_pipeline_begin",
+            "elapsedMs": 73.961
+          },
+          {
+            "name": "preview",
+            "elapsedMs": 73.988
+          },
+          {
+            "name": "graphics_pipeline_begin",
+            "elapsedMs": 74.077
+          },
+          {
+            "name": "error",
+            "elapsedMs": 74.124
+          },
+          {
+            "name": "graphics_pipeline_begin",
+            "elapsedMs": 74.197
+          },
+          {
+            "name": "toast",
+            "elapsedMs": 74.222
+          },
+          {
+            "name": "graphics_pipeline_begin",
+            "elapsedMs": 74.339
+          },
+          {
+            "name": "status",
+            "elapsedMs": 74.417
+          },
+          {
+            "name": "graphics_pipeline_begin",
+            "elapsedMs": 74.476
+          },
+          {
+            "name": "transition",
+            "elapsedMs": 74.499
+          },
+          {
+            "name": "compute_pipeline_begin",
+            "elapsedMs": 74.5
+          },
+          {
+            "name": "compute_pipeline",
+            "elapsedMs": 74.608
+          },
+          {
+            "name": "compute_pipeline_begin",
+            "elapsedMs": 74.608
+          },
+          {
+            "name": "compute_pipeline",
+            "elapsedMs": 74.62
+          },
+          {
+            "name": "menu_ready",
+            "elapsedMs": 74.758
+          },
+          {
+            "name": "catalog",
+            "elapsedMs": 402.802
+          },
+          {
+            "name": "first_present",
+            "elapsedMs": 408.951
+          },
+          {
+            "name": "catalog_artwork_ready",
+            "elapsedMs": 594.276
+          },
+          {
+            "name": "deferred_import_begin",
+            "elapsedMs": 912.036
+          },
+          {
+            "name": "deferred_import_end",
+            "elapsedMs": 931.225
+          }
+        ],
+        "pipelineRequests": 15,
+        "pipelineCacheHits": 15,
+        "cacheRead": "primary",
+        "cacheWrite": "reused",
+        "cacheErrno": 0
+      },
+      "consoleAfterVerified": false,
+      "coldConsoleTimingAvailable": false,
+      "hostScenes": 122,
+      "maxDifference": 1,
+      "performanceClaim": "No further console or frame-rate improvement claimed. Vertices per layer reduced from 6 to 3; per-pixel bounds unchanged."
+    },
+    "nativeFaultInjectionCases": 58,
+    "sceneCount": 122,
+    "maxChannelDifference": 1
+  }
+}

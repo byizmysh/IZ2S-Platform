@@ -37,32 +37,35 @@ int main(void) {
     const uint64_t pid_placeholder = 0;
     build(RoCmd_Initialize, &pid_placeholder, sizeof pid_placeholder, 1);
     assert(g_words[0] == 4); /* libnx: Request, not RequestWithContext */
-    assert(roParseRequest(g_words, &out));
+    assert(roParseRequest(g_words, &out) == RoParse::Accepted);
     assert(out.cmd_id == RoCmd_Initialize && out.pid == 213 && out.process == 0x42 &&
            out.token == 0);
 
     const uint64_t load[5] = {0, 0x80000000, 0x5000, 0x80005000, 0x2000};
     build(RoCmd_LoadNro, load, sizeof load, 0);
-    assert(roParseRequest(g_words, &out));
+    assert(roParseRequest(g_words, &out) == RoParse::Accepted);
     assert(out.cmd_id == RoCmd_LoadNro && out.process == 0);
     assert(out.args[0] == 0x80000000 && out.args[1] == 0x5000 && out.args[2] == 0x80005000 &&
            out.args[3] == 0x2000);
 
     const uint64_t unload[2] = {0, 0x80000000};
     build(RoCmd_UnloadNro, unload, sizeof unload, 0);
-    assert(roParseRequest(g_words, &out) && out.args[0] == 0x80000000);
+    assert(roParseRequest(g_words, &out) == RoParse::Accepted && out.args[0] == 0x80000000);
 
     const uint64_t nrr[3] = {0, 0x90000000, 0x1000};
     build(RoCmd_LoadNrr, nrr, sizeof nrr, 0);
-    assert(roParseRequest(g_words, &out) && out.args[0] == 0x90000000 && out.args[1] == 0x1000);
+    assert(roParseRequest(g_words, &out) == RoParse::Accepted && out.args[0] == 0x90000000 && out.args[1] == 0x1000);
     build(RoCmd_UnloadNrr, unload, sizeof unload, 0);
-    assert(roParseRequest(g_words, &out) && out.cmd_id == RoCmd_UnloadNrr);
+    assert(roParseRequest(g_words, &out) == RoParse::Accepted && out.cmd_id == RoCmd_UnloadNrr);
 
     /* Short payload: rejected. */
     build(RoCmd_LoadNro, load, 16, 0);
-    assert(!roParseRequest(g_words, &out));
+    assert(roParseRequest(g_words, &out) == RoParse::Rejected);
     /* Wrong handle count for Initialize: rejected. */
     build(RoCmd_Initialize, &pid_placeholder, sizeof pid_placeholder, 0);
-    assert(!roParseRequest(g_words, &out));
+    assert(roParseRequest(g_words, &out) == RoParse::Rejected);
+    /* A command RO does not have: UnknownCommand, not Rejected. */
+    build(65535, &pid_placeholder, sizeof pid_placeholder, 0);
+    assert(roParseRequest(g_words, &out) == RoParse::UnknownCommand);
     return 0;
 }

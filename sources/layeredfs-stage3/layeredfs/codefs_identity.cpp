@@ -36,14 +36,14 @@ CodeFsIdentityResult readExact(void* file, const CodeFsFileMethods& methods,
         const uint32_t result = methods.read(file, &actual, offset + consumed,
                                              &buffer, size - consumed, 0);
         if (result) {
-            return {CodeFsIdentityStatus::ReadFailed, result, 0};
+            return {CodeFsIdentityStatus::ReadFailed, result, 0, false};
         }
         if (actual == 0 || actual > size - consumed) {
-            return {CodeFsIdentityStatus::InvalidPolicy, 0, 0};
+            return {CodeFsIdentityStatus::InvalidPolicy, 0, 0, false};
         }
         consumed += actual;
     }
-    return {CodeFsIdentityStatus::Success, 0, 0};
+    return {CodeFsIdentityStatus::Success, 0, 0, false};
 }
 
 } // namespace
@@ -52,7 +52,7 @@ CodeFsIdentityResult readCodeFsIdentity(void* filesystem,
                                         const CodeFsFileMethods& methods) {
     if (!filesystem || !methods.open || !methods.read ||
         !methods.get_size || !methods.release) {
-        return {CodeFsIdentityStatus::InvalidInput, 0, 0};
+        return {CodeFsIdentityStatus::InvalidInput, 0, 0, false};
     }
 
     void* file = nullptr;
@@ -63,13 +63,13 @@ CodeFsIdentityResult readCodeFsIdentity(void* filesystem,
         if (file) {
             methods.release(file);
         }
-        return {CodeFsIdentityStatus::OpenFailed, open_result, 0};
+        return {CodeFsIdentityStatus::OpenFailed, open_result, 0, false};
     }
 
     int64_t file_size = 0;
     const uint32_t size_result = methods.get_size(file, &file_size);
     CodeFsIdentityResult identity = {CodeFsIdentityStatus::SizeFailed,
-                                     size_result, 0};
+                                     size_result, 0, false};
     if (size_result) {
         methods.release(file);
         return identity;
@@ -98,6 +98,8 @@ CodeFsIdentityResult readCodeFsIdentity(void* filesystem,
                         identity.status = CodeFsIdentityStatus::InvalidPolicy;
                     } else {
                         identity.program_id = read64(aci + 0x10);
+                        // META +0xc: bit 0 marks a 64-bit process.
+                        identity.is_64bit = (meta[0xc] & 1) != 0;
                         // Only games get a view; system modules stay native.
                         if (!isApplicationProgramId(identity.program_id)) {
                             identity.status = CodeFsIdentityStatus::UnsupportedProgram;

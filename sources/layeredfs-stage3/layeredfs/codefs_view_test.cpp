@@ -62,10 +62,11 @@ void testPackage() {
            main->source == CodeFsSource::Package && main->source_index == 0);
     const CodeFsViewEntry* npdm = find(entries, count, "/main.npdm");
     assert(npdm && npdm->size == 200 && npdm->source == CodeFsSource::Native);
-    const CodeFsViewEntry* subsdk9 = find(entries, count, "/subsdk9");
-    assert(subsdk9 && subsdk9->source == CodeFsSource::Package &&
-           subsdk9->source_index == 2);
-    assert(!find(entries, count, "/sdk") && !find(entries, count, "/subsdk0"));
+    // The package's module takes the first slot, which no native one holds.
+    const CodeFsViewEntry* module = find(entries, count, "/subsdk0");
+    assert(module && module->source == CodeFsSource::Package &&
+           module->source_index == 2);
+    assert(!find(entries, count, "/sdk") && !find(entries, count, "/subsdk9"));
 
     // An empty package still replaces everything but the policy.
     const CodeFsViewSources empty = {
@@ -104,6 +105,70 @@ void testPrecedence() {
            CodeFsViewResult::Success);
     assert(count == 3 && !find(entries, count, "/sdk") &&
            find(entries, count, "/subsdk0"));
+}
+
+// Builds a view with the given native and loose files and stubs.
+size_t buildModules(const CodeFsFileSpec* native, size_t native_count,
+                    const CodeFsFileSpec* loose, size_t loose_count,
+                    const char* const* stubs, size_t stub_count,
+                    CodeFsViewEntry (&entries)[16]) {
+    const CodeFsViewSources sources = {
+        native, native_count, nullptr, 0, false, loose, loose_count, stubs, stub_count,
+    };
+    size_t count = 0;
+    assert(buildCodeFsView(sources, entries, 16, &count) == CodeFsViewResult::Success);
+    return count;
+}
+
+bool isLooseModule(const CodeFsViewEntry* entries, size_t count, const char* path,
+                   uint32_t loose_index) {
+    const CodeFsViewEntry* entry = find(entries, count, path);
+    return entry && entry->source == CodeFsSource::Loose && entry->source_index == loose_index;
+}
+
+void testModuleNumbering() {
+    CodeFsViewEntry entries[16] = {};
+
+    // A game with subsdk0: the mod's subsdk9 is served as subsdk1.
+    const CodeFsFileSpec one[] = {{"subsdk9", 900}};
+    size_t count = buildModules(native_files, 4, one, 1, nullptr, 0, entries);
+    assert(isLooseModule(entries, count, "/subsdk1", 0));
+    assert(!find(entries, count, "/subsdk9"));
+    assert(find(entries, count, "/subsdk0")->source == CodeFsSource::Native);
+
+    // Two modules keep their order: subsdk7 before subsdk9.
+    const CodeFsFileSpec two[] = {{"subsdk9", 900}, {"subsdk7", 700}};
+    count = buildModules(native_files, 4, two, 2, nullptr, 0, entries);
+    assert(isLooseModule(entries, count, "/subsdk1", 1));
+    assert(isLooseModule(entries, count, "/subsdk2", 0));
+
+    // After a game's subsdk0 to subsdk2, the mod's module is subsdk3.
+    const CodeFsFileSpec three_native[] = {
+        {"main", 1}, {"main.npdm", 1}, {"subsdk0", 1}, {"subsdk1", 1}, {"subsdk2", 1},
+    };
+    count = buildModules(three_native, 5, one, 1, nullptr, 0, entries);
+    assert(isLooseModule(entries, count, "/subsdk3", 0));
+
+    // A replacement of the game's subsdk0 keeps its slot.
+    const CodeFsFileSpec replacing[] = {{"subsdk0", 60}, {"subsdk9", 900}};
+    count = buildModules(native_files, 4, replacing, 2, nullptr, 0, entries);
+    assert(isLooseModule(entries, count, "/subsdk0", 0));
+    assert(isLooseModule(entries, count, "/subsdk1", 1));
+
+    // A module fills the slot of a native one that a stub hides, and a gap
+    // between native modules.
+    const char* const subsdk0_stub[] = {"subsdk0"};
+    count = buildModules(native_files, 4, one, 1, subsdk0_stub, 1, entries);
+    assert(isLooseModule(entries, count, "/subsdk0", 0));
+    const CodeFsFileSpec gap_native[] = {{"main", 1}, {"subsdk0", 1}, {"subsdk2", 1}};
+    count = buildModules(gap_native, 3, one, 1, nullptr, 0, entries);
+    assert(isLooseModule(entries, count, "/subsdk1", 0));
+
+    // Other names are left alone: only subsdk0 to subsdk9 are modules.
+    const CodeFsFileSpec other[] = {{"subsdk10", 1}, {"subsdk", 1}, {"new_module", 1}};
+    count = buildModules(native_files, 4, other, 3, nullptr, 0, entries);
+    assert(find(entries, count, "/subsdk10") && find(entries, count, "/subsdk") &&
+           find(entries, count, "/new_module") && !find(entries, count, "/subsdk1"));
 }
 
 void testInvalidSources() {
@@ -155,10 +220,35 @@ void testInvalidSources() {
 
 } // namespace
 
+void loosePolicyNeedsItsFlag() {
+    const CodeFsFileSpec native[] = {{"main", 100}, {"main.npdm", 200}};
+    const CodeFsFileSpec loose[] = {{"main.npdm", 210}};
+    const char* const stubs[] = {"main.npdm"};
+    CodeFsViewEntry entries[4];
+    size_t count = 0;
+    CodeFsViewSources sources = {native, 2, nullptr, 0, false,
+                                 loose, 1, stubs, 1, false};
+    assert(buildCodeFsView(sources, entries, 4, &count) ==
+           CodeFsViewResult::Success);
+    const CodeFsViewEntry* npdm =
+        findCodeFsViewEntry(entries, count, "/main.npdm");
+    assert(count == 2 && npdm && npdm->size == 200 &&
+           npdm->source == CodeFsSource::Native);
+
+    sources.loose_policy = true;
+    assert(buildCodeFsView(sources, entries, 4, &count) ==
+           CodeFsViewResult::Success);
+    npdm = findCodeFsViewEntry(entries, count, "/main.npdm");
+    assert(count == 2 && npdm && npdm->size == 210 &&
+           npdm->source == CodeFsSource::Loose && npdm->source_index == 0);
+}
+
 int main() {
+    loosePolicyNeedsItsFlag();
     testLooseFiles();
     testPackage();
     testPrecedence();
+    testModuleNumbering();
     testInvalidSources();
     assert(codeFsRootName("/main") && !codeFsRootName("/") &&
            !codeFsRootName("main") && !codeFsRootName("/a/b"));
