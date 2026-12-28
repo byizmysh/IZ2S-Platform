@@ -267,12 +267,12 @@ export function stageFinish(context, name) {
 // asking the user to shuffle folders by hand.
 
 const RELEASE_SOURCES = {
-    "bootstrap": {source: "bootstrap.bin", directory: false},
-    "ro": {source: "ro", directory: true},
-    "hen": {source: "hen", directory: true},
-    "game": {source: "game", directory: true},
-    "hbmenu": {source: "hbmenu.nro", directory: false},
-    "programs": {source: "programs/ounceshell.nro", directory: false}
+    "bootstrap": {sources: ["bin/bootstrap.bin", "bootstrap.bin"], directory: false},
+    "ro": {sources: ["bin/ro", "ro"], directory: true},
+    "hen": {sources: ["bin/hen", "hen"], directory: true},
+    "game": {sources: ["bin/game", "game"], directory: true},
+    "hbmenu": {sources: ["hbmenu.nro"], directory: false},
+    "programs": {sources: ["switch/ounceshell/ounceshell.nro", "programs/ounceshell.nro"], directory: false}
 };
 
 function sdRenamePath(context, sd, from, to, directory) {
@@ -302,22 +302,25 @@ export async function relocateSdRelease(context, missing) {
     const candidates = list.entries.filter(entry =>
         entry.type === 0 && /^kaihen/i.test(entry.name) &&
         entry.name.toLowerCase() !== "kaihen");
+    const exists = path => {
+        const entry = sdGetEntryType(context, sd, path);
+        return entry.transport === 0 && entry.result === 0;
+    };
     for (const candidate of candidates) {
         const root = "/" + candidate.name;
-        const probe = sdGetEntryType(context, sd, root + "/bootstrap.bin");
-        if (!(probe.transport === 0 && probe.result === 0)) continue;
+        if (!exists(root + "/bin/bootstrap.bin") && !exists(root + "/bootstrap.bin"))
+            continue;
         const moved = [];
         for (const name of wanted) {
             const item = RELEASE_SOURCES[name];
-            const from = root + "/" + item.source;
             const to = manifest[name].path;
-            const source = sdGetEntryType(context, sd, from);
-            if (!(source.transport === 0 && source.result === 0)) continue;
-            const target = sdGetEntryType(context, sd, to);
-            if (target.transport === 0 && target.result === 0) continue;
+            const source = item.sources
+                .map(relative => root + "/" + relative)
+                .find(exists);
+            if (!source || exists(to)) continue;
             try {
                 ensureSdDirectories(context, sd, to);
-                sdRenamePath(context, sd, from, to, item.directory);
+                sdRenamePath(context, sd, source, to, item.directory);
                 moved.push(name);
             } catch (error) {
                 await khLog("SD relocate " + name + " failed: " +

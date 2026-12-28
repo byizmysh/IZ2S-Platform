@@ -7,7 +7,7 @@ async function create({root,directory,stateRoot,shell,supervisor,initialState,ob
  const file=path.join(directory,'sd-installed.json'),queue=require('../../packages/job-watch.cjs').create(stateRoot);let installed=[],fenced=false;
  const versionFile=path.join(root,'data/state/sd-version-receipts.json');
  const versionReceipts=await files.read(versionFile)||{};
- const official=require('../../../engines/iz2s-core/tools/official-apps.json');
+ const official=require('../../../dependencies/iz2s-core/tools/official-apps.json');
  const known=id=>[versionReceipts[id],...official.filter(row=>row.id===id)].filter(Boolean);
  const observed=rows=>rows.map(row=>{
   const record=row.sha256&&known(row.id).find(receipt=>receipt.sha256===row.sha256&&receipt.bytes===row.bytes);

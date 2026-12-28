@@ -1,0 +1,73 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/fp_decode.inc
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/fp_decode.inc
+@@ -6,4 +6,45 @@
+   auto step=[&]{sim.WritePc(reinterpret_cast<const Instruction*>(pc+4),Simulator::NoBranchLog);retired++;};
+   auto calculate=[&](Fp::Op op,u64 a,u64 b=0){control();const auto r=Fp::Execute(op,a,b,fpcr,fpsr);fpsr=r.fpsr;return r;};
++  // Vector floating comparisons return all-ones or zero for each lane.
++  // The scalar backend applies the guest FPCR and accumulates FPSR.
++  // Never publish its per-lane NZCV as the guest's integer flags.
++  {
++   enum class Relation {None,Eq,Gt,Ge,Le,Lt};
++   Relation rel=Relation::None;
++   bool absolute=false,zero=false;
++   switch(w&NEON3SameFPMask){
++    case NEON_FCMEQ:rel=Relation::Eq;break;
++    case NEON_FCMGT:rel=Relation::Gt;break;
++    case NEON_FCMGE:rel=Relation::Ge;break;
++    case NEON_FACGT:rel=Relation::Gt;absolute=true;break;
++    case NEON_FACGE:rel=Relation::Ge;absolute=true;break;
++    default:
++     zero=true;
++     switch(w&NEON2RegMiscFPMask){
++      case NEON_FCMEQ_zero:rel=Relation::Eq;break;
++      case NEON_FCMGT_zero:rel=Relation::Gt;break;
++      case NEON_FCMGE_zero:rel=Relation::Ge;break;
++      case NEON_FCMLE_zero:rel=Relation::Le;break;
++      case NEON_FCMLT_zero:rel=Relation::Lt;break;
++     }
++   }
++   if(rel!=Relation::None){
++    const bool wide=(w&(1u<<22))!=0, full=(w&NEON_Q)!=0;
++    if(wide && !full)throw Stop{Core::HaltReason::PrefetchAbort,"fp-reserved-compare"};
++    const auto cmp=rel==Relation::Eq ?
++       (wide?Fp::Op::CmpD:Fp::Op::CmpS):(wide?Fp::Op::CmpDSignal:Fp::Op::CmpSSignal);
++    const unsigned width=wide?64:32;
++    const auto mask=absolute?~(u64(1)<<(width-1)):~u64(0);
++    u128 result{};
++    for(unsigned i=0;i<(full?128u:64u)/width;i++){
++     const auto flags=calculate(cmp,lane(rn,width,i)&mask,zero?0:lane(rm,width,i)&mask).nzcv>>28;
++     const bool yes=flags==6 ? rel==Relation::Eq || rel==Relation::Ge || rel==Relation::Le :
++                    flags==2 ? rel==Relation::Gt || rel==Relation::Ge :
++                    flags==8 && (rel==Relation::Lt || rel==Relation::Le);
++     if(yes)memset(reinterpret_cast<unsigned char*>(&result)+i*(width/8),255,width/8);
++    }
++    sim.WriteVRegister(rd,result);step();return true;
++   }
++  }
+   Fp::Op op{};unsigned bits=0;bool found=false;
+   // Scalar fused S/D operations. Bit 23 excludes half and reserved encodings.
+--- a/tests/split-vi2.c
++++ b/tests/split-vi2.c
+@@ -39,4 +39,22 @@
+ #define PIXEL_BYTES (160u*128*4)
+ int main(void) {
++    // Check active lanes, cleared upper half, aliases and guest NZCV.
++    const u32 av[4]={0x3f800000,0xc0000000,0x80000000,0x7fc00000};
++    const u32 bv[4]={0xbf800000,0xbf800000,0,0x3f800000};
++    const u64 dv[2]={0x4000000000000000ull,0xbff0000000000000ull};
++    u32 out[16];u64 dout[2];u64 nz0,nz1;
++    __asm__ volatile(
++      "ldr q14,[%2]\nldr q31,[%3]\nldr q7,[%4]\n"
++      "cmp xzr,xzr\nmrs %0,nzcv\n"
++      "fcmgt v29.2s,v14.2s,v31.2s\nstr q29,[%5]\n"
++      "fcmeq v30.4s,v14.4s,v31.4s\nstr q30,[%5,#16]\n"
++      "facge v31.4s,v14.4s,v31.4s\nstr q31,[%5,#32]\n"
++      "fcmlt v14.4s,v14.4s,#0.0\nstr q14,[%5,#48]\n"
++      "fcmge v7.2d,v7.2d,#0.0\nstr q7,[%6]\nmrs %1,nzcv\n"
++      : "=&r"(nz0),"=&r"(nz1)
++      : "r"(av),"r"(bv),"r"(dv),"r"(out),"r"(dout)
++      : "memory","cc","v7","v14","v29","v30","v31");
++    const u32 answers[16]={~0u,0,0,0, 0,0,~0u,0, ~0u,~0u,~0u,0, 0,~0u,0,0};
++    if(memcmp(out,answers,sizeof out) || dout[0]!=~(u64)0 || dout[1] || nz0!=nz1)return 13;
+     // Exercise reductions including a destination that aliases its input.
+     const unsigned char samples[16]={2,3,4,170,5,6,7,8,9,10,11,12,13,14,15,230};

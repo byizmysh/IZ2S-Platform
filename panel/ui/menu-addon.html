@@ -1,0 +1,22 @@
+<section id="addon" class="view addon-page" aria-labelledby="page-addon-title" hidden>
+  <button type="button" class="quiet" data-view="setup">Back to installation and launch</button>
+  <header class="page-title"><p class="eyebrow" translate="no">IZ2S · KaiHEN</p><h1 id="page-addon-title" tabindex="-1">Menu on KaiHEN</h1><p class="hint">Install DualBoot on an existing KaiHEN card.</p></header>
+  <p class="addon-callout">KaiHEN system files stay unchanged. The installer preserves the original menu.</p>
+  <p id="addon-preview" class="addon-callout" hidden>Preview: you can inspect files, but SD writes are disabled.</p>
+  <form id="addon-form" class="addon-form">
+    <section class="addon-card" aria-labelledby="addon-card-title">
+      <h2 id="addon-card-title">Connect your SD card</h2>
+      <p class="hint">Power off the console and connect the card through a card reader. FTP is not needed.</p>
+      <div class="addon-path-row"><label for="addon-root">Mounted SD card folder<input id="addon-root" type="text" list="addon-cards" placeholder="/media/user/SD" autocomplete="off" required></label><datalist id="addon-cards"></datalist><button id="addon-refresh-cards" type="button">Find SD cards</button></div>
+      <details id="addon-upstream-options" class="addon-details"><summary>Using another KaiHEN release?</summary><p class="hint">Select the official ZIP matching the KaiHEN files already on your card. Its version number is not an installation limit. Format and integrity checks still apply.</p><label for="addon-archive">Path to official KaiHEN ZIP<input id="addon-archive" type="text" placeholder="/home/user/Downloads/kaiHEN.zip" autocomplete="off"></label><a href="https://github.com/SeanHeuc/kaihen/releases/latest" target="_blank" rel="noopener noreferrer">Official KaiHEN releases</a></details>
+      <div class="addon-actions"><button id="addon-apply" type="submit" class="primary">Install or update DualBoot</button><button id="addon-verify" type="button">Check SD files</button><button id="addon-update" type="button" hidden>Reset the invalid startup choice</button></div>
+      <p id="addon-modules-note" class="hint addon-small">Updates keep your apps and the startup menu you chose on the console.</p>
+      <p class="hint addon-small"><span>Both menus open compatible NRO apps from</span> <code translate="no">SD:/switch/</code>.</p>
+      <details class="addon-details"><summary>Recover an interrupted installation</summary><p class="hint">Use this only if an earlier write was interrupted. Recovery restores files recorded by that transaction and refuses to replace unrelated changes.</p><button id="addon-recover" type="button">Recover interrupted writes</button></details>
+    </section>
+  </form>
+  <section id="addon-result" class="addon-callout" role="status" aria-live="polite" hidden><strong id="addon-message"></strong><div id="addon-details" class="addon-facts" hidden><span>Menu: <b id="addon-current-mode"></b></span><span>KaiHEN: <b id="addon-upstream-version" translate="no"></b></span></div><div id="addon-technical" hidden><p>Details</p><pre id="addon-error-detail" translate="no"></pre></div></section>
+  <section id="addon-finish" class="addon-card" hidden><h2>Open homebrew as usual</h2><p id="addon-finish-note">Safely eject the card and put it back in the powered-off console. Your startup choice takes effect the next time you open the menu.</p><p id="addon-chooser-controls" class="hint">On the DualBoot screen, use the D-pad and A to open a menu. HOME closes the application.</p></section>
+  <section class="addon-card"><h2>After IZ2S starts</h2><p class="hint">Use FTP to manage files and install apps. No PC connection is required to choose a menu.</p><div class="addon-actions"><button id="addon-library" type="button">App library</button><button id="addon-ftp" type="button">Connect FTP</button></div></section>
+  <p class="hint addon-small">Menu package: <span id="addon-package-version" translate="no">—</span> · <span>Local candidate; console validation pending.</span></p>
+</section>

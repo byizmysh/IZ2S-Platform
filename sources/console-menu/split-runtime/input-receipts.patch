@@ -1,0 +1,266 @@
+--- /dev/null
++++ b/platform/horizon-arm64/native-portable-v1/split_pad_delivery.hpp
+@@ -0,0 +1,76 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#include <cstdint>
++#include <cstddef>
++#include <chrono>
++#include <array>
++#include "native_input_mailbox.h"
++namespace Core::Memory { class Memory; }
++namespace Ns1::SplitPad {
++// One application and one virtual controller. All changes to delivery and
++// receipt state run under that application's existing mapping lock.
++struct Delivery {
++    // Track only the two virtual NPad button fields published by the FullKey
++    // device. Sampling number, timestamp and stick reads are not receipts.
++    static constexpr unsigned Slots = 17;
++    using Clock = std::chrono::steady_clock;
++    static constexpr auto MaxDelay = std::chrono::milliseconds(250);
++    struct Slot { std::uint64_t full, legacy; };
++    std::array<Slot,Slots> published{};
++    unsigned current{}, count{};
++    std::uint64_t previous{}, pending{};
++    Clock::time_point release{};
++    bool released{};
++    std::uint32_t focus{};
++    void cancel() noexcept {
++        count=current=0;
++        pending=0;
++        released=false;
++    }
++    std::uint64_t sample(std::uint64_t physical, std::uint32_t route,
++                         Slot slot, Clock::time_point now) noexcept {
++        if (route!=focus) { cancel(); focus=route; previous=0; }
++        if (!(route&NS1_SPLIT_PAD_ACTIVE)) {
++            cancel(); previous=0;
++            return 0;
++        }
++        // No chord synthesis, queued repeats or combination of two taps.
++        // Preserve the real state for sticks, modifiers and held buttons.
++        if (physical!=previous) {
++            if (physical) {
++                cancel();
++                if (!previous && !(physical&(physical-1)) && (physical&0xf00f))
++                    pending=physical;
++            } else if (pending) {
++                released=true;
++                release=now;
++            }
++            previous=physical;
++        }
++        if (released && (now<release || now-release>=MaxDelay)) cancel();
++        if (pending) {
++            published[current]=slot;
++            if (++current==Slots) current=0;
++            if (count<Slots) ++count;
++        }
++        return physical ? physical : pending;
++    }
++    // Invoked only after a successful data read. No guest bytes are copied
++    // or changed here, and a receipt is never used for address resolution.
++    bool observed(std::uint64_t start, std::size_t bytes) noexcept {
++        if (!pending || bytes<2) return false;
++        auto covers=[&](std::uint64_t field) {
++            return field>=start && field-start<=bytes-2;
++        };
++        for (unsigned i=0;i<count;i++) {
++            if (covers(published[i].full) || covers(published[i].legacy)) {
++                cancel();
++                return true;
++            }
++        }
++        return false;
++    }
++};
++void bind(Core::Memory::Memory& memory, const void* hid, const Ns1NativeInputMailbox* pad);
++std::uint64_t publish(const void* hid,const void* full,const void* legacy,std::uint64_t buttons);
++}
+--- a/platform/horizon-arm64/native-portable-v1/native_input_mailbox.h
++++ b/platform/horizon-arm64/native-portable-v1/native_input_mailbox.h
+@@ -7,4 +7,7 @@
+ #define NS1_INPUT_AXES 2u
+ #define NS1_INPUT_ATTRIBUTES 4u
++/* Split-only input routing metadata. Keep the low controller attributes. */
++#define NS1_SPLIT_PAD_ACTIVE UINT32_C(0x80000000)
++#define NS1_SPLIT_PAD_ROUTE UINT32_C(0xffff0000)
+ /* Parent-owned ordinary coherent CPU memory. Header is immutable after worker
+  * publication. Only the serialized native callback writes samples. All shared
+--- a/platform/horizon-arm64/native-portable-v1/split-pad.patch
++++ b/platform/horizon-arm64/native-portable-v1/split-pad.patch
+@@ -3 +3,3 @@
+-@@ -135,0 +136,10 @@
++@@ -1,0 +2 @@
+++#include "split_pad_delivery.hpp"
++@@ -135,0 +137,10 @@
+@@ -14 +16 @@
+-@@ -147,0 +158,5 @@
++@@ -147,0 +159,5 @@
+@@ -20 +22 @@
+-@@ -155 +170 @@
++@@ -155 +171 @@
+@@ -23 +25 @@
+-@@ -161 +176 @@
++@@ -161 +177 @@
+@@ -26 +28 @@
+-@@ -185,0 +201,3 @@
++@@ -185,0 +202,3 @@
+@@ -29,0 +32,17 @@
++@@ -515,0 +536,13 @@
+++            const auto original_buttons = pad_state.npad_buttons.raw;
+++            if (i == 0 && controller_type == Core::HID::NpadStyleIndex::Fullkey) {
+++                auto& full = npad->fullkey_lifo;
+++                auto& legacy = npad->system_ext_lifo;
+++                static_assert(HidEntryCount == Ns1::SplitPad::Delivery::Slots);
+++                const auto buttons = Ns1::SplitPad::publish(
+++                    &hid_core,
+++                    &full.entries[full.GetNextEntryIndex()].state.npad_buttons,
+++                    &legacy.entries[legacy.GetNextEntryIndex()].state.npad_buttons,
+++                    static_cast<u64>(original_buttons));
+++                pad_state.npad_buttons.raw = static_cast<Core::HID::NpadButton>(buttons);
+++            }
+++
++@@ -622,0 +656,2 @@
+++            pad_state.npad_buttons.raw = original_buttons;
+++            libnx_state.npad_buttons.raw = original_buttons;
+--- a/platform/horizon-arm64/native-portable-v1/split-main.cpp
++++ b/platform/horizon-arm64/native-portable-v1/split-main.cpp
+@@ -15,4 +15,5 @@
+ #include "split_nro_core.hpp"
+ #include "split_touch.hpp"
++#include "split_pad_delivery.hpp"
+
+ namespace {
+@@ -43,4 +44,5 @@
+         if (input_mailbox) {
+             auto& hid = guest.System().HIDCore();
++            Ns1::SplitPad::bind(guest.System().ApplicationMemory(), &hid, input_mailbox);
+             touch = std::make_unique<Ns1::SplitTouch>(mailbox);
+             input = std::make_unique<Ns1::NativeInput>(hid, input_mailbox);
+--- a/platform/horizon-arm64/native-portable-v1/source/core/reservation_coherence.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/core/reservation_coherence.cpp
+@@ -2,4 +2,7 @@
+ #include "core/reservation_domain.h"
+ #include "../../quantum_coherence.hpp"
++#if defined(NS1_SPLIT_DATA_GUARD)
++#include "../../split_pad_delivery.hpp"
++#endif
+ #include "core/guest_physical_translation.h"
+ #include <algorithm>
+@@ -15,4 +18,20 @@
+ namespace {
+ struct IdentityState {
++#if defined(NS1_SPLIT_DATA_GUARD)
++    // The mailbox belongs to this worker until join. The HID key and source
++    // are assigned once under registry_mutex and retired with the binding.
++    const void* pad_owner{};
++    const Ns1NativeInputMailbox* pad_source{};
++    SplitPad::Delivery delivery;
++    void note(std::uint64_t offset, std::size_t bytes) {
++        if (!delivery.pending) return;
++        const bool deferred=delivery.released;
++        if (delivery.observed(offset,bytes)) {
++#if defined(NS1_SPLIT_TRACE_DISPLAY)
++            std::fprintf(stderr,"split-virtual-pad receipt deferred=%d\n",int(deferred));
++#endif
++        }
++    }
++#endif
+     bool alive{true}; // Only read/written under the owning Domain::mappings lock.
+     Detail::Resolver identity;
+@@ -407,5 +426,7 @@
+         const auto resolved=v.binding.resolve(va,size,fetch?Detail::Access::Execute:Detail::Access::Read);
+         if(resolved.status!=Status::Ok)return false;
+-        return v.domain.storage.Read(resolved.physical_offset,data,size).status==Status::Ok;
++        if (v.domain.storage.Read(resolved.physical_offset,data,size).status!=Status::Ok) return false;
++        if (!fetch) v.binding.identity_state->note(resolved.physical_offset,size);
++        return true;
+     }};
+     return run(state,group);
+@@ -434,4 +455,7 @@
+             static_cast<std::byte*>(output) + completed, part);
+         if (read.status != Status::Ok) return read.status;
++#if defined(NS1_SPLIT_DATA_GUARD)
++        if (!fetch) binding.identity_state->note(resolved.physical_offset,part);
++#endif
+         completed += part;
+     }
+@@ -626,2 +650,52 @@
+ }
+ } // namespace Ns1::GuestPhysical
++
++#if defined(NS1_SPLIT_DATA_GUARD)
++namespace Ns1::SplitPad {
++void bind(Core::Memory::Memory& memory,const void* hid,const Ns1NativeInputMailbox* pad) {
++    using namespace CoreReservations;
++    std::scoped_lock lock{registry_mutex};
++    const auto it=memories.find(&memory);
++    if (!hid || !ns1_input_valid(pad) || it==memories.end() || !it->second.identity_state ||
++        it->second.identity_state->pad_owner)
++        throw std::logic_error("Split controller needs its own live application memory");
++    auto& id=*it->second.identity_state;
++    id.pad_owner=hid;
++    id.pad_source=pad;
++}
++std::uint64_t publish(const void* hid,const void* full,const void* legacy,std::uint64_t buttons) {
++    using namespace CoreReservations;
++    std::shared_ptr<IdentityState> id;
++    std::shared_ptr<Detail::Domain> owner;
++    {
++        std::scoped_lock lock{registry_mutex};
++        for (auto& [key,binding] : memories) {
++            if (!binding.identity_state || binding.identity_state->pad_owner!=hid) continue;
++            id=binding.identity_state;
++            owner=binding.domain.lock();
++            break;
++        }
++    }
++    if (!id || !owner) return buttons;
++    std::scoped_lock lock{owner->mappings};
++    if (!id->alive) return buttons;
++    Ns1NativeInputSample sample{};
++    if (!ns1_input_read(id->pad_source,&sample)) {
++        id->delivery.cancel();
++        return buttons;
++    }
++    const auto route=sample.attributes&NS1_SPLIT_PAD_ROUTE;
++    if (!(route&NS1_SPLIT_PAD_ACTIVE) || (!buttons && !id->delivery.pending)) {
++        return id->delivery.sample(buttons,route,{},Delivery::Clock::now());
++    }
++    const auto a=owner->storage.ReverseLookup(full,8);
++    const auto b=owner->storage.ReverseLookup(legacy,8);
++    if (a.status!=Status::Ok || b.status!=Status::Ok) {
++        id->delivery.cancel();
++        return buttons;
++    }
++    return id->delivery.sample(buttons,route,{a.physical_offset,b.physical_offset},
++                               Delivery::Clock::now());
++}
++}
++#endif
+--- a/tests/split-nro-host.cpp
++++ b/tests/split-nro-host.cpp
+@@ -94,4 +94,6 @@
+ namespace fs = std::filesystem;
+
++#include "split_pad_delivery.hpp"
++
+ struct GuestCore {
+     Ns1::SplitHostFault fault;
+@@ -106,4 +108,5 @@
+             throw std::runtime_error("Missing launcher pad");
+         auto& hid = runtime.System().HIDCore();
++        Ns1::SplitPad::bind(runtime.System().ApplicationMemory(), &hid, source);
+         touch = std::make_unique<Ns1::SplitTouch>(frames);
+         input = std::make_unique<Ns1::NativeInput>(hid, source);
+--- a/tools/split_app_services.py
++++ b/tools/split_app_services.py
+@@ -45,5 +45,6 @@
+     run(['patch', '--batch', '--forward', '--fuzz=0', '-d', str(dest),
+          '-p0', '-i', str(pad_fix)], 'prepare-split-pad')
+-    inputs.extend((pad_src, pad, pad_fix, pad_root / 'hid_coherent_write.hpp'))
++    inputs.extend((patch.with_name('split_pad_delivery.hpp'), patch.with_name('native_input_mailbox.h'),
++                   pad_src, pad, pad_fix, pad_root / 'hid_coherent_write.hpp'))
+     video = patch.parent / 'source/video_core/memory_manager.cpp'
+     inputs.append(video)

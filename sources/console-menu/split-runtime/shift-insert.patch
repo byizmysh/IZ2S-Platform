@@ -1,0 +1,39 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -184,4 +184,6 @@
+   switch(w&NEONScalarShiftImmediateMask){
+    case NEON_SHL_scalar:case NEON_SSHR_scalar:case NEON_USHR_scalar:
++   case NEON_SLI_scalar:case NEON_SRI_scalar:case NEON_SSRA_scalar:case NEON_USRA_scalar:
++   case NEON_SRSRA_scalar:case NEON_URSRA_scalar:
+    case NEON_SRSHR_scalar:case NEON_URSHR_scalar:return true;
+   }
+@@ -191,4 +193,5 @@
+    case NEON_SHRN:case NEON_RSHRN:case NEON_SSHLL:case NEON_USHLL:
+     return immh<8;
++   case NEON_SLI:case NEON_SRI:case NEON_SSRA:case NEON_USRA:case NEON_SRSRA:case NEON_URSRA:
+    case NEON_SHL:case NEON_SSHR:case NEON_USHR:case NEON_SRSHR:case NEON_URSHR:
+     return immh<8 || (w&NEON_Q);
+--- a/tests/split-vi2.c
++++ b/tests/split-vi2.c
+@@ -39,4 +39,21 @@
+ #define PIXEL_BYTES (160u*128*4)
+ int main(void) {
++    const uint32_t bits_in[]={0x12345678u,0x8050a0feu,1u,0xffffffffu};
++    uint32_t inserted[24];
++    __asm__ volatile(
++        "ldr q8,[%0]\nshl v5.4s,v8.4s,#20\nsri v5.4s,v8.4s,#12\nstr q5,[%1]\n"
++        "sli v8.2s,v8.2s,#8\nstr q8,[%1,#16]\n"
++        "ldr q8,[%0]\nursra v8.4s,v8.4s,#32\nstr q8,[%1,#32]\n"
++        "ldr q8,[%0]\nssra v8.4s,v8.4s,#32\nstr q8,[%1,#48]\n"
++        "ldr q8,[%0]\nsri d8,d8,#64\nstr q8,[%1,#64]\n"
++        "ldr q8,[%0]\nsli d8,d8,#0\nstr q8,[%1,#80]\n"
++        :: "r"(bits_in),"r"(inserted) : "memory","v8","v5");
++    for(unsigned j=0;j<4;++j) {
++        const uint32_t u=bits_in[j];
++        if(inserted[j]!=((u<<20)|(u>>12)) ||
++           inserted[j+4]!=(j<2 ? ((u<<8)|(u&255u)) : 0) ||
++           inserted[j+8]!=u+(u>>31) || inserted[j+12]!=u-(u>>31) ||
++           inserted[j+16]!=(j<2?u:0) || inserted[j+20]!=(j<2?u:0))return 18;
++    }
+     // MUL indexed from a high register. Destinations overlap both the
+     // vector and the broadcast register in the accumulate/subtract cases.

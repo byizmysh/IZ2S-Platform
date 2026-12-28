@@ -1,0 +1,290 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -556,11 +556,13 @@
+          return written.status && *written.status==CoreReservations::Status::Ok;
+        };
+-       const auto span=std::min<u64>(count-i,384);
++       // At most 64 adjacent pixels on the same page. No further
++       // instructions are executed before renewing the quantum lease.
++       const auto span=std::min<u64>(count-i,1536);
+        u64 after=pc;
+        const auto consumed=copy ?
+            SplitCopy::run(p->sim,pc,block.data(),words,span,load,save,pending,after) :
+            transform ?
+-           SplitFill::transform(p->sim,pc,block.data(),words,span,load,save,pending) :
+-           SplitFill::pixels(p->sim,pc,block.data(),words,span,save,pending);
++           SplitFill::transform(p->sim,pc,block.data(),words,span,load,save,pending,&after) :
++           SplitFill::pixels(p->sim,pc,block.data(),words,span,save,pending,&after);
+        if(consumed){
+         if(after!=pc)p->sim.WritePc(reinterpret_cast<const Instruction*>(after),Simulator::NoBranchLog);
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_fill.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_fill.hpp
+@@ -61,5 +61,5 @@
+ template<class Registers,class Writer,class Cancel>
+ unsigned pixels(Registers& r, Wide pc, const Word* code,unsigned length,unsigned budget,
+-                Writer&& write, Cancel&& cancel) {
++                Writer&& write, Cancel&& cancel, Wide* next=nullptr) {
+     unsigned store=0;
+     for(unsigned j=1;j<length;j++){
+@@ -81,7 +81,7 @@
+     const Wide address=state.x[base]+4ull*initial;
+     if((address&3) || (address>>12)==(pc>>12))return 0;
+-    unsigned times=std::min<unsigned>({16,budget/body,unsigned(4096-(address&4095))/4});
++    unsigned times=std::min<unsigned>({64,budget/body,unsigned(4096-(address&4095))/4});
+     if(times<2 || address>UINT64_MAX-4*times || initial>UINT32_MAX-times)return 0;
+-    Word data[16];
++    Word data[64];
+     for(unsigned j=0;j<times;j++){
+         if(cancel())return 0;
+@@ -92,6 +92,11 @@
+         const Word left=Word(state.ReadXRegister((code[store+2]>>5)&31));
+         const Word right=Word(state.ReadXRegister((code[store+2]>>16)&31));
+-        // A non-taken branch ends the iteration in the ordinary decoder.
+-        if(left==right)return 0;
++        // The exit branch can shorten the write. Nothing beyond it is
++        // evaluated, and the caller changes PC only after a committed write.
++        if(left==right) {
++            if(!next)return 0;
++            times=j+1;
++            break;
++        }
+     }
+     if(cancel() || !write(address,data,4*times))return 0;
+@@ -99,5 +104,6 @@
+     const Word right=Word(state.ReadXRegister((code[store+2]>>16)&31));
+     const Word result=left-right;
+-    const Word flags=(result&0x80000000u) | (left>=right ? 0x20000000u : 0) |
++    if(next)*next=left==right ? pc+4*body : pc;
++    const Word flags=(result&0x80000000u) | (left==right?0x40000000u:0) | (left>=right ? 0x20000000u : 0) |
+         (((left^right)&(left^result)&0x80000000u)>>3);
+     state.dirty|=1u<<idx;
+@@ -111,8 +117,8 @@
+ // In-place 32-bit element transforms. Read one bounded run through the same
+ // checked guest memory path as scalar LDR. Require identical LDR/STR indices,
+-// a linear counter and a taken back edge after every staged store.
++// a linear counter and a checked loop exit at the end of a burst.
+ template<class Registers,class Reader,class Writer,class Cancel>
+ unsigned transform(Registers& r,Wide pc,const Word* code,unsigned length,unsigned budget,
+-                   Reader&& read,Writer&& write,Cancel&& cancel) {
++                   Reader&& read,Writer&& write,Cancel&& cancel,Wide* next=nullptr) {
+     if(length<7 || (code[0]&0xfffffc00u)!=0xd37e7c00u ||
+        (code[2]&0xffe0fc00u)!=0xb8606800u)return 0;
+@@ -135,7 +141,19 @@
+     const Wide address=state.x[base]+4ull*initial;
+     if((address&3) || (address>>12)==(pc>>12))return 0;
+-    const auto times=std::min<unsigned>({16,budget/body,unsigned(4096-(address&4095))/4});
++    auto times=std::min<unsigned>({64,budget/body,unsigned(4096-(address&4095))/4});
++    if(next) {
++        // Only shorten a read if the loop compares the incremented index
++        // with an invariant register. Never read the next row on exit.
++        const unsigned l=(code[store+1]>>5)&31, h=(code[store+1]>>16)&31;
++        if((l==idx)==(h==idx))return 0;
++        const unsigned limit=l==idx?h:l;
++        if(limit==input || limit==offset)return 0;
++        for(unsigned k=3;k<store;++k)if((code[k]&31)==limit)return 0;
++        const Word end=Word(state.ReadXRegister(limit));
++        if(end<=initial)return 0;
++        times=std::min<unsigned>(times,end-initial);
++    }
+     if(times<2 || initial>UINT32_MAX-times || address>UINT64_MAX-4*times)return 0;
+-    Word data[16];
++    Word data[64];
+     if(cancel() || !read(address,data,4*times))return 0;
+     Word left{},right{};
+@@ -150,9 +168,10 @@
+         left=Word(state.ReadXRegister((code[store+1]>>5)&31));
+         right=Word(state.ReadXRegister((code[store+1]>>16)&31));
+-        if(left==right)return 0;
++        if(left==right && (!next || j+1!=times))return 0;
+     }
+     if(cancel() || !write(address,data,4*times))return 0;
+     const Word result=left-right;
+-    const Word flags=(result&0x80000000u) | (left>=right ? 0x20000000u : 0) |
++    if(next)*next=left==right ? pc+4*body : pc;
++    const Word flags=(result&0x80000000u) | (left==right?0x40000000u:0) | (left>=right ? 0x20000000u : 0) |
+         (((left^right)&(left^result)&0x80000000u)>>3);
+     state.dirty|=(1u<<idx)|(1u<<offset)|(1u<<input);
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_copy.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_copy.hpp
+@@ -90,5 +90,5 @@
+     const Wide pos=x(index), end=x(limit);
+     if(Word(x(stride))!=4 || pos>=end || pos>UINT32_MAX || x(source)>UINT64_MAX-x(row))return 0;
+-    const unsigned times=unsigned(std::min<Wide>({16,budget/body,end-pos}));
++    const unsigned times=unsigned(std::min<Wide>({64,budget/body,end-pos}));
+     const unsigned bytes=4*times;
+     if(times<2 || delta>UINT32_MAX-bytes || x(source)+x(row)>UINT64_MAX-delta-4 ||
+@@ -101,5 +101,5 @@
+        (from&4095)+bytes>4096 || (to&4095)+bytes>4096 ||
+        (to>>12)==(pc>>12) || (from<to+bytes && to<from+bytes))return 0;
+-    std::array<Word,16> data{};
++    std::array<Word,64> data{};
+     if(cancel() || !read(from,data.data(),bytes))return 0;
+     if(alpha)for(unsigned i=0;i<times;i++)data[i]|=0xff000000u;
+--- a/tests/split-nro-host.cpp
++++ b/tests/split-nro-host.cpp
+@@ -29,4 +29,7 @@
+ #include "split_nro_core.hpp"
+ #include "source/cpu/split_host_fault.hpp"
++#ifdef NS1_TEST_DPAD
++#include "native_input.hpp"
++#endif
+
+ #ifdef NS1_TEST_LIVE_LAUNCHER
+@@ -94,4 +97,28 @@
+     Ns1::SplitHostFault fault;
+     Ns1::SplitNroCore runtime;
++#ifdef NS1_TEST_DPAD
++    Ns1NativeInputMailbox pad{};
++    std::unique_ptr<Ns1::NativeInput> input;
++    void bind_pad() {
++        auto& hid = runtime.System().HIDCore();
++        ns1_input_initialize(&pad, NS1_INPUT_BUTTONS | NS1_INPUT_AXES | NS1_INPUT_ATTRIBUTES);
++        input = std::make_unique<Ns1::NativeInput>(hid, &pad);
++        input->DetachFactories();
++        auto* device = hid.GetEmulatedControllerByIndex(0);
++        device->SetNpadStyleIndex(Core::HID::NpadStyleIndex::Fullkey);
++        device->Connect();
++        input->Poll();
++    }
++    void press(unsigned buttons) {
++        int32_t axes[4]{};
++        ns1_input_publish(&pad, buttons, axes, 1);
++        if (!input->Poll()) throw std::runtime_error("No D-pad update");
++    }
++    void check_pad(unsigned expected) {
++        auto* device = runtime.System().HIDCore().GetEmulatedControllerByIndex(0);
++        if (uint64_t(device->GetNpadButtons().raw) != expected)
++            throw std::runtime_error("D-pad did not reach the intended controller");
++    }
++#endif
+     std::shared_ptr<Ns1::DiagnosticVulkanSource> vulkan;
+     bool running = false;
+@@ -168,5 +195,13 @@
+         }
+ #endif
++        runtime.CancelDraws();
++#ifdef NS1_TEST_DPAD
++        runtime.Pause();
++        if (input) input->StopPolling();
++#endif
+         runtime.Stop();
++#ifdef NS1_TEST_DPAD
++        input.reset();
++#endif
+         fault.release();
+         running = false;
+@@ -557,10 +592,21 @@
+     std::array<std::future<void>, 2> producers{};
+
++#ifdef NS1_TEST_DPAD
++    std::atomic<bool> bothVisible{};
++    std::atomic<unsigned> transitions{};
++#endif
+     void start() {
++#ifdef NS1_TEST_DPAD
++        for (auto* app : apps) app->call([](auto& core) { core.bind_pad(); });
++#endif
+         for (size_t i = 0; i < apps.size(); ++i) {
+             auto* pane = &apps[i]->frames();
+-            producers[i] = apps[i]->submit([pane](GuestCore& core) {
++            producers[i] = apps[i]->submit([pane, this, i](GuestCore& core) {
+                 if (ns1_split_stop_requested(pane)) return;
+                 core.run();
++#ifdef NS1_TEST_DPAD
++                auto due = std::chrono::steady_clock::now();
++                constexpr unsigned sequence[]{1u << 14, 0, 1u << 12, 0};
++#endif
+                 ns1_split_set_phase(pane, NS1_SPLIT_RUNNING, 0);
+                 while (!ns1_split_stop_requested(pane)) {
+@@ -570,4 +616,14 @@
+                     }
+                     if (core.runtime.Exited()) throw std::runtime_error("NRO exited while rendering, status " + std::to_string(unsigned(core.runtime.System().GetExitResult())));
++#ifdef NS1_TEST_DPAD
++                    if (i == 1) core.check_pad(0);
++                    const auto n = transitions.load();
++                    if (!i && bothVisible && n < 4 && std::chrono::steady_clock::now() >= due) {
++                        core.press(sequence[n]);
++                        core.check_pad(sequence[n]);
++                        due = std::chrono::steady_clock::now() + 4s;
++                        transitions.store(n + 1);
++                    }
++#endif
+                     core.runtime.PollFrame(*pane);
+                     std::this_thread::sleep_for(8ms);
+@@ -625,5 +681,12 @@
+                 }
+                 if (!ns1_split_take(&app.frames(), pixels.data(), pixels.size())) continue;
+-                if (frames[0] && frames[1]) ++afterBoth[i];
++                if (frames[0] && frames[1]) {
++                    ++afterBoth[i];
++#ifdef NS1_TEST_DPAD
++                    if (afterBoth[i] == 1)
++                        WriteObservedBgraPng(directory / (i ? "right-next.png" : "left-next.png"),
++                                             NS1_SPLIT_WIDTH, NS1_SPLIT_HEIGHT, pixels);
++#endif
++                }
+                 if (frames[i] && previous[i] != pixels) ++changes[i];
+                 previous[i] = pixels;
+@@ -634,8 +697,13 @@
+                                          NS1_SPLIT_WIDTH, NS1_SPLIT_HEIGHT, pixels);
+                 }
++#ifdef NS1_TEST_DPAD
++                if (frames[0] && frames[1]) session.bothVisible = true;
++#endif
+                 if (!targetReached && frames[0] >= target && frames[1] >= target &&
+                     afterBoth[0] >= target-1 && afterBoth[1] >= target-1) {
+                     targetReached = true;
++#ifndef NS1_TEST_DPAD
+                     until = std::min(until, std::chrono::steady_clock::now() + 1s);
++#endif
+                 }
+                 // Preserve observations even if a long desktop run is
+@@ -661,4 +729,7 @@
+             }
+         }
++#ifdef NS1_TEST_DPAD
++        if (targetReached && session.transitions.load() == 4) break;
++#endif
+         if (done[0] && done[1]) break;
+         // Preserve the surviving pane until its first frame. A failed pair
+@@ -671,4 +742,7 @@
+     } while (std::chrono::steady_clock::now() < until);
+     session.drain();
++#ifdef NS1_TEST_DPAD
++    report["padTransitions"] = session.transitions.load();
++#endif
+     report["hostPolls"] = polls;
+     for (unsigned i = 0; i != 2; ++i) {
+--- a/tools/check-nro-split-local.py
++++ b/tools/check-nro-split-local.py
+@@ -33,4 +33,6 @@
+     video_source.add_argument('--app-pair', type=Path, nargs=2, metavar=('LEFT','RIGHT'),
+                               help='Use unmodified NRO apps in the offscreen viewer, without fixture color/PCM assumptions')
++    parser.add_argument('--probe-dpad', action='store_true',
++                        help='Host pair only. Send right then left to the first pane, never confirm.')
+     parser.add_argument('--app-frames', type=int,
+                         help='Require 1..120 presented frames per pane in the offscreen pair test')
+@@ -43,4 +45,6 @@
+     if args.require_vi2_teardown and not (args.live_launcher and args.app_pair):
+         parser.error('--require-vi2-teardown needs a live launcher and two VI2 fixtures')
++    if args.probe_dpad and (not args.app_pair or args.live_launcher or (args.app_frames or 0) < 2):
++        parser.error('--probe-dpad requires an offscreen pair and --app-frames >= 2')
+     observe = args.app_pair or args.app_single
+     if args.app_single and args.live_launcher:
+@@ -190,4 +194,9 @@
+     if observe:
+         compile_command.append('-DNS1_TEST_APP_TIMEOUT=' + str(app_seconds))
++    if args.probe_dpad:
++        compile_command.append('-DNS1_TEST_DPAD')
++    if args.probe_dpad or args.live_launcher:
++        for name in ('native_input.hpp', 'native_input_mailbox.h'):
++            source_pins[str(portable / name)] = sha(portable / name)
+     if args.app_frames:
+         compile_command.append('-DNS1_TEST_APP_FRAMES=' + str(args.app_frames))
+@@ -291,4 +300,6 @@
+                           ('bothRunning', 'singleRunning', 'readbacks', 'launcherResult', 'frameTimeoutMask', 'runtimeStartedMask', 'firstFrameMs', 'stopReasons', 'error', 'unsupportedWords', 'windowError', 'noFrameByDeadline', 'normalShutdownCompleted', 'coreOwnersJoined')}))
+         ready = 'singleRunning' if args.app_single else 'bothRunning'
++        if args.probe_dpad and status.get('padTransitions') != 4:
++            raise SystemExit('Incomplete controller input probe')
+         if args.app_frames and not status.get('frameTargetReached'):
+             return 1

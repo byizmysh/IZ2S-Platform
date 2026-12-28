@@ -1,0 +1,115 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -991,4 +991,6 @@
+     static constexpr unsigned max_ranges=128;
+ private:
++    std::weak_ptr<const void> release_owner;
++    uint64_t release_value{};
+     struct PageRange {uint64_t va{},cpu{},bytes{},device{}; uint32_t range{};};
+     std::array<PageRange,max_ranges> pages{};
+@@ -1011,4 +1013,18 @@
+     static constexpr uint32_t stride=4096,count=1024;
+     static constexpr uint64_t base=(1ull<<36)-uint64_t(stride)*count;
++    // OunceVK reserves [0xc0,0x11f] for VI2, disjoint from channels.
++    static constexpr uint32_t display_id=0xc0;
++    static constexpr uint64_t display_address=base+uint64_t(display_id)*stride;
++    static constexpr std::array<uint64_t,3> DisplayReply(uint64_t value) {
++        return {7,(uint64_t{1}<<32)|~display_id,value};
++    }
++    void PublishRelease(const std::shared_ptr<const void>& owner,uint64_t value) {
++        std::scoped_lock lk{guard};
++        if(closed || !owner || !value || value==UINT64_MAX)return;
++        auto previous=release_owner.lock();
++        if(previous && (owner!=previous || value<=release_value))return;
++        release_owner=owner;
++        release_value=value;
++    }
+     static constexpr uint64_t legacy_end=1ull<<36, user_limit=0xc000000000ull;
+     explicit SplitSpace(uint64_t end=legacy_end):limit(end<user_limit ? end : user_limit) {}
+@@ -1130,4 +1146,15 @@
+                 const unsigned opcode=header>>29, payload=(header>>16)&8191;
+                 const unsigned sub=(header>>13)&7,method=header&8191;
++                // An acquire may precede class selection. Only a completed
++                // release from this VM's own live display can satisfy it.
++                if(sub==6) {
++                    if(!queue || released || header!=0x2004c004 || limit-offset<4)return false;
++                    const auto* wait=words+offset;
++                    auto owner=release_owner.lock();
++                    if(!owner || ((uint64_t(wait[0])<<32)|wait[1])!=display_address ||
++                       wait[3]!=0x1004 || uint32_t(release_value-wait[2])>=0x80000000u)return false;
++                    offset+=4;
++                    continue;
++                }
+                 if((sub>1 && sub!=4) || (opcode!=1 && opcode!=4 && opcode!=5))return false;
+                 const unsigned num=opcode==4?1:payload;
+@@ -1478,5 +1505,5 @@
+         auto* ch=ChannelFor(p,fd);
+         if(!ch || !p->space || !gpu || !ch->mapped || ch->group<0 ||
+-           ch->address_space!=gpu || p->gpu!=gpu || !producer || producer>=192 ||
++           ch->address_space!=gpu || p->gpu!=gpu || !producer || producer>=SplitSpace::display_id ||
+            (ch->producer && ch->producer!=producer))return 0;
+         ch->producer=producer;
+@@ -1487,5 +1514,5 @@
+     template<typename Read>
+     static bool Counter(const void* key,const void* gpu,uint32_t id,Read read,uint32_t& value) {
+-        if(!id || id>=192)return false;
++        if(!id || id>=SplitSpace::display_id)return false;
+         std::scoped_lock guard{registry_lock};
+         auto* p=Find(key);
+@@ -1568,4 +1595,13 @@
+         auto* p=Find(key);
+         return p && id && p->active==id ? p->space : nullptr;
++    }
++    static void PublishRelease(const void* key,const std::shared_ptr<const void>& owner,
++                               uint64_t value) {
++        std::shared_ptr<SplitSpace> current;
++        {
++            std::scoped_lock guard{registry_lock};
++            if(auto* p=Find(key);p && p->gpu)current=p->space;
++        }
++        if(current)current->PublishRelease(owner,value);
+     }
+     void RevokeSignals() {
+--- a/platform/horizon-arm64/native-portable-v1/split-graphics.inc
++++ b/platform/horizon-arm64/native-portable-v1/split-graphics.inc
+@@ -56,5 +56,6 @@
+ // the source buffer after a successful copy. It never completes GPU work.
+ struct DisplayTimeline {
+-    static constexpr u32 producer = Ns1::SplitSpace::count-1;
++    static constexpr u32 producer = Ns1::SplitSpace::display_id;
++    std::shared_ptr<const void> session;
+     struct Watch {
+         Kernel::KEvent* event{};
+@@ -78,10 +79,11 @@
+         return mode ? completed>=target : u32(completed-target)<0x80000000u;
+     }
+-    std::array<u64,3> Release() {
++    std::array<u64,3> Release(Core::System& sys) {
+         std::scoped_lock lk{guard};
+         ++completed;
+         for(auto& watch:watches) watch.Poll(completed);
+         if(!configured)return {7,0,0};
+-        return {7,(u64{1}<<32)|~producer,completed};
++        Ns1::SplitDisplay::PublishRelease(&sys,session,completed);
++        return Ns1::SplitSpace::DisplayReply(completed);
+     }
+ };
+@@ -99,4 +101,5 @@
+         std::scoped_lock lk{timeline->guard};
+         timeline->configured=0;
++        timeline->session.reset();
+         for(auto& watch:timeline->watches) {
+             if(watch.event)events.CloseEvent(watch.event);
+@@ -121,4 +124,5 @@
+         if(cmd==1)return Value(c,u32(t.watches.size()));
+         if(cmd==21 && !t.configured && w.size()==1 && w[0] && w[0]<=t.watches.size()) {
++            t.session=std::make_shared<u8>(0);
+             t.configured=w[0];
+             return Finish(c);
+@@ -628,5 +632,5 @@
+             if(show && !images->Render(c,w,system,tiled,frame))return Unsupported(c,"VI2 frame");
+             Signal(available);
+-            if(show)return Value(c,images->timeline->Release());
++            if(show)return Value(c,images->timeline->Release(system));
+             return Value(c,std::array<u64,3>{7,0,0});
+         }

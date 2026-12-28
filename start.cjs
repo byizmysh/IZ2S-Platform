@@ -11,6 +11,17 @@ async function main() {
     preview = args.includes('--preview'),
     noOpen = args.includes('--no-open'),
     restart = args.includes('--restart') || (!preview && !args.includes('--reuse'));
+  const openWindow = url => {
+    if (noOpen) return;
+    try {
+      require('./core/services/open-panel.cjs').openPanel(url, {
+        main: true,
+        env: { ...process.env, HB_OPEN_PANEL: '1' },
+      });
+    } catch (error) {
+      console.error('Could not open IZ2S: ' + error.message);
+    }
+  };
   if (!process.env.HB_FONT)
     for (const font of [
       path.join(root, 'language/fonts/DejaVuSans.ttf'),
@@ -30,7 +41,11 @@ async function main() {
   const { readJson, saveJson } = require('./core/session/ledger.cjs'),
     settings = await readJson(path.join(root, 'panel/profile.json')),
     node = process.execPath;
-  const releaseStartup = preview ? async () => {} : await require('./core/session/panel-start-lock.cjs').acquireStartupLock({root, port: settings.panelPort});
+  const previewLock = preview ? path.join(require('node:os').tmpdir(),
+    'iz2s-preview-' + (process.getuid?.() ?? 'user') + '-' +
+    require('node:crypto').createHash('sha256').update(path.resolve(root)).digest('hex').slice(0, 20) + '.lock') : undefined;
+  const releaseStartup = await require('./core/session/panel-start-lock.cjs')
+    .acquireStartupLock({root, port: settings.panelPort, directory: previewLock});
   try {
   const stateFile = path.join(
       root,
@@ -64,11 +79,7 @@ async function main() {
       }
       }
     } else {
-      if (!noOpen)
-        require('./core/services/open-panel.cjs').openPanel(previous.url, {
-          main: true,
-          env: { ...process.env, HB_OPEN_PANEL: '1' },
-        });
+      openWindow(previous.url);
       console.log('IZ2S Platform is already running.');
       return;
     }
@@ -112,11 +123,6 @@ async function main() {
   });
   console.log('IZ2S Platform');
   console.log(window.url);
-  if (!noOpen)
-    require('./core/services/open-panel.cjs').openPanel(window.url, {
-      main: true,
-      env: { ...process.env, HB_OPEN_PANEL: '1' },
-    });
   const shutdown = require('./core/session/desktop-shutdown.cjs').createDesktopShutdown({
     manager,
     closeModules: () => Promise.all([require('./core/host-modules.cjs').close(), require('./core/module-settings.cjs').close(root)]),
@@ -140,6 +146,7 @@ async function main() {
     if (result.closed) process.exit(0);
     return result;
   });
+  openWindow(window.url);
   } finally {
     await releaseStartup();
   }

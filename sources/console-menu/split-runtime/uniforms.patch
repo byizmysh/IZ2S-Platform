@@ -1,0 +1,174 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -98,11 +98,16 @@
+         std::array<uint32_t,8192> code{};
+         std::array<uint32_t,128> start{},length{};
+-        std::array<std::array<uint32_t,256>,8> roots{};
++        // Eight 256-byte hardware root tables. Both selectors and shader
++        // offsets count bytes, unlike the command stream of 32-bit words.
++        static constexpr unsigned root_words=64;
++        std::array<std::array<uint32_t,root_words>,8> roots{};
++        struct Buffer { uint64_t va{}; uint32_t size{}; };
++        std::array<std::array<Buffer,16>,5> buffers{};
+         std::array<std::array<uint32_t,16>,5> bindings{};
+-        unsigned cursor=0,root_table=0,root_word=256;
++        unsigned cursor=0,root_table=0,root_word=root_words;
+         bool SelectRoot(uint32_t v) {
+-            if(v&~0xff07u)return false;
++            if(v&~0xfc07u)return false;
+             root_table=v&7;
+-            root_word=v>>8;
++            root_word=v>>10;
+             return true;
+         }
+@@ -117,5 +122,12 @@
+             } else if(method>=0x904 && method<=0x924 && (method-0x904)%8==0){
+                 const unsigned group=(method-0x904)/8,slot=(value>>4)&31;
+-                if(slot>=16)return false;
++                if(slot>=16 || (value&~0x1f1u))return false;
++                // A binding snapshots the selector. Changing the selector
++                // later must not redirect an already bound shader slot.
++                auto& cb=buffers[group][slot];
++                if(value&1) {
++                    if(graphics[0x8e1]>255 || graphics[0x8e0]>0x1ffff)return false;
++                    cb={(uint64_t(graphics[0x8e1])<<32)|graphics[0x8e2],graphics[0x8e0]};
++                } else cb={};
+                 bindings[group][slot]=value;
+             } else if((method>=0x180 && method<0x1c0) ||
+@@ -209,5 +221,5 @@
+             if(m==0x141)return SelectRoot(v);
+             if(m==0x142) {
+-                if(root_word>=256)return false;
++                if(root_word>=root_words)return false;
+                 roots[root_table][root_word++]=v;
+                 return true;
+@@ -227,4 +239,17 @@
+         // read through this submission's guest mapping. No executable memory
+         // or guest instructions are ever handed to a host graphics queue.
++        template<class Read>
++        bool Constant(unsigned group,unsigned slot,unsigned at,uint32_t& value,Read& read) const {
++            if(group>=5 || (at&3))return false;
++            if(slot>=24 && slot<32) {
++                const auto t=slot-24;
++                if(at/4>=root_words || ((graphics[0x90+t]>>(group*4))&3)!=3)return false;
++                value=roots[t][at/4];
++                return true;
++            }
++            if(slot>=16)return false;
++            const auto& cb=buffers[group][slot];
++            return at<cb.size && cb.size-at>=4 && read(cb.va+at,&value,4);
++        }
+         struct Program {
+             using Bits=__uint128_t;
+@@ -251,5 +276,5 @@
+             // The prefetch count bounds the read, never authorizes it.
+             template<class Read>
+-            bool Fetch(const uint32_t* p,unsigned kind,Read& read) {
++            bool Fetch(const uint32_t* p,unsigned kind,Read& read,const State& state) {
+                 count=0;
+                 if(p[0]!=(1u|(kind<<4)) || p[5]>255 || (p[6]&127) ||
+@@ -259,4 +284,17 @@
+                     Bits i{};
+                     if(!read(base+128+16*n,&i,16) || ((i>>12)&15)!=7)return false;
++                    // Resolve constant operands once per draw. Preserve FP
++                    // modifiers when rewriting a bound source to an immediate.
++                    const unsigned form=(i>>9)&7,op=i&511;
++                    if((form==5 || form==3) && (op==2 || op==0x20 || op==0x21 || op==0x23)){
++                        uint32_t bits{};
++                        if((form==3 && op!=0x23) || ((i>>91)&1) || ((i>>32)&63) ||
++                           ((i>>59)&7) || !state.Constant(kind-1,(i>>54)&31,(i>>38)&65535,bits,read))return false;
++                        if(op==2 && ((i>>62)&3))return false;
++                        if((i>>62)&1)bits&=0x7fffffff;
++                        if((i>>63)&1)bits^=0x80000000;
++                        i=(i&~(Bits(0xffffffffu)<<32))|(Bits(bits)<<32);
++                        i^=Bits(1)<<9;
++                    }
+                     code[n]=i;
+                     if((i&4095)==0x94d) {
+@@ -377,5 +415,5 @@
+             struct Scratch { Program vs,fs; Program::Lane result; };
+             std::unique_ptr<Scratch> tmp(new(std::nothrow) Scratch{});
+-            if(!tmp || !tmp->vs.Fetch(&g[0x810],1,load) || !tmp->fs.Fetch(&g[0x850],5,load))return false;
++            if(!tmp || !tmp->vs.Fetch(&g[0x810],1,load,*this) || !tmp->fs.Fetch(&g[0x850],5,load,*this))return false;
+             // A fragment program without interpolants or memory operations
+             // is constant across this draw. Evaluate its actual RGBA once.
+@@ -409,11 +447,15 @@
+                         unsigned fmt=(attr>>21)&63,stream=0x700+4*slot;
+                         unsigned comps=fmt==1?4:fmt==2?3:fmt==4?2:fmt==0x12?1:0;
+-                        if(!comps || (attr>>27)!=7 || (attr&0x40) || g[0x620+slot] ||
++                        const bool unorm=fmt==10 && (attr>>27)==2;
++                        if(unorm)comps=4;
++                        if(!comps || (!unorm && (attr>>27)!=7) || (attr&0x40) || g[0x620+slot] ||
+                            !(g[stream]&0x1000) || g[stream+1]>255 || g[0x180+2*slot])return false;
+                         unsigned part=(at&15)/4;
+                         if(part>=comps){value=part==3?0x3f800000:0;return true;}
+-                        uint64_t offset=uint64_t(id)*(g[stream]&4095)+((attr>>7)&0x3fff)+part*4;
++                        uint64_t offset=uint64_t(id)*(g[stream]&4095)+((attr>>7)&0x3fff)+(unorm?0:part*4);
+                         if(offset+4>g[0x181+2*slot])return false;
+-                        return load(((uint64_t(g[stream+1])<<32)|g[stream+2])+offset,&value,4);
++                        if(!load(((uint64_t(g[stream+1])<<32)|g[stream+2])+offset,&value,4))return false;
++                        if(unorm)value=Program::BitsOf(float((value>>(8*part))&255)/255.f);
++                        return true;
+                     };
+                     auto& out=tmp->result;
+@@ -719,14 +761,24 @@
+             const auto at=translate(va,len);
+             if(!at || !len || len>16)return false;
+-            for(unsigned j=0;j<n;++j)
+-                if(at<writes[j].address+writes[j].Size() && at+len>writes[j].address)return false;
+-            return memory.ReadBlock(at,data,len);
++            // Overlay prior uploads in command order, including partial
++            // uniform patches. Keep the underlying guest pages unchanged
++            // until the complete batch, including its fence, is valid.
++            if(!memory.ReadBlock(at,data,len))return false;
++            for(unsigned j=0;j<n;++j) {
++                const auto& op=writes[j];
++                if(at>=op.address+op.Size() || at+len<=op.address)continue;
++                const auto lo=at>op.address?at:op.address;
++                const auto hi=at+len<op.address+op.Size()?at+len:op.address+op.Size();
++                const auto* src=op.snapshot?op.snapshot.get():reinterpret_cast<const uint8_t*>(words+op.offset);
++                std::memcpy(static_cast<uint8_t*>(data)+(lo-at),src+(lo-op.address),hi-lo);
++            }
++            return true;
+         };
+         auto selected=queue?queue->selected:std::array<bool,2>{};
+         auto stage_surface=[&](uint64_t va,unsigned bytes)->uint8_t* {
+-            if(!bytes || bytes>copy_limit-copied || n>=writes.size())return nullptr;
++            if(!bytes || bytes>copy_limit)return nullptr;
+             auto dst=translate(va,bytes);
+             if(!dst)return nullptr;
+-            const uint8_t* previous=nullptr;
++            uint8_t* previous=nullptr;
+             for(unsigned j=0;j<n;++j) {
+                 const auto& prior=writes[j];
+@@ -735,4 +787,8 @@
+                 previous=prior.snapshot.get();
+             }
++            // A 1080p target consumes half the staging budget. Consecutive
++            // draws share its private copy. All pixels still count as work.
++            if(previous)return previous;
++            if(bytes>copy_limit-copied || n>=writes.size())return nullptr;
+             auto& op=writes[n++];
+             op.address=dst;
+@@ -740,6 +796,5 @@
+             op.snapshot.reset(new(std::nothrow) uint8_t[bytes]);
+             if(!op.snapshot)return nullptr;
+-            if(previous)std::memcpy(op.snapshot.get(),previous,bytes);
+-            else if(!memory.ReadBlock(dst,op.snapshot.get(),bytes))return nullptr;
++            if(!memory.ReadBlock(dst,op.snapshot.get(),bytes))return nullptr;
+             copied+=bytes;
+             return op.snapshot.get();
+@@ -789,5 +844,5 @@
+                 auto& s=*staged;
+                 auto draw=[&](uint32_t vertices) {
+-                    return s.Draw(vertices,copy_limit-copied,work,draw_read,stage_surface);
++                    return s.Draw(vertices,copy_limit,work,draw_read,stage_surface);
+                 };
+                 if(sub==4) {
+@@ -904,5 +959,5 @@
+                     if(!s.Clear(*data,copy_limit-copied,stage_surface))return false;
+                 } else if(opcode==5 && method==0x141) {
+-                    if(!s.SelectRoot(data[0]) || num<2 || num-1>256-s.root_word)return false;
++                    if(!s.SelectRoot(data[0]) || num<2 || num-1>s.root_words-s.root_word)return false;
+                     std::memcpy(s.roots[s.root_table].data()+s.root_word,data+1,4*(num-1));
+                     s.root_word+=num-1;

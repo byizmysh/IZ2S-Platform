@@ -1,0 +1,427 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -10,4 +10,67 @@
+ namespace Ns1 {
+ using PanePixels = std::array<uint8_t,NS1_SPLIT_FRAME_BYTES>;
++
++// One imported address space per emulated guest. The service holds no
++// addresses in the launcher process. Releasing either endpoint drains it.
++class SplitSpace {
++    struct PageRange {uint64_t va{},cpu{},bytes{},device{}; uint32_t range{};};
++    std::array<PageRange,128> pages{};
++    std::mutex guard;
++    bool closed{};
++protected:
++    virtual uint64_t Attach(uint64_t va,uint64_t cpu,uint64_t size)=0;
++    virtual void Detach(uint64_t va,uint64_t device,uint64_t size)=0;
++public:
++    static constexpr uint32_t stride=4096,count=1024;
++    static constexpr uint64_t base=(1ull<<36)-uint64_t(stride)*count;
++    virtual ~SplitSpace()=default;
++    bool Map(uint64_t va,uint64_t cpu,uint64_t size,uint32_t range) {
++        if(!range || !size || !cpu || size>(64ull<<20) || cpu>UINT64_MAX-size ||
++           ((va|cpu|size)&4095) || va<0x08000000ULL || va>base-size)return false;
++        // Only linear 4K pages in the small-page window are supported here.
++        if(va+size>(1ull<<34))return false;
++        std::scoped_lock lk{guard};
++        if(closed)return false;
++        PageRange* empty=nullptr;
++        for(auto& p:pages) {
++            if(!p.bytes)empty=&p;
++            else if(va<p.va+p.bytes && p.va<va+size)return false;
++        }
++        if(!empty)return false;
++        auto device=Attach(va,cpu,size);
++        if(!device)return false;
++        *empty={va,cpu,size,device,range};
++        return true;
++    }
++    bool Exact(uint64_t va,uint64_t size,bool remove) {
++        std::scoped_lock lk{guard};
++        for(auto& p:pages)if(size && p.va==va && p.bytes==size) {
++            if(remove) {
++                Detach(p.va,p.device,size);
++                p={};
++            }
++            return true;
++        }
++        return false;
++    }
++    bool Holds(uint32_t range) {
++        std::scoped_lock lk{guard};
++        for(auto& p:pages)if(range && p.range==range)return true;
++        return false;
++    }
++    bool Uses(uint64_t cpu,uint64_t size) {
++        std::scoped_lock lk{guard};
++        for(auto& p:pages)if(p.bytes && cpu<p.cpu+p.bytes && p.cpu<cpu+size)return true;
++        return false;
++    }
++    void Close() {
++        std::scoped_lock lk{guard};
++        closed=true;
++        for(auto& p:pages)if(p.bytes) {
++            Detach(p.va,p.device,p.bytes);
++            p={};
++        }
++    }
++};
+
+ // One presenter per emulated Core. CPU surfaces never share storage with
+@@ -24,4 +87,5 @@
+     uint32_t next_id{}, active{};
+     bool registered{};
++    std::shared_ptr<SplitSpace> space;
+     struct Backing { uint64_t address{}, size{}; };
+     std::array<Backing,16> backing{};
+@@ -104,4 +168,22 @@
+         return p && id && p->active==id && p->registered;
+     }
++    static bool Import(const void* key,uint32_t id,const std::shared_ptr<SplitSpace>& space) {
++        std::scoped_lock guard{registry_lock};
++        auto* p=Find(key);
++        if(!p || !space || !p->registered || p->active!=id || p->space)return false;
++        p->space=space;
++        return true;
++    }
++    static std::shared_ptr<SplitSpace> Imported(const void* key,uint32_t id) {
++        std::scoped_lock guard{registry_lock};
++        auto* p=Find(key);
++        return p && id && p->active==id ? p->space : nullptr;
++    }
++    static void Release(const void* key,const std::shared_ptr<SplitSpace>& space) {
++        if(!space)return;
++        space->Close();
++        std::scoped_lock guard{registry_lock};
++        if(auto* p=Find(key);p && p->space==space)p->space.reset();
++    }
+     // Metadata for CPU window surfaces in the emulated process only.
+     // No host pointers or changes to system memory attributes.
+@@ -116,4 +198,5 @@
+             if (!b.size) { empty=&b; continue; }
+             if (b.address==at && b.size==size) {
++                if (!prepare && p->space && p->space->Uses(at,size))return false;
+                 if (!prepare) b={};
+                 return true;
+@@ -134,10 +217,13 @@
+     }
+     static void CloseVm(const void* key, uint32_t id) {
+-        std::scoped_lock guard{registry_lock};
++        std::unique_lock guard{registry_lock};
+         auto* p=Find(key);
+         if (p && id && p->active==id) {
++            auto old=std::move(p->space);
+             p->backing={};
+             p->active=0;
+             p->registered=false;
++            guard.unlock();
++            if(old)old->Close();
+         }
+     }
+--- a/platform/horizon-arm64/native-portable-v1/split-graphics.inc
++++ b/platform/horizon-arm64/native-portable-v1/split-graphics.inc
+@@ -293,4 +293,5 @@
+     KernelHelpers::ServiceContext events;
+     Kernel::KEvent* ready{};
++    Kernel::KEvent* mapping{};
+     std::array<bool,17> clients{};
+     const void* owner;
+@@ -301,4 +302,5 @@
+         Ns1::SplitDisplay::CloseVm(owner,vm);
+         if(ready)events.CloseEvent(ready);
++        if(mapping)events.CloseEvent(mapping);
+         std::scoped_lock lk{images->guard};
+         // A live image holds its range until the guest releases the image.
+@@ -317,5 +319,5 @@
+     BufferWorker(Core::System& sys,std::shared_ptr<CpuBuffers> s)
+         : ServiceFramework{sys,"SplitBuffers"}, state{std::move(s)} {
+-        RegisterHandlersTipc({SPLIT_CMD(101),SPLIT_CMD(102)});
++        RegisterHandlersTipc({SPLIT_CMD(101),SPLIT_CMD(102),SPLIT_CMD(211),SPLIT_CMD(212),SPLIT_CMD(213)});
+     }
+ private:
+@@ -333,4 +335,32 @@
+         auto& img=*state->images;
+         std::scoped_lock lk{img.guard};
++        using D=Ns1::SplitDisplay;
++        const auto cmd=c.GetCommand();
++        if(cmd>=211 && cmd<=213) {
++            auto space=D::Imported(state->owner,state->vm);
++            if(!space || !state->mapping || w.size()!=(cmd==211?16u:cmd==212?9u:7u) ||
++               w[0]!=state->vm || w[w.size()-2]!=1 || w.back()!=1)
++                return Finish(c,Kernel::ResultInvalidArgument);
++            const u64 va=Pair(w,1),last=Pair(w,3);
++            if(last<va || last==UINT64_MAX)return Finish(c,Kernel::ResultInvalidArgument);
++            const u64 bytes=last-va+1;
++            bool ok=false;
++            if(cmd==211 && w[5] && w[5]<img.ranges.size() && !w[8] && w[9]<=1 &&
++               w[10]==6 && w[11]==6 && !w[12] && w[13] && w[13]<state->clients.size() &&
++               state->clients[w[13]]) {
++                const auto& r=img.ranges[w[5]];
++                const u64 offset=Pair(w,6);
++                if(r.client==w[13] && bytes<=r.size && offset<=r.size-bytes &&
++                   c.GetThread().GetOwnerProcess()->GetMemory().IsValidVirtualAddressRange(r.address+offset,bytes) &&
++                   D::HasBacking(state->owner,r.address+offset,bytes))
++                    ok=space->Map(va,r.address+offset,bytes,w[5]);
++            } else if(cmd==213 || (cmd==212 && w[5]==6 && w[6]==6)) {
++                ok=space->Exact(va,bytes,cmd==213);
++            }
++            if(!ok)return Finish(c,Kernel::ResultInvalidArgument);
++            const auto rc=state->mapping->Signal();
++            if(R_FAILED(rc) || cmd==213)return Finish(c,rc);
++            return Value(c,6u);
++        }
+         if(c.GetCommand()==101 && w.size()==6 && !w[4] && w[5]<state->clients.size() &&
+            state->clients[w[5]]) {
+@@ -348,4 +378,6 @@
+            img.ranges[w[0]].client && state->ready) {
+             for(const auto& b:img.buffers)if(b.range==w[0])
++                return Finish(c,Kernel::ResultInvalidArgument);
++            if(auto space=D::Imported(state->owner,state->vm);space && space->Holds(w[0]))
+                 return Finish(c,Kernel::ResultInvalidArgument);
+             img.ranges[w[0]]={};
+@@ -382,7 +414,9 @@
+         std::scoped_lock lk{img.guard};
+         switch(c.GetCommand()) {
+-        case 11:return Value(c,std::array<u32,2>{0,0});
++        case 11:return Value(c,std::array<u32,2>{0,1});
+         case 12:{
+-            if(w.size()!=1 || w[0] || s.ready)break;
++            if(w.size()!=1 || w[0]>1)break;
++            auto& slot=w[0]?s.mapping:s.ready;
++            if(slot)break;
+             auto* ev=s.events.CreateEvent("SplitBuffers:idle");
+             if(!ev)break;
+@@ -391,5 +425,5 @@
+                 break;
+             }
+-            s.ready=ev;
++            slot=ev;
+             IPC::ResponseBuilder rb{c,2,0,1};
+             rb.Push(ResultSuccess.raw);
+--- a/platform/horizon-arm64/native-portable-v1/split-services.patch
++++ b/platform/horizon-arm64/native-portable-v1/split-services.patch
+@@ -423,0 +424,152 @@
++--- nvdrv/devices/nvhost_as_gpu.h
+++++ nvdrv/devices/nvhost_as_gpu.h
++@@ -22,4 +22,5 @@
++ #include "core/hle/service/nvdrv/devices/nvdevice.h"
++
+++namespace Ns1 { class SplitSpace; }
++ namespace Tegra {
++ class MemoryManager;
++@@ -156,4 +157,6 @@
++
++     size_t split_session{};
+++    u32 imported_vm{};
+++    std::shared_ptr<Ns1::SplitSpace> imported;
++     Module& module;
++
++--- nvdrv/devices/nvhost_as_gpu.cpp
+++++ nvdrv/devices/nvhost_as_gpu.cpp
++@@ -20,8 +20,64 @@
++ #include "video_core/control/channel_state.h"
++ #include "video_core/gpu.h"
+++#include "video_core/host1x/host1x.h"
+++#include "core/device_process_binding.h"
+++#include "core/device_memory_view.h"
+++#include "video_core/pte_kind.h"
++ #include "video_core/memory_manager.h"
++ #include "video_core/rasterizer_interface.h"
++
++ namespace Service::Nvidia::Devices {
+++
+++// Translate guest pages through this session's address space. Both
+++// translation tables are emulator objects, never physical console addresses.
+++class LinearSpace final : public Ns1::SplitSpace {
+++    Core::System& sys;
+++    std::shared_ptr<Tegra::MemoryManager> gpu;
+++    NvCore::Container& core;
+++    NvCore::SessionId session;
+++    struct Binding { DAddr device{}; Core::Asid owner{}; };
+++    std::array<Binding,128> bindings{};
+++public:
+++    LinearSpace(Core::System& s,std::shared_ptr<Tegra::MemoryManager> g,NvCore::Container& c,size_t id)
+++        :sys{s},gpu{std::move(g)},core{c},session{id} {}
+++    uint64_t Attach(uint64_t va,uint64_t cpu,uint64_t size) override {
+++        auto* client=core.GetSession(session);
+++        if(!client || !client->is_active || !client->process)return 0;
+++        auto& mem=sys.Host1x().MemoryManager();
+++        Binding* entry=nullptr;
+++        for(auto& b:bindings)if(!b.device){entry=&b;break;}
+++        if(!entry)return 0;
+++        const auto device=mem.Allocate(size);
+++        if(!device)return 0;
+++        // A mapping owns a separate guest binding. A live guest may release
+++        // that binding, but must never invoke whole-domain retirement.
+++        try {
+++            entry->owner=Ns1::DeviceViews::RegisterProcess(mem,sys,*client->process);
+++            entry->device=device;
+++            mem.Map(device,cpu,size,entry->owner,true);
+++        } catch(const Ns1::DeviceViews::CopyError&) {
+++            if(entry->device)mem.UnregisterProcess(entry->owner);
+++            *entry={};
+++            mem.Free(device,size);
+++            return 0;
+++        }
+++        gpu->Map(va,device,size,Tegra::PTEKind::PITCH,false);
+++        if(gpu->GpuToCpuAddress(va)!=device || gpu->GpuToCpuAddress(va+size-1)!=device+size-1) {
+++            Detach(va,device,size);
+++            return 0;
+++        }
+++        return device;
+++    }
+++    void Detach(uint64_t va,uint64_t device,uint64_t size) override {
+++        auto& mem=sys.Host1x().MemoryManager();
+++        gpu->Unmap(va,size);
+++        for(auto& b:bindings)if(b.device==device) {
+++            mem.UnregisterProcess(b.owner);
+++            mem.Free(device,size);
+++            b={};
+++            return;
+++        }
+++    }
+++};
++
++ nvhost_as_gpu::nvhost_as_gpu(Core::System& system_, Module& module_, NvCore::Container& core)
++@@ -29,8 +85,18 @@
++       gmmu{} {}
++
++-nvhost_as_gpu::~nvhost_as_gpu() = default;
+++nvhost_as_gpu::~nvhost_as_gpu() { Ns1::SplitDisplay::Release(&system,imported); }
++
++ NvResult nvhost_as_gpu::Ioctl1(DeviceFD fd, Ioctl command, std::span<const u8> input,
++                                std::span<u8> output) {
+++    if(imported) {
+++        if(Ns1::SplitDisplay::Imported(&system,imported_vm)!=imported)return NvResult::InvalidState;
+++        if(command.raw==0x8010410b && output.size()==16 && (input.empty() || input.size()==16)) {
+++            using S=Ns1::SplitSpace;
+++            struct {u64 base;u32 stride,count;} area{S::base,S::stride,S::count};
+++            std::memcpy(output.data(),&area,sizeof(area));
+++            return NvResult::Success;
+++        }
+++        if(command.group!='A' || (command.cmd!=1 && command.cmd!=8))return NvResult::BadValue;
+++    }
++     switch (command.group) {
++     case 'A':
++@@ -64,6 +130,10 @@
++                     local.va_range_start=D::user_first;
++                     local.va_range_split=VM::DEFAULT_VA_SPLIT;
++-                    local.va_range_end=D::user_end;
++-                    return AllocAsEx(local);
+++                    local.va_range_end=Ns1::SplitSpace::base;
+++                    const auto result=AllocAsEx(local);
+++                    if(result!=NvResult::Success)return result;
+++                    imported_vm=static_cast<u32>(request.as_fd);
+++                    imported=std::make_shared<LinearSpace>(system,gmmu,container,split_session);
+++                    return D::Import(&system,imported_vm,imported)?NvResult::Success:NvResult::BadValue;
++                 }
++             }
++@@ -109,5 +179,8 @@
++
++ void nvhost_as_gpu::OnOpen(NvCore::SessionId session_id, DeviceFD fd) {split_session=session_id.id;}
++-void nvhost_as_gpu::OnClose(DeviceFD fd) {}
+++void nvhost_as_gpu::OnClose(DeviceFD fd) {
+++    Ns1::SplitDisplay::Release(&system,imported);
+++    imported.reset();
+++}
++
++ NvResult nvhost_as_gpu::AllocAsEx(IoctlAllocAsEx& params) {
++@@ -117,5 +190,4 @@
++
++     if (vm.initialised) {
++-        assert(false && "Cannot initialise an address space twice!");
++         return NvResult::InvalidState;
++     }
++@@ -153,5 +225,5 @@
++     const auto start_big_pages{static_cast<u32>(vm.va_range_split >> vm.big_page_size_bits)};
++     const auto end_big_pages{
++-        static_cast<u32>((vm.va_range_end - vm.va_range_split) >> vm.big_page_size_bits)};
+++        static_cast<u32>((vm.va_range_end==Ns1::SplitSpace::base ? vm.va_range_end : vm.va_range_end - vm.va_range_split) >> vm.big_page_size_bits)};
++     vm.big_page_allocator = std::make_unique<VM::Allocator>(start_big_pages, end_big_pages);
++
++@@ -492,5 +564,5 @@
++     params.regions = std::array<VaRegion, 2>{
++         VaRegion{
++-            .offset = vm.small_page_allocator->GetVAStart() << VM::PAGE_SIZE_BITS,
+++            .offset = static_cast<u64>(vm.small_page_allocator->GetVAStart()) << VM::PAGE_SIZE_BITS,
++             .page_size = VM::CITRON_PAGESIZE,
++             ._pad0_{},
++@@ -498,5 +570,5 @@
++         },
++         VaRegion{
++-            .offset = vm.big_page_allocator->GetVAStart() << vm.big_page_size_bits,
+++            .offset = static_cast<u64>(vm.big_page_allocator->GetVAStart()) << vm.big_page_size_bits,
++             .page_size = vm.big_page_size,
++             ._pad0_{},
+--- a/tests/split-vi2.c
++++ b/tests/split-vi2.c
+@@ -75,8 +75,26 @@
+     CHECK(gsvOpenGpu(&gpu));
+     CHECK(gsvGpuGetSlotRange(&gpu,&first,&last));
+-    if(first || last)return 17;
++    if(first || last<1)return 17;
+     CHECK(gsvGpuCreateSlotEvent(&gpu,0,&ready,false));
+     CHECK(gsvGpuOpenWorker(&gpu,0,&ready));
+     CHECK(gsvGpuRegisterClient(&gpu,0x74657374,&client));
++    u32 vm=0,fd=0;
++    Event mapped={0};
++    CHECK(gsvGpuCreateSlotEvent(&gpu,1,&mapped,false));
++    CHECK(gsvGpuCreateVm(&gpu,&vm));
++    CHECK(gsvRegisterVm(vm));
++    CHECK(nvInitialize());
++    CHECK(nvOpen(&fd,"/dev/nvhost-as-gpu"));
++    struct {u32 version,id;u64 reserved,first,end,zero;} as={5,vm,0,0x08000000,0xc000000000ull,0};
++    CHECK(nvIoctl(fd,0x40284109,&as));
++    nvioctl_va_region windows[2]={0};
++    CHECK(nvioctlNvhostAsGpu_GetVARegions(fd,windows));
++    struct {u64 base;u32 stride,count;} shim={0};
++    CHECK(nvIoctl(fd,0x8010410b,&shim));
++    if(!shim.stride || !shim.count || windows[0].page_size!=4096 ||
++       !windows[0].pages || !windows[1].pages || !windows[1].page_size ||
++       windows[0].offset+windows[0].pages*windows[0].page_size> windows[1].offset ||
++       windows[1].offset+windows[1].pages*windows[1].page_size>shim.base)return 20;
++    CHECK(svcUnknown80(pixels,size,0x20,0x20));
+     CHECK(gsvGpuRegisterMemory(&gpu,(uintptr_t)pixels,size,client,&range));
+     CHECK(eventClear(&ready));
+@@ -84,4 +102,27 @@
+     CHECK(eventWait(&ready,100000000));
+     CHECK(gsvGpuRegisterMemory(&gpu,(uintptr_t)pixels,size,client,&range));
++    GsvGpuMapping map={.vm_id=vm,.va=windows[0].offset,.size=size,.range_id=range,
++        .kind=6,.fallback_kind=6,.client=client};
++    u8 kind=0;
++    CHECK(eventClear(&ready));
++    CHECK(gsvGpuMap(&gpu,&map,1,&kind));
++    CHECK(eventWait(&mapped,100000000));
++    CHECK(eventClear(&mapped));
++    if(kind!=6 || R_SUCCEEDED(eventWait(&ready,0)) ||
++       R_SUCCEEDED(gsvGpuMap(&gpu,&map,1,&kind)) ||
++       R_SUCCEEDED(gsvGpuUnregisterMemory(&gpu,range,0)) ||
++       R_SUCCEEDED(gsvGpuUnmap(&gpu,vm,map.va,size-4096,1)) ||
++       R_SUCCEEDED(gsvGpuUnmap(&gpu,vm+1,map.va,size,1)) ||
++       R_SUCCEEDED(eventWait(&mapped,0)))return 21;
++    CHECK(gsvGpuChangeKind(&gpu,vm,map.va,size,6,1,&kind));
++    CHECK(eventWait(&mapped,100000000));
++    CHECK(eventClear(&mapped));
++    // Explicitly recycle the same interval before the first frame.
++    CHECK(gsvGpuUnmap(&gpu,vm,map.va,size,1));
++    CHECK(eventWait(&mapped,100000000));
++    CHECK(eventClear(&mapped));
++    CHECK(gsvGpuMap(&gpu,&map,1,&kind));
++    CHECK(eventWait(&mapped,100000000));
++    CHECK(eventClear(&mapped));
+     CHECK(gsvReserveImageMemory(3,size,&memory));
+     if(R_SUCCEEDED(gsvRegisterImageMemory(memory,(uintptr_t)pixels,size,range,1)))return 18;
+@@ -140,7 +181,13 @@
+     CHECK(vi2UnregisterLayerImage(&layer,0,&options,&slots,&release));
+     CHECK(gsvDestroyDisplayAlias(image));CHECK(gsvDestroyImage(image));CHECK(gsvReleaseImageMemory(memory));
++    CHECK(gsvGpuUnmap(&gpu,vm,map.va,size,1));
++    CHECK(eventWait(&mapped,100000000));
+     CHECK(eventClear(&ready));
+     CHECK(gsvGpuUnregisterMemory(&gpu,range,0));
+     CHECK(eventWait(&ready,100000000));
++    CHECK(svcUnknown80(pixels,size,0x20,0));
++    eventClose(&mapped);
++    CHECK(nvClose(fd));
++    nvExit();
+     CHECK(gsvGpuReleaseClient(&gpu,client));
+     gsvGpuClose(&gpu);

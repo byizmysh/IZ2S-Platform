@@ -1,0 +1,41 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/fp_decode.inc
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/fp_decode.inc
+@@ -6,4 +6,19 @@
+   auto step=[&]{sim.WritePc(reinterpret_cast<const Instruction*>(pc+4),Simulator::NoBranchLog);retired++;};
+   auto calculate=[&](Fp::Op op,u64 a,u64 b=0){control();const auto r=Fp::Execute(op,a,b,fpcr,fpsr);fpsr=r.fpsr;return r;};
++  // FCVTL{2} and FCVTN{2}, single <-> double. Q selects the source
++  // half for widening and the destination half for narrowing. Delay the
++  // write until both conversions finish in case rn aliases rd.
++  if ((w&0xbffffc00u)==0x0e617800u || (w&0xbffffc00u)==0x0e616800u) {
++   const bool wide=(w&0x1000u)!=0, high=(w&NEON_Q)!=0;
++   u128 result{};
++   if(!wide && high)memcpy(&result,sim.ReadVRegister(rd).GetBytes(),8);
++   for(unsigned j=0;j<2;j++) {
++    const u64 bits=wide?calculate(Fp::Op::SingleToDouble,lane(rn,32,j+(high?2:0))).bits:
++                        calculate(Fp::Op::DoubleToSingle,lane(rn,64,j)).bits;
++    const unsigned offset=wide?j*8:(high?8:0)+j*4;
++    memcpy(reinterpret_cast<unsigned char*>(&result)+offset,&bits,wide?8:4);
++   }
++   sim.WriteVRegister(rd,result);step();return true;
++  }
+   // Packed arithmetic and scalar/vector indexed elements used by UI
+   // transforms. Keep old rm and rd visible until all lanes are complete.
+--- a/tests/split-vi2.c
++++ b/tests/split-vi2.c
+@@ -39,4 +39,16 @@
+ #define PIXEL_BYTES (160u*128*4)
+ int main(void) {
++    const uint64_t packed[]={0x800000003fc00000ull,0x3e800000c0000000ull};
++    uint64_t converted[8];
++    __asm__ volatile(
++        "ldr q5,[%0]\nfcvtl v5.2d,v5.2s\nstr q5,[%1]\n"
++        "ldr q6,[%0]\nfcvtl2 v6.2d,v6.4s\nstr q6,[%1,#16]\n"
++        "fcvtn v5.2s,v5.2d\nstr q5,[%1,#32]\n"
++        "fcvtn2 v5.4s,v6.2d\nstr q5,[%1,#48]\n"
++        :: "r"(packed),"r"(converted) : "memory","v5","v6");
++    if(converted[0]!=0x3ff8000000000000ull || converted[1]!=0x8000000000000000ull ||
++       converted[2]!=0xc000000000000000ull || converted[3]!=0x3fd0000000000000ull ||
++       converted[4]!=packed[0] || converted[5] ||
++       converted[6]!=packed[0] || converted[7]!=packed[1])return 89;
+     // Exercise the exact single precision register tuple and a double
+     // precision alias. The high lanes must be cleared on scalar writes.

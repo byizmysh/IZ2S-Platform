@@ -1,0 +1,141 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -6,4 +6,7 @@
+ #include "split_branch.hpp"
+ #include "split_copy.hpp"
++#ifdef NS1_DUAL_NRO_PROFILE
++#include "split_host_fault.hpp"
++#endif
+ #include "split_fill.hpp"
+ #include "execution_profile.hpp"
+@@ -574,5 +577,5 @@
+   p->reservations->ClearOwned(p->threadId,p.get());p->last=s.text;{std::scoped_lock lock(registryMutex);if(stops.size()<32)stops.push_back({p->lastPc,p->threadId,p->lastWord,s.text});}
+ #ifdef NS1_DUAL_NRO_PROFILE
+-  std::fprintf(stderr,"split-cpu-stop core=%p count=%llu pc=%llx op=%08x reason=%s\n",
++  if(SplitHostFault::mark(&p->memory))std::fprintf(stderr,"split-cpu-stop core=%p count=%llu pc=%llx op=%08x reason=%s\n",
+         static_cast<void*>(&p->memory),(unsigned long long)p->retired,
+         (unsigned long long)p->lastPc,p->lastWord,s.text);
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_copy.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_copy.hpp
+@@ -46,5 +46,8 @@
+     if(times<2 || delta>UINT32_MAX-bytes || x(source)+x(row)>UINT64_MAX-delta-4 ||
+        x(dst)>UINT64_MAX-4*pos)return 0;
+-    const Wide from=x(source)+x(row)+delta+4, to=x(dst)+4*pos;
++    // ADD forms the end pointer for each pixel. STUR uses [tmp,#-4].
++    const Wide first_end=x(dst)+4*pos;
++    if(first_end<4)return 0;
++    const Wide from=x(source)+x(row)+delta+4, to=first_end-4;
+     if(((from|to)&3) || from>UINT64_MAX-bytes || to>UINT64_MAX-bytes ||
+        (from&4095)+bytes>4096 || (to&4095)+bytes>4096 ||
+@@ -57,5 +60,5 @@
+     r.WriteXRegister(offset,delta+bytes);
+     r.WriteXRegister(pixel,data[times-1]);
+-    r.WriteXRegister(tmp,to+bytes-4);
++    r.WriteXRegister(tmp,to+bytes);
+     r.ReadNzcv().SetRawValue(SplitBranch::compare(x(left),x(right)));
+     next=pos+times==end ? pc+4*body : pc;
+--- /dev/null
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_host_fault.hpp
+@@ -0,0 +1,50 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#include <atomic>
++#include <mutex>
++#include <stdexcept>
++
++namespace Ns1 {
++// Host tests run two guests inside one process. An aggregate CPU stop
++// cannot tell which producer needs to be paused. Bind before Run and
++// unregister only after the runtime has joined its workers.
++class SplitHostFault {
++    static inline std::mutex mutex;
++    static inline SplitHostFault* first{};
++    SplitHostFault* next{};
++    const void* owner{};
++    std::atomic_bool stopped{};
++public:
++    SplitHostFault()=default;
++    SplitHostFault(const SplitHostFault&)=delete;
++    ~SplitHostFault(){release();}
++    void bind(const void* memory) {
++        std::lock_guard lock(mutex);
++        if(owner || !memory)throw std::logic_error("Invalid Split fault owner");
++        for(auto* p=first;p;p=p->next)
++            if(p->owner==memory)throw std::logic_error("Duplicate Split guest memory");
++        next=first;
++        stopped.store(false);
++        owner=memory;
++        first=this;
++    }
++    void release() {
++        std::lock_guard lock(mutex);
++        if(!owner)return;
++        for(auto** slot=&first;*slot;slot=&(*slot)->next){
++            if(*slot!=this)continue;
++            *slot=next;
++            owner=nullptr;
++            next=nullptr;
++            return;
++        }
++    }
++    bool failed() const {return stopped.load(std::memory_order_acquire);}
++    static bool mark(const void* memory) {
++        std::lock_guard lock(mutex);
++        for(auto* p=first;p;p=p->next)
++            if(p->owner==memory)return !p->stopped.exchange(true,std::memory_order_acq_rel);
++        return false;
++    }
++};
++}
+--- a/tools/check-nro-split-local.py
++++ b/tools/check-nro-split-local.py
+@@ -62,4 +62,5 @@
+     source_pins = {str(p): sha(p) for p in [frontend, observer, cpu_source, cpu_source.with_name('fp_decode.inc'), cpu_source.with_name('split_fused.hpp'),
+                    cpu_source.with_name('split_zero.hpp'), cpu_source.with_name('split_scalar.hpp'), cpu_source.with_name('split_fill.hpp'), cpu_source.with_name('split_branch.hpp'), cpu_source.with_name('split_copy.hpp'),
++                   cpu_source.with_name('split_host_fault.hpp'),
+                    cpu_source.with_name('split_lse.hpp'), cpu_source.with_name('split_lse.inc'),
+                    observer.with_name('arm_vixl.hpp'), portable / 'split_nro_core.hpp',
+--- a/tests/split-nro-host.cpp
++++ b/tests/split-nro-host.cpp
+@@ -28,4 +28,5 @@
+ #include "fatal_observer.hpp"
+ #include "split_nro_core.hpp"
++#include "source/cpu/split_host_fault.hpp"
+
+ #ifdef NS1_TEST_LIVE_LAUNCHER
+@@ -90,4 +91,5 @@
+
+ struct GuestCore {
++    Ns1::SplitHostFault fault;
+     Ns1::SplitNroCore runtime;
+     std::shared_ptr<Ns1::DiagnosticVulkanSource> vulkan;
+@@ -135,4 +137,5 @@
+         }
+         runtime.Load(path.string(), std::move(factory), audio);
++        fault.bind(&runtime.System().ApplicationMemory());
+         std::fprintf(stderr,"split-path core=%p file=%s\n",static_cast<void*>(&runtime.System().ApplicationMemory()),path.filename().string().c_str());
+     }
+@@ -165,4 +168,5 @@
+ #endif
+         runtime.Stop();
++        fault.release();
+         running = false;
+     }
+@@ -501,4 +505,8 @@
+                 ns1_split_set_phase(pane, NS1_SPLIT_RUNNING, 0);
+                 while (!ns1_split_stop_requested(pane)) {
++                    if (core.fault.failed()) {
++                        core.pause();
++                        throw std::runtime_error("Guest CPU stopped while rendering");
++                    }
+                     if (core.runtime.Exited()) throw std::runtime_error("NRO exited while rendering, status " + std::to_string(unsigned(core.runtime.System().GetExitResult())));
+                     core.runtime.PollFrame(*pane);
+@@ -560,4 +568,8 @@
+         }
+         if (done[0] && done[1]) break;
++        // Preserve the surviving pane until its first frame. A failed pair
++        // cannot pass, so a full startup timeout after that adds no evidence.
++        if ((done[0] && frames[1]) || (done[1] && frames[0]))
++            until=std::min(until,std::chrono::steady_clock::now()+1s);
+         // Stops from multiple threads can belong to a single pane. Keep
+         // polling the other guest until its own exit or the deadline.

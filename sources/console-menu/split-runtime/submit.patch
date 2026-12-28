@@ -1,0 +1,15 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -15,5 +15,5 @@
+ // called by this decoder. A failed submission discards the staged copy.
+ struct SplitQueue {
+-    static constexpr unsigned max_words=8192;
++    static constexpr unsigned max_words=16384; // 64 KiB across all entries, allocated on demand
+     // SET_OBJECT binds a class to a subchannel until the channel closes
+     // or a later SET_OBJECT replaces it. Never infer a binding from a
+@@ -1367,4 +1367,5 @@
+         w[25]=0xc76f; w[26]=0xa140; w[27]=0xc7b5;
+         w[28]=31u|(11u<<16); w[29]=32u<<16;
++        w[30]=19; // GSV address-space import revision, distinct from the channel ABI
+         return w;
+     }

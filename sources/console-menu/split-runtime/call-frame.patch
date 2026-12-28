@@ -1,0 +1,130 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -592,4 +592,36 @@
+         p->retired+=steps;i+=steps-1;
+         continue;
++    }
++    if(batch && SplitBranch::frameStart(w)) {
++     const auto* first=snapshot.data()+window.index;
++     const auto steps=SplitBranch::stackFrame(p->sim,pc,first,window.words-window.index,
++        unsigned(budget),[&](u64 a,void* data,unsigned bytes) {
++          auto r=GuestAccessRetry::Read(p->memory,*p->bus,a,data,bytes,false,
++              GuestAccessRetry::Boundary::BeforeInstruction,pending);
++          return r.status && *r.status==CoreReservations::Status::Ok;
++        },[&](u64 a,const void* data,unsigned bytes) {
++          auto r=GuestAccessRetry::Write(p->memory,*p->bus,a,data,bytes,
++              GuestAccessRetry::Boundary::BeforeInstruction,pending);
++          return r.status && *r.status==CoreReservations::Status::Ok;
++        },pending);
++     if(steps) {
++       p->lastPc=pc+4*(steps-1);
++       p->lastWord=first[steps-1];
++       p->sim.WritePc(reinterpret_cast<const Instruction*>(pc+4*steps),Simulator::NoBranchLog);
++       p->retired+=steps;i+=steps-1;
++       continue;
++     }
++    }
++    if(batch && w==SplitBranch::tileCode.front()) {
++     u64 target{};
++     if(SplitBranch::tileOffset(p->sim,pc,snapshot.data()+window.index,
++             window.words-window.index,unsigned(budget),pending,target)) {
++       constexpr unsigned steps=SplitBranch::tileCode.size();
++       p->lastPc=pc+4*(steps-1);
++       p->lastWord=SplitBranch::tileCode.back();
++       p->sim.WritePc(reinterpret_cast<const Instruction*>(target),Simulator::NoBranchLog);
++       p->retired+=steps;i+=steps-1;
++       continue;
++     }
+     }
+     if(batch && SplitBranch::indexed(p->sim,w,
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
+@@ -132,4 +132,88 @@
+     if(n!=31)r.WriteXRegister(n,after);
+     else if constexpr(requires { r.SplitSetStackPointer(after); })r.SplitSetStackPointer(after);
++    return true;
++}
++
++// Contiguous AAPCS64 callee saves. Accept a complete, freshly fetched
++// stack pattern only. No unrelated instructions, gaps, unaligned slots
++// or accesses outside the allocated frame. Leave RET to a fresh fetch.
++constexpr Word pushFrame=0xa9807bfdu, popFrame=0xa8c07bfdu;
++constexpr Word frameMask=~(127u<<15);
++constexpr bool frameStart(Word w) {
++    return (w&frameMask)==pushFrame || (w&frameMask)==popFrame ||
++           (w&frameMask)==0xa94053f3u;
++}
++template<class Registers,class Read,class Write,class Pending>
++unsigned stackFrame(Registers& r,Wide pc,const Word* code,unsigned words,
++                    unsigned budget,Read&& read,Write&& write,Pending&& pending) {
++    if(!words || !budget || budget>64 || (pc&3) || pc>UINT64_MAX-32)return 0;
++    const unsigned available=std::min({words,budget,unsigned(4096-(pc&4095))/4});
++    if(!available || !frameStart(code[0]))return 0;
++    const bool push=(code[0]&frameMask)==pushFrame;
++    const bool fp=push && available>1 && code[1]==0x910003fdu;
++    unsigned at=push?(1u+unsigned(fp)):0u;
++    unsigned pairs=1;
++    while(pairs<6 && at<available) {
++        const unsigned d=17+2*pairs;
++        const Word op=(push?0xa90003e0u:0xa94003e0u) |
++                      (pairs<<16) | ((d+1)<<10) | d;
++        if(code[at]!=op)break;
++        ++pairs;
++        ++at;
++    }
++    if(!push && (at==available || (code[at]&frameMask)!=popFrame))return 0;
++    const unsigned imm=(code[push?0:at]>>15)&127u;
++    const unsigned size=16*pairs;
++    const unsigned displacement=(push?128-imm:imm)*8;
++    if(push!=(imm>=64) || displacement<size || (displacement&15))return 0;
++    Wide sp{};
++    if(!addressBase(r,31,sp) || (push?sp<displacement:sp>UINT64_MAX-displacement))return 0;
++    const Wide base=push?sp-displacement:sp;
++    if((base&4095)>4096-size || (base>>12)==(pc>>12) || pending())return 0;
++    std::array<Wide,12> data;
++    if(push) {
++        data[0]=r.ReadXRegister(29);
++        data[1]=r.ReadXRegister(30);
++        for(unsigned i=2;i<2*pairs;++i)data[i]=r.ReadXRegister(17+i);
++        if(!write(base,data.data(),size))return 0;
++        r.SplitSetStackPointer(base);
++        if(fp)r.WriteXRegister(29,base);
++        return at;
++    }
++    if(!read(base,data.data(),size))return 0;
++    for(unsigned i=2;i<2*pairs;++i)r.WriteXRegister(17+i,data[i]);
++    r.WriteXRegister(29,data[0]);
++    r.WriteXRegister(30,data[1]);
++    r.SplitSetStackPointer(sp+displacement);
++    return at+1;
++}
++
++// Register-only four-byte pixel offset for 16x128 block-linear tiles.
++// Verify the entire arithmetic sequence and its ordinary return in the
++// current window. Neither the address nor any constant guest input is fixed.
++constexpr std::array<Word,19> tileCode{
++    0x531e7403u,0x53077c44u,0x1100fc63u,0xd3447420u,0x53067c63u,
++    0x1b040063u,0xd3431840u,0x0b031003u,0xd3430c20u,0x0b030403u,
++    0xd3420840u,0x12000442u,0x0b030403u,0xd3420820u,0x0b030403u,
++    0x531e0420u,0x0b030843u,0x0b031000u,0xd65f03c0u
++};
++template<class Registers,class Pending>
++bool tileOffset(Registers& r,Wide pc,const Word* code,unsigned words,unsigned budget,
++                Pending&& pending,Wide& target) {
++    if(words<tileCode.size() || budget<tileCode.size() || budget>64 || (pc&3) ||
++       (pc&4095)>4096-4*tileCode.size() ||
++       !std::equal(tileCode.begin(),tileCode.end(),code))return false;
++    const Wide link=r.ReadXRegister(30);
++    if((link&3) || pending())return false;
++    const Word width=Word(r.ReadXRegister(0)), x=Word(r.ReadXRegister(1)), y=Word(r.ReadXRegister(2));
++    const Word stride=((width<<2)+63u)>>6;
++    const Word tile=stride*(y>>7)+((x>>4)&0x3ffffffu);
++    const Word group=(tile<<9) | ((y&120u)<<2) | ((x&8u)<<1) |
++                     ((y&4u)<<1) | (x&4u) | (y&3u);
++    r.WriteXRegister(0,(group<<4)|((x&3u)<<2));
++    r.WriteXRegister(2,y&3u);
++    r.WriteXRegister(3,group);
++    r.WriteXRegister(4,y>>7);
++    target=link;
+     return true;
+ }

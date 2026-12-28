@@ -104,7 +104,7 @@
     document.documentElement.dataset.language = selected;
   }
   async function readCatalog(id) {
-    const response = await fetch('/language/' + id + '/ui.json');
+    const response = await fetch('/language/' + id + '/ui.json', {signal: AbortSignal.timeout(5000)});
     if (!response.ok) throw Error('Language catalog unavailable: ' + id);
     return response.json();
   }
@@ -139,7 +139,7 @@
         document.cookie = 'run21-language=' + id + '; Path=/; Max-Age=31536000; SameSite=Strict';
       } catch {}
       if(persist)try {await fetch('/language/preference', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({language: id})});} catch {}
-    } catch (error) {console.error(error); const select = document.querySelector('.language-picker select'); if (select) select.value = selected;}
+    } catch (error) {console.error(error); const select = document.querySelector('.language-picker select'); if (select && generation === languageGeneration) select.value = selected;}
   }
   const api = window.RUN21_LANGUAGE = {t, source, languages, setLanguage, get id() {return selected;}, get locale() {return languages.find(item => item.id === selected).locale;}};
   // A framed module follows the containing IZ2S window. The handshake carries
@@ -160,7 +160,12 @@
         if (supported(preference.language)) selected = preference.language;
       }
     } catch {}
-    const catalogs=Object.fromEntries(await Promise.all(languages.map(async item=>[item.id,await readCatalog(item.id)])));
+    const catalogs=Object.fromEntries(await Promise.all(languages.map(async item=>{
+      try {return [item.id,await readCatalog(item.id)];}
+      catch(error) {console.error(error);return [item.id,null];}
+    })));
+    if (!catalogs[selected]) selected = 'en';
+    for (const language of languages) catalogs[language.id] ||= {};
     configureSources(catalogs);globalThis.IZ2S_ERRORS?.configure(catalogs.ru);
     installCatalog(selected,catalogs[selected]);installSynchronousText();
     if (!document.body) await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, {once: true}));

@@ -1,0 +1,132 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -458,9 +458,12 @@
+                 for(unsigned n=0;n<code.size() && 128+16*n<256*p[7];++n) {
+                     Bits i{};
+-                    if(!read(base+128+16*n,&i,16) || ((i>>12)&15)!=7)return false;
++                    if(!read(base+128+16*n,&i,16))return false;
++                    // Only fragment KILL may carry an instruction guard.
++                    if(((i>>12)&15)!=7 && (kind!=5 || (i&4095)!=0x95b))return false;
+                     // Resolve constant operands once per draw. Preserve FP
+                     // modifiers when rewriting a bound source to an immediate.
+                     const unsigned form=(i>>9)&7,op=i&511;
+-                    if((form==5 || form==3) && (op==2 || op==0x20 || op==0x21 || op==0x23)){
++                    if((form==5 || form==3) && (op==2 || op==0x20 || op==0x21 || op==0x23 ||
++                                                  op==0x108 || op==9 || op==11)){
+                         uint32_t bits{};
+                         // FADD uses its third source for constants, with
+@@ -492,8 +495,17 @@
+             }
+             template<class Attribute,class Read>
+-            bool Execute(bool pixel,Attribute& input,Lane& out,unsigned& work,Read& read) {
++            bool Execute(bool pixel,Attribute& input,Lane& out,unsigned& work,Read& read,
++                         bool* discard=nullptr) {
++                if(discard)*discard=false;
+                 if(!count || count>code.size() || work<count)return false;
+                 work-=count;
+                 Lane r;
++                // Each invocation starts with PT as its sole defined predicate.
++                unsigned predicates=128,defined=128;
++                auto predicate=[&](unsigned p,bool& result) {
++                    const unsigned bit=1u<<(p&7);
++                    result=bool(predicates&bit)!=bool(p&8);
++                    return bool(defined&bit);
++                };
+                 for(unsigned pc=0;pc<count;++pc) {
+                     const Bits i=code[pc];
+@@ -508,4 +520,11 @@
+                     }
+                     if(op==0x918)continue;
++                    if(op==0x95b) {
++                        bool enabled{},kill{};
++                        if(!pixel || !discard || !predicate(unsigned(i>>12),enabled) ||
++                           !predicate(unsigned(i>>87),kill))return false;
++                        if(enabled && kill){*discard=true;return true;}
++                        continue;
++                    }
+                     if(op==0xb60) {
+                         uint32_t texel[4]{};
+@@ -538,8 +557,9 @@
+                         continue;
+                     }
+-                    if(op==0x308) {
+-                        if((f&255)!=16 || !r.valid[b] || !Finite(r.word[b]) ||
+-                           ((i>>40)&0xffffff) || !(r.word[b]&0x7fffffffu))return false;
+-                        uint32_t result=BitsOf(1.f/Float(r.word[b]));
++                    if(op==0x308 || op==0x908) {
++                        if((f&255)!=16 || (op==0x308 && (!r.valid[b] || ((i>>40)&0xffffff))))return false;
++                        const uint32_t operand=op==0x908?uint32_t(i>>32):r.word[b];
++                        if(!Finite(operand) || !(operand&0x7fffffffu))return false;
++                        uint32_t result=BitsOf(1.f/Float(operand));
+                         if(!Finite(result) || !r.Put(d,result))return false;
+                         continue;
+@@ -570,6 +590,7 @@
+                     const bool flush=bool(f&0x100);
+                     const bool truncate=alu==0x20 && (f&0xc0)==0xc0;
+-                    if((alu!=0x20 && alu!=0x21 && alu!=0x23) ||
+-                       (form!=1 && form!=2 && form!=4) || (f&(truncate?0x30:0xf0)) ||
++                    const bool compare=alu==9 || alu==11;
++                    if((alu!=0x20 && alu!=0x21 && alu!=0x23 && !compare) ||
++                       (form!=1 && form!=2 && form!=4) || (compare ? form==2 : bool(f&(truncate?0x30:0xf0))) ||
+                        !r.valid[a] || (form==1 && !r.valid[b]))return false;
+                     if(alu==0x20 && ((f>>12)&7)!=4)return false;
+@@ -587,4 +608,27 @@
+                     if(form==2 && alu==0x20)return false;
+                     uint32_t value{};
++                    if(compare) {
++                        bool accum{};
++                        if(!predicate(unsigned(i>>87),accum))return false;
++                        const float lhs=Float(x),rhs=Float(y);
++                        if(alu==9) {
++                            // FMNMX selects minimum for a true predicate.
++                            if(c || (f&0xfc))return false;
++                            value=lhs==rhs ? (accum?x|y:x&y) : ((lhs<rhs)==accum?x:y);
++                            if(!r.Put(d,value))return false;
++                        } else {
++                            // Finite operands make the ordered and unordered
++                            // comparisons identical. The low bits select <, =, >.
++                            const unsigned combine=(f>>2)&3,mask=(f>>4)&15;
++                            const unsigned target=(f>>9)&7;
++                            if(((f>>12)&7)!=7 || combine==3 || target==7 || !mask || mask==15)return false;
++                            const bool cmp=bool(mask&(lhs<rhs?1u:lhs==rhs?2u:4u));
++                            const bool set=combine==0?(cmp && accum):combine==1?(cmp || accum):cmp!=accum;
++                            const unsigned bit=1u<<target;
++                            defined|=bit;
++                            predicates=(predicates&~bit)|(set?bit:0);
++                        }
++                        continue;
++                    }
+                     if(alu==0x21)value=BitsOf(Float(x)+Float(y));
+                     else if(alu==0x20){
+@@ -693,6 +737,8 @@
+             uint8_t rgba[4]{};
+             float color[4]{};
++            bool discard=false;
+             auto shade=[&](auto& input) {
+-                if(!tmp->fs.Execute(true,input,tmp->result,work,load))return false;
++                if(!tmp->fs.Execute(true,input,tmp->result,work,load,&discard))return false;
++                if(discard)return true;
+                 for(unsigned j=0;j<4;++j) {
+                     const unsigned index=t[4]==0xcf && !(j&1)?2-j:j;
+@@ -799,4 +845,5 @@
+                     }
+                 }
++                if(!per_pixel && discard)continue;
+                 if(!dst)dst=stage(address,unsigned(bytes));
+                 if(!dst)return false;
+@@ -824,4 +871,5 @@
+                             };
+                             if(!shade(interpolate))return false;
++                            if(discard)continue;
+                         }
+                         if(!blend || (over && color[3]==1.f)) {
+@@ -1150,6 +1198,7 @@
+         // One common budget for scanlines, covered samples, shader
+         // instructions and texel misses. Never reset it between draws.
+-        // Full HD at up to 32 combined shader/coverage units per pixel.
+-        unsigned work=1920u*1080*32;
++        // One full-screen 64-op fragment pass plus coverage, vertex
++        // processing and texture fetches. Cancellation is checked per row.
++        unsigned work=1920u*1080*80;
+         auto draw_read=[&](uint64_t va,void* data,unsigned len) {
+             const auto at=translate(va,len);

@@ -75,7 +75,7 @@ async function create(root, options = {}) {
         kind: manifest.builtin ? 'builtin' : 'gpu-app',
       },
       sd: sdPolicy,
-      coreSd: require('../../engines/iz2s-core/sd-compat.cjs').eligibility(manifest,m.descriptor,files,
+      coreSd: require('../../dependencies/iz2s-core/sd-compat.cjs').eligibility(manifest,m.descriptor,files,
         {checkedSd:sdPolicy,sha256:m.sha256,archiveFiles:m.files}),
       session: {...require('./install-plan.cjs').sessionEligibility(manifest,{engine:options.engine}),...(providerChanged?{compatible:false,requiresFreshSession:true,reason:'Start a new launcher session to load the updated PC component for this module.'}:{}),requiresFilesystem:require('../services/app-requirements.cjs').requiresFilesystem(manifest)},
       resident: require('../../shells/izlauncher/resident/compatibility.cjs').candidate({manifest,effects:manifest.audio?.effects||{}},m.descriptor),

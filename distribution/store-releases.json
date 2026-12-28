@@ -18,11 +18,5 @@
     "asset": "https://github.com/byizmysh/BlitBun/releases/download/v1.15.8/blitbun-1.15.8.iza",
     "bytes": 516376,
     "sha256": "d9457fe53d4b32456a20d6d418c9bf5300acaa3418e860175cc8f9db7199cbb3"
-  },
-  "nx2-brerun": {
-    "localPath": "modules/NX2BreRUN/switch/launcher.nro",
-    "name": "nx2-brerun-v0.9.nro",
-    "bytes": 47546284,
-    "sha256": "35b46c4bb038e19755fb8785b940712f9e86c336543e3ce4d834efc3c08d1c52"
   }
 }

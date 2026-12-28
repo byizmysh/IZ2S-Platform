@@ -46,7 +46,7 @@
     "bytes": 47546284,
     "sha256": "35b46c4bb038e19755fb8785b940712f9e86c336543e3ce4d834efc3c08d1c52",
     "sdPath": "iz2s/modules/nx2-brerun/launcher.nro",
-    "provenance": "LICENSES/applications/NX2BreRUN/PROVENANCE.json",
+    "provenance": "modules/NX2BreRUN/PROVENANCE.json",
     "upstreamVersion": "0.9",
     "baseDevelopmentVersion": "0.9.36"
   }

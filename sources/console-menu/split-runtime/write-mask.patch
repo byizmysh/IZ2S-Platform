@@ -1,0 +1,43 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -844,9 +844,9 @@
+             const bool strip=topology==5 || topology==0x1013;
+             const bool fan=topology==0x1015;
+-            if(g[0x98]!=0x200 || g[0x99]!=1 || count>3072 || count<3 ||
++            if(g[0x98]!=0x200 || g[0x99]!=1 || count>12288 || count<3 ||
+                (!strip && !fan && (topology!=4 || count%3)) ||
+                g[0x9c]>UINT32_MAX-count || g[0x446] || g[0x50d] || g[0x50e] ||
+                g[0x54e] || g[0x574] || g[0x653] || g[0x4b3] || g[0x4ba] ||
+-               g[0x4e0] || g[0x671] || g[0x680]!=0x1111 ||
++               g[0x4e0] || g[0x671] || (g[0x680]&~0x1111u) ||
+                (g[0x487]&127)!=1 || g[0x678] || g[0xdf]!=1 || (g[0x651]!=1 && (g[0x651] || g[0x556]!=1)) ||
+                g[0x286]!=0x6420 || g[0x453] || g[0x544] ||
+@@ -876,4 +876,9 @@
+             if(bytes>remaining || pitch>32768)return false;
+             const uint64_t address=(uint64_t(t[0])<<32)|t[1];
++            // Write enables use logical RGBA order, unlike a BGRA target.
++            // A masked channel can still be used as a blend factor.
++            bool enabled[4]{};
++            for(unsigned j=0;j<4;++j)
++                enabled[t[4]==0xcf && !(j&1)?2-j:j]=bool(g[0x680]&(1u<<(4*j)));
+             unsigned start[2]{},limit[2]={unsigned(pitch/4),t[3]};
+             for(unsigned a=0;a<2;a++) {
+@@ -1039,8 +1044,11 @@
+                         }
+                         if(!blend || (over && color[3]==1.f)) {
+-                            std::memcpy(dst+pos,rgba,4);
++                            if(g[0x680]==0x1111)std::memcpy(dst+pos,rgba,4);
++                            else for(unsigned j=0;j<4;++j)
++                                if(enabled[j])dst[pos+j]=rgba[j];
+                         } else if(over) {
+                             if(!premultiplied && color[3]==0.f)continue;
+                             for(unsigned j=0;j<4;++j) {
++                                if(!enabled[j])continue;
+                                 const float add=(j==3 || premultiplied)?color[j]:color[j]*color[3];
+                                 const float result=add+(1.f-color[3])*(float(dst[pos+j])/255.f);
+@@ -1048,4 +1056,5 @@
+                             }
+                         } else for(unsigned j=0;j<4;++j) {
++                            if(!enabled[j])continue;
+                             // Alpha is the last destination channel written,
+                             // so every coefficient sees the original alpha.

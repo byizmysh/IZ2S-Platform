@@ -1,0 +1,174 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -188,4 +188,15 @@
+                 // First shading rate index surface, eight words.
+                 if(method==0x4aa && value>255)return false;
++            } else if((method>=0x3f8 && method<=0x3fc) ||
++                      (method>=0x48a && method<=0x48c) || method==0x5e7 ||
++                      method==0x482 || method==0x1fe || method==0x673 ||
++                      method==0x364 || method==0x368) {
++                // ZT descriptor and clear values. Only resolve memory on use.
++                if((method==0x3f8 && value>255) || (method==0x3fa && value>31) ||
++                   (method==0x3fb && ((value&~0xf0u) || value>0x50)) ||
++                   (method==0x48a && value>0xfffffff) || (method==0x48b && value>0x3ffff) ||
++                   (method==0x48c && value>0x1ffff) || (method==0x5e7 && value>65535) ||
++                   (method==0x1fe && (value&~0x11u)) || (method==0x368 && value>255) ||
++                   (method==0x482 && value>3) || (method==0x673 && value>1))return false;
+             } else if(method==0x43e || method==0x54e || method==0x564 ||
+                       method==0x574 || method==0x651) {
+@@ -228,5 +239,5 @@
+             case 0x597: case 0x5a2: case 0x5ad: case 0x644: case 0x649:
+             case 0x64b: case 0x64f: case 0x652: case 0x653: case 0x65a:
+-            case 0x65b: case 0x65f: case 0x670: case 0x673: case 0x980:
++            case 0x65b: case 0x65f: case 0x670: case 0x980:
+                 break;
+             default:return false;
+@@ -1095,22 +1106,97 @@
+             return true;
+         }
+-        // Convert a non-NaN IEEE single to UNORM8 with ties to even.
+-        static bool Unorm8(uint32_t v,uint8_t& out) {
++        // Convert non-NaN binary32 to UNORM with ties to even.
++        template<unsigned Bits,class T>
++        static bool Unorm(uint32_t v,T& out) {
++            static_assert(Bits==8 || Bits==16 || Bits==24);
++            constexpr unsigned maximum=(1u<<Bits)-1;
+             unsigned e=(v>>23)&255;
+             if(e==255 && (v&0x7fffff))return false;
+-            if((v>>31) || e<118){out=0;return true;}
+-            if(e>=127){out=255;return true;}
+-            const uint64_t n=uint64_t((v&0x7fffff)|0x800000u)*255;
++            if((v>>31) || e<126-Bits){out=0;return true;}
++            if(e>=127){out=maximum;return true;}
++            const uint64_t n=uint64_t((v&0x7fffff)|0x800000u)*maximum;
+             const unsigned shift=150-e;
+             const uint64_t q=n>>shift,tail=n-(q<<shift),half=1ull<<(shift-1);
+-            out=uint8_t(q+(tail>half || (tail==half && (q&1))));
++            out=T(q+(tail>half || (tail==half && (q&1))));
+             return true;
+         }
++        static bool Unorm8(uint32_t v,uint8_t& out) {return Unorm<8>(v,out);}
++        bool ClearRect(unsigned width,unsigned height,unsigned (&lo)[2],
++                       unsigned (&hi)[2],unsigned& work) const {
++            for(unsigned axis=0;axis<2;axis++) {
++                const auto clip=graphics[0x3fd+axis],rect=graphics[0x35b+axis];
++                const unsigned start=clip&65535,end=start+(clip>>16);
++                if(end>(axis?height:width) || (rect&65535)>(rect>>16))return false;
++                lo[axis]=start>(rect&65535)?start:(rect&65535);
++                hi[axis]=end<(rect>>16)?end:(rect>>16);
++            }
++            if(lo[0]>=hi[0] || lo[1]>=hi[1])return true;
++            const uint64_t cost=uint64_t(hi[0]-lo[0])*(hi[1]-lo[1])*4;
++            if(cost>work)return false;
++            work-=unsigned(cost);
++            return true;
++        }
+         template<class Stage>
+-        bool Clear(uint32_t flags,unsigned remaining,Stage&& stage) const {
+-            // One 2D color target, all RGBA components. No depth, stencil,
+-            // write masks, array layers, viewport clip or conditional rendering.
+-            if((flags&~0x1c0u)!=0x3c || graphics[0x43e]!=0x10 ||
+-               graphics[0x651]!=1 || graphics[0x653] || graphics[0x574])return false;
++        bool ClearDepth(unsigned flags,unsigned remaining,Stage& stage,
++                        unsigned& work,const std::atomic<bool>& cancelled) const {
++            const auto& g=graphics;
++            const unsigned format=g[0x3fa],block=g[0x3fb];
++            const unsigned width=g[0x48a],height=g[0x48b];
++            if(g[0x54e]!=1 || g[0x673] || g[0x482] || g[0x5e7] || g[0x48c]!=1 ||
++               g[0x3f8]>255 || (g[0x3f9]&127) || (block&~0xf0u) || block>0x50 ||
++               !width || width>8192 || !height || height>8192)return false;
++            const bool z=flags&1,st=flags&2;
++            if((z && (g[0x1fe]&1)) || (st && (g[0x1fe]&16)))return false;
++            // Split keeps one virtual tiled copy. Masked aspects and all
++            // padding bytes survive partial clears and repeated submissions.
++            unsigned size=4,zbytes=0,zoff=0,soff=8;
++            switch(format) {
++            case 0x13:size=2;zbytes=2;break;                   // D16
++            case 0x14:zbytes=3;zoff=1;soff=0;break;           // S8 D24
++            case 0x15:zbytes=3;break;                         // D24 X8
++            case 0x16:zbytes=3;soff=3;break;                  // D24 S8
++            case 0x17:size=1;soff=0;break;                    // S8
++            case 0x0a:zbytes=4;break;                         // D32f
++            case 0x19:size=8;zbytes=4;soff=4;break;           // D32f S8 X24
++            default:return false;
++            }
++            if((st && (soff>=size || g[0x368]>255)) || (z && !zbytes))return false;
++            uint32_t depth=g[0x364];
++            if(z && ((zbytes==4 && (depth&0x7f800000)==0x7f800000) ||
++                     (zbytes==3 && !Unorm<24>(depth,depth)) ||
++                     (zbytes==2 && !Unorm<16>(depth,depth))))return false;
++            const unsigned rows=8u<<(block>>4),pitch=width*size;
++            const uint64_t bytes=uint64_t((height+rows-1)/rows)*rows*pitch;
++            if((pitch&63) || bytes>remaining || uint64_t(g[0x3fc])*4<bytes)return false;
++            unsigned lo[2]{},hi[2]{};
++            if(!ClearRect(width,height,lo,hi,work))return false;
++            if(lo[0]>=hi[0] || lo[1]>=hi[1])return true;
++            auto* dst=stage((uint64_t(g[0x3f8])<<32)|g[0x3f9],unsigned(bytes));
++            if(!dst)return false;
++            TiledDestination::Rect tile{};
++            tile.row_pitch=pitch;
++            tile.rows_per_block=rows;
++            for(unsigned y=lo[1];y<hi[1];++y) {
++                if(cancelled.load(std::memory_order_relaxed))return false;
++                for(unsigned x=lo[0];x<hi[0];++x) {
++                    auto* pixel=dst+tile.Offset(x*size,y);
++                    if(z)std::memcpy(pixel+zoff,&depth,zbytes);
++                    if(st)pixel[soff]=uint8_t(g[0x368]);
++                }
++            }
++            return true;
++        }
++        template<class Stage>
++        bool Clear(uint32_t flags,unsigned remaining,Stage&& stage,
++                   unsigned& work,const std::atomic<bool>& cancelled) const {
++            if(graphics[0x43e]!=0x10 || graphics[0x651]!=1 ||
++               graphics[0x653] || graphics[0x574])return false;
++            if(flags&3) {
++                if((flags&~0x1ffu) || ((flags&0x3c) && (flags&0x3c)!=0x3c))return false;
++                if(!ClearDepth(flags,remaining,stage,work,cancelled))return false;
++                if(!(flags&0x3c))return true;
++                flags&=~3u;
++            }
++            if((flags&~0x1c0u)!=0x3c)return false;
+             const unsigned rt=(flags>>6)&7;
+             const auto* t=graphics.data()+0x200+rt*16;
+@@ -1129,11 +1215,5 @@
+                 if(!Unorm8(graphics[0x360+j],rgba[t[4]==0xcf && !(j&1)?2-j:j]))return false;
+             unsigned lo[2]{},hi[2]{};
+-            for(unsigned axis=0;axis<2;axis++) {
+-                const auto clip=graphics[0x3fd+axis],rect=graphics[0x35b+axis];
+-                const unsigned start=clip&65535,end=start+(clip>>16);
+-                if(end>(axis?t[3]:pitch/4) || (rect&65535)>(rect>>16))return false;
+-                lo[axis]=start>(rect&65535)?start:(rect&65535);
+-                hi[axis]=end<(rect>>16)?end:(rect>>16);
+-            }
++            if(!ClearRect(unsigned(pitch/4),t[3],lo,hi,work))return false;
+             if(lo[0]>=hi[0] || lo[1]>=hi[1])return true;
+             auto* dst=stage(va,unsigned(bytes));
+@@ -1142,9 +1222,11 @@
+             tile.row_pitch=unsigned(pitch);
+             tile.rows_per_block=rows;
+-            for(unsigned y=lo[1];y<hi[1];++y)
++            for(unsigned y=lo[1];y<hi[1];++y) {
++                if(cancelled.load(std::memory_order_relaxed))return false;
+                 for(unsigned x=lo[0];x<hi[0];++x) {
+                     const unsigned pos=linear?unsigned(y*pitch+4*x):tile.Offset(4*x,y);
+                     std::memcpy(dst+pos,rgba,4);
+                 }
++            }
+             return true;
+         }
+@@ -1615,5 +1697,5 @@
+                 } else if(opcode==5 && method>=0xe00 && !(method&1)) {
+                     auto execute_clear=[&](uint32_t payload){
+-                        return s.Clear(payload,copy_limit-copied,stage_surface);
++                        return s.Clear(payload,copy_limit-copied,stage_surface,work,cancelled);
+                     };
+                     if(!s.Run((method-0xe00)/2,data,num,budget,execute_clear,draw))return false;
+@@ -1621,5 +1703,5 @@
+                     if(!s.Set(0x9c,data[0]) || !draw(data[1]))return false;
+                 } else if(!sub && method==0x674 && num==1 && opcode!=5) {
+-                    if(!s.Clear(*data,copy_limit-copied,stage_surface))return false;
++                    if(!s.Clear(*data,copy_limit-copied,stage_surface,work,cancelled))return false;
+                 } else if(opcode==5 && method==0x141) {
+                     if(!s.SelectRoot(data[0]) || num<2 || num-1>s.root_words-s.root_word)return false;

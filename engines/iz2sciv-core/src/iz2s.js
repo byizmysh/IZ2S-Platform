@@ -1,4 +1,4 @@
-// IZ2SCiv core: run the packaged IZ2S runtime after FS acquisition.
+// IZ2SCiv acquisition and launch sequence, hosting unchanged official KaiHEN.
 // Transport helpers retain their upstream filenames and authorship.
 import coreRuntime from "./core/runtime.mjs";
 import runtime from "./core/runtime.mjs";
@@ -29,7 +29,7 @@ import {isVerboseLogging} from "./core/logger.mjs";
 const {closeHandle, log} = coreRuntime;
 
 export async function run() {
-    await khLog("Starting IZ2s from /iz2s");
+    await khLog("Starting stock KaiHEN from /kaihen with the IZ2SCiv installer");
     const context = createContext();
     if (stageRecord("launch") || stageRecord("complete"))
         throw Error("IZ2S launch already attempted on this boot; restart the console first");
@@ -54,7 +54,7 @@ export async function run() {
         // supported size. No skipcheck flag or SD relocation is consulted.
         await stage("sd-verify", async () => {
             verifySdRuntime(context, SD_MANIFEST);
-            await khLog("IZ2S boot core SHA-256 verified; launcher headers valid (SD update policy v1)");
+            await khLog("KaiHEN boot files SHA-256 verified; hbloader headers valid");
         });
         await stage("endpoint", () => armEndpoint(context));
         await stage("layout", async () => {
@@ -168,9 +168,9 @@ export async function run() {
         await stage("bootstrap", () => runBootstrap(context));
 
         await khLog("Native handoff verified; HEN owns the retained memory channel.");
-        await khLog("=== IZ2S CORE IS RUNNING ===");
+        await khLog("=== KAIHEN IS RUNNING ===");
         await khLog("Close Civilization VII normally; hold R while opening " +
-            "a Switch 2 game; repeat once if needed. IZ2s opens /iz2s/izlauncher.iza.");
+            "a supported Switch 1 or Switch 2 game. The SD hbmenu entry opens the selected menu.");
         await khLog("LayeredFS initializes after Civilization VII closes; CORE alone does not confirm mods are ready.");
         stageDone("complete", {ok: true});
 

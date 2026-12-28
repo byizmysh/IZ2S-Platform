@@ -1,0 +1,25 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -68,4 +68,22 @@
+                 if(slot>=16)return false;
+                 bindings[group][slot]=value;
++            } else if(method>=0x200 && method<0x280 && (method&15)<9) {
++                // Color target A/B, dimensions, format, layout and layers.
++                // Store the guest VA. Only an operation using this target
++                // may translate a range, after validating its full extent.
++                if(!(method&15) && value>255)return false;
++            } else if(method>=0x4aa && method<=0x4b1) {
++                // First shading rate index surface, eight words.
++                if(method==0x4aa && value>255)return false;
++            } else if(method==0x43e || method==0x54e || method==0x564 ||
++                      method==0x574 || method==0x651) {
++                if((method==0x43e && (value&~0x1111u)) ||
++                   (method==0x54e && value>1) || (method==0x564 && value>63) ||
++                   (method==0x574 && (value>11 || value==7)) ||
++                   (method==0x651 && value>2))return false;
++            } else if(method==0x3fd || method==0x3fe || method==0x35b ||
++                      method==0x35c || (method>=0x360 && method<=0x363)) {
++                // Surface clip, clear rectangle and four clear components.
++                // CLEAR_SURFACE is an action, never a passive state write.
+             } else if((method>=0x90 && method<0x98) || (method>=0xa0 && method<0xad) ||
+                       (method>=0x380 && method<=0x3bc && method%4==0) ||

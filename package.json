@@ -1,15 +1,15 @@
 {
   "name": "iz2s-platform",
-  "version": "0.5.0",
+  "version": "0.7.0",
   "private": true,
-  "description": "IZ2S PC panel and console launcher for Civilization VII",
+  "description": "IZ2S panel with the native LDN installer for stock KaiHEN and IZ2S/DualBoot menus",
   "engines": {
     "node": ">=20.20"
   },
   "scripts": {
     "start": "node start.cjs",
     "preview": "node start.cjs --preview",
-    "check": "node distribution/verify.cjs"
+    "check": "node distribution/runtime-files.cjs"
   },
   "license": "GPL-2.0-or-later",
   "repository": {

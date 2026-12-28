@@ -4,8 +4,10 @@ import {deflateRawSync, inflateRawSync} from "node:zlib";
 import {mkdir, readFile, writeFile} from "node:fs/promises";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
+import {createHash} from "node:crypto";
 import esbuild from "esbuild";
 import {buildPayload, ROOT} from "./bundle.mjs";
+import consoleTheme from "./console-theme.cjs";
 
 const PROFILE = "civ7-sdk-19f22ec5";
 const MAX_LOADER_BYTES = 500_000;
@@ -51,7 +53,8 @@ export async function buildPersistentImage(options = {}) {
         minifyIdentifiers: minifyPayload
     });
     const assembled = injectPayload(
-        injectPersistentLogRelay(core), payload.payload);
+        injectPersistentLogRelay(consoleTheme.applyConsoleTheme(core,
+            {phase: "LOAD GAME"})), payload.payload);
     // Keep every outer lexical name visible to the direct eval in the payload.
     // Whitespace-only minification keeps the bootstrap's compatibility contract.
     const transformed = await esbuild.transform(assembled, {
@@ -150,7 +153,11 @@ export async function buildPersistentImage(options = {}) {
         bytes: image.bytes,
         hideTriggerText: image.hideTriggerText,
         debugPayload: image.debugPayload,
-        minifyPayload: image.minifyPayload
+        minifyPayload: image.minifyPayload,
+        stageSha256: createHash('sha256').update(stage, 'ascii').digest('hex'),
+        installerSha256: createHash('sha256').update(bootstrapText, 'ascii').digest('hex'),
+        runtimeSha256: createHash('sha256').update(await readFile(path.join(ROOT,
+            'load-game-runtime/package-manifest.json'))).digest('hex')
     };
 
     await mkdir(outputDir, {recursive: true});

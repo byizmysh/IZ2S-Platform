@@ -1,0 +1,83 @@
+--- a/platform/horizon-arm64/native-portable-v1/native_input_mailbox.h
++++ b/platform/horizon-arm64/native-portable-v1/native_input_mailbox.h
+@@ -10,4 +10,8 @@
+ #define NS1_SPLIT_PAD_ACTIVE UINT32_C(0x80000000)
+ #define NS1_SPLIT_PAD_ROUTE UINT32_C(0xffff0000)
++#define NS1_SPLIT_PAD_GENERATION UINT32_C(0x03ff0000)
++#define NS1_SPLIT_PAD_MOTION UINT32_C(0x04000000)
++#define NS1_SPLIT_PAD_FRAME UINT32_C(0x78000000)
++#define NS1_SPLIT_PAD_FRAME_STEP UINT32_C(0x08000000)
+ /* Parent-owned ordinary coherent CPU memory. Header is immutable after worker
+  * publication. Only the serialized native callback writes samples. All shared
+--- a/platform/horizon-arm64/native-portable-v1/split_pad_delivery.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_pad_delivery.hpp
+@@ -22,6 +22,28 @@
+     Clock::time_point release{};
+     bool released{};
+-    std::uint32_t focus{};
++    std::uint32_t focus{}, frame{};
++    Clock::time_point last_frame{}, window_start{};
++    Clock::duration interval{}, extra{};
++    bool measured{};
++    // A slow guest can read its controller only once per presentation.
++    // Borrow at most the remainder of one measured frame for a single tap.
++    // Never carry that extension across an upload or another interaction.
++    static constexpr auto SlowLimit = std::chrono::milliseconds(2500);
++    void cadence(std::uint32_t route, Clock::time_point now) noexcept {
++        const auto current_frame=route&NS1_SPLIT_PAD_FRAME;
++        if (current_frame!=frame) {
++            const auto diff=(current_frame-frame)&NS1_SPLIT_PAD_FRAME;
++            const auto elapsed=now-last_frame;
++            interval=measured && diff==NS1_SPLIT_PAD_FRAME_STEP &&
++                     elapsed>MaxDelay && elapsed<=SlowLimit ? elapsed : Clock::duration{};
++            measured=true;
++            last_frame=now;
++            frame=current_frame;
++            extra={};
++        }
++        if (route&NS1_SPLIT_PAD_MOTION) extra={};
++    }
+     void cancel() noexcept {
++        extra={};
+         count=current=0;
+         pending=0;
+@@ -30,9 +52,15 @@
+     std::uint64_t sample(std::uint64_t physical, std::uint32_t route,
+                          Slot slot, Clock::time_point now) noexcept {
+-        if (route!=focus) { cancel(); focus=route; previous=0; }
++        const auto target=route&(NS1_SPLIT_PAD_ACTIVE|NS1_SPLIT_PAD_GENERATION);
++        if (target!=focus) {
++            cancel(); focus=target; previous=0;
++            frame=route&NS1_SPLIT_PAD_FRAME;
++            measured=false; interval={};
++        }
+         if (!(route&NS1_SPLIT_PAD_ACTIVE)) {
+             cancel(); previous=0;
+             return 0;
+         }
++        cadence(route,now);
+         // No chord synthesis, queued repeats or combination of two taps.
+         // Preserve the real state for sticks, modifiers and held buttons.
+@@ -40,6 +68,13 @@
+             if (physical) {
+                 cancel();
+-                if (!previous && !(physical&(physical-1)) && (physical&0xf00f))
++                if (!previous && !(physical&(physical-1)) && (physical&0xf00f)) {
+                     pending=physical;
++                    if (!(route&NS1_SPLIT_PAD_MOTION) && interval>MaxDelay && now>=last_frame &&
++                        now-last_frame<interval) {
++                        window_start=last_frame;
++                        extra=interval+MaxDelay;
++                        if (extra>SlowLimit) extra=SlowLimit;
++                    }
++                }
+             } else if (pending) {
+                 released=true;
+@@ -48,5 +83,6 @@
+             previous=physical;
+         }
+-        if (released && (now<release || now-release>=MaxDelay)) cancel();
++        if (released && (now<release || (now-release>=MaxDelay &&
++            (extra<=MaxDelay || now<window_start || now-window_start>=extra)))) cancel();
+         if (pending) {
+             published[current]=slot;

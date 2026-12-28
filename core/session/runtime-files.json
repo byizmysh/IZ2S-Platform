@@ -345,7 +345,7 @@
     "core/workspace.cjs",
     "engines/common.cjs",
     "engines/index.cjs",
-    "engines/iz2sciv-shared/save-installation.cjs",
+    "engines/iz2sciv-core/shared/save-installation.cjs",
     "language/en/ui.json",
     "language/es/ui.json",
     "language/fonts.py",

@@ -18,6 +18,7 @@ async function createWindowServer({
   if (!Number.isFinite(stateReadTimeoutMs) || stateReadTimeoutMs <= 0)
     throw Error('Status read timeout must be positive');
   let exportingApp = false, closing = false, shutdownHook;
+  const menuAddon = require('./menu-addon.cjs').create({root});
   let launcherFilesBusy = false;
   async function changeLauncherFiles(action) {
     if (launcherFilesBusy) throw Error('Wait for the current file connection action to finish.');
@@ -82,22 +83,16 @@ async function createWindowServer({
     return stateRead;
   }
   const assets = {
+    '/menu-addon.js': ['menu-addon.js', 'text/javascript; charset=utf-8'],
     '/reconnect.svg': ['reconnect.svg', 'image/svg+xml'],
     '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
-    '/blitbun-capture.js': ['blitbun-capture.js', 'text/javascript; charset=utf-8'],
     '/storage.js': ['storage.js', 'text/javascript; charset=utf-8'],
     '/startup.js': ['startup.js', 'text/javascript; charset=utf-8'],
     '/iz2sciv.js': ['iz2sciv.js', 'text/javascript; charset=utf-8'],
     '/style.css': ['style.css', 'text/css; charset=utf-8'],
     '/icon.svg': ['icon.svg', 'image/svg+xml'],
   };
-  const blitBrowser = require('./blitbun-browser.cjs').create({root,out:coreOut});
-  const blitAssets = {
-    '/blitbun-codec.js':['pc-codec.js','text/javascript; charset=utf-8'],
-    '/blitbun-codec.wasm':['frame-codec.wasm','application/wasm'],
-    '/blitbun-pcm.js':['pcm-capture-worklet.js','text/javascript; charset=utf-8'],
-  };
-  const corePanel = require('../engines/iz2s-core/panel.cjs');
+  const corePanel = require('../dependencies/iz2s-core/panel.cjs');
   const coreController = corePanel.create({root, manager, out: coreOut, sdStore:coreSdStore});
   const withCoreSd = async value => {
     const coreSd=await coreController.sdStore.status();
@@ -161,7 +156,8 @@ async function createWindowServer({
         });
       if (req.method === 'GET' && url.pathname === '/') {
         const html = await fs.readFile(path.join(root, 'panel/ui/panel.html'), 'utf8');
-        return send(res, 200, {'content-type': 'text/html; charset=utf-8'}, await corePanel.insertConnection(html));
+        const addon = await fs.readFile(path.join(root, 'panel/ui/menu-addon.html'), 'utf8');
+        return send(res, 200, {'content-type': 'text/html; charset=utf-8'}, await corePanel.insertConnection(html.replace('<!-- IZ2S_MENU_ADDON -->', addon)));
       }
       const coreAsset = url.pathname.match(/^\/engines\/iz2s-core\/([a-z.]+)$/)?.[1];
       if (req.method === 'GET' && coreAsset && Object.hasOwn(corePanel.assets, coreAsset)) {
@@ -171,37 +167,23 @@ async function createWindowServer({
         const [name, type] = assets[url.pathname];
         return await sendFile(res, path.join(root, 'panel/ui', name), {'content-type': type});
       }
-      if (req.method === 'GET' && url.pathname === '/blitbun-encoder.js') {
-        return await sendFile(res,path.join(root,'panel/ui/blitbun-encoder.js'),{
-          'content-type':'text/javascript; charset=utf-8',
-          'content-security-policy':"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'",
-        });
-      }
-      if (req.method === 'GET' && Object.hasOwn(blitAssets,url.pathname)) {
-        const [file,type] = blitAssets[url.pathname];
-        return await sendFile(res,path.join(root,'modules/BlitBun/server/lib',file),{'content-type':type});
-      }
       if (req.headers['x-iz-key'] !== token)
         return reply(res, 403, {
           error: 'Reopen the application using its launch link',
         });
+      if (req.method === 'GET' && url.pathname === '/api/menu-addon')
+        return reply(res, 200, {...await menuAddon.information(), preview: manager.preview === true});
+      if (req.method === 'GET' && url.pathname === '/api/menu-addon/mounts')
+        return reply(res, 200, {mounts: await menuAddon.mounts()});
       if (req.method === 'GET' && url.pathname === '/api/iz2sciv/sd-package') {
-        // Local download is also available in preview; it never contacts a console.
-        const {getSdPackage} = await import('../engines/iz2sciv-core/tools/sd-package.mjs');
-        const mode = url.searchParams.get('mode') || 'iz2s';
-        const bootValue = {iz2s:'iz2s',dual:'dual',kaihen:'kaihen-frontend'}[mode];
-        if (!bootValue) return reply(res,400,{error:'Unknown SD boot mode'});
-        const base = await getSdPackage();
-        const zip = require('../core/archive.cjs');
-        const entries = zip.decode(base.bytes);
-        if (entries.some(entry => entry.name === 'dualboot/boot-mode.txt'))
-          throw Error('Bundled SD archive contains a live boot setting');
-        entries.push({name:'dualboot/boot-mode.txt',bytes:Buffer.from(bootValue+'\n','ascii')});
-        const bytes = zip.encode(entries);
-        const filename = 'iz2sciv-core-sd-'+mode+'.zip';
+        if (closing) return reply(res,503,{error:'The panel is shutting down.'});
+        const mode=url.searchParams.get('mode')||'dual';
+        const download=new AbortController();
+        res.once('close',()=>{if(!res.writableFinished)download.abort();});
+        const built=await manager.exportSd(mode,download.signal);
         return send(res,200,{'content-type':'application/zip',
-          'content-disposition':'attachment; filename="'+filename+'"',
-          'content-length':bytes.length},bytes);
+          'content-disposition':'attachment; filename="'+built.filename+'"',
+          'content-length':built.bytes.length,'x-content-sha256':built.sha256},built.bytes);
       }
       if (req.method === 'GET' && url.pathname === '/api/apps/download') {
         if (closing) return reply(res,503,{error:'The panel is shutting down.'});
@@ -223,7 +205,7 @@ async function createWindowServer({
           const module = await require('../core/modules.cjs').read(root,id,{pinned:false});
           if (!module.descriptor.switch || !require('../core/packages/store-catalog.cjs').visible(module.descriptor))
             return reply(res,400,{error:'That application is unavailable for download.'});
-          const app = await require('../engines/iz2s-core/tools/prepare-sd-app.cjs').packageModule(module);
+          const app = await require('../dependencies/iz2s-core/tools/prepare-sd-app.cjs').packageModule(module);
           return send(res,200,{
             'content-type':app.packed?'application/zip':'application/octet-stream',
             'content-disposition':'attachment; filename="'+app.name+'"',
@@ -245,13 +227,11 @@ async function createWindowServer({
       if (req.method === 'GET' && url.pathname === '/api/iz2s-core/sd/volumes')
         return reply(res, 200, await coreController.sdStore.volumes());
       if (req.method === 'GET' && url.pathname === '/api/iz2s-core/pc-tool') {
-        const view = url.searchParams.get('view'), open = url.searchParams.get('open') === '1';
-        const readTool = () => corePanel.pcTool(view, fetch, {preview:manager.preview,root,out:coreOut,open});
-        const tool = view === 'files' && open && !manager.preview ? await changeLauncherFiles(readTool) : await readTool();
-        return reply(res, 200, tool);
+        const status = await require('../dependencies/iz2s-core/tools/pc-link-files.cjs').ftpStatus();
+        return reply(res, 200, {available:!manager.preview && status.online, tab:status.tab});
       }
       if(req.method==='GET'&&url.pathname==='/api/iz2s-core/ftp/status'){
-        const files=require('../engines/iz2s-core/tools/pc-link-files.cjs');
+        const files=require('../dependencies/iz2s-core/tools/pc-link-files.cjs');
         return reply(res,200,manager.preview?{enabled:false,online:false}:await files.ftpStatus());
       }
       if(req.method==='GET'&&url.pathname==='/api/iz2s-core')return reply(res,200,await coreController.state());
@@ -285,9 +265,15 @@ async function createWindowServer({
           error: 'The request must come from this application',
         });
       if (closing) return reply(res,503,{error:'The panel is shutting down.'});
+      const menuAction = /^\/api\/menu-addon\/(status|verify|install|repair|restore|recover)$/.exec(url.pathname)?.[1];
+      if (menuAction) {
+        const body = await readBody(req);
+        return reply(res, 200, await menuAddon.execute(menuAction, body, {preview: manager.preview === true}));
+      }
       if (url.pathname === '/api/platform/shutdown') {
         if (manager.preview || !shutdownHook) return reply(res,503,{error:'This panel cannot be handed over yet.'});
         if (exportingApp) return reply(res,503,{error:'An application download is still active.'});
+        if (menuAddon.busy) return reply(res,503,{error:'Wait for the current SD card operation to finish.'});
         closing = true;
         try {
           await mutation;
@@ -305,16 +291,14 @@ async function createWindowServer({
         if (manager.preview) return reply(res,403,{error:'Preview cannot install console apps'});
         if (req.headers['content-type'] !== 'application/octet-stream')
           return reply(res,400,{error:'Send one NRO file.'});
-        const result = await require('../engines/iz2s-core/tools/pc-link-service.cjs').installNro(
-          coreOut, req, url.searchParams.get('name')
-        );
+        const result = await changeLauncherFiles(() => require('./ftp-apps.cjs').install(req, url.searchParams.get('name')));
         return reply(res,200,result);
       }
       if (url.pathname === '/api/iz2s-core/pc/install') {
         if (manager.preview) return reply(res,403,{error:'Preview cannot install console apps'});
         if (req.headers['content-type'] !== 'application/octet-stream')
           return reply(res,400,{error:'Send one application file.'});
-        const result = await require('../engines/iz2s-core/tools/pc-link-service.cjs').install(coreOut,req);
+        const result = await changeLauncherFiles(() => require('./ftp-apps.cjs').install(req));
         return reply(res,200,result);
       }
       if (url.pathname === '/api/iz2s-core/sd/import') {
@@ -324,34 +308,16 @@ async function createWindowServer({
         return reply(res,200,await coreController.sdStore.importApp(req,url.searchParams.get('format'),url.searchParams.get('selection'),url.searchParams.get('name')));
       }
       if(url.pathname==='/api/iz2s-core/pc/refresh'){
-        require('../engines/iz2s-core/tools/pc-link-service.cjs').invalidateInventory();
-        return reply(res,200,{ok:true});
-      }
-      const browserMedia=url.pathname.match(/^\/api\/iz2s-core\/media\/browser\/(begin|frame|audio|stop)$/)?.[1];
-      if(browserMedia){
-        if(manager.preview)return reply(res,403,{error:'Preview cannot share a PC source.'});
-        if(browserMedia==='begin')return reply(res,200,await blitBrowser.begin());
-        if(browserMedia==='stop')return reply(res,200,await blitBrowser.stop((await readBody(req)).id));
-        return reply(res,200,await blitBrowser.relay(req,browserMedia));
+        if(manager.preview)return reply(res,403,{error:'Preview cannot access console files'});
+        return reply(res,200,await require('./ftp-apps.cjs').refresh());
       }
       const body = await readBody(req, ['/api/civswitch-ldn','/api/iz2sciv'].includes(url.pathname) ? 131072 : 16384);
-      if(url.pathname==='/api/iz2s-core/pc/launch'){
-        if(manager.preview)return reply(res,403,{error:'Preview cannot launch console apps'});
-        return reply(res,200,await require('../engines/iz2s-core/tools/pc-link-service.cjs').launch(coreOut,body.id,body.arguments));
-      }
-      if(url.pathname==='/api/iz2s-core/pc/configure'){
-        if(manager.preview)return reply(res,403,{error:'Preview cannot connect to the console.'});
-        const link=require('../engines/iz2s-core/tools/pc-link-service.cjs');
-        return reply(res,200,await link.configure(coreOut,body.host));
-      }
-      if(url.pathname==='/api/iz2s-core/pc/connection'){
-        if(manager.preview)return reply(res,403,{error:'Preview cannot connect to the console.'});
-        const link=require('../engines/iz2s-core/tools/pc-link-service.cjs');
-        return reply(res,200,await link.setEnabled(coreOut,body.enabled));
-      }
+      if (['/api/iz2s-core/pc/launch','/api/iz2s-core/pc/configure','/api/iz2s-core/pc/connection',
+        '/api/iz2s-core/pc/menu-update'].includes(url.pathname) || url.pathname.startsWith('/api/iz2s-core/media/'))
+        return reply(res,410,{error:'PC Link has been removed. Use FTP for files and apps; launch apps on the console.'});
       if(url.pathname==='/api/iz2s-core/ftp/close'){
         if(manager.preview)return reply(res,403,{error:'Preview cannot connect to the console.'});
-        const files=require('../engines/iz2s-core/tools/pc-link-files.cjs');
+        const files=require('../dependencies/iz2s-core/tools/pc-link-files.cjs');
         const result=await changeLauncherFiles(async()=>{
           if(await files.closeDirectFtp())return workspace.stop(root,'ftp-files');
           return {ok:true};
@@ -360,19 +326,13 @@ async function createWindowServer({
       }
       if(url.pathname==='/api/iz2s-core/ftp/open'){
         if(manager.preview)return reply(res,403,{error:'Preview cannot connect to the console.'});
-        const files = require('../engines/iz2s-core/tools/pc-link-files.cjs');
-        return reply(res,200,await changeLauncherFiles(() => files.openFtp(root,{host:body.host,hosts:()=>require('../engines/iz2s-core/tools/pc-link-service.cjs').consoleAddresses(coreOut)},{panelUrl:origin})));
-      }
-      if(url.pathname.startsWith('/api/iz2s-core/media/')){
-        if(manager.preview)return reply(res,403,{error:'Preview cannot share a PC source.'});
-        const media=require('../engines/iz2s-core/tools/pc-media-control.cjs');
-        if(url.pathname==='/api/iz2s-core/media/blitbun-profile')return reply(res,200,await blitBrowser.profile(body.width));
-        if(url.pathname==='/api/iz2s-core/media/windows')return reply(res,200,{windows:await media.windows()});
-        const action=url.pathname.match(/^\/api\/iz2s-core\/media\/(start|stop)$/)?.[1];
-        if(action){
-          const execute=()=>media.requestMedia(body.id,action,coreOut,body.window);
-          return reply(res,200,await (body.id==='blitbun'?blitBrowser.native(execute):execute()));
-        }
+        const files = require('../dependencies/iz2s-core/tools/pc-link-files.cjs');
+        return reply(res,200,await changeLauncherFiles(async () => {
+          const result = await files.openFtp(root,{host:body.host,hosts:()=>require('./ftp-addresses.cjs').read(root)},{panelUrl:origin});
+          const status = await files.ftpStatus();
+          try {await require('./ftp-addresses.cjs').save(root,status.host);} catch { /* Connection remains usable. */ }
+          return result;
+        }));
       }
       if(url.pathname==='/api/iz2s-core/pc/install-library'){
         if(manager.preview)return reply(res,403,{error:'Preview cannot install console apps'});
@@ -383,22 +343,16 @@ async function createWindowServer({
         const module = await require('../core/modules.cjs').read(root, id, {pinned:false});
         if(!module.descriptor.switch || !require('../core/packages/store-catalog.cjs').visible(module.descriptor))
           return reply(res,400,{error:'That application is unavailable for installation.'});
-        const nro = await require('../engines/iz2s-core/tools/nro-package.cjs').moduleProgram(module, archive.switchApp(module));
-        const bytes = nro || await fs.readFile(module.packagePath);
-        if (!nro && archive.sha(bytes) !== module.sha256)
+        const bytes = await fs.readFile(module.packagePath);
+        if (archive.sha(bytes) !== module.sha256)
           return reply(res,409,{error:'The PC package changed. Refresh the library and retry.'});
         const upload = require('node:stream').Readable.from([bytes]);
         upload.headers = {'content-length': String(bytes.length)};
-        const pcLink = require('../engines/iz2s-core/tools/pc-link-service.cjs');
-        return reply(res,200,nro ? await pcLink.installNro(coreOut,upload,id+'.nro') : await pcLink.install(coreOut,upload));
+        return reply(res,200,await changeLauncherFiles(() => require('./ftp-apps.cjs').install(upload)));
       }
       if(url.pathname==='/api/iz2s-core/pc/remove'){
         if(manager.preview)return reply(res,403,{error:'Preview cannot remove console apps'});
-        return reply(res,200,await require('../engines/iz2s-core/tools/pc-link-service.cjs').remove(coreOut,body.id,body.format));
-      }
-      if(url.pathname==='/api/iz2s-core/pc/menu-update'){
-        if(manager.preview)return reply(res,403,{error:'Preview cannot update IZ2S'});
-        return reply(res,200,await require('../engines/iz2s-core/tools/pc-link-service.cjs').menuUpdate(coreOut,{retry:body.retry===true}));
+        return reply(res,200,await changeLauncherFiles(() => require('./ftp-apps.cjs').remove(body.id,body.format)));
       }
       if(url.pathname==='/api/iz2s-core/pc/reset'){
         if(manager.preview)return reply(res,403,{error:'Preview cannot reset PC Link'});
@@ -443,10 +397,10 @@ async function createWindowServer({
           return changeLauncherFiles(async () => {
             const current = await snapshot();
             if (current.active || coreController.running()) throw Error('Stop the current operation first.');
-            const pcLink = require('../engines/iz2s-core/tools/pc-link-service.cjs');
+            const pcLink = require('../dependencies/iz2s-core/tools/pc-link-service.cjs');
             const link = await pcLink.status();
             if (link?.fileTransfers) throw Error('Wait for file transfers to finish before resetting the session.');
-            await require('../engines/iz2s-core/tools/pc-link-files.cjs').closeDirectFtp();
+            await require('../dependencies/iz2s-core/tools/pc-link-files.cjs').closeDirectFtp();
             await pcLink.reset(coreOut);
             await workspace.clearLauncherFiles(root);
             return {ok:true};
@@ -522,22 +476,6 @@ async function createWindowServer({
 
         if (url.pathname === '/api/launch-settings')
           return manager.configureLaunch(body);
-        if (url.pathname === '/api/boot-mode')
-          return manager.configureBootMode(body);
-        if (url.pathname === '/api/boot-mode/prepare')
-          return manager.prepareBootModes(body);
-        if (url.pathname === '/api/boot-mode/kaihen/install') {
-          if(manager.preview)throw Error('Preview cannot install official Kaihen');
-          return manager.installOfficialKaihen(body);
-        }
-
-
-
-
-
-
-
-
         if (url.pathname === '/api/check') return manager.refresh(true);
         if (url.pathname === '/api/connection')
           return manager.configureConnection(body);
@@ -602,8 +540,10 @@ async function createWindowServer({
     setShutdown: hook => { shutdownHook = hook; },
     url: 'http://127.0.0.1:' + actualPort + '/#' + token,
     close: async () => {
+      await menuAddon.idle();
+      await manager.waitForPackages?.();
       coreController.assertCanClose();
-      await blitBrowser.close();await require('../core/module-settings.cjs').close(root);
+      await require('../core/module-settings.cjs').close(root);
       await new Promise(r => {
         server.close(r);
         // Handover has rejected active transfers and blocked new mutations.

@@ -1,0 +1,87 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -2,4 +2,5 @@
+ #include "host_fp.hpp"
+ #include "split_fused.hpp"
++#include "split_half.hpp"
+ #include "split_bus.hpp"
+ #include "split_zero.hpp"
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/fp_decode.inc
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/fp_decode.inc
+@@ -6,4 +6,18 @@
+   auto step=[&]{sim.WritePc(reinterpret_cast<const Instruction*>(pc+4),Simulator::NoBranchLog);retired++;};
+   auto calculate=[&](Fp::Op op,u64 a,u64 b=0){control();const auto r=Fp::Execute(op,a,b,fpcr,fpsr);fpsr=r.fpsr;return r;};
++  if (Fp::IsHalfConversion(w)) {
++   control();
++   u128 result{};
++   Fp::ConvertHalf(w,sim.ReadVRegister(rn).GetBytes(),sim.ReadVRegister(rd).GetBytes(),&result,fpcr,fpsr);
++   sim.WriteVRegister(rd,result);step();
++#ifdef NS1_DUAL_NRO_PROFILE
++   static thread_local bool reported=false;
++   if(!reported){
++    reported=true;
++    std::fprintf(stderr,"split-half converted pc=%llx op=%08x\n",static_cast<unsigned long long>(pc),w);
++   }
++#endif
++   return true;
++  }
+   // FCVTL{2} and FCVTN{2}, single <-> double. Q selects the source
+   // half for widening and the destination half for narrowing. Delay the
+--- /dev/null
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_half.hpp
+@@ -0,0 +1,47 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#include "host_fp.hpp"
++#include <stdexcept>
++
++namespace Ns1::Fp {
++// Base ARMv8-A conversions only. Do not assume support for FP16 arithmetic.
++constexpr bool IsHalfConversion(uint32_t word) {
++    const uint32_t op = word & 0xfffffc00u;
++    return op == 0x1ee24000u || op == 0x1ee2c000u ||
++           op == 0x1e23c000u || op == 0x1e63c000u ||
++           (op & 0xbfffefffu) == 0x0e216800u;
++}
++
++// All operands are complete 16-byte register images. Read both before
++// committing, including for FCVTN2 when the guest registers coincide.
++inline void ConvertHalf(uint32_t word, const void* src, const void* prev, void* out,
++                        uint32_t cr, uint32_t& fs) {
++    if ((cr & ~AllowedFpcr) || (fs & ~FpsrMask))
++        throw std::invalid_argument("Invalid half FP controls");
++    uint64_t saved_cr, saved_fs, flags;
++#define SPLIT_HALF_OP(op) \
++    asm volatile("ldr q16, [%[src]]\n ldr q17, [%[prev]]\n" \
++                 "mrs %[savecr], fpcr\n mrs %[savefs], fpsr\n" \
++                 "msr fpcr, %[cr]\n msr fpsr, %[fs]\n" \
++                 op "\n mrs %[flags], fpsr\n" \
++                 "msr fpcr, %[savecr]\n msr fpsr, %[savefs]\n" \
++                 "str q17, [%[out]]\n" \
++                 : [savecr]"=&r"(saved_cr), [savefs]"=&r"(saved_fs), [flags]"=&r"(flags) \
++                 : [src]"r"(src), [prev]"r"(prev), [out]"r"(out), \
++                   [cr]"r"(uint64_t(cr)), [fs]"r"(uint64_t(fs)) \
++                 : "v16", "v17", "memory")
++    switch (word & 0xfffffc00u) {
++    case 0x1ee24000u: SPLIT_HALF_OP("fcvt s17, h16"); break;
++    case 0x1ee2c000u: SPLIT_HALF_OP("fcvt d17, h16"); break;
++    case 0x1e23c000u: SPLIT_HALF_OP("fcvt h17, s16"); break;
++    case 0x1e63c000u: SPLIT_HALF_OP("fcvt h17, d16"); break;
++    case 0x0e217800u: SPLIT_HALF_OP("fcvtl v17.4s, v16.4h"); break;
++    case 0x4e217800u: SPLIT_HALF_OP("fcvtl2 v17.4s, v16.8h"); break;
++    case 0x0e216800u: SPLIT_HALF_OP("fcvtn v17.4h, v16.4s"); break;
++    case 0x4e216800u: SPLIT_HALF_OP("fcvtn2 v17.8h, v16.4s"); break;
++    default: throw std::invalid_argument("Invalid half FP conversion");
++    }
++#undef SPLIT_HALF_OP
++    fs = static_cast<uint32_t>(flags) & FpsrMask;
++}
++} // namespace Ns1::Fp
+--- a/tools/check-nro-split-local.py
++++ b/tools/check-nro-split-local.py
+@@ -73,4 +73,5 @@
+     cpu_source = portable / 'source/cpu/arm_vixl.cpp'
+     source_pins = {str(p): sha(p) for p in [frontend, observer, cpu_source, cpu_source.with_name('fp_decode.inc'), cpu_source.with_name('split_fused.hpp'),
++                   cpu_source.with_name('split_half.hpp'),
+                    cpu_source.with_name('split_zero.hpp'), cpu_source.with_name('split_scalar.hpp'), cpu_source.with_name('split_fill.hpp'), cpu_source.with_name('split_branch.hpp'), cpu_source.with_name('split_copy.hpp'),
+                    cpu_source.with_name('split_host_fault.hpp'),

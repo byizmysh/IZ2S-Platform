@@ -103,7 +103,7 @@ function create(ROOT = require('../core/root.cjs')) {
             path.join(cache, 'engines', shared),
           );
         }
-        for (const name of ['core', 'sdk', 'modules', 'hardware', 'shells'])
+        for (const name of ['core', 'sdk', 'modules', 'hardware', 'shells', 'dependencies', 'node_modules'])
           try {
             await af.symlink(
               path.relative(cache, path.join(ROOT, name)),

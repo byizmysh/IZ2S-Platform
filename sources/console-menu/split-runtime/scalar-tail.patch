@@ -1,0 +1,204 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -527,4 +527,5 @@
+     // services, barriers and the full simulator always regain control
+     // after the bus and grant have both been released.
++    u32 tail{};
+     const auto series=[&](u32 op,u64& next,unsigned remaining) -> unsigned {
+      if(remaining<3 || (op&0x3e400000u)!=0x38400000u || pending())return 0;
+@@ -533,5 +534,5 @@
+         [&](u64 addr,void* out,unsigned bytes,bool fetchCode) {
+          return group.read(group.context,addr,out,bytes,fetchCode);
+-        },pending,next,p->lastPc,p->lastWord);
++        },pending,next,p->lastPc,p->lastWord,&tail);
+      };
+      std::scoped_lock lock{*p->bus};
+@@ -541,9 +542,24 @@
+        });
+     };
++    const auto finishSeries=[&](u64 after,unsigned steps) {
++     // The read group has released its bus lock. Commit its completed
++     // prefix before the checked store so a fault reports the store PC.
++     p->sim.WritePc(reinterpret_cast<const Instruction*>(after),Simulator::NoBranchLog);
++     p->retired+=steps;
++     if(tail && SplitBranch::trailingStore(p->sim,&tail,1,after,1,pending,
++              after,p->lastPc,p->lastWord,[&](u64 addr,const void* data,unsigned bytes){
++                p->observerCurrent=false;
++                p->WriteGuest(addr,data,bytes);
++              })) {
++      p->sim.WritePc(reinterpret_cast<const Instruction*>(after),Simulator::NoBranchLog);
++      ++p->retired;
++      ++steps;
++     }
++     return steps;
++    };
+     if(batch && (w&0x3e400000u)==0x38400000u){
+      u64 after=pc;
+      if(const auto steps=series(w,after,unsigned(budget))){
+-      p->sim.WritePc(reinterpret_cast<const Instruction*>(after),Simulator::NoBranchLog);
+-      p->retired+=steps;i+=steps-1;
++      i+=finishSeries(after,steps)-1;
+       continue;
+      }
+@@ -678,4 +694,15 @@
+        continue;
+       }
++     }
++    }
++    if(batch && (w&0x3ec00000u)==0x38000000u) {
++     u64 after=pc;
++     if(SplitBranch::trailingStore(p->sim,&w,1,pc,unsigned(budget),pending,
++          after,p->lastPc,p->lastWord,[&](u64 a,const void* data,unsigned size){
++            p->WriteGuest(a,data,size);
++          })) {
++      p->sim.WritePc(reinterpret_cast<const Instruction*>(after),Simulator::NoBranchLog);
++      ++p->retired;
++      continue;
+      }
+     }
+@@ -749,6 +776,5 @@
+          idx+1<window.words && (snapshot[idx+1]&0xffe0fc00u)==0x8b000800u)continue;
+       if(const auto steps=series(op,next,unsigned(budget-consumed))){
+-       p->sim.WritePc(reinterpret_cast<const Instruction*>(next),Simulator::NoBranchLog);
+-       p->retired+=steps;i+=steps;
++       i+=finishSeries(next,steps);
+        continue;
+       }
+@@ -760,10 +786,11 @@
+             p->observerCurrent=false;
+             p->ReadGuest(address,out,size);
+-          }) || SplitBranch::trailingStore(
++          }) || (next-window.first<4*window.words &&
++          SplitBranch::scalarTail(snapshot[(next-window.first)/4]) && SplitBranch::trailingStore(
+           p->sim,snapshot.data(),window.words,window.first,unsigned(budget-consumed),
+           pending,next,p->lastPc,p->lastWord,[&](u64 address,const void* in,unsigned size) {
+             p->observerCurrent=false;
+             p->WriteGuest(address,in,size);
+-          }))) {
++          })))) {
+          p->sim.WritePc(reinterpret_cast<const Instruction*>(next),Simulator::NoBranchLog);
+          ++p->retired;
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
+@@ -219,17 +219,15 @@
+ }
+
+-// Complete one unsigned, non-writeback load from a freshly checked PC.
+-// Discard the instruction window
+-// after every guest data read, including a failed read.
+-template<class Registers,class Read>
+-bool checkedLoad(Registers& r,Word op,Read&& read) {
+-    const unsigned d=op&31,n=(op>>5)&31,m=(op>>16)&31,scale=op>>30;
+-    if(d==31)return false;
+-    Wide offset{};
+-    if((op&0x3fc00000u)==0x39400000u) {
++// Ordinary integer load/store addresses only. The result is an offset,
++// never a translation. SP is handled by addressBase, Rm=31 means zero.
++template<bool reading,class Registers>
++bool scalarOffset(Registers& r,Word op,Wide& offset) {
++    constexpr Word direction=reading?0x00400000u:0;
++    const unsigned scale=op>>30,m=(op>>16)&31;
++    if((op&0x3fc00000u)==(0x39000000u|direction)) {
+         offset=Wide((op>>10)&4095)<<scale;
+-    } else if((op&0x3fe00c00u)==0x38400000u) {
++    } else if((op&0x3fe00c00u)==(0x38000000u|direction)) {
+         offset=(Wide((op>>12)&511)^256)-256;
+-    } else if((op&0x3fe00c00u)==0x38600800u && (op&0x4000u)) {
++    } else if((op&0x3fe04c00u)==(0x38204800u|direction)) {
+         offset=m==31 ? 0 : Wide(r.ReadXRegister(m));
+         if(!(op&0x2000u)){
+@@ -239,4 +237,13 @@
+         if(op&0x1000u)offset<<=scale;
+     } else return false;
++    return true;
++}
++
++// Discard the instruction window after every guest data read.
++template<class Registers,class Read>
++bool checkedLoad(Registers& r,Word op,Read&& read) {
++    const unsigned d=op&31,n=(op>>5)&31,scale=op>>30;
++    Wide offset{};
++    if(d==31 || !scalarOffset<true>(r,op,offset))return false;
+     Wide base{};
+     if(!addressBase(r,n,base))return false;
+@@ -276,6 +283,6 @@
+     return true;
+ }
+-// A scalar store may finish a register-only snapshot. Leave register
+-// offsets and writeback to the full decoder and dedicated fill loops.
++// An ordinary store can end a snapshot. Writeback stays in indexed().
++// Give scaled word fills first refusal when grouping a continuation.
+ // The writer performs the ordinary coherent access and throws on a fault.
+ template<class Registers,class Pending,class Write>
+@@ -287,14 +294,10 @@
+     const unsigned source=ins&31,n=(ins>>5)&31,scale=ins>>30;
+     Wide offset{};
+-    if((ins&0x3fc00000u)==0x39000000u)
+-        offset=Wide((ins>>10)&4095)<<scale;
+-    else if((ins&0x3fe00c00u)==0x38000000u)
+-        offset=(Wide((ins>>12)&511)^256)-256;
+-    else return false;
++    if(!scalarOffset<false>(r,ins,offset))return false;
+     const unsigned bytes=1u<<scale;
+     Wide base{};
+     if(!addressBase(r,n,base))return false;
+     const Wide address=base+offset;
+-    if((address&(bytes-1)) || pending())return false;
++    if((address&(bytes-1)) || address>UINT64_MAX-bytes || pending())return false;
+     const Wide value=source==31?0:Wide(r.ReadXRegister(source));
+     last=next;
+@@ -582,4 +585,27 @@
+ }
+
++// A read group may also advance a non-aliasing general-purpose base.
++// Never write back after an unavailable, interrupted or denied transfer.
++// SP, pairs and all writeback stores stay in the full indexed path.
++template<class Registers,class Read>
++bool groupLoad(Registers& r,Word op,Read&& read) {
++    if((op&0x3fe00400u)!=0x38400400u)return checkedLoad(r,op,read);
++    const unsigned d=op&31,n=(op>>5)&31,bytes=1u<<(op>>30);
++    if(n==31 || d==31 || d==n)return false;
++    const Wide base=r.ReadXRegister(n),after=base+((Wide((op>>12)&511)^256)-256);
++    const Wide address=(op&0x800u)?after:base;
++    if((address&(bytes-1)) || address>UINT64_MAX-bytes)return false;
++    Wide data{};
++    if(!read(address,&data,bytes))return false;
++    r.WriteXRegister(d,data);
++    r.WriteXRegister(n,after);
++    return true;
++}
++
++constexpr bool scalarTail(Word ins) {
++    // A scaled word store can be the first instruction of a bulk fill.
++    return (ins&0x3ec00000u)==0x38000000u && (ins&0xffe0dc00u)!=0xb8205800u;
++}
++
+ // Consume ordinary loads plus register-only continuations, within one
+ // scheduler quantum. A successful data access invalidates the entire
+@@ -587,5 +613,6 @@
+ template<class Registers,class Read,class Pending>
+ unsigned series(Registers& r,Word current,unsigned budget,Read&& read,Pending&& pending,
+-                Wide& next,Wide& last,Word& op) {
++                Wide& next,Wide& last,Word& op,Word* tail=nullptr) {
++    if(tail)*tail=0;
+     if(budget>64 || (next&3))return 0;
+     const Wide page=next>>12;
+@@ -593,5 +620,5 @@
+     std::array<Word,32> fresh;
+     while(done<budget && !pending()) {
+-        if(!checkedLoad(r,current,[&](Wide a,void* d,unsigned n){return read(a,d,n,false);}))break;
++        if(!groupLoad(r,current,[&](Wide a,void* d,unsigned n){return read(a,d,n,false);}))break;
+         last=next;op=current;next+=4;++done;
+         if(done==budget || (next>>12)!=page || pending())break;
+@@ -601,5 +628,10 @@
+         if(done==budget || (next&3) || next-w.first>=4*w.words)break;
+         current=fresh[(next-w.first)/4];
+-        if((current&0x3e400000u)!=0x38400000u)break;
++        if((current&0x3e400000u)!=0x38400000u) {
++            // Only return the still-current instruction. No write runs
++            // inside WithGuestReads, and no later word can be reused.
++            if(tail && scalarTail(current) && !pending())*tail=current;
++            break;
++        }
+     }
+     return done;

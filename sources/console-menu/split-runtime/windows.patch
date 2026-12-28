@@ -1,0 +1,434 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -216,4 +216,5 @@
+  u64 nextSample=0;
+  unsigned svcReports=0;
++ bool reportedDeniedWrite{};
+ #endif
+  const bool splitBatch=[] {const auto* value=std::getenv("NS1_SPLIT_ALU_BATCH");return value&&std::strcmp(value,"1")==0;}();
+@@ -232,4 +233,11 @@
+    auto& p=*static_cast<Impl*>(user);if(p.observerCurrent)FatalObserver::Phase(p.fatalSlot,3);
+    const auto result=GuestAccessRetry::Write(p.memory,guest_memory_mutex,addr,in,n,GuestAccessRetry::Boundary::CompleteInstruction,[&]{return p.interrupt.load(std::memory_order_acquire);});
++#ifdef NS1_DUAL_NRO_PROFILE
++   if(*result.status==CoreReservations::Status::PermissionDenied && !p.reportedDeniedWrite) {
++    p.reportedDeniedWrite=true;
++    std::fprintf(stderr,"split-denied core=%p address=%s size=%zu\n",static_cast<void*>(&p.memory),
++                 !addr?"null":addr<4096?"low":"other",n);
++   }
++#endif
+    const auto status=*result.status;if(status==CoreReservations::Status::PermissionDenied)throw Stop{Core::HaltReason::DataAbort,"guest-write-permission"};if(status!=CoreReservations::Status::Ok)throw Stop{Core::HaltReason::DataAbort,"guest-coherent-write-failed"};return true;
+   });
+@@ -409,6 +417,6 @@
+     }
+    }
+-   // Batch register operations and sequential conditional fallthroughs.
+-   // A taken branch always ends the block before fetching its destination.
++   // Register-only blocks never outlive the checked page or quantum.
++   // No branch target can reuse a block from a previous dispatch.
+    if(p->splitBatch && !p->detailedProfile && p->sampledTrace && p->integerFast){
+     const auto budget=std::min<u64>(count-i,64-(i&63u));
+@@ -493,16 +501,17 @@
+     u64 next=pc;
+     if(SplitBranch::step(p->sim,w,next)){
+-     std::array<u32,31> block{};
+-     const auto words=std::min<u64>({budget-1,block.size(),(4092-(pc&4095))/4});
+      u64 consumed=1;
+-     if(words && next==pc+4){
+-      const auto read=GuestAccessRetry::Read(p->memory,guest_memory_mutex,pc+4,
++     if(budget>1 && (next>>12)==(pc>>12) && !pending()){
++      std::array<u32,64> block;
++      // Center the snapshot on the next instruction to include short
++      // backwards branches. Never fetch from another page speculatively.
++      const u64 offset=next&4095u;
++      const u64 first=next-std::min<u64>(offset,96);
++      const auto words=std::min<u64>(block.size(),(4096-(first&4095))/4);
++      const auto read=GuestAccessRetry::Read(p->memory,guest_memory_mutex,first,
+            block.data(),words*4,true,GuestAccessRetry::Boundary::BeforeInstruction,pending);
+-      if(read.status && *read.status==CoreReservations::Status::Ok){
+-       while(consumed<=words && next==pc+4*consumed && !pending() &&
+-             SplitBranch::step(p->sim,block[consumed-1],next)){
+-        p->lastPc=pc+4*consumed;p->lastWord=block[consumed-1];++consumed;
+-       }
+-      }
++      if(read.status && *read.status==CoreReservations::Status::Ok)
++       consumed+=SplitBranch::follow(p->sim,block.data(),words,first,budget-1,pending,
++                                     next,p->lastPc,p->lastWord);
+      }
+      p->sim.WritePc(reinterpret_cast<const Instruction*>(next),Simulator::NoBranchLog);
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
+@@ -39,4 +39,27 @@
+     const unsigned n=(op>>5)&31, m=(op>>16)&31, d=op&31;
+     const auto reg=[&](unsigned i)->Wide {return i==31 ? 0 : Wide(r.ReadXRegister(i));};
++    // B (not BL), CBZ/CBNZ, TBZ/TBNZ and architectural NOP. None
++    // touches memory or the link register. Offset is relative to this PC.
++    const auto target=[&](Word imm, unsigned bits) {
++        const Wide sign=Wide(1)<<(bits-1);
++        pc+=4*((Wide(imm)^sign)-sign);
++    };
++    if ((op&0xfc000000u)==0x14000000u) {
++        target(op&0x3ffffffu,26);
++        return true;
++    }
++    if ((op&0x7e000000u)==0x34000000u) {
++        const Wide value=wide?reg(d):Word(reg(d));
++        if (bool(value)==bool(op&(1u<<24))) target((op>>5)&0x7ffffu,19);
++        else pc+=4;
++        return true;
++    }
++    if ((op&0x7e000000u)==0x36000000u) {
++        const auto bit=((op>>19)&31u)+(wide?32:0);
++        if (((reg(d)>>bit)&1u)==((op>>24)&1u)) target((op>>5)&0x3fffu,14);
++        else pc+=4;
++        return true;
++    }
++    if (op==0xd503201fu) { pc+=4;return true; }
+     if ((op&0xff000010u)==0x54000000u && (op&15)<14) {
+         if(passed(r.ReadNzcv().GetRawValue(),op&15)) {
+@@ -66,4 +89,30 @@
+     return true;
+ }
++
++// Retire register-only instructions inside a single checked fetch. A
++// branch outside the snapshot, a memory operation or a pending interrupt
++// always hands control back to the main decoder before the next instruction.
++template<class Registers, class Pending>
++unsigned follow(Registers& r, const Word* code, unsigned words, Wide first,
++                unsigned budget, Pending&& pending, Wide& next, Wide& last, Word& op) {
++    if (!words || words>64 || (first&3) || (first&4095)+4*words>4096) return 0;
++    unsigned count=0;
++    while (count<budget && next-first<4*words && !(next&3) && !pending()) {
++        const Wide here=next;
++        const Word current=code[(here-first)/4];
++        // Give the existing packed pixel paths first refusal on a loop
++        // back-edge. Consuming their opening ALU op here would break the
++        // pattern on every iteration and force per-pixel interpretation.
++        if (here<=last && ((current&0xfffffc00u)==0xd37e7c00u ||
++                          (current&0x7f000000u)==0x1b000000u ||
++                          ((current&0xffe0fc00u)==0x0b000000u &&
++                           (current&31)==((current>>5)&31)))) break;
++        if (!step(r,current,next)) break;
++        last=here;
++        op=current;
++        ++count;
++    }
++    return count;
++}
+ }
+
+--- a/platform/horizon-arm64/native-portable-v1/split-graphics.inc
++++ b/platform/horizon-arm64/native-portable-v1/split-graphics.inc
+@@ -10,4 +10,8 @@
+ #include "core/hle/service/nvdrv/nvdrv_interface.h"
+ #include "core/hle/service/sm/sm.h"
++#if defined(NS1_SPLIT_TRACE_DISPLAY)
++#include <atomic>
++#include <cstdio>
++#endif
+ namespace Service::AM::Split {
+ using Ctx = HLERequestContext;
+@@ -100,5 +104,14 @@
+     }
+ private:
++#ifdef NS1_SPLIT_TRACE_DISPLAY
++    std::array<std::atomic<bool>, 2048> observed{};
++#endif
+     void Request(Ctx& c) {
++#ifdef NS1_SPLIT_TRACE_DISPLAY
++        const auto op = c.GetCommand();
++        if(op < observed.size() && !observed[op].exchange(true, std::memory_order_relaxed))
++            std::fprintf(stderr,"split-display core=%p service=SYNC command=%u\n",
++                         static_cast<void*>(&system.ApplicationMemory()),static_cast<unsigned>(op));
++#endif
+         const auto w=Words(c);
+         auto& t=*timeline;
+@@ -307,5 +320,14 @@
+     }
+ private:
++#ifdef NS1_SPLIT_TRACE_DISPLAY
++    std::array<std::atomic<bool>, 2048> observed{};
++#endif
+     void Request(Ctx& c) {
++#ifdef NS1_SPLIT_TRACE_DISPLAY
++        const auto op = c.GetCommand();
++        if(op < observed.size() && !observed[op].exchange(true, std::memory_order_relaxed))
++            std::fprintf(stderr,"split-display core=%p service=WORKER command=%u\n",
++                         static_cast<void*>(&system.ApplicationMemory()),static_cast<unsigned>(op));
++#endif
+         const auto w=Words(c);
+         auto& img=*state->images;
+@@ -345,5 +367,14 @@
+     }
+ private:
++#ifdef NS1_SPLIT_TRACE_DISPLAY
++    std::array<std::atomic<bool>, 2048> observed{};
++#endif
+     void Request(Ctx& c) {
++#ifdef NS1_SPLIT_TRACE_DISPLAY
++        const auto op = c.GetCommand();
++        if(op < observed.size() && !observed[op].exchange(true, std::memory_order_relaxed))
++            std::fprintf(stderr,"split-display core=%p service=BUFFER command=%u\n",
++                         static_cast<void*>(&system.ApplicationMemory()),static_cast<unsigned>(op));
++#endif
+         auto& s=*state;
+         auto& img=*s.images;
+@@ -447,5 +478,14 @@
+     }
+ private:
++#ifdef NS1_SPLIT_TRACE_DISPLAY
++    std::array<std::atomic<bool>, 2048> observed{};
++#endif
+     void Request(Ctx& c) {
++#ifdef NS1_SPLIT_TRACE_DISPLAY
++        const auto op = c.GetCommand();
++        if(op < observed.size() && !observed[op].exchange(true, std::memory_order_relaxed))
++            std::fprintf(stderr,"split-display core=%p service=VI2 command=%u\n",
++                         static_cast<void*>(&system.ApplicationMemory()),static_cast<unsigned>(op));
++#endif
+         const auto w=Words(c);
+         const auto id=Pair(w);
+@@ -567,5 +607,14 @@
+     std::weak_ptr<Vi> display;
+     std::weak_ptr<Nvidia::NVDRV> device;
++#ifdef NS1_SPLIT_TRACE_DISPLAY
++    std::array<std::atomic<bool>, 2048> observed{};
++#endif
+     void Request(Ctx& c) {
++#ifdef NS1_SPLIT_TRACE_DISPLAY
++        const auto op = c.GetCommand();
++        if(op < observed.size() && !observed[op].exchange(true, std::memory_order_relaxed))
++            std::fprintf(stderr,"split-display core=%p service=GSV command=%u\n",
++                         static_cast<void*>(&system.ApplicationMemory()),static_cast<unsigned>(op));
++#endif
+         auto w=Words(c);
+         auto id=c.GetCommand();
+--- a/tools/check-nro-split-local.py
++++ b/tools/check-nro-split-local.py
+@@ -33,4 +33,6 @@
+     video_source.add_argument('--app-pair', type=Path, nargs=2, metavar=('LEFT','RIGHT'),
+                               help='Use unmodified NRO apps in the offscreen viewer, without fixture color/PCM assumptions')
++    parser.add_argument('--app-frames', type=int,
++                        help='Require 1..120 presented frames per pane in the offscreen pair test')
+     parser.add_argument('--app-seconds', type=int,
+                         help='Host-only first frame timeout for --app-single or --app-pair (1..1500, default 70)')
+@@ -42,4 +44,6 @@
+     if args.app_seconds is not None and (not observe or not 1 <= args.app_seconds <= 1500):
+         parser.error('--app-seconds requires --app-pair or --app-single and a value in 1..1500')
++    if args.app_frames is not None and (not args.app_pair or args.live_launcher or not 1 <= args.app_frames <= 120):
++        parser.error('--app-frames requires offscreen --app-pair and a value in 1..120')
+     app_seconds = args.app_seconds or 70
+     if args.live_launcher and args.app_seconds is not None:
+@@ -182,4 +186,6 @@
+     if observe:
+         compile_command.append('-DNS1_TEST_APP_TIMEOUT=' + str(app_seconds))
++    if args.app_frames:
++        compile_command.append('-DNS1_TEST_APP_FRAMES=' + str(args.app_frames))
+     checked(compile_command, 'compile-host')
+     app_proxy = portable / 'source/core/hle/service/am/service/application_proxy_service.cpp'
+@@ -190,5 +196,5 @@
+     checked(proxy_cmd, 'compile-app-window')
+     source_pins[str(app_proxy)] = sha(app_proxy)
+-    services, pins = compile_split_services(old['command'], output, checked)
++    services, pins = compile_split_services([*old['command'], '-DNS1_SPLIT_TRACE_DISPLAY'], output, checked)
+     source_pins.update(pins)
+
+@@ -270,4 +276,6 @@
+                           ('bothRunning', 'singleRunning', 'readbacks', 'launcherResult', 'frameTimeoutMask', 'runtimeStartedMask', 'firstFrameMs', 'stopReasons', 'error', 'unsupportedWords', 'windowError', 'noFrameByDeadline', 'normalShutdownCompleted', 'coreOwnersJoined')}))
+         ready = 'singleRunning' if args.app_single else 'bothRunning'
++        if args.app_frames and not status.get('frameTargetReached'):
++            return 1
+         return 0 if all(status.get(key) for key in (ready, 'normalShutdownCompleted', 'coreOwnersJoined')) else 1
+     return result.returncode
+--- a/tests/split-nro-host.cpp
++++ b/tests/split-nro-host.cpp
+@@ -277,4 +277,5 @@
+     bool ordinary = false;
+     bool finished = false;
++    uint32_t guest_exit = 0;
+     unsigned readbacks = 0;
+
+@@ -313,5 +314,21 @@
+                     // A request schedules one readback. The launcher owns the
+                     // decision to take a ready frame or retain the old texture.
+-                    worker.guest.request_frame(*worker.frames);
++                    // Observe exit and poll on the same owner thread. A zero
++                    // exit is normal, including when one pane finishes first.
++                    // Preserve nonzero status for join and require real frames
++                    // separately in the paired test.
++                    const bool exited = worker.guest.call([&worker](auto& core) {
++                        if (core.runtime.Exited()) {
++                            worker.guest_exit = uint32_t(core.runtime.System().GetExitResult());
++                            return true;
++                        }
++                        core.runtime.PollFrame(*worker.frames);
++                        return false;
++                    });
++                    if (exited) {
++                        worker.guest.stop();
++                        worker.finished = !worker.guest.powered();
++                        if (!worker.finished) throw std::runtime_error("Guest stayed powered after exit");
++                    }
+                 } else {
+                     // Advance the simulated launcher clock once per completed readback.
+@@ -344,6 +361,6 @@
+         auto* worker = static_cast<LiveNro*>(ticket);
+         if (!worker->finished) return 1;
++        *exit_code = worker->guest_exit;
+         delete worker;
+-        *exit_code = 0;
+         return 0;
+     }
+@@ -526,4 +543,14 @@
+ static void observe_apps(Guest& first, Guest& second, const fs::path& directory, Json& report) {
+     std::array<Guest*, 2> apps{&first, &second};
++#ifndef NS1_TEST_APP_FRAMES
++#define NS1_TEST_APP_FRAMES 1
++#endif
++    constexpr unsigned target = NS1_TEST_APP_FRAMES;
++    static_assert(target >= 1 && target <= 120);
++    report["frameTarget"] = target;
++    std::array<std::vector<uint8_t>,2> previous;
++    std::array<unsigned,2> changes{};
++    std::array<unsigned,2> afterBoth{};
++    bool targetReached = false;
+     std::array<unsigned, 2> frames{};
+     report["firstFrameMs"] = Json::array({nullptr,nullptr});
+@@ -555,4 +582,7 @@
+                 }
+                 if (!ns1_split_take(&app.frames(), pixels.data(), pixels.size())) continue;
++                if (frames[0] && frames[1]) ++afterBoth[i];
++                if (frames[i] && previous[i] != pixels) ++changes[i];
++                previous[i] = pixels;
+                 if (++frames[i] == 1) {
+                     report["firstFrameMs"][i] = std::chrono::duration_cast<std::chrono::milliseconds>(
+@@ -560,5 +590,26 @@
+                     WriteObservedBgraPng(directory / (i ? "right.png" : "left.png"),
+                                          NS1_SPLIT_WIDTH, NS1_SPLIT_HEIGHT, pixels);
+-                    if (frames[1-i]) until = std::chrono::steady_clock::now() + 1s;
++                }
++                if (!targetReached && frames[0] >= target && frames[1] >= target &&
++                    afterBoth[0] >= target-1 && afterBoth[1] >= target-1) {
++                    targetReached = true;
++                    until = std::min(until, std::chrono::steady_clock::now() + 1s);
++                }
++                // Preserve observations even if a long desktop run is
++                // interrupted. A checkpoint never counts as a successful
++                // shutdown. Only the completed session writes result.json.
++                if (frames[i]<=3 || (frames[i] & (frames[i]-1))==0 ||
++                    (afterBoth[i] && afterBoth[i]<=target)) {
++                    const Json snapshot = {
++                        {"partial",true}, {"firstFrameMs",report["firstFrameMs"]},
++                        {"readbacks",frames}, {"afterBothFrames",afterBoth},
++                        {"changedFrames",changes}, {"frameTarget",target},
++                        {"frameTargetReached",targetReached}};
++                    const auto temp = directory / "frames.partial.tmp";
++                    std::ofstream pending(temp);
++                    pending.exceptions(std::ios::badbit | std::ios::failbit);
++                    pending << snapshot.dump(2) << '\n';
++                    pending.close();
++                    fs::rename(temp, directory / "frames.partial.json");
+                 }
+             } catch (const std::exception& e) {
+@@ -588,4 +639,7 @@
+         }
+     }
++    report["frameTargetReached"] = targetReached;
++    report["afterBothFrames"] = afterBoth;
++    report["changedFrames"] = changes;
+     report["readbacks"] = frames;
+     report["endedBeforeFrame"] = {done[0] && !frames[0], done[1] && !frames[1]};
+--- a/tools/split_frame_report.py
++++ b/tools/split_frame_report.py
+@@ -4,10 +4,10 @@
+
+
+-def _pane_stops(log: Path) -> dict:
+-    # Only the host CPU events carry a guest identity. Never infer a pane
++def _pane_events(log: Path) -> tuple[dict, dict]:
++    # Only explicitly bound host events carry a guest identity. Never infer a pane
+     # from timestamp order, a shared service warning or a process-wide stop.
+     if not log.is_file():
+-        return {}
+-    owners, stops = {}, {}
++        return {}, {}
++    owners, stops, events = {}, {}, {}
+     with log.open(errors="replace") as stream:
+         for line in stream:
+@@ -16,4 +16,18 @@
+                 owners[bind[1]] = int(bind[2] == "right")
+                 continue
++            display = re.fullmatch(r"split-display core=(0x[0-9a-f]+) service=(VI2|GSV|WORKER|BUFFER|SYNC) "
++                                   r"command=([0-9]{1,4})", line.strip())
++            if display and display[1] in owners and int(display[3]) < 2048:
++                pane = events.setdefault(owners[display[1]], {})
++                commands = pane.setdefault("display", {}).setdefault(display[2], [])
++                if int(display[3]) not in commands:
++                    commands.append(int(display[3]))
++                continue
++            denied = re.fullmatch(r"split-denied core=(0x[0-9a-f]+) address=(null|low|other) "
++                                  r"size=([0-9]{1,4})", line.strip())
++            if denied and denied[1] in owners:
++                pane = events.setdefault(owners[denied[1]], {})
++                pane.setdefault("deniedWrite", dict(addressClass=denied[2], size=int(denied[3])))
++                continue
+             stop = re.fullmatch(r"split-cpu-stop core=(0x[0-9a-f]+) count=(\d{1,20}) "
+                                 r"pc=([0-9a-f]+) op=([0-9a-f]{8}) reason=([a-z0-9-]+)", line.strip())
+@@ -21,5 +35,5 @@
+                 stops.setdefault(owners[stop[1]], dict(reason=stop[5], instruction="0x"+stop[4],
+                                                        retired=int(stop[2])))
+-    return stops
++    return stops, events
+
+
+@@ -31,5 +45,5 @@
+     if not isinstance(video, list) or len(video) not in (1, 2):
+         return {"result": "incomplete", "error": status.get("error")}
+-    stops = _pane_stops(run.parent / "stderr.log") if len(video)==2 else {}
++    stops, events = _pane_events(run.parent / "stderr.log") if len(video)==2 else ({}, {})
+     windows = []
+     for index, count in enumerate(video):
+@@ -54,9 +68,13 @@
+             state = "no_frame"
+         windows.append({"state": state, "frames": count})
++        windows[-1].update(events.get(index, {}))
++        for key in ("changedFrames", "afterBothFrames"):
++            values = status.get(key)
++            if isinstance(values, list) and len(values) == 2:
++                windows[-1][key] = values[index]
+         if index in stops:
+             windows[-1]["cpuStop"] = stops[index]
+
+-    # The log is shared in a two-app desktop run. Attribution to an app
+-    # requires its isolated run. Collect only structured observations.
++    # The emulator log has no pane identity. Preserve its warnings at session level.
+     log = run / "user/log/citron_log.txt"
+     drivers, info, services = set(), set(), set()
+--- a/tests/check-split-frame-report.py
++++ b/tests/check-split-frame-report.py
+@@ -46,2 +46,15 @@
+         assert b['cpuStop']==dict(reason='simd-fp-unsupported',instruction='0x5e0c07fe',retired=7059521)
+     print('PASS: CPU stops bound to the correct pane without losing earlier frames')
++    with (run.parent/'stderr.log').open('a') as out:
++        out.write("split-display core=0xc service=VI2 command=99\n"
++                  "split-display core=0xb service=VI2 command=229\n"
++                  "split-display core=0xa service=GSV command=1402\n"
++                  "split-display core=0xb service=VI2 command=229\n"
++                  "split-display core=0xa service=VI2 command=9999\n"
++                  "split-denied core=0xa address=null size=4\n"
++                  "split-denied core=0xa address=other size=8\n")
++    a,b=summarize(run,dict(readbacks=[3,0],changedFrames=[1,0],afterBothFrames=[0,0]))['windows']
++    assert a['display']=={'VI2':[229]} and a['changedFrames']==1 and 'deniedWrite' not in a
++    assert b['display']=={'GSV':[1402]} and b['deniedWrite']=={'addressClass':'null','size':4}
++    assert b['state']=='guest_cpu_stopped' and not b['afterBothFrames']
++    print('PASS: distinct services and fault classifications by pane, without unbound events')
+--- a/tests/split-vi2.c
++++ b/tests/split-vi2.c
+@@ -105,4 +105,8 @@
+         CHECK(vi2GetLayerAvailability(&layer,&slots));
+         if(!(slots&1))return 3;
++        // Change visible samples on each present, after the previous release.
++        pixels[0]=0xff000000u | ((unsigned)(j+1)<<(SIDE==1?0:8));
++        pixels[1]=pixels[0];
++        armDCacheFlush(pixels, 2*sizeof *pixels);
+         CHECK(vi2PresentLayer(&layer,0,image,&options,&input,&slots,&release));
+         u32 inv=0;u64 target=0,current=0;u8 mode=0;

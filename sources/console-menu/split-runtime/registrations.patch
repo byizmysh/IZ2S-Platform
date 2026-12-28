@@ -1,0 +1,48 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -938,6 +938,9 @@
+ // addresses in the launcher process. Releasing either endpoint drains it.
+ class SplitSpace {
++public:
++    static constexpr unsigned max_ranges=128;
++private:
+     struct PageRange {uint64_t va{},cpu{},bytes{},device{}; uint32_t range{};};
+-    std::array<PageRange,128> pages{};
++    std::array<PageRange,max_ranges> pages{};
+     std::mutex guard;
+     bool closed{};
+@@ -951,5 +954,5 @@
+         return (8ull<<30)+capacity*uint64_t(&page-pages.data());
+     }
+-    static_assert((8ull<<30)+128*capacity==(1ull<<34));
++    static_assert((8ull<<30)+max_ranges*capacity==(1ull<<34));
+ protected:
+     virtual uint64_t Attach(uint64_t va,uint64_t cpu,uint64_t size)=0;
+@@ -1301,5 +1304,5 @@
+     const void* gpu{};
+     struct Backing { uint64_t address{}, size{}; };
+-    std::array<Backing,16> backing{};
++    std::array<Backing,SplitSpace::max_ranges> backing{};
+     // Device numbers are local to a guest. The combined GPU service
+     // also has a separate NV session for each of its clients.
+--- a/platform/horizon-arm64/native-portable-v1/split-services.patch
++++ b/platform/horizon-arm64/native-portable-v1/split-services.patch
+@@ -475 +475 @@
+-+    std::array<Binding,128> bindings{};
+++    std::array<Binding,Ns1::SplitSpace::max_ranges> bindings{};
+--- a/platform/horizon-arm64/native-portable-v1/split-graphics.inc
++++ b/platform/horizon-arm64/native-portable-v1/split-graphics.inc
+@@ -173,5 +173,5 @@
+     struct Memory {u64 size{}, address{};u32 range{};};
+     struct Range {u64 address{},size{};u32 client{};};
+-    std::array<Range,17> ranges{};
++    std::array<Range,Ns1::SplitSpace::max_ranges+1> ranges{};
+     struct Layout {
+         u32 width{}, height{}, pitch{}, block{};
+@@ -180,5 +180,5 @@
+     struct Image { Layout layout{}; u32 memory{}; bool alias{}; };
+     std::mutex guard;
+-    std::array<Memory,17> buffers{};
++    std::array<Memory,Ns1::SplitSpace::max_ranges+1> buffers{};
+     std::array<Image,17> images{};
+     static Layout Decode(std::span<const u32> w) {

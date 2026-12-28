@@ -1,0 +1,48 @@
+--- a/platform/horizon-arm64/native-portable-v1/quantum_coherence.hpp
++++ b/platform/horizon-arm64/native-portable-v1/quantum_coherence.hpp
+@@ -56,4 +56,6 @@
+ private:
+     bool admitted{};
++    // Lossy startup statistic only. Never used for address translation.
++    std::uint32_t write_tag{};
+     GpuCoherence::ScalarGuard grant;
+     std::shared_ptr<Detail::Domain> domain;
+--- a/platform/horizon-arm64/native-portable-v1/source/core/reservation_coherence.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/core/reservation_coherence.cpp
+@@ -25,12 +25,14 @@
+     const Ns1NativeInputMailbox* pad_source{};
+     SplitPad::Delivery delivery;
+-    // Record each 4 KiB page bucket once under domain.mappings. Collisions
++    // Count new page buckets and distinct write passes under domain.mappings.
++    // A different code page writing the same buffer may be a new pass.
++    // Repeated writes from the same loop give no further credit. Collisions
+     // can only undercount. No addresses or contents leave this instance.
+     std::array<std::uint64_t,NS1_SPLIT_STARTUP_BUCKETS/64> touched{};
+     std::atomic<std::uint32_t*> startup{};
+-    void observe_page(std::uint64_t va) {
++    void observe_page(std::uint64_t va,std::uint32_t tag) {
+         auto* counter=startup.load(std::memory_order_acquire);
+         if (!counter) return;
+-        const auto i=(va>>12)&(NS1_SPLIT_STARTUP_BUCKETS-1);
++        const auto i=((va>>12)^tag)&(NS1_SPLIT_STARTUP_BUCKETS-1);
+         auto& bits=touched[i>>6];
+         const std::uint64_t mask=std::uint64_t(1)<<(i&63);
+@@ -501,4 +503,5 @@
+     domain.reset();
+     admitted=false;
++    write_tag=0;
+ }
+ bool QuantumWindow::acquire(Core::Memory::Memory& target) {
+@@ -547,5 +550,11 @@
+                             : domain.storage.Read(resolved.physical_offset,output,size).status;
+     if (status==Status::Ok) {
+-        id.observe_page(va);
++        if (fetch) {
++            // Keep the tag local to this CPU grant. Only a successful
++            // instruction fetch can change it. The low bit separates the
++            // initial untagged bucket from a write to the same page.
++            w->write_tag=((std::uint32_t(va>>12)+1u)*2654435769u)|1u;
++        }
++        id.observe_page(va,input?w->write_tag:0);
+         if (!input && !fetch) id.note(resolved.physical_offset,size);
+     }

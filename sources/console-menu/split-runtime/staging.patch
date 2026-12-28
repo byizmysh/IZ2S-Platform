@@ -1,0 +1,61 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_copy.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_copy.hpp
+@@ -7,4 +7,35 @@
+ using SplitScalar::Word;
+ using SplitScalar::Wide;
++// Short AArch64 row copies load the first and last sixteen bytes before
++// either store. For 16..32 bytes the two stores agree on the overlap.
++// Require a normal linear span, no aliasing and one page for each side.
++constexpr std::array<Word,4> pairs{
++    0xa9401c26u, // ldp x6,x7,[x1]
++    0xa97f348cu, // ldp x12,x13,[x4,#-16]
++    0xa9001c06u, // stp x6,x7,[x0]
++    0xa93f34acu  // stp x12,x13,[x5,#-16]
++};
++template<class Registers,class Read,class Write,class Pending>
++bool row(Registers& r,Wide pc,const Word* code,unsigned words,unsigned budget,
++         Read&& read,Write&& write,Pending&& pending) {
++    if(budget<4 || words<4 || (pc&3) || (pc&4095)>4080 ||
++       !std::equal(pairs.begin(),pairs.end(),code))return false;
++    const Wide from=r.ReadXRegister(1),to=r.ReadXRegister(0),bytes=r.ReadXRegister(2);
++    if(bytes<16 || bytes>32 || ((from|to|bytes)&3) ||
++       from>UINT64_MAX-bytes || to>UINT64_MAX-bytes ||
++       (from&4095)+bytes>4096 || (to&4095)+bytes>4096 ||
++       Wide(r.ReadXRegister(4))!=from+bytes || Wide(r.ReadXRegister(5))!=to+bytes ||
++       (to>>12)==(pc>>12) || (to<from+bytes && from<to+bytes))return false;
++    std::array<Word,8> data{};
++    if(pending() || !read(from,data.data(),bytes) || pending() ||
++       !write(to,data.data(),bytes))return false;
++    const auto wide=[&](unsigned i){return Wide(data[i])|(Wide(data[i+1])<<32);};
++    r.WriteXRegister(6,wide(0));
++    r.WriteXRegister(7,wide(2));
++    r.WriteXRegister(12,wide(bytes/4-4));
++    r.WriteXRegister(13,wide(bytes/4-2));
++    return true;
++}
++
+
+ // Four-byte packed pixels, optionally forcing opaque alpha. Only coalesce
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -439,4 +439,20 @@
+     const auto budget=std::min<u64>(count-i,64-(i&63u));
+     const auto pending=[&]{return p->interrupt.load(std::memory_order_acquire);};
++    if(batch && w==SplitCopy::pairs[0] &&
++       SplitCopy::row(p->sim,pc,snapshot.data()+window.index,window.words-window.index,
++                      budget,[&](u64 address,u32* data,unsigned bytes) {
++         auto read=GuestAccessRetry::Read(p->memory,guest_memory_mutex,address,data,bytes,false,
++             GuestAccessRetry::Boundary::BeforeInstruction,pending);
++         return read.status && *read.status==CoreReservations::Status::Ok;
++       },[&](u64 address,const u32* data,unsigned bytes) {
++         auto write=GuestAccessRetry::Write(p->memory,guest_memory_mutex,address,data,bytes,
++             GuestAccessRetry::Boundary::BeforeInstruction,pending);
++         return write.status && *write.status==CoreReservations::Status::Ok;
++       },pending)) {
++        p->lastPc=pc+12;p->lastWord=SplitCopy::pairs.back();
++        p->sim.WritePc(reinterpret_cast<const Instruction*>(pc+16),Simulator::NoBranchLog);
++        p->retired+=4;i+=3;
++        continue;
++    }
+     if (w==0xd50b7e28u && budget>=8 && (pc&4095)<=4080) {
+      // dc civac,x8; add x8,x8,x9; cmp x8,x10; b.lo. In coherent RAM

@@ -1,0 +1,110 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -169,4 +169,8 @@
+                 // Stream out parameters, viewports, clip, scissor, vertex
+                 // attributes, sample masks, stencil and per-target blend.
++            } else if(method>=0x646 && method<=0x648) {
++                if(method==0x646 && value>1)return false;
++                if(method==0x647 && value!=0x900 && value!=0x901)return false;
++                if(method==0x648 && value!=0x404 && value!=0x405 && value!=0x408)return false;
+             } else if(method==0x5a0 || method==0x59b) {
+                 // The driver resets line stippling even for triangle batches.
+@@ -208,5 +212,5 @@
+             case 0x4ec: case 0x4ed: case 0x506: case 0x544: case 0x54f:
+             case 0x55b: case 0x55c: case 0x56f: case 0x591:
+-            case 0x5a1: case 0x61f: case 0x646: case 0x647: case 0x650:
++            case 0x5a1: case 0x61f: case 0x650:
+             case 0x654: case 0x65c: case 0x66f: case 0x671: case 0x672:
+             case 0x83: case 0x86: case 0xb4: case 0xc0: case 0xc3: case 0xc8:
+@@ -308,4 +312,44 @@
+                 if(e==31)return false;
+                 out=sign|(e?((e+112)<<23)|(m<<13):BitsOf(float(m)*0x1p-24f));
++                return true;
++            }
++            // Unpack or multiply a pair of finite FP16 values. For register
++            // operands bit 73/62 means absolute, bit 72/63 means negate.
++            // The two packed source selectors use bits 74:75 and 60:61.
++            static bool PairMath(bool multiply,uint32_t a,uint32_t b,unsigned f,
++                                 unsigned mod,uint32_t& packed) {
++                if((f&~(multiply?0x1bfu:3u)) || (mod&~(multiply?15u:12u)))return false;
++                auto apply=[](uint32_t x,bool absolute,bool negative) {
++                    if(absolute)x&=0x7fffffffu;
++                    return negative?x^0x80000000u:x;
++                };
++                uint32_t result{};
++                for(unsigned lane=0;lane<2;++lane) {
++                    uint32_t value{};
++                    if(multiply) {
++                        auto operand=[&](uint32_t src,unsigned selector,uint32_t& word) {
++                            if(selector==1)return false;
++                            const unsigned half=(src>>(16*(selector?selector-2:lane)))&0xffff;
++                            if((f&0x100) && !(half&0x7c00)) {
++                                word=(half&0x8000u)<<16;
++                                return true;
++                            }
++                            return Widen(half,word);
++                        };
++                        uint32_t x{},y{};
++                        if(!operand(a,(f>>2)&3,x) || !operand(b,mod&3,y))return false;
++                        const float product=Float(apply(x,f&2,f&1))*Float(apply(y,mod&4,mod&8));
++                        value=BitsOf(product);
++                        if(f&0x20)value=product<=0?0:product>=1?0x3f800000u:value;
++                        if((f&0x80) && product<0)value=0;
++                    } else {
++                        value=lane?apply(a,f&2,f&1):apply(b,mod&4,mod&8);
++                    }
++                    uint32_t half{};
++                    if(!Narrow(value,half))return false;
++                    if((f&0x100) && !(half&0x7c00))half&=0x8000u;
++                    result|=half<<(lane*16);
++                }
++                packed=result;
+                 return true;
+             }
+@@ -469,19 +513,12 @@
+                         continue;
+                     }
+-                    // Center-sampled pass interpolation. For the 2D path
+-                    // clip W is one, so perspective and linear values agree.
+                     if(op==0x23e || op==0x232) {
+-                        if(f || ((i>>40)&0xffffff) || !r.valid[a] || !r.valid[b])return false;
+-                        uint32_t x=r.word[b],y=r.word[a],lo{},hi{};
+-                        if(op==0x232) {
+-                            uint32_t l0{},l1{},h0{},h1{};
+-                            if(!Widen(x,l0) || !Widen(y,l1) ||
+-                               !Widen(x>>16,h0) || !Widen(y>>16,h1))return false;
+-                            x=BitsOf(Float(l0)*Float(l1));
+-                            y=BitsOf(Float(h0)*Float(h1));
+-                        }
+-                        if(!Narrow(x,lo) || !Narrow(y,hi) || !r.Put(d,lo|(hi<<16)))return false;
++                        uint32_t packed{};
++                        if(((i>>40)&0xfffff) || !r.valid[a] || !r.valid[b] ||
++                           !PairMath(op==0x232,r.word[a],r.word[b],f,(i>>60)&15,packed) ||
++                           !r.Put(d,packed))return false;
+                         continue;
+                     }
++                    // Center-sampled pass interpolation with unit clip W.
+                     if(op==0x304) {
+                         uint32_t value{};
+@@ -568,9 +605,10 @@
+             if(g[0x98]!=0x200 || g[0x99]!=1 || g[0x65c]!=4 || count>3072 || !count || count%3 ||
+                g[0x9c]>UINT32_MAX-count || g[0x446] || g[0x50d] || g[0x50e] ||
+-               g[0x54e] || g[0x574] || g[0x646] || g[0x653] || g[0x4b3] || g[0x4ba] ||
++               g[0x54e] || g[0x574] || g[0x653] || g[0x4b3] || g[0x4ba] ||
+                g[0x4e0] || g[0x671] || g[0x680]!=0x1111 ||
+                (g[0x487]&127)!=1 || g[0x678] || g[0xdf]!=1 || (g[0x651]!=1 && (g[0x651] || g[0x556]!=1)) ||
+                g[0x286]!=0x6420 || g[0x453] || g[0x544] ||
+                (g[0x800]&1) || (g[0x820]&1) || (g[0x830]&1) || (g[0x840]&1))return false;
++            if(g[0x646] && (!g[0x647] || !g[0x648]))return false;
+             // Source-over for straight-alpha UI, independent alpha
+             // equation. Any other blend state needs its own handler.
+@@ -687,4 +725,9 @@
+                 auto area=edge(v[0],v[1],v[2]);
+                 if(!area)continue;
++                if(g[0x646]) {
++                    // In the top-left framebuffer clockwise has positive area.
++                    const bool front=(area>0)==(g[0x647]==0x900);
++                    if(g[0x648]==0x408 || front==(g[0x648]==0x404))continue;
++                }
+                 const unsigned b=area<0?2:1,c=3-b;
+                 if(area<0){Point p=v[1];v[1]=v[2];v[2]=p;area=-area;}

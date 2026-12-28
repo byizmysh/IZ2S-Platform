@@ -338,8 +338,8 @@ async function withSafeBootMode(ftp,knownCompatible,install){
 }
 
 function create({root,loadRecord=async()=>JSON.parse(await fs.readFile(
- path.join(root,'engines/iz2s-core/runtime/official-kaihen-release.json'),'utf8')),
- request=fetch,ftpFactory=host=>require('../engines/iz2s-core/tools/paired-sd.cjs').create(null,[host])}={}){
+ path.join(root,'dependencies/iz2s-core/runtime/official-kaihen-release.json'),'utf8')),
+ request=fetch,ftpFactory=host=>require('../dependencies/iz2s-core/tools/paired-sd.cjs').create(null,[host])}={}){
  let busy=false;
  async function install(host,{knownCompatible=false}={}){
   assert(!busy,'Wait for the current Kaihen download to finish');busy=true;

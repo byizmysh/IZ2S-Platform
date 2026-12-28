@@ -1,0 +1,181 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/core/reservation_coherence.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/core/reservation_coherence.cpp
+@@ -382,4 +382,34 @@
+     if (domain) domain->storage.ClearReservation(thread);
+ }
++#if defined(NS1_SPLIT_DATA_GUARD)
++// A short, read-only sequence may borrow the CPU's existing grant.
++// Every operation rechecks the gate and live mapping under the same locks
++// as ReadGuest. No pointer, translated range or page survives an access.
++unsigned WithGuestReads(Core::Memory::Memory& memory,void* state,ReadTask run) {
++    auto binding=TryFindMemory(memory);
++    auto domain=binding.domain.lock();
++    if(!domain || !binding.identity_state)return 0;
++    auto access=GpuGate::TryScalar(domain);
++    if(!access.nested || access.Status()!=GpuGate::Admission::Ready)return 0;
++    struct Visit {
++        const MemoryBinding& binding;
++        Detail::Domain& domain;
++        const GpuGate::ScalarGuard& access;
++        unsigned remaining;
++    } visit{binding,*domain,access,32};
++    ReadGroup group{&visit,[](void* context,std::uint64_t va,void* data,unsigned size,bool fetch) {
++        auto& v=*static_cast<Visit*>(context);
++        if(!v.remaining || !data || !size || size>(fetch?128u:8u) ||
++           (va&4095)+size>4096 || va>UINT64_MAX-size || !v.access.Current())return false;
++        --v.remaining;
++        std::scoped_lock lock{v.domain.mappings};
++        if(!v.binding.identity_state->alive)return false;
++        const auto resolved=v.binding.resolve(va,size,fetch?Detail::Access::Execute:Detail::Access::Read);
++        if(resolved.status!=Status::Ok)return false;
++        return v.domain.storage.Read(resolved.physical_offset,data,size).status==Status::Ok;
++    }};
++    return run(state,group);
++}
++#endif
+ Status ReadGuest(Core::Memory::Memory& memory, std::uint64_t va, void* output,
+                  std::size_t bytes, bool fetch) {
+--- a/platform/horizon-arm64/native-portable-v1/source/core/gpu_coherence_gate.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/core/gpu_coherence_gate.cpp
+@@ -180,4 +180,11 @@
+ }
+ #if defined(NS1_SPLIT_DATA_GUARD)
++bool ScalarGuard::Current() const {
++    if(!nested || current_batch)return false;
++    auto& gate=*static_cast<ReadGrant*>(nested.get())->gate;
++    std::scoped_lock lock{gate.mutex};
++    CheckPoison(gate);
++    return !gate.writer;
++}
+ ScalarGuard TryScalar(const std::shared_ptr<Domain>& domain) {
+     if(domain && !current_batch && IsEnabled()) {
+--- a/platform/horizon-arm64/native-portable-v1/quantum_coherence.hpp
++++ b/platform/horizon-arm64/native-portable-v1/quantum_coherence.hpp
+@@ -12,4 +12,5 @@
+     std::shared_ptr<void> nested;
+     CpuAccess ordinary;
++    bool Current() const;
+     Admission Status() const noexcept { return ordinary.Status(); }
+ };
+@@ -22,4 +23,11 @@
+ }
+ namespace Ns1::CoreReservations {
++// Only valid inside WithGuestReads and for the calling CPU thread.
++struct ReadGroup {
++    void* context;
++    bool (*read)(void*,std::uint64_t,void*,unsigned,bool);
++};
++using ReadTask=unsigned (*)(void*,const ReadGroup&);
++unsigned WithGuestReads(Core::Memory::Memory&,void*,ReadTask);
+ struct GuestQuantum {
+     bool ownerAvailable{};
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -482,4 +482,31 @@
+     const auto budget=std::min<u64>(count-i,64-(i&63u));
+     const auto pending=[&]{return p->interrupt.load(std::memory_order_acquire);};
++#if defined(NS1_DUAL_NRO_PROFILE) || defined(NS1_SPLIT_TERMINAL_FAULTS)
++    // Only the read/register decoder may run under the CPU bus. Stores,
++    // services, barriers and the full simulator always regain control
++    // after the bus and grant have both been released.
++    const auto series=[&](u32 op,u64& next,unsigned remaining) -> unsigned {
++     if(remaining<3 || (op&0x3e400000u)!=0x38400000u || pending())return 0;
++     auto run=[&](const CoreReservations::ReadGroup& group) {
++      return SplitBranch::series(p->sim,op,remaining,
++        [&](u64 addr,void* out,unsigned bytes,bool fetchCode) {
++         return group.read(group.context,addr,out,bytes,fetchCode);
++        },pending,next,p->lastPc,p->lastWord);
++     };
++     std::scoped_lock lock{*p->bus};
++     return CoreReservations::WithGuestReads(p->memory,&run,
++       [](void* state,const CoreReservations::ReadGroup& group) {
++        return (*static_cast<decltype(run)*>(state))(group);
++       });
++    };
++    if(batch && (w&0x3e400000u)==0x38400000u){
++     u64 after=pc;
++     if(const auto steps=series(w,after,unsigned(budget))){
++      p->sim.WritePc(reinterpret_cast<const Instruction*>(after),Simulator::NoBranchLog);
++      p->retired+=steps;i+=steps-1;
++      continue;
++     }
++    }
++#endif
+     if(batch && (w&0x3e400000u)==0x38400000u &&
+        SplitBranch::load(p->sim,w,[&](u64 addr,void* out,unsigned bytes){
+@@ -623,4 +650,13 @@
+      p->sim.WritePc(reinterpret_cast<const Instruction*>(next),Simulator::NoBranchLog);
+      p->retired+=consumed;i+=consumed-1;
++#if defined(NS1_DUAL_NRO_PROFILE) || defined(NS1_SPLIT_TERMINAL_FAULTS)
++     if(batch && consumed<budget && !(next&3) && next-window.first<4*window.words) {
++      if(const auto steps=series(snapshot[(next-window.first)/4],next,unsigned(budget-consumed))){
++       p->sim.WritePc(reinterpret_cast<const Instruction*>(next),Simulator::NoBranchLog);
++       p->retired+=steps;i+=steps;
++       continue;
++      }
++     }
++#endif
+      if(batch && consumed<budget && (SplitBranch::trailingLoad(
+           p->sim,snapshot.data(),window.words,window.first,unsigned(budget-consumed),
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
+@@ -50,5 +50,5 @@
+ // after every guest data read, including a failed read.
+ template<class Registers,class Read>
+-bool load(Registers& r,Word op,Read&& read) {
++bool checkedLoad(Registers& r,Word op,Read&& read) {
+     const unsigned d=op&31,n=(op>>5)&31,m=(op>>16)&31,scale=op>>30;
+     if(d==31 || n==31)return false;
+@@ -70,7 +70,15 @@
+     if(address&(bytes-1))return false;
+     Wide result{};
+-    read(address,&result,bytes);
++    if(!read(address,&result,bytes))return false;
+     r.WriteXRegister(d,result);
+     return true;
++}
++
++template<class Registers,class Read>
++bool load(Registers& r,Word op,Read&& read) {
++    return checkedLoad(r,op,[&](Wide addr,void* data,unsigned size) {
++        read(addr,data,size);
++        return true;
++    });
+ }
+
+@@ -297,5 +305,5 @@
+         const auto index=(here-first)/4;
+         const Word current=code[index];
+-        if(current==lookupStart && lookupShape(code+index,words-index))break;
++        if(current==lookupStart && lookupShape(code+index,unsigned(words-index)))break;
+         // Leave ADD + DC ZVA intact for the page-aware bulk zero decoder.
+         if (current==SplitZero::loop[0] && index+1<words &&
+@@ -314,4 +322,28 @@
+     }
+     return count;
++}
++
++// Consume ordinary loads plus register-only continuations, within one
++// scheduler quantum. A successful data access invalidates the entire
++// instruction window. Failed reads resume at their precise PC.
++template<class Registers,class Read,class Pending>
++unsigned series(Registers& r,Word current,unsigned budget,Read&& read,Pending&& pending,
++                Wide& next,Wide& last,Word& op) {
++    if(budget>64 || (next&3))return 0;
++    const Wide page=next>>12;
++    unsigned done=0;
++    std::array<Word,32> fresh;
++    while(done<budget && !pending()) {
++        if(!checkedLoad(r,current,[&](Wide a,void* d,unsigned n){return read(a,d,n,false);}))break;
++        last=next;op=current;next+=4;++done;
++        if(done==budget || (next>>12)!=page || pending())break;
++        const auto w=fetchWindow(next,true);
++        if(!read(w.first,fresh.data(),4*w.words,true))break;
++        done+=follow(r,fresh.data(),w.words,w.first,budget-done,pending,next,last,op);
++        if(done==budget || (next&3) || next-w.first>=4*w.words)break;
++        current=fresh[(next-w.first)/4];
++        if((current&0x3e400000u)!=0x38400000u)break;
++    }
++    return done;
+ }
+ }

@@ -1,0 +1,49 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -592,4 +592,14 @@
+      p->sim.WritePc(reinterpret_cast<const Instruction*>(next),Simulator::NoBranchLog);
+      p->retired+=consumed;i+=consumed-1;
++     if(batch && consumed<budget && SplitBranch::trailingLoad(
++          p->sim,snapshot.data(),window.words,window.first,unsigned(budget-consumed),
++          pending,next,p->lastPc,p->lastWord,[&](u64 address,void* out,unsigned size) {
++            p->observerCurrent=false;
++            p->ReadGuest(address,out,size);
++          })) {
++         p->sim.WritePc(reinterpret_cast<const Instruction*>(next),Simulator::NoBranchLog);
++         ++p->retired;
++         ++i;
++     }
+      continue;
+     }
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
+@@ -46,5 +46,5 @@
+
+ // Complete one unsigned, non-writeback load from a freshly checked PC.
+-// This is not a continuation of follow(): discard the instruction window
++// Discard the instruction window
+ // after every guest data read, including a failed read.
+ template<class Registers,class Read>
+@@ -74,4 +74,22 @@
+ }
+
++// Finish a checked register window with at most one scalar guest read.
++// No instruction after the load is consumed from this snapshot. Updating
++// last and op precedes the memory callback so a fault reports the load.
++template<class Registers,class Pending,class Read>
++bool trailingLoad(Registers& r,const Word* code,unsigned words,Wide first,
++                  unsigned remaining,Pending&& pending,Wide& next,Wide& last,Word& op,Read&& read) {
++    if(!remaining || !words || words>32 || (first&3) || (next&3) ||
++       (first&4095)+4*words>4096 || next-first>=4*words)return false;
++    const Word current=code[(next-first)/4];
++    if((current&0x3e400000u)!=0x38400000u || pending())return false;
++    if(!load(r,current,[&](Wide addr,void* out,unsigned bytes) {
++        last=next;
++        op=current;
++        read(addr,out,bytes);
++    }))return false;
++    next+=4;
++    return true;
++}
+ // Keep this dispatcher separate from pure ALU operations. Fill/transform
+ // staging must never consume a flag write, control flow or memory access.

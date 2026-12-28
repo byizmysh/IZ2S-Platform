@@ -10,7 +10,7 @@ async function download(id, {request=fetch, signal=AbortSignal.timeout(90000)} =
   const row = release(id);
   if (!row) return null;
   // Local, unpublished module builds use the same immutable input as the SD kit.
-  // Keep this allowlist narrow; do not turn catalog paths into arbitrary reads.
+  // Keep this allowlist narrow.
   if (row.localPath) {
     if (id !== 'nx2-brerun' || row.localPath !== 'modules/NX2BreRUN/switch/launcher.nro' ||
         !/^nx2-brerun-v[0-9.]+\.nro$/.test(row.name) ||

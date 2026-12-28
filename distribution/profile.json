@@ -1,7 +1,7 @@
 {
   "id": "iz2s-platform",
   "repository": "https://github.com/byizmysh/IZ2S-Platform",
-  "version": "0.5.0",
+  "version": "0.7.0",
   "shells": [
     "izlauncher"
   ],
@@ -12,29 +12,28 @@
   "modules": [],
   "moduleDirectories": [],
   "hostPlatforms": [
-    "linux-x64",
-    "linux-arm64"
+    "linux-x64"
   ],
   "inputDevices": [],
   "installerPlatforms": [
-    "linux-x64",
-    "linux-arm64"
+    "linux-x64"
   ],
   "experimentalInstallerPlatforms": [],
-  "publicationStatus": "local-candidate",
+  "publicationStatus": "release-candidate",
   "directComponents": [
     "iz2sciv-core"
   ],
-  "edition": "0.5.0",
+  "edition": "0.7.0",
   "gameSupport": {
     "civilization7": [
-      "linux-x64",
-      "linux-arm64"
+      "linux-x64"
     ]
   },
-  "releaseTarget": "linux",
-  "buildId": "iz2s-0.5.0-dualboot-rc4",
+  "releaseTarget": "linux-x64",
+  "buildId": "iz2s-0.7.0-release",
   "packageFlavor": "standard",
-  "archiveDirectory": "IZ2S-0.5.0-linux",
-  "applicationStorage": "bundled-sd"
+  "archiveDirectory": "IZ2S-0.7.0-linux",
+  "loaderVariant": "native-iz2sciv-stock-kaihen",
+  "defaultWorkflow": "iz2sciv-stock-kaihen-v1",
+  "addonPackage": "addons/kaihen-menu/payload.json"
 }

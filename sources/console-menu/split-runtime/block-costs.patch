@@ -1,0 +1,51 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -480,4 +480,22 @@
+                 count=start+1;
+             }
++            // Cost from any possible entry point through the next control
++            // instruction, inclusive. Charge before starting each block. A
++            // discarded fragment or a skipped branch cannot spend work on
++            // instructions that were never issued.
++            std::array<uint16_t,256> costs{};
++            void PriceBlocks() {
++                unsigned cost=0;
++                for(unsigned j=count;j>0;--j) {
++                    const auto op=code[j-1]&4095;
++                    if(op==0x547 || op==0x947 || op==0x95b || op==0x94d)cost=0;
++                    costs[j-1]=uint16_t(++cost);
++                }
++            }
++            bool Charge(unsigned pc,unsigned& work) const {
++                if(pc>=count || !costs[pc] || work<costs[pc])return false;
++                work-=costs[pc];
++                return true;
++            }
+             // Allow only bounded forward branches to complete instructions.
+             // The prefetch count bounds the read, never authorizes it.
+@@ -539,4 +557,5 @@
+                         count=n+1;
+                         if(kind==5 && !furthest)CollapseExports();
++                        PriceBlocks();
+                         return true;
+                     }
+@@ -548,6 +567,5 @@
+                          bool* discard=nullptr,const State* bindings=nullptr) {
+                 if(discard)*discard=false;
+-                if(!count || count>code.size() || work<count)return false;
+-                work-=count;
++                if(!count || count>code.size() || !Charge(0,work))return false;
+                 Lane r;
+                 // Each invocation starts with PT as its sole defined predicate.
+@@ -632,4 +650,5 @@
+                         if((words&3) || words/4>=count-pc-1)return false;
+                         if(take)pc+=unsigned(words/4);
++                        if(!Charge(pc+1,work))return false;
+                         continue;
+                     }
+@@ -649,4 +668,5 @@
+                            !predicate(unsigned(i>>87),kill))return false;
+                         if(enabled && kill){*discard=true;return true;}
++                        if(!Charge(pc+1,work))return false;
+                         continue;
+                     }

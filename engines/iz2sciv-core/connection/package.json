@@ -1,0 +1,10 @@
+{
+  "name": "civswitchldn",
+  "version": "1.0.0",
+  "description": "Unified IZ2S WIRELESS connection and persistent save installation",
+  "type": "commonjs",
+  "scripts": {
+    "setup": "node setup.cjs"
+  },
+  "license": "GPL-3.0-only"
+}

@@ -1,0 +1,193 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -119,4 +119,30 @@
+                 if(slot>=16)return false;
+                 bindings[group][slot]=value;
++            } else if((method>=0x180 && method<0x1c0) ||
++                      (method>=0x700 && method<0x780)) {
++                // 32 stream sizes, formats, locations and frequencies.
++                const bool high=method<0x1c0 ? !(method&1) : (method&3)==1;
++                if(high && value>255)return false;
++            } else if(method>=0x680 && method<0x688) {
++                if(value&~0x1111u)return false;
++            } else if((method>=0x4d8 && method<0x4e0) ||
++                      (method>=0x620 && method<0x640)) {
++                if(value>1)return false;
++            } else if(method>=0x800 && method<0x860) {
++                // Pipeline descriptors only. No shader fetch or execution.
++                const unsigned field=method&15;
++                if(field==1 || field==2 || field>=8 || (field==5 && value>255))return false;
++            } else if((method>=0x1c0 && method<0x1d0 && (method&3)!=3) ||
++                      (method>=0x280 && method<0x350) ||
++                      (method>=0x380 && method<0x3c0 && (method&3)!=3) ||
++                      (method>=0x3d5 && method<=0x3d7) ||
++                      (method>=0x3ef && method<=0x3f2) ||
++                      (method>=0x458 && method<0x47c) ||
++                      (method>=0x4c7 && method<=0x4ca) ||
++                      (method>=0x4e0 && method<=0x4e7) ||
++                      (method>=0x566 && method<=0x569) ||
++                      (method>=0x780 && method<0x7c0 && (method&7)!=7)) {
++                // Stream out parameters, viewports, clip, scissor, vertex
++                // attributes, sample masks, stencil and per-target blend.
+             } else if(method==0x1d5 || (method>=0xa80 && method<=0xabc && !(method&3))) {
+                 if(value>(method==0x1d5 ? 63u : 1u))return false;
+@@ -140,7 +166,5 @@
+                 // CLEAR_SURFACE is an action, never a passive state write.
+             } else if((method>=0x90 && method<0x98) || (method>=0xa0 && method<0xad) ||
+-                      (method>=0x380 && method<=0x3bc && method%4==0) ||
+                       (method>=0x438 && method<=0x43c) || (method>=0x678 && method<0x680) ||
+-                      (method>=0x700 && method<=0x77c && method%4==0) ||
+                       (method>=0x8e0 && method<=0x8e2) ||
+                       (method>=0xd00 && method<0xe00)) {
+@@ -148,4 +172,12 @@
+                 // constant buffer selector and per-channel scratch words.
+             } else switch(method) {
++            case 0x84: case 0xb3: case 0xd8: case 0xd9: case 0xdf:
++            case 0x1d0: case 0x35f: case 0x36b: case 0x36c: case 0x370:
++            case 0x371: case 0x372: case 0x373: case 0x3c7: case 0x444:
++            case 0x452: case 0x453: case 0x4b3: case 0x4ba: case 0x4c3:
++            case 0x4ec: case 0x4ed: case 0x506: case 0x544: case 0x54f:
++            case 0x55b: case 0x55c: case 0x56f: case 0x591: case 0x59b:
++            case 0x5a1: case 0x61f: case 0x646: case 0x647: case 0x650:
++            case 0x654: case 0x65c: case 0x66f: case 0x671: case 0x672:
+             case 0x83: case 0x86: case 0xb4: case 0xc0: case 0xc3: case 0xc8:
+             case 0x15d: case 0x1df: case 0x359: case 0x35a: case 0x365:
+@@ -190,5 +222,63 @@
+         // A bounded TU104-style state macro. Decode only the register,
+         // control and output operations used for context initialization.
++        // Convert a non-NaN IEEE single to UNORM8 with ties to even.
++        static bool Unorm8(uint32_t v,uint8_t& out) {
++            unsigned e=(v>>23)&255;
++            if(e==255 && (v&0x7fffff))return false;
++            if((v>>31) || e<118){out=0;return true;}
++            if(e>=127){out=255;return true;}
++            const uint64_t n=uint64_t((v&0x7fffff)|0x800000u)*255;
++            const unsigned shift=150-e;
++            const uint64_t q=n>>shift,tail=n-(q<<shift),half=1ull<<(shift-1);
++            out=uint8_t(q+(tail>half || (tail==half && (q&1))));
++            return true;
++        }
++        template<class Stage>
++        bool Clear(uint32_t flags,unsigned remaining,Stage&& stage) const {
++            // One 2D color target, all RGBA components. No depth, stencil,
++            // write masks, array layers, viewport clip or conditional rendering.
++            if((flags&~0x1c0u)!=0x3c || graphics[0x43e]!=0x10 ||
++               graphics[0x651]!=1 || graphics[0x653] || graphics[0x574])return false;
++            const unsigned rt=(flags>>6)&7;
++            const auto* t=graphics.data()+0x200+rt*16;
++            const uint64_t va=(uint64_t(t[0])<<32)|t[1];
++            if(graphics[0x678+rt] || t[0]>255 || (t[1]&127) ||
++               (t[4]!=0xd5 && t[4]!=0xcf) || t[6]!=1 || t[8] ||
++               !t[2] || !t[3] || t[3]>0x1ffff)return false;
++            const bool linear=t[5]==0x1000;
++            if(linear ? bool(t[2]&127) : ((t[5]&~0xf0u) || t[5]>0x50 || (t[2]&15)))return false;
++            const unsigned rows=linear?1u:(8u<<(t[5]>>4));
++            const uint64_t pitch=linear?t[2]:uint64_t(t[2])*4;
++            const uint64_t bytes=((t[3]+rows-1)/rows)*rows*pitch;
++            if(bytes>remaining)return false;
++            uint8_t rgba[4]{};
++            for(unsigned j=0;j<4;j++)
++                if(!Unorm8(graphics[0x360+j],rgba[t[4]==0xcf && !(j&1)?2-j:j]))return false;
++            unsigned lo[2]{},hi[2]{};
++            for(unsigned axis=0;axis<2;axis++) {
++                const auto clip=graphics[0x3fd+axis],rect=graphics[0x35b+axis];
++                const unsigned start=clip&65535,end=start+(clip>>16);
++                if(end>(axis?t[3]:pitch/4) || (rect&65535)>(rect>>16))return false;
++                lo[axis]=start>(rect&65535)?start:(rect&65535);
++                hi[axis]=end<(rect>>16)?end:(rect>>16);
++            }
++            if(lo[0]>=hi[0] || lo[1]>=hi[1])return true;
++            auto* dst=stage(va,unsigned(bytes));
++            if(!dst)return false;
++            TiledDestination::Rect tile{};
++            tile.row_pitch=unsigned(pitch);
++            tile.rows_per_block=rows;
++            for(unsigned y=lo[1];y<hi[1];++y)
++                for(unsigned x=lo[0];x<hi[0];++x) {
++                    const unsigned pos=linear?unsigned(y*pitch+4*x):tile.Offset(4*x,y);
++                    std::memcpy(dst+pos,rgba,4);
++                }
++            return true;
++        }
+         bool Run(unsigned id,const uint32_t* args,unsigned argc,unsigned& budget) {
++            return Run(id,args,argc,budget,[](uint32_t){return false;});
++        }
++        template<class OnClear>
++        bool Run(unsigned id,const uint32_t* args,unsigned argc,unsigned& budget,OnClear&& on_clear) {
+             if(id>=start.size() || !length[id] || !args ||
+                start[id]>code.size() || length[id]>code.size()-start[id])return false;
+@@ -287,5 +377,7 @@
+                     if(index==7 || index>=11)return false;
+                     if(i&1) {
+-                        if(!Emit(method,value[index]))return false;
++                        if(method==0x674) {
++                            if(!on_clear(value[index]))return false;
++                        } else if(!Emit(method,value[index]))return false;
+                         method+=inc;
+                     } else {
+@@ -383,4 +475,25 @@
+         unsigned offset=0,n=0,budget=2048;
+         auto selected=queue?queue->selected:std::array<bool,2>{};
++        auto stage_surface=[&](uint64_t va,unsigned bytes)->uint8_t* {
++            if(!bytes || bytes>copy_limit-copied || n>=writes.size())return nullptr;
++            auto dst=translate(va,bytes);
++            if(!dst)return nullptr;
++            const uint8_t* previous=nullptr;
++            for(unsigned j=0;j<n;++j) {
++                const auto& prior=writes[j];
++                if(dst>=prior.address+prior.Size() || prior.address>=dst+bytes)continue;
++                if(dst!=prior.address || prior.Size()!=bytes || !prior.snapshot)return nullptr;
++                previous=prior.snapshot.get();
++            }
++            auto& op=writes[n++];
++            op.address=dst;
++            op.bytes=bytes;
++            op.snapshot.reset(new(std::nothrow) uint8_t[bytes]);
++            if(!op.snapshot)return nullptr;
++            if(previous)std::memcpy(op.snapshot.get(),previous,bytes);
++            else if(!memory.ReadBlock(dst,op.snapshot.get(),bytes))return nullptr;
++            copied+=bytes;
++            return op.snapshot.get();
++        };
+         bool released=false;
+         for(size_t e=0;e<count;++e) {
+@@ -459,22 +572,14 @@
+                         // Preserve padding and all untouched texels. For two
+                         // regions of one layer, use the last staged snapshot.
+-                        const uint8_t* previous=nullptr;
+                         for(unsigned j=0;j<n;++j) {
+                             const auto& prior=writes[j];
+                             if(src<prior.address+prior.Size() && prior.address<src+rect.src_bytes)return false;
+-                            if(dst>=prior.address+prior.Size() || prior.address>=dst+rect.dst_bytes)continue;
+-                            if(dst!=prior.address || prior.Size()!=rect.dst_bytes || !prior.snapshot)return false;
+-                            previous=prior.snapshot.get();
+                         }
+-                        auto& op=writes[n++];
+-                        op.address=dst;
+-                        op.bytes=rect.dst_bytes;
+-                        op.snapshot.reset(new(std::nothrow) uint8_t[op.bytes]);
+                         std::unique_ptr<uint8_t[]> linear(new(std::nothrow) uint8_t[rect.src_bytes]);
+-                        if(!op.snapshot || !linear || !memory.ReadBlock(src,linear.get(),rect.src_bytes))return false;
+-                        if(previous)std::memcpy(op.snapshot.get(),previous,op.bytes);
+-                        else if(!memory.ReadBlock(dst,op.snapshot.get(),op.bytes))return false;
+-                        rect.Upload(op.snapshot.get(),linear.get(),c[4]);
+-                        copied+=rect.src_bytes+rect.dst_bytes;
++                        if(!linear || !memory.ReadBlock(src,linear.get(),rect.src_bytes))return false;
++                        copied+=rect.src_bytes;
++                        auto* surface=stage_surface((uint64_t(c[2])<<32)|c[3],rect.dst_bytes);
++                        if(!surface)return false;
++                        rect.Upload(surface,linear.get(),c[4]);
+                         continue;
+                     }
+@@ -538,5 +643,10 @@
+                     std::memcpy(s.code.data()+data[0],data+1,4*(num-1));
+                 } else if(opcode==5 && method>=0xe00 && !(method&1)) {
+-                    if(!s.Run((method-0xe00)/2,data,num,budget))return false;
++                    auto execute_clear=[&](uint32_t payload){
++                        return s.Clear(payload,copy_limit-copied,stage_surface);
++                    };
++                    if(!s.Run((method-0xe00)/2,data,num,budget,execute_clear))return false;
++                } else if(!sub && method==0x674 && num==1 && opcode!=5) {
++                    if(!s.Clear(*data,copy_limit-copied,stage_surface))return false;
+                 } else if(opcode==5 && method==0x141) {
+                     if(!s.SelectRoot(data[0]) || num<2 || num-1>256-s.root_word)return false;

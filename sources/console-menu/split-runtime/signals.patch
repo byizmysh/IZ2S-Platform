@@ -1,0 +1,245 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -88,4 +88,5 @@
+     bool registered{};
+     std::shared_ptr<SplitSpace> space;
++    const void* gpu{};
+     struct Backing { uint64_t address{}, size{}; };
+     std::array<Backing,16> backing{};
+@@ -96,4 +97,6 @@
+         size_t session{};
+         bool allocated{}, mapped{};
++        const void* address_space{};
++        uint32_t producer{};
+     };
+     std::array<Channel,32> channels{};
+@@ -131,9 +134,10 @@
+         return true;
+     }
+-    static bool MapChannel(const void* key,int fd,size_t session) {
++    static bool MapChannel(const void* key,int fd,size_t session,const void* gpu=nullptr) {
+         std::scoped_lock guard{registry_lock};
+         auto* ch=ChannelFor(Find(key),fd);
+         if(!ch || ch->session!=session || ch->mapped)return false;
+         ch->mapped=true;
++        ch->address_space=gpu;
+         return true;
+     }
+@@ -146,4 +150,28 @@
+         return true;
+     }
++    static uint64_t SignalAddress(const void* key,int fd,const void* gpu,uint32_t producer) {
++        std::scoped_lock guard{registry_lock};
++        auto* p=Find(key);
++        auto* ch=ChannelFor(p,fd);
++        if(!ch || !p->space || !gpu || !ch->mapped || ch->group<0 ||
++           ch->address_space!=gpu || p->gpu!=gpu || !producer || producer>=192 ||
++           (ch->producer && ch->producer!=producer))return 0;
++        ch->producer=producer;
++        return SplitSpace::base+uint64_t(producer)*SplitSpace::stride;
++    }
++    // The register is a live read of one emulated Host1x counter. The
++    // manager identity prevents a stale channel from reading a new VM.
++    template<typename Read>
++    static bool Counter(const void* key,const void* gpu,uint32_t id,Read read,uint32_t& value) {
++        if(!id || id>=192)return false;
++        std::scoped_lock guard{registry_lock};
++        auto* p=Find(key);
++        if(!p || !p->gpu || !p->space || (gpu && gpu!=p->gpu))return false;
++        for(auto& ch:p->channels)if(ch.address_space==p->gpu && ch.producer==id && ch.group>=0) {
++            value=read(id);
++            return true;
++        }
++        return false;
++    }
+     static void CloseGroup(const void* key,int group) {
+         std::scoped_lock guard{registry_lock};
+@@ -168,9 +196,10 @@
+         return p && id && p->active==id && p->registered;
+     }
+-    static bool Import(const void* key,uint32_t id,const std::shared_ptr<SplitSpace>& space) {
++    static bool Import(const void* key,uint32_t id,const std::shared_ptr<SplitSpace>& space,const void* gpu=nullptr) {
+         std::scoped_lock guard{registry_lock};
+         auto* p=Find(key);
+         if(!p || !space || !p->registered || p->active!=id || p->space)return false;
+         p->space=space;
++        p->gpu=gpu;
+         return true;
+     }
+@@ -179,4 +208,11 @@
+         auto* p=Find(key);
+         return p && id && p->active==id ? p->space : nullptr;
++    }
++    void RevokeSignals() {
++        for(auto& ch:channels)if(ch.address_space==gpu) {
++            ch.producer=0;
++            ch.address_space=nullptr;
++        }
++        gpu=nullptr;
+     }
+     static void Release(const void* key,const std::shared_ptr<SplitSpace>& space) {
+@@ -184,5 +220,5 @@
+         space->Close();
+         std::scoped_lock guard{registry_lock};
+-        if(auto* p=Find(key);p && p->space==space)p->space.reset();
++        if(auto* p=Find(key);p && p->space==space){p->RevokeSignals();p->space.reset();}
+     }
+     // Metadata for CPU window surfaces in the emulated process only.
+@@ -220,4 +256,5 @@
+         auto* p=Find(key);
+         if (p && id && p->active==id) {
++            p->RevokeSignals();
+             auto old=std::move(p->space);
+             p->backing={};
+--- a/platform/horizon-arm64/native-portable-v1/split-graphics.inc
++++ b/platform/horizon-arm64/native-portable-v1/split-graphics.inc
+@@ -4,4 +4,5 @@
+ #include "core/memory.h"
+ #include "core/core.h"
++#include "video_core/host1x/host1x.h"
+ #include "core/hle/kernel/k_process.h"
+ #include "core/hle/kernel/k_event.h"
+@@ -55,5 +56,5 @@
+ // the source buffer after a successful copy. It never completes GPU work.
+ struct DisplayTimeline {
+-    static constexpr u32 producer = 1;
++    static constexpr u32 producer = Ns1::SplitSpace::count-1;
+     struct Watch {
+         Kernel::KEvent* event{};
+@@ -127,5 +128,11 @@
+             // The SDK treats UINT64_MAX as a released, invalid producer.
+             // Never signal completion for an unsupported GPU producer.
+-            if(w[0]!=~DisplayTimeline::producer)return Unsupported(c,"GSV counter");
++            if(w[0]!=~DisplayTimeline::producer) {
++                u32 current{};
++                if(!Ns1::SplitDisplay::Counter(&system,nullptr,~w[0],[&](u32 id){
++                    return system.Host1x().GetSyncpointManager().GetHostSyncpointValue(id);
++                },current))return Unsupported(c,"GSV counter");
++                return Value(c,std::array<u32,3>{current,0,0});
++            }
+             return Value(c,std::array<u32,3>{u32(t.completed),u32(t.completed>>32),1});
+         }
+--- a/platform/horizon-arm64/native-portable-v1/split-services.patch
++++ b/platform/horizon-arm64/native-portable-v1/split-services.patch
+@@ -575,0 +576,37 @@
++--- nvdrv/devices/nvhost_gpu.cpp
+++++ nvdrv/devices/nvhost_gpu.cpp
++@@ -54,4 +54,18 @@
++ NvResult nvhost_gpu::Ioctl1(DeviceFD fd, Ioctl command, std::span<const u8> input,
++                             std::span<u8> output) {
+++    if(command.raw==0xc010481e) {
+++        // NVDRV also copies the reply on failure. Never return a previous request.
+++        std::fill(output.begin(),output.end(),0);
+++        if(input.size()!=16 || output.size()!=16)return NvResult::InvalidSize;
+++        if(!channel_state || !channel_state->initialized || !channel_state->memory_manager ||
+++           !syncpoint_manager.IsSyncpointAllocated(channel_syncpoint))return NvResult::InvalidState;
+++        for(auto byte:input)if(byte)return NvResult::BadValue;
+++        const u64 va=Ns1::SplitDisplay::SignalAddress(&system,fd,
+++            channel_state->memory_manager.get(),channel_syncpoint);
+++        if(!va)return NvResult::InvalidState;
+++        std::memset(output.data(),0,output.size());
+++        std::memcpy(output.data(),&va,sizeof(va));
+++        return NvResult::Success;
+++    }
++     if(command.raw==0x40044820) {
++         if(input.size()!=4)return NvResult::InvalidSize;
++--- nvdrv/devices/nvhost_as_gpu.cpp
+++++ nvdrv/devices/nvhost_as_gpu.cpp
++@@ -135,5 +135,5 @@
++                     imported_vm=static_cast<u32>(request.as_fd);
++                     imported=std::make_shared<LinearSpace>(system,gmmu,container,split_session);
++-                    return D::Import(&system,imported_vm,imported)?NvResult::Success:NvResult::BadValue;
+++                    return D::Import(&system,imported_vm,imported,gmmu.get())?NvResult::Success:NvResult::BadValue;
++                 }
++             }
++@@ -551,5 +551,5 @@
++     LOG_DEBUG(Service_NVDRV, "called, fd={:X}", params.fd);
++
++-    if(!gmmu || !Ns1::SplitDisplay::MapChannel(&system,params.fd,split_session))
+++    if(!gmmu || !Ns1::SplitDisplay::MapChannel(&system,params.fd,split_session,gmmu.get()))
++         return NvResult::BadValue;
++     auto gpu_channel_device = module.GetDevice<nvhost_gpu>(params.fd);
+--- a/platform/horizon-arm64/native-portable-v1/source/video_core/memory_manager.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/video_core/memory_manager.cpp
+@@ -2,4 +2,7 @@
+ // SPDX-License-Identifier: GPL-2.0-or-later
+
++#ifdef NS1_SPLIT_SYNC_READS
++#include "split_vi2.hpp"
++#endif
+ #include <algorithm>
+ #include <stdexcept>
+@@ -364,4 +367,19 @@
+                                   [[maybe_unused]] VideoCommon::CacheType which,
+                                   std::string_view call_site) const {
++#ifdef NS1_SPLIT_SYNC_READS
++    using S=Ns1::SplitSpace;
++    if((size==4 || size==8) && gpu_src_addr>=S::base && gpu_src_addr<Ns1::SplitDisplay::user_end &&
++       (gpu_src_addr-S::base)%S::stride==0) {
++        const u32 slot=static_cast<u32>((gpu_src_addr-S::base)/S::stride);
++        u32 current{};
++        if(Ns1::SplitDisplay::Counter(&system,this,slot,[&](u32 id) {
++            return system.Host1x().GetSyncpointManager().GetGuestSyncpointValue(id);
++        },current)) {
++            const u64 value=current;
++            std::memcpy(dest_buffer,&value,size);
++            return;
++        }
++    }
++#endif
+     auto set_to_zero = [&]([[maybe_unused]] std::size_t page_index,
+                            [[maybe_unused]] std::size_t offset, std::size_t copy_amount) {
+--- a/tools/split_app_services.py
++++ b/tools/split_app_services.py
+@@ -35,5 +35,7 @@
+     run(['patch', '--batch', '--forward', '--fuzz=0', '-d', str(hle),
+          '-p0', '-i', str(info_patch)], 'prepare-split-app-info')
+-    for name in (*units, info, dispatch):
++    video = patch.parent / 'source/video_core/memory_manager.cpp'
++    inputs.append(video)
++    for name in (*units, info, dispatch, video):
+         tag = 'split-svc-' + Path(name).stem
+         obj = output / (tag + '.o')
+@@ -42,4 +44,6 @@
+         command.insert(2, '-I' + str(patch.parent))
+         command.append('-I' + str(opus))
++        if name == video:
++            command.append('-DNS1_SPLIT_SYNC_READS')
+         command[command.index('-c') + 1] = str((hle if name in (info,dispatch) else service) / name)
+         command[command.index('-o') + 1] = str(obj)
+--- a/tests/split-vi2.c
++++ b/tests/split-vi2.c
+@@ -125,4 +125,16 @@
+     CHECK(eventWait(&mapped,100000000));
+     CHECK(eventClear(&mapped));
++    u32 channel=0,group=0,selector=0;
++    CHECK(nvOpen(&channel,"/dev/nvhost-gpu"));
++    CHECK(nvOpen(&group,"/dev/nvhost-tsg-gpu"));
++    u32 join[6]={channel},ring[8]={0x800,8,2};
++    u64 signal[2]={0};
++    CHECK(nvIoctl(channel,0x40044820,&selector));
++    CHECK(nvIoctl(fd,0x40044101,&channel));
++    CHECK(nvIoctl(group,0xc018540b,join));
++    if(R_SUCCEEDED(nvIoctl(channel,0xc010481e,signal)) || signal[0] || signal[1])return 22;
++    CHECK(nvIoctl(channel,0xc020481a,ring));
++    CHECK(nvIoctl(channel,0xc010481e,signal));
++    if(!ring[3] || ring[3]>=shim.count || signal[0]!=shim.base+(u64)shim.stride*ring[3] || signal[1])return 23;
+     CHECK(gsvReserveImageMemory(3,size,&memory));
+     if(R_SUCCEEDED(gsvRegisterImageMemory(memory,(uintptr_t)pixels,size,range,1)))return 18;
+@@ -143,4 +155,7 @@
+     CHECK(gsvSyncAllocateSlot(&sync,&slot));
+     CHECK(gsvSyncCreateEvent(&sync,slot,&completed,true));
++    u64 host_count=~0ull;u8 flags=9;
++    CHECK(gsvSyncReadCounter(&sync,ring[3],&host_count,&flags));
++    if(host_count!=ring[4] || flags)return 24;
+     for(int j=0;j<90;j++){
+         CHECK(vi2GetLayerAvailability(&layer,&slots));
+@@ -175,4 +190,8 @@
+         svcSleepThread(50000000);
+     }
++    CHECK(gsvSyncReadCounter(&sync,ring[3],&host_count,&flags));
++    if(host_count!=ring[4] || flags)return 25;
++    CHECK(nvClose(channel));
++    CHECK(nvClose(group));
+     CHECK(gsvSyncDisarmEvent(&sync,slot));
+     eventClose(&completed);

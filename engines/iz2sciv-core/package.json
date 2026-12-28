@@ -19,11 +19,12 @@
     "install:iz2s": "node tools/launch.mjs install",
     "send:fs": "node tools/send.mjs --entry src/core.js"
   },
-  "devDependencies": {
-    "esbuild": "^0.28.2"
-  },
   "engines": {
     "node": ">=20"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "terser": "^5.51.2"
+  }
 }

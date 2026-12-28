@@ -1,0 +1,34 @@
+{
+  "format": "iz2s.menu-version.v1",
+  "baseCommit": "dfadb8563ff4ff9e9cc29c5ae2098e7400fb23c1",
+  "version": "0.5.0",
+  "changedSources": {
+    "sources/run32-launcher/shaders/run10-chrome.glsl": "e923a3ddab6fac5bdce4a601f0de6130eb4d0000af93b175759417149c8d153c",
+    "sources/run32-launcher/status/menu-pipeline-cache.h": "2515ec1195778553938af39777e99a028283ad21a29ba00fcd1d6bcea2890d6e"
+  },
+  "changedIzaSections": [
+    3
+  ],
+  "changedRenderLayers": [
+    "header"
+  ],
+  "outputs": {
+    "engines/iz2s-core/runtime/package/iz2s/izlauncher.iza": {
+      "bytes": 760812,
+      "sha256": "240bd5ca875490d75940640be582be9e5474af945037831819378b18bec88dc8"
+    },
+    "engines/iz2s-core/runtime/package/game/main": {
+      "bytes": 19730642,
+      "sha256": "4bdde53e54b676406935b6eb770215bc21ffa2d312ddb011b8cd79bccd8087c9"
+    },
+    "engines/iz2s-core/runtime/package/game/exefs.nsp": {
+      "bytes": 19732550,
+      "sha256": "9c460106c2d52c19f26d24d28b7afc64d1bb800c83ad987fab0fa2d7e8cd213e"
+    }
+  },
+  "romfsUnchanged": true,
+  "baselineHostReproduced": true,
+  "signedNpdmUnchanged": true,
+  "visualScenesOutsideBadge": 5,
+  "consoleVerified": false
+}

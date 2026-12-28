@@ -1,0 +1,36 @@
+--- /dev/null
++++ b/platform/horizon-arm64/native-portable-v1/split-socket-errors.patch
+@@ -0,0 +1,13 @@
++--- sockets_translate.cpp
+++++ sockets_translate.cpp
++@@ -42,0 +43,10 @@
+++    // Wire values from the guest BSD service, before the NRO runtime
+++    // converts them to libc errno. Host errno numbering may differ.
+++    case Network::Errno::NETDOWN:
+++        return static_cast<Errno>(100);
+++    case Network::Errno::NETUNREACH:
+++        return static_cast<Errno>(101);
+++    case Network::Errno::HOSTUNREACH:
+++        return static_cast<Errno>(113);
+++    case Network::Errno::MSGSIZE:
+++        return Errno::MSGSIZE;
+--- a/tools/split_app_services.py
++++ b/tools/split_app_services.py
+@@ -86,5 +86,16 @@
+     run(['patch', '--batch', '--forward', '--fuzz=0', '-d', str(net),
+          '-p0', '-i', str(wake_patch)], 'prepare-split-interrupt')
+-    for name in (*units, info, dispatch, video, pad, manager, *guards, *wake_objects):
++    # Use the guest BSD error table even when the host libc numbering differs.
++    translator = base / 'sockets/sockets_translate.cpp'
++    if hashlib.sha256(translator.read_bytes()).hexdigest() != (
++            '7ccf22ad7e1934524ebc9010cd5c1245a30a24ee5bc17730e1f04099bdceef5a'):
++        raise ValueError('Unexpected socket translator: ' + str(translator))
++    socket_patch = patch.with_name('split-socket-errors.patch')
++    local_translator = net / translator.name
++    shutil.copyfile(translator, local_translator)
++    inputs.extend((translator, local_translator, socket_patch))
++    run(['patch', '--batch', '--forward', '--fuzz=0', '-d', str(net),
++         '-p0', '-i', str(socket_patch)], 'prepare-split-socket-errors')
++    for name in (*units, info, dispatch, video, pad, manager, *guards, *wake_objects, local_translator):
+         tag = 'split-svc-' + Path(name).stem
+         obj = output / (tag + '.o')

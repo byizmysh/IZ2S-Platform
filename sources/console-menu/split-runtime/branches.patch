@@ -1,0 +1,228 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -4,4 +4,5 @@
+ #include "split_zero.hpp"
+ #include "split_scalar.hpp"
++#include "split_branch.hpp"
+ #include "split_fill.hpp"
+ #include "execution_profile.hpp"
+@@ -404,6 +405,6 @@
+     }
+    }
+-   // Batch one straight-line prefix of integer operations. Keep the original
+-   // decoder and fresh individual fetch for memory, barriers and control flow.
++   // Batch register operations and sequential conditional fallthroughs.
++   // A taken branch always ends the block before fetching its destination.
+    if(p->splitBatch && !p->detailedProfile && p->sampledTrace && p->integerFast){
+     const auto budget=std::min<u64>(count-i,64-(i&63u));
+@@ -481,18 +482,20 @@
+      }
+     }
+-    if(SplitScalar::execute(p->sim,w)){
++    u64 next=pc;
++    if(SplitBranch::step(p->sim,w,next)){
+      std::array<u32,31> block{};
+      const auto words=std::min<u64>({budget-1,block.size(),(4092-(pc&4095))/4});
+      u64 consumed=1;
+-     if(words){
++     if(words && next==pc+4){
+       const auto read=GuestAccessRetry::Read(p->memory,guest_memory_mutex,pc+4,
+            block.data(),words*4,true,GuestAccessRetry::Boundary::BeforeInstruction,pending);
+       if(read.status && *read.status==CoreReservations::Status::Ok){
+-       while(consumed<=words && !pending() && SplitScalar::execute(p->sim,block[consumed-1])){
++       while(consumed<=words && next==pc+4*consumed && !pending() &&
++             SplitBranch::step(p->sim,block[consumed-1],next)){
+         p->lastPc=pc+4*consumed;p->lastWord=block[consumed-1];++consumed;
+        }
+       }
+      }
+-     p->sim.WritePc(reinterpret_cast<const Instruction*>(pc+4*consumed),Simulator::NoBranchLog);
++     p->sim.WritePc(reinterpret_cast<const Instruction*>(next),Simulator::NoBranchLog);
+      p->retired+=consumed;i+=consumed-1;
+      continue;
+@@ -500,4 +503,9 @@
+    }
+    if(p->integerFast&&p->ScalarInteger(w,pc))continue;
++   if (p->splitBatch && SplitLane::copy<SafeSimulator,u128>(p->sim,w)) {
++    p->sim.WritePc(reinterpret_cast<const Instruction*>(pc+4),Simulator::NoBranchLog);
++    ++p->retired;
++    continue;
++   }
+    if(p->Floating(w,pc))continue;
+    // Other FP/SIMD classes remain closed; exact scalar exclusives are handled below.
+@@ -559,4 +567,9 @@
+   FatalObserver::Phase(p->fatalSlot,30);
+   p->reservations->ClearOwned(p->threadId,p.get());p->last=s.text;{std::scoped_lock lock(registryMutex);if(stops.size()<32)stops.push_back({p->lastPc,p->threadId,p->lastWord,s.text});}
++#ifdef NS1_DUAL_NRO_PROFILE
++  std::fprintf(stderr,"split-cpu-stop core=%p count=%llu pc=%llx op=%08x reason=%s\n",
++        static_cast<void*>(&p->memory),(unsigned long long)p->retired,
++        (unsigned long long)p->lastPc,p->lastWord,s.text);
++#endif
+   hasStops.store(true,std::memory_order_release);
+   return s.reason;}
+--- /dev/null
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
+@@ -0,0 +1,86 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#include "split_scalar.hpp"
++#include <cstring>
++namespace Ns1::SplitBranch {
++using SplitScalar::Word;
++using SplitScalar::Wide;
++
++// CMP and CCMP use the NZCV flags of an ordinary subtraction. Unsigned
++// arithmetic is deliberate, including signed overflow at either width.
++template<class T> constexpr Word compare(T x, T y) {
++    constexpr unsigned high=sizeof(T)*8-1;
++    const T d=x-y;
++    return Word(d>>high)<<31 | Word(d==0)<<30 | Word(x>=y)<<29 |
++           Word(((x^y)&(x^d))>>high)<<28;
++}
++
++constexpr bool passed(Word flags, unsigned cond) {
++    const bool n=flags>>31,z=(flags>>30)&1,c=(flags>>29)&1,v=(flags>>28)&1;
++    bool result;
++    switch(cond>>1) {
++        case 0: result=z; break;
++        case 1: result=c; break;
++        case 2: result=n; break;
++        case 3: result=v; break;
++        case 4: result=c&&!z; break;
++        case 5: result=n==v; break;
++        case 6: result=!z&&n==v; break;
++        default: return true;
++    }
++    return result!=bool(cond&1);
++}
++
++// Keep this dispatcher separate from pure ALU operations. Fill/transform
++// staging must never consume a flag write, control flow or memory access.
++template<class Registers>
++bool step(Registers& r, Word op, Wide& pc) {
++    const bool wide=op>>31;
++    const unsigned n=(op>>5)&31, m=(op>>16)&31, d=op&31;
++    const auto reg=[&](unsigned i)->Wide {return i==31 ? 0 : Wide(r.ReadXRegister(i));};
++    if ((op&0xff000010u)==0x54000000u && (op&15)<14) {
++        if(passed(r.ReadNzcv().GetRawValue(),op&15)) {
++            const auto offset=std::int64_t((op>>5)&0x7ffffu);
++            pc+=4*(offset>=0x40000 ? offset-0x80000 : offset);
++            return true;
++        }
++    } else if ((op&0x7fe0fc1fu)==0x6b00001fu ||
++               ((op&0x7f80001fu)==0x7100001fu && n!=31) ||
++               (op&0x7fe00410u)==0x7a400000u) {
++        const bool conditional=(op&0x7fe00410u)==0x7a400000u;
++        const bool immediate=(op&0x7f80001fu)==0x7100001fu;
++        if(conditional && !passed(r.ReadNzcv().GetRawValue(),(op>>12)&15)) {
++            r.ReadNzcv().SetRawValue((op&15)<<28);
++        } else {
++            const Wide x=reg(n);
++            const Wide y=immediate ? Wide((op>>10)&4095u)<<((op>>22&1)*12)
++                : conditional&&(op&0x800) ? Wide(m) : reg(m);
++            r.ReadNzcv().SetRawValue(wide ? compare(x,y) : compare(Word(x),Word(y)));
++        }
++    } else if ((op&0x7f800000u)==0x52800000u && d!=31) {
++        const auto shift=((op>>21)&3)*16;
++        if (!wide && shift>=32) return false;
++        r.WriteXRegister(d,Wide((op>>5)&65535)<<shift);
++    } else if (!SplitScalar::execute(r,op)) return false;
++    pc+=4;
++    return true;
++}
++}
++
++namespace Ns1::SplitLane {
++// Scalar DUP (MOV alias) copies a B/H/S/D element by bits. It never
++// converts a floating point value or changes NZCV, FPCR or FPSR.
++template<class Registers, class Vector>
++bool copy(Registers& r,std::uint32_t op) {
++    static_assert(sizeof(Vector)==16);
++    if((op&0xffe0fc00u)!=0x5e000400u) return false;
++    const unsigned imm=(op>>16)&31;
++    if(!(imm&15))return false;
++    const unsigned bytes=imm&-imm, offset=(imm-bytes)/2;
++    Vector result{};
++    const auto& src=r.ReadVRegister((op>>5)&31);
++    std::memcpy(&result,src.GetBytes()+offset,bytes);
++    r.WriteVRegister(op&31,result);
++    return true;
++}
++}
+--- a/tools/check-nro-split-local.py
++++ b/tools/check-nro-split-local.py
+@@ -61,5 +61,5 @@
+     cpu_source = portable / 'source/cpu/arm_vixl.cpp'
+     source_pins = {str(p): sha(p) for p in [frontend, observer, cpu_source, cpu_source.with_name('fp_decode.inc'), cpu_source.with_name('split_fused.hpp'),
+-                   cpu_source.with_name('split_zero.hpp'), cpu_source.with_name('split_scalar.hpp'), cpu_source.with_name('split_fill.hpp'),
++                   cpu_source.with_name('split_zero.hpp'), cpu_source.with_name('split_scalar.hpp'), cpu_source.with_name('split_fill.hpp'), cpu_source.with_name('split_branch.hpp'),
+                    cpu_source.with_name('split_lse.hpp'), cpu_source.with_name('split_lse.inc'),
+                    observer.with_name('arm_vixl.hpp'), portable / 'split_nro_core.hpp',
+--- a/tools/split_frame_report.py
++++ b/tools/split_frame_report.py
+@@ -2,4 +2,24 @@
+ import re
+ from pathlib import Path
++
++
++def _pane_stops(log: Path) -> dict:
++    # Only the host CPU events carry a guest identity. Never infer a pane
++    # from timestamp order, a shared service warning or a process-wide stop.
++    if not log.is_file():
++        return {}
++    owners, stops = {}, {}
++    with log.open(errors="replace") as stream:
++        for line in stream:
++            bind = re.fullmatch(r"split-path core=(0x[0-9a-f]+) file=app-(left|right)\.nro", line.strip())
++            if bind:
++                owners[bind[1]] = int(bind[2] == "right")
++                continue
++            stop = re.fullmatch(r"split-cpu-stop core=(0x[0-9a-f]+) count=(\d{1,20}) "
++                                r"pc=([0-9a-f]+) op=([0-9a-f]{8}) reason=([a-z0-9-]+)", line.strip())
++            if stop and stop[1] in owners:
++                stops.setdefault(owners[stop[1]], dict(reason=stop[5], instruction="0x"+stop[4],
++                                                       retired=int(stop[2])))
++    return stops
+
+
+@@ -11,4 +31,5 @@
+     if not isinstance(video, list) or len(video) not in (1, 2):
+         return {"result": "incomplete", "error": status.get("error")}
++    stops = _pane_stops(run.parent / "stderr.log") if len(video)==2 else {}
+     windows = []
+     for index, count in enumerate(video):
+@@ -16,5 +37,5 @@
+         if count:
+             state = "received"
+-        elif single and status.get("stopReasons"):
++        elif index in stops or (single and status.get("stopReasons")):
+             state = "guest_cpu_stopped"
+         elif single and status.get("exited"):
+@@ -33,4 +54,6 @@
+             state = "no_frame"
+         windows.append({"state": state, "frames": count})
++        if index in stops:
++            windows[-1]["cpuStop"] = stops[index]
+
+     # The log is shared in a two-app desktop run. Attribution to an app
+--- a/tests/check-split-frame-report.py
++++ b/tests/check-split-frame-report.py
+@@ -30,2 +30,18 @@
+     assert obs['unsupportedGraphics'] == ['VI2 frame:229']
+     print('PASS: Split guest graphics observations and actual frame evidence')
++
++with tempfile.TemporaryDirectory() as tmp:
++    run=Path(tmp)/'runtime'
++    run.mkdir()
++    (run.parent/'stderr.log').write_text(
++        "split-path core=0xa file=app-right.nro\n"
++        "split-path core=0xb file=app-left.nro\n"
++        "split-cpu-stop core=0xc count=3 pc=5151 op=00000000 reason=unbound\n"
++        "split-cpu-stop core=0xa count=7059521 pc=80026ed4 op=5e0c07fe reason=simd-fp-unsupported\n"
++        "split-cpu-stop core=0xa count=7059522 pc=80026ed4 op=00000000 reason=secondary\n")
++    for frames in (0, 1):
++        a,b=summarize(run,dict(readbacks=[0,frames],noFrameByDeadline=[True,True]))['windows']
++        assert a==dict(state='first_frame_timeout',frames=0)
++        assert b['state']==('received' if frames else 'guest_cpu_stopped')
++        assert b['cpuStop']==dict(reason='simd-fp-unsupported',instruction='0x5e0c07fe',retired=7059521)
++    print('PASS: CPU stops bound to the correct pane without losing earlier frames')

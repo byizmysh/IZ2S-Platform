@@ -6,7 +6,7 @@ const read=file=>fs.readFile(file,'utf8').then(JSON.parse);
 // lives in result.ro, unlike the older launcher's fs-execution-current.json.
 // Never scan neighbouring releases or reconnect to historical run folders.
 async function find(root,{out=process.env.IZ2S_CORE_OUT||path.join(root,'data/core'),preflight=require('./games.cjs').preflight}={}){
-  const runtime=require('../../engines/iz2s-core/runtime.cjs');
+  const runtime=require('../../dependencies/iz2s-core/runtime.cjs');
   const latest=await read(path.join(runtime.journal(out),'latest.json')).catch(e=>{
     if(e.code==='ENOENT')return null;throw e;
   });

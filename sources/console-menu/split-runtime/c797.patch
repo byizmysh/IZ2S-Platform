@@ -1,0 +1,150 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -1181,10 +1181,10 @@
+                 } else if(num==1 && opcode!=5 &&
+                           ((method==0x87 && !(*data&~0x1017u)) ||
++                           (method==0x4a2 && (!*data || (*data&0xfc00000fu)==1u)) ||
+                           (sub ? ((method==0x44 && !*data) || (method==0xa6 && *data<=1) ||
+-                                  (method==0x4a2 && !*data) ||
+                                   (method==0x5a6 && !(*data&~0x1011u))) :
+                                  ((method==0x15b && !*data) ||
+                                   (method==0x369 && !(*data&~0x1011u)))))) {
+-                    // This synchronous guest-only path has no shader cache.
++                    // Shader and texture caches never survive a synchronous draw.
+                     ++s.cache_epoch;
+                 } else if(!sub && method==0x509 && opcode==1 && num==2) {
+@@ -1314,4 +1314,9 @@
+     };
+     std::array<Channel,32> channels{};
++    std::array<int,32> controls=[] {
++        std::array<int,32> fds{};
++        fds.fill(-1);
++        return fds;
++    }();
+     static Channel* ChannelFor(SplitDisplay* p, int fd) {
+         if(p && fd>=0) for(auto& ch:p->channels) if(ch.fd==fd)return &ch;
+@@ -1323,4 +1328,53 @@
+     }
+ public:
++    // Extended GSV control handles describe the software command decoder.
++    // Regular NV clients keep their Maxwell device, even in the same guest.
++    enum class Profile { Check, Select, Release };
++    static bool Extended(const void* key,int fd,Profile op=Profile::Check) {
++        if(fd<0)return false;
++        std::scoped_lock guard{registry_lock};
++        auto* display=Find(key);
++        if(!display)return false;
++        int* slot=nullptr;
++        for(auto& value:display->controls) {
++            if(value==fd) {
++                if(op==Profile::Release)value=-1;
++                return true;
++            }
++            if(value<0)slot=&value;
++        }
++        if(op!=Profile::Select || !slot)return false;
++        *slot=fd;
++        return true;
++    }
++    static constexpr unsigned tpcs=6;
++    static constexpr uint32_t tpc_mask=(1u<<tpcs)-1;
++    // Host-independent little-endian ABI for the two guest architectures
++    // used here (AArch64 and x86-64). Feature bits 41/42 select the two
++    // implemented subchannels. No 2D or inline engine in the catalog.
++    static constexpr std::array<uint32_t,54> Characteristics() {
++        std::array<uint32_t,54> w{};
++        w[0]=0x170; w[1]=14; w[2]=0xa1;
++        w[3]=w[0x98/4]=1; // one logical graphics cluster
++        w[4]=2u<<20;
++        w[8]=tpcs; w[9]=0x20;
++        w[11]=65536; w[12]=27; w[14]=1;
++        w[15]=0x808; w[16]=0x806; w[17]=0x60;
++        w[18]=40;
++        w[20]=(1u<<8)|(1u<<26); // channel groups and engine catalog
++        w[21]=(1u<<9)|(1u<<10);
++        w[22]=0x902d; w[23]=0xc797; w[24]=0xc7c0;
++        w[25]=0xc76f; w[26]=0xa140; w[27]=0xc7b5;
++        w[28]=31u|(11u<<16); w[29]=32u<<16;
++        return w;
++    }
++    static constexpr std::array<uint8_t,24> Topology() {
++        std::array<uint8_t,24> ids{};
++        ids.fill(0xc0);
++        for(unsigned i=0;i<tpcs;++i) {
++            ids[2*i]=0;ids[2*i+1]=uint8_t(i);
++        }
++        return ids;
++    }
+     // Use only the portable renderer's addressable space. User and
+     // display intervals are disjoint and reported with inclusive ends.
+--- a/platform/horizon-arm64/native-portable-v1/split-services.patch
++++ b/platform/horizon-arm64/native-portable-v1/split-services.patch
+@@ -231,4 +231,5 @@
+-@@ -69,12 +69,49 @@
+-     case 'G':
+-         switch (command.cmd) {
+-         case 0x5:
++@@ -4,0 +5 @@
+++#include "split_vi2.hpp"
++@@ -67,0 +69 @@
+++    using D=Ns1::SplitDisplay;
++@@ -71,0 +74,12 @@
+@@ -236,3 +237,2 @@
+-+                // Extended native layout. Only advertise the GPU classes implemented
+-+                // by the renderer. The additional feature words are unsupported.
+-+                if (input.size()!=0xe8 || output.size()!=0xe8 || inline_output.size()!=0xd8)
+++                constexpr auto profile=D::Characteristics();
+++                if(input.size()!=0xe8 || output.size()!=0xe8 || inline_output.size()!=sizeof(profile))
+@@ -240,8 +240,5 @@
+-+                IoctlCharacteristics data{};
+-+                const auto status=GetCharacteristics3(data, {});
+-+                if(status!=NvResult::Success) return status;
+-+                data.gpu_characteristics_buf_size = 0xd8;
+-+                std::memset(output.data(),0,output.size());
+-+                std::memset(inline_output.data(),0,inline_output.size());
+-+                std::memcpy(output.data(),&data,sizeof(data));
+-+                std::memcpy(inline_output.data(),&data.gc,sizeof(data.gc));
+++                if(!D::Extended(&system,fd,D::Profile::Select))return NvResult::InvalidState;
+++                const std::array<u64,2> header={sizeof(profile),0};
+++                std::memcpy(output.data(),header.data(),sizeof(header));
+++                std::memcpy(output.data()+sizeof(header),profile.data(),sizeof(profile));
+++                std::memcpy(inline_output.data(),profile.data(),sizeof(profile));
+@@ -250,5 +247,14 @@
+-             return WrapFixedInlOut(this, &nvhost_ctrl_gpu::GetCharacteristics3, input, output,
+-                                    inline_output);
+-         case 0x6:
+-             return WrapFixedInlOut(this, &nvhost_ctrl_gpu::GetTPCMasks3, input, output,
+-                                    inline_output);
+++            D::Extended(&system,fd,D::Profile::Release);
++@@ -74,0 +89,11 @@
+++            if(command.raw==0xc0184706 && D::Extended(&system,fd)) {
+++                if(input.size()!=sizeof(IoctlGpuGetTpcMasksArgs) || output.size()!=input.size() ||
+++                   inline_output.size()!=sizeof(u32))return NvResult::InvalidSize;
+++                IoctlGpuGetTpcMasksArgs args{};
+++                std::memcpy(&args,input.data(),sizeof(args));
+++                if(args.mask_buffer_size!=sizeof(u32))return NvResult::InvalidSize;
+++                args.tcp_mask=D::tpc_mask;
+++                std::memcpy(output.data(),&args,sizeof(args));
+++                std::memcpy(inline_output.data(),&args.tcp_mask,sizeof(u32));
+++                return NvResult::Success;
+++            }
++@@ -76,0 +102,11 @@
+@@ -266 +272 @@
+-         case 0x13:
++@@ -77,0 +114,17 @@
+@@ -269,0 +276,6 @@
+++                if(D::Extended(&system,fd)) {
+++                    constexpr auto topology=D::Topology();
+++                    std::memset(output.data(),0,output.size());
+++                    std::memcpy(inline_output.data(),topology.data(),topology.size());
+++                    return NvResult::Success;
+++                }
+@@ -278,3 +290,5 @@
+-             return NvResult::NotImplemented;
+-         default:
+-             break;
++@@ -91 +144,3 @@
++-void nvhost_ctrl_gpu::OnClose(DeviceFD fd) {}
+++void nvhost_ctrl_gpu::OnClose(DeviceFD fd) {
+++    Ns1::SplitDisplay::Extended(&system,fd,Ns1::SplitDisplay::Profile::Release);
+++}

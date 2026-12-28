@@ -145,512 +145,512 @@
     "text": "Gnomovision version 69, Copyright (C) year name of author"
   },
   {
-    "path": "engines/iz2sciv-shared/LICENSE",
+    "path": "engines/iz2sciv-core/shared/LICENSE",
     "line": 3,
     "text": "Copyright (c) 2026 Gezine"
   },
   {
-    "path": "engines/iz2sciv-network/LICENSE",
+    "path": "engines/iz2sciv-core/connection/LICENSE",
     "line": 4,
     "text": "Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>"
   },
   {
-    "path": "engines/iz2sciv-network/LICENSE",
+    "path": "engines/iz2sciv-core/connection/LICENSE",
     "line": 635,
     "text": "Copyright (C) <year>  <name of author>"
   },
   {
-    "path": "engines/iz2sciv-network/LICENSE",
+    "path": "engines/iz2sciv-core/connection/LICENSE",
     "line": 655,
     "text": "<program>  Copyright (C) <year>  <name of author>"
   },
   {
-    "path": "engines/iz2sciv-network/LICENSES/Gezine-MIT.txt",
+    "path": "engines/iz2sciv-core/connection/LICENSES/Gezine-MIT.txt",
     "line": 3,
     "text": "Copyright (c) 2026 Gezine"
   },
   {
-    "path": "engines/iz2sciv-network/LICENSES/LDN-GPL-3.0.txt",
+    "path": "engines/iz2sciv-core/connection/LICENSES/LDN-GPL-3.0.txt",
     "line": 4,
     "text": "Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>"
   },
   {
-    "path": "engines/iz2sciv-network/LICENSES/LDN-GPL-3.0.txt",
+    "path": "engines/iz2sciv-core/connection/LICENSES/LDN-GPL-3.0.txt",
     "line": 635,
     "text": "Copyright (C) <year>  <name of author>"
   },
   {
-    "path": "engines/iz2sciv-network/LICENSES/LDN-GPL-3.0.txt",
+    "path": "engines/iz2sciv-core/connection/LICENSES/LDN-GPL-3.0.txt",
     "line": 655,
     "text": "<program>  Copyright (C) <year>  <name of author>"
   },
   {
-    "path": "engines/iz2sciv-network/README.md",
+    "path": "engines/iz2sciv-core/connection/README.md",
     "line": 109,
     "text": "CivSwitchLDN as a combined application, and the original code contributed by ItsNerisma, are licensed under the **GNU GPL version 3 only (`GPL-3.0-only`)**. See [LICENSE](LICENSE). Copyright (c) 2026 ItsNerisma."
   },
   {
-    "path": "engines/iz2sciv-network/THIRD_PARTY_NOTICES.md",
+    "path": "engines/iz2sciv-core/connection/THIRD_PARTY_NOTICES.md",
     "line": 5,
     "text": "also under `GPL-3.0-only`, copyright (c) 2026 ItsNerisma. The components below"
   },
   {
-    "path": "engines/iz2sciv-network/THIRD_PARTY_NOTICES.md",
+    "path": "engines/iz2sciv-core/connection/THIRD_PARTY_NOTICES.md",
     "line": 12,
     "text": "- Copyright (c) 2026 Gezine."
   },
   {
-    "path": "engines/iz2sciv-network/compress.js",
+    "path": "engines/iz2sciv-core/connection/compress.js",
     "line": 1,
     "text": "// SPDX-License-Identifier: MIT"
   },
   {
-    "path": "engines/iz2sciv-network/compress.js",
+    "path": "engines/iz2sciv-core/connection/compress.js",
     "line": 2,
     "text": "// Copyright (c) 2026 Gezine. See LICENSES/Gezine-MIT.txt."
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/@jridgewell/gen-mapping/LICENSE",
+    "path": "dependencies/node_modules/@jridgewell/gen-mapping/LICENSE",
     "line": 1,
     "text": "Copyright 2024 Justin Ridgewell <justin@ridgewell.name>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/@jridgewell/resolve-uri/LICENSE",
+    "path": "dependencies/node_modules/@jridgewell/resolve-uri/LICENSE",
     "line": 1,
     "text": "Copyright 2019 Justin Ridgewell <jridgewell@google.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/@jridgewell/source-map/LICENSE",
+    "path": "dependencies/node_modules/@jridgewell/source-map/LICENSE",
     "line": 1,
     "text": "Copyright 2024 Justin Ridgewell <justin@ridgewell.name>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/@jridgewell/sourcemap-codec/LICENSE",
+    "path": "dependencies/node_modules/@jridgewell/sourcemap-codec/LICENSE",
     "line": 1,
     "text": "Copyright 2024 Justin Ridgewell <justin@ridgewell.name>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/@jridgewell/trace-mapping/LICENSE",
+    "path": "dependencies/node_modules/@jridgewell/trace-mapping/LICENSE",
     "line": 1,
     "text": "Copyright 2024 Justin Ridgewell <justin@ridgewell.name>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/acorn/LICENSE",
+    "path": "dependencies/node_modules/acorn/LICENSE",
     "line": 3,
     "text": "Copyright (C) 2012-2022 by various contributors (see AUTHORS)"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/buffer-from/LICENSE",
+    "path": "dependencies/node_modules/buffer-from/LICENSE",
     "line": 3,
     "text": "Copyright (c) 2016, 2018 Linus Unnebäck"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/commander/LICENSE",
+    "path": "dependencies/node_modules/commander/LICENSE",
     "line": 3,
     "text": "Copyright (c) 2011 TJ Holowaychuk <tj@vision-media.ca>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/LICENSE",
+    "path": "dependencies/node_modules/source-map/LICENSE",
     "line": 2,
     "text": "Copyright (c) 2009-2011, Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/dist/source-map.debug.js",
+    "path": "dependencies/node_modules/source-map/dist/source-map.debug.js",
     "line": 58,
     "text": "* Copyright 2009-2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/dist/source-map.debug.js",
+    "path": "dependencies/node_modules/source-map/dist/source-map.debug.js",
     "line": 73,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/dist/source-map.debug.js",
+    "path": "dependencies/node_modules/source-map/dist/source-map.debug.js",
     "line": 504,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/dist/source-map.debug.js",
+    "path": "dependencies/node_modules/source-map/dist/source-map.debug.js",
     "line": 511,
     "text": "* Copyright 2011 The Closure Compiler Authors. All rights reserved."
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/dist/source-map.debug.js",
+    "path": "dependencies/node_modules/source-map/dist/source-map.debug.js",
     "line": 650,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/dist/source-map.debug.js",
+    "path": "dependencies/node_modules/source-map/dist/source-map.debug.js",
     "line": 723,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/dist/source-map.debug.js",
+    "path": "dependencies/node_modules/source-map/dist/source-map.debug.js",
     "line": 1217,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/dist/source-map.debug.js",
+    "path": "dependencies/node_modules/source-map/dist/source-map.debug.js",
     "line": 1344,
     "text": "* Copyright 2014 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/dist/source-map.debug.js",
+    "path": "dependencies/node_modules/source-map/dist/source-map.debug.js",
     "line": 1429,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/dist/source-map.debug.js",
+    "path": "dependencies/node_modules/source-map/dist/source-map.debug.js",
     "line": 2580,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/dist/source-map.debug.js",
+    "path": "dependencies/node_modules/source-map/dist/source-map.debug.js",
     "line": 2697,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/dist/source-map.debug.js",
+    "path": "dependencies/node_modules/source-map/dist/source-map.debug.js",
     "line": 2817,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/dist/source-map.js",
+    "path": "dependencies/node_modules/source-map/dist/source-map.js",
     "line": 58,
     "text": "* Copyright 2009-2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/dist/source-map.js",
+    "path": "dependencies/node_modules/source-map/dist/source-map.js",
     "line": 73,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/dist/source-map.js",
+    "path": "dependencies/node_modules/source-map/dist/source-map.js",
     "line": 504,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/dist/source-map.js",
+    "path": "dependencies/node_modules/source-map/dist/source-map.js",
     "line": 511,
     "text": "* Copyright 2011 The Closure Compiler Authors. All rights reserved."
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/dist/source-map.js",
+    "path": "dependencies/node_modules/source-map/dist/source-map.js",
     "line": 650,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/dist/source-map.js",
+    "path": "dependencies/node_modules/source-map/dist/source-map.js",
     "line": 723,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/dist/source-map.js",
+    "path": "dependencies/node_modules/source-map/dist/source-map.js",
     "line": 1217,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/dist/source-map.js",
+    "path": "dependencies/node_modules/source-map/dist/source-map.js",
     "line": 1344,
     "text": "* Copyright 2014 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/dist/source-map.js",
+    "path": "dependencies/node_modules/source-map/dist/source-map.js",
     "line": 1429,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/dist/source-map.js",
+    "path": "dependencies/node_modules/source-map/dist/source-map.js",
     "line": 2580,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/dist/source-map.js",
+    "path": "dependencies/node_modules/source-map/dist/source-map.js",
     "line": 2697,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/dist/source-map.js",
+    "path": "dependencies/node_modules/source-map/dist/source-map.js",
     "line": 2817,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/lib/array-set.js",
+    "path": "dependencies/node_modules/source-map/lib/array-set.js",
     "line": 3,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/lib/base64-vlq.js",
+    "path": "dependencies/node_modules/source-map/lib/base64-vlq.js",
     "line": 3,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/lib/base64-vlq.js",
+    "path": "dependencies/node_modules/source-map/lib/base64-vlq.js",
     "line": 10,
     "text": "* Copyright 2011 The Closure Compiler Authors. All rights reserved."
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/lib/base64.js",
+    "path": "dependencies/node_modules/source-map/lib/base64.js",
     "line": 3,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/lib/binary-search.js",
+    "path": "dependencies/node_modules/source-map/lib/binary-search.js",
     "line": 3,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/lib/mapping-list.js",
+    "path": "dependencies/node_modules/source-map/lib/mapping-list.js",
     "line": 3,
     "text": "* Copyright 2014 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/lib/quick-sort.js",
+    "path": "dependencies/node_modules/source-map/lib/quick-sort.js",
     "line": 3,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/lib/source-map-consumer.js",
+    "path": "dependencies/node_modules/source-map/lib/source-map-consumer.js",
     "line": 3,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/lib/source-map-generator.js",
+    "path": "dependencies/node_modules/source-map/lib/source-map-generator.js",
     "line": 3,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/lib/source-node.js",
+    "path": "dependencies/node_modules/source-map/lib/source-node.js",
     "line": 3,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/lib/util.js",
+    "path": "dependencies/node_modules/source-map/lib/util.js",
     "line": 3,
     "text": "* Copyright 2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/source-map.js",
+    "path": "dependencies/node_modules/source-map/source-map.js",
     "line": 2,
     "text": "* Copyright 2009-2011 Mozilla Foundation and contributors"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map-support/LICENSE.md",
+    "path": "dependencies/node_modules/source-map-support/LICENSE.md",
     "line": 3,
     "text": "Copyright (c) 2014 Evan Wallace"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/LICENSE",
+    "path": "dependencies/node_modules/terser/LICENSE",
     "line": 1,
     "text": "Copyright 2012-2018 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/dist/bundle.min.js",
+    "path": "dependencies/node_modules/terser/dist/bundle.min.js",
     "line": 20,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/dist/bundle.min.js",
+    "path": "dependencies/node_modules/terser/dist/bundle.min.js",
     "line": 417,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/dist/bundle.min.js",
+    "path": "dependencies/node_modules/terser/dist/bundle.min.js",
     "line": 4469,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/dist/bundle.min.js",
+    "path": "dependencies/node_modules/terser/dist/bundle.min.js",
     "line": 7839,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/dist/bundle.min.js",
+    "path": "dependencies/node_modules/terser/dist/bundle.min.js",
     "line": 8114,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/dist/bundle.min.js",
+    "path": "dependencies/node_modules/terser/dist/bundle.min.js",
     "line": 10126,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/dist/bundle.min.js",
+    "path": "dependencies/node_modules/terser/dist/bundle.min.js",
     "line": 12850,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/dist/bundle.min.js",
+    "path": "dependencies/node_modules/terser/dist/bundle.min.js",
     "line": 14313,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/dist/bundle.min.js",
+    "path": "dependencies/node_modules/terser/dist/bundle.min.js",
     "line": 14376,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/dist/bundle.min.js",
+    "path": "dependencies/node_modules/terser/dist/bundle.min.js",
     "line": 14702,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/dist/bundle.min.js",
+    "path": "dependencies/node_modules/terser/dist/bundle.min.js",
     "line": 15237,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/dist/bundle.min.js",
+    "path": "dependencies/node_modules/terser/dist/bundle.min.js",
     "line": 16280,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/dist/bundle.min.js",
+    "path": "dependencies/node_modules/terser/dist/bundle.min.js",
     "line": 16776,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/dist/bundle.min.js",
+    "path": "dependencies/node_modules/terser/dist/bundle.min.js",
     "line": 17123,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/dist/bundle.min.js",
+    "path": "dependencies/node_modules/terser/dist/bundle.min.js",
     "line": 17566,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/dist/bundle.min.js",
+    "path": "dependencies/node_modules/terser/dist/bundle.min.js",
     "line": 18369,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/dist/bundle.min.js",
+    "path": "dependencies/node_modules/terser/dist/bundle.min.js",
     "line": 19794,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/dist/bundle.min.js",
+    "path": "dependencies/node_modules/terser/dist/bundle.min.js",
     "line": 20481,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/dist/bundle.min.js",
+    "path": "dependencies/node_modules/terser/dist/bundle.min.js",
     "line": 24435,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/dist/bundle.min.js",
+    "path": "dependencies/node_modules/terser/dist/bundle.min.js",
     "line": 33802,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/lib/ast.js",
+    "path": "dependencies/node_modules/terser/lib/ast.js",
     "line": 14,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/lib/compress/common.js",
+    "path": "dependencies/node_modules/terser/lib/compress/common.js",
     "line": 14,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/lib/compress/compressor-flags.js",
+    "path": "dependencies/node_modules/terser/lib/compress/compressor-flags.js",
     "line": 14,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/lib/compress/drop-side-effect-free.js",
+    "path": "dependencies/node_modules/terser/lib/compress/drop-side-effect-free.js",
     "line": 14,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/lib/compress/drop-unused.js",
+    "path": "dependencies/node_modules/terser/lib/compress/drop-unused.js",
     "line": 14,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/lib/compress/evaluate.js",
+    "path": "dependencies/node_modules/terser/lib/compress/evaluate.js",
     "line": 14,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/lib/compress/index.js",
+    "path": "dependencies/node_modules/terser/lib/compress/index.js",
     "line": 14,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/lib/compress/inference.js",
+    "path": "dependencies/node_modules/terser/lib/compress/inference.js",
     "line": 14,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/lib/compress/inline.js",
+    "path": "dependencies/node_modules/terser/lib/compress/inline.js",
     "line": 14,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/lib/compress/native-objects.js",
+    "path": "dependencies/node_modules/terser/lib/compress/native-objects.js",
     "line": 14,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/lib/compress/reduce-vars.js",
+    "path": "dependencies/node_modules/terser/lib/compress/reduce-vars.js",
     "line": 14,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/lib/compress/tighten-body.js",
+    "path": "dependencies/node_modules/terser/lib/compress/tighten-body.js",
     "line": 14,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/lib/mozilla-ast.js",
+    "path": "dependencies/node_modules/terser/lib/mozilla-ast.js",
     "line": 14,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/lib/output.js",
+    "path": "dependencies/node_modules/terser/lib/output.js",
     "line": 14,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/lib/parse.js",
+    "path": "dependencies/node_modules/terser/lib/parse.js",
     "line": 14,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/lib/propmangle.js",
+    "path": "dependencies/node_modules/terser/lib/propmangle.js",
     "line": 14,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/lib/scope.js",
+    "path": "dependencies/node_modules/terser/lib/scope.js",
     "line": 14,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/lib/sourcemap.js",
+    "path": "dependencies/node_modules/terser/lib/sourcemap.js",
     "line": 14,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/lib/transform.js",
+    "path": "dependencies/node_modules/terser/lib/transform.js",
     "line": 14,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/lib/utils/index.js",
+    "path": "dependencies/node_modules/terser/lib/utils/index.js",
     "line": 14,
     "text": "Copyright 2012 (c) Mihai Bazon <mihai.bazon@gmail.com>"
   },
   {
-    "path": "engines/iz2sciv-network/payloads/core.js",
+    "path": "engines/iz2sciv-core/connection/payloads/core.js",
     "line": 1,
     "text": "// SPDX-License-Identifier: MIT"
   },
   {
-    "path": "engines/iz2sciv-network/payloads/core.js",
+    "path": "engines/iz2sciv-core/connection/payloads/core.js",
     "line": 2,
     "text": "// Copyright (c) 2026 Gezine. See LICENSES/Gezine-MIT.txt."
   },
@@ -690,7 +690,7 @@
     "text": "Copyright (c) 2026 Gezine"
   },
   {
-    "path": "engines/iz2sciv-core/node_modules/esbuild/LICENSE.md",
+    "path": "dependencies/node_modules/esbuild/LICENSE.md",
     "line": 3,
     "text": "Copyright (c) 2020 Evan Wallace"
   },
@@ -740,347 +740,347 @@
     "text": "if (!upstreamLicense.includes(\"Copyright (c) 2026 Gezine\") ||"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/bzip2/LICENSE",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/bzip2/LICENSE",
     "line": 5,
     "text": "documentation, are copyright (C) 1996-2019 Julian R Seward.  All"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/expat-MIT.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/expat-MIT.txt",
     "line": 1,
     "text": "Copyright (c) 1998-2000 Thai Open Source Software Center Ltd and Clark Cooper"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/expat-MIT.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/expat-MIT.txt",
     "line": 2,
     "text": "Copyright (c) 2001-2017 Expat maintainers"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/freetype/FTL.TXT",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/freetype/FTL.TXT",
     "line": 6,
     "text": "Copyright 1996-2002, 2006 by"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/freetype/FTL.TXT",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/freetype/FTL.TXT",
     "line": 51,
     "text": "Portions of this software are copyright © <year> The FreeType"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/freetype/FTL.TXT",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/freetype/FTL.TXT",
     "line": 84,
     "text": "The FreeType  Project is copyright (C) 1996-2000  by David Turner,"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/freetype/GPLv2.TXT",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/freetype/GPLv2.TXT",
     "line": 4,
     "text": "Copyright (C) 1989, 1991 Free Software Foundation, Inc."
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/freetype/GPLv2.TXT",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/freetype/GPLv2.TXT",
     "line": 299,
     "text": "Copyright (C) <year>  <name of author>"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/freetype/GPLv2.TXT",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/freetype/GPLv2.TXT",
     "line": 321,
     "text": "Gnomovision version 69, Copyright (C) year  name of author"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
     "line": 5,
     "text": "Copyright © 2010-2022  Google, Inc."
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
     "line": 6,
     "text": "Copyright © 2015-2020  Ebrahim Byagowi"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
     "line": 7,
     "text": "Copyright © 2019,2020  Facebook, Inc."
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
     "line": 8,
     "text": "Copyright © 2012,2015  Mozilla Foundation"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
     "line": 9,
     "text": "Copyright © 2011  Codethink Limited"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
     "line": 10,
     "text": "Copyright © 2008,2010  Nokia Corporation and/or its subsidiary(-ies)"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
     "line": 11,
     "text": "Copyright © 2009  Keith Stribley"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
     "line": 12,
     "text": "Copyright © 2011  Martin Hosken and SIL International"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
     "line": 13,
     "text": "Copyright © 2007  Chris Wilson"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
     "line": 14,
     "text": "Copyright © 2005,2006,2020,2021,2022,2023  Behdad Esfahbod"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
     "line": 15,
     "text": "Copyright © 2004,2007,2008,2009,2010,2013,2021,2022,2023  Red Hat, Inc."
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
     "line": 16,
     "text": "Copyright © 1998-2005  David Turner and Werner Lemberg"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
     "line": 17,
     "text": "Copyright © 2016  Igalia S.L."
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
     "line": 18,
     "text": "Copyright © 2022  Matthias Clasen"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
     "line": 19,
     "text": "Copyright © 2018,2021  Khaled Hosny"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
     "line": 20,
     "text": "Copyright © 2018,2019,2020  Adobe, Inc"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/harfbuzz-MIT.txt",
     "line": 21,
     "text": "Copyright © 2013-2015  Alexei Podtelezhnikov"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/kaiHEN-GPL-2.0.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/kaiHEN-GPL-2.0.txt",
     "line": 4,
     "text": "Copyright (C) 1989, 1991 Free Software Foundation, Inc.,"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/kaiHEN-GPL-2.0.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/kaiHEN-GPL-2.0.txt",
     "line": 294,
     "text": "Copyright (C) <year>  <name of author>"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/kaiHEN-GPL-2.0.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/kaiHEN-GPL-2.0.txt",
     "line": 315,
     "text": "Gnomovision version 69, Copyright (C) year name of author"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/libarchive/LICENSE",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/libarchive/LICENSE",
     "line": 43,
     "text": "Copyright (c) 2003-2018 <author(s)>"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/libconfig/COPYING.LIB",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/libconfig/COPYING.LIB",
     "line": 5,
     "text": "Copyright (C) 1991, 1999 Free Software Foundation, Inc."
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/libconfig/COPYING.LIB",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/libconfig/COPYING.LIB",
     "line": 488,
     "text": "Copyright (C) <year>  <name of author>"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/libjpeg-turbo/LICENSE.md",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/libjpeg-turbo/LICENSE.md",
     "line": 94,
     "text": "Copyright (C)2009-2021 D. R. Commander.  All Rights Reserved.<br>"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/libjpeg-turbo/LICENSE.md",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/libjpeg-turbo/LICENSE.md",
     "line": 95,
     "text": "Copyright (C)2015 Viktor Szathmáry.  All Rights Reserved."
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/libkaihen-ISC.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/libkaihen-ISC.txt",
     "line": 1,
     "text": "Copyright (c) 2026 kaiHEN contributors"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/libnx-ISC.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/libnx-ISC.txt",
     "line": 1,
     "text": "Copyright 2017-2018 libnx Authors"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/libogg-BSD.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/libogg-BSD.txt",
     "line": 1,
     "text": "Copyright (c) 2002, Xiph.org Foundation"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/libounce-ISC.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/libounce-ISC.txt",
     "line": 1,
     "text": "Copyright (c) 2026 libounce contributors"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/libpng/LICENSE",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/libpng/LICENSE",
     "line": 7,
     "text": "* Copyright (c) 1995-2025 The PNG Reference Library Authors."
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/libpng/LICENSE",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/libpng/LICENSE",
     "line": 8,
     "text": "* Copyright (c) 2018-2025 Cosmin Truta."
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/libpng/LICENSE",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/libpng/LICENSE",
     "line": 9,
     "text": "* Copyright (c) 2000-2002, 2004, 2006-2018 Glenn Randers-Pehrson."
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/libpng/LICENSE",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/libpng/LICENSE",
     "line": 10,
     "text": "* Copyright (c) 1996-1997 Andreas Dilger."
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/libpng/LICENSE",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/libpng/LICENSE",
     "line": 11,
     "text": "* Copyright (c) 1995-1996 Guy Eric Schalnat, Group 42, Inc."
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/libpng/LICENSE",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/libpng/LICENSE",
     "line": 43,
     "text": "Copyright (c) 2000-2002, 2004, 2006-2018 Glenn Randers-Pehrson, are"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/libpng/LICENSE",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/libpng/LICENSE",
     "line": 72,
     "text": "Copyright (c) 1998-2000 Glenn Randers-Pehrson, are derived from"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/libpng/LICENSE",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/libpng/LICENSE",
     "line": 82,
     "text": "Copyright (c) 1996-1997 Andreas Dilger, are derived from libpng-0.88,"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/libpng/LICENSE",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/libpng/LICENSE",
     "line": 98,
     "text": "Copyright (c) 1995-1996 Guy Eric Schalnat, Group 42, Inc."
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/libvorbis-BSD.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/libvorbis-BSD.txt",
     "line": 1,
     "text": "Copyright (c) 2002-2020 Xiph.org Foundation"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/libwebp-BSD.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/libwebp-BSD.txt",
     "line": 1,
     "text": "Copyright (c) 2010, Google Inc. All rights reserved."
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/libzstd/COPYING",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/libzstd/COPYING",
     "line": 4,
     "text": "Copyright (C) 1989, 1991 Free Software Foundation, Inc.,"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/libzstd/COPYING",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/libzstd/COPYING",
     "line": 294,
     "text": "Copyright (C) <year>  <name of author>"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/libzstd/COPYING",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/libzstd/COPYING",
     "line": 315,
     "text": "Gnomovision version 69, Copyright (C) year name of author"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/libzstd/LICENSE",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/libzstd/LICENSE",
     "line": 5,
     "text": "Copyright (c) Meta Platforms, Inc. and affiliates. All rights reserved."
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/lz4-BSD.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/lz4-BSD.txt",
     "line": 2,
     "text": "Copyright (c) 2011-2016, Yann Collet"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/mimalloc-MIT.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/mimalloc-MIT.txt",
     "line": 3,
     "text": "Copyright (c) 2018-2025 Microsoft Corporation, Daan Leijen"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/notosans-OFL.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/notosans-OFL.txt",
     "line": 1,
     "text": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/)"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/nx-hbloader-ISC.md",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/nx-hbloader-ISC.md",
     "line": 1,
     "text": "Copyright 2017-2018 nx-hbloader Authors"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/nx-hbmenu-ISC.md",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/nx-hbmenu-ISC.md",
     "line": 1,
     "text": "Copyright 2017-2018 nx-hbmenu Authors"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/oniguruma-BSD.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/oniguruma-BSD.txt",
     "line": 4,
     "text": "Copyright (c) 2002-2019  K.Kosako  <kkosako0@gmail.com>"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/ounceshell-GPL-3.0.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/ounceshell-GPL-3.0.txt",
     "line": 4,
     "text": "Copyright (C) 2007 Free Software Foundation, Inc. <http://fsf.org/>"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/ounceshell-GPL-3.0.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/ounceshell-GPL-3.0.txt",
     "line": 635,
     "text": "Copyright (C) <year>  <name of author>"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/ounceshell-GPL-3.0.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/ounceshell-GPL-3.0.txt",
     "line": 655,
     "text": "<program>  Copyright (C) <year>  <name of author>"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/ouncevk/README.md",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/ouncevk/README.md",
     "line": 1,
     "text": "<!-- SPDX-License-Identifier: MIT -->"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/physfs-zlib.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/physfs-zlib.txt",
     "line": 1,
     "text": "Copyright (c) 2001-2022 Ryan C. Gordon <icculus@icculus.org> and others."
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/sdl2-zlib.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/sdl2-zlib.txt",
     "line": 1,
     "text": "Copyright (C) 1997-2023 Sam Lantinga <slouken@libsdl.org>"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/sdl2_image/COPYING.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/sdl2_image/COPYING.txt",
     "line": 3,
     "text": "Copyright (C) 1997-2018 Sam Lantinga <slouken@libsdl.org>"
   },
   {
-    "path": "engines/iz2s-core/runtime/package/licenses/sdl2_ttf/LICENSE.txt",
+    "path": "dependencies/iz2s-core/runtime/package/licenses/sdl2_ttf/LICENSE.txt",
     "line": 1,
     "text": "Copyright (C) 1997-2024 Sam Lantinga <slouken@libsdl.org>"
   },
   {
-    "path": "engines/iz2s-core/source/runtime-storage.patch",
+    "path": "dependencies/iz2s-core/source/runtime-storage.patch",
     "line": 134,
     "text": "// SPDX-License-Identifier: ISC"
   },
   {
-    "path": "engines/iz2s-core/source/runtime-storage.patch",
+    "path": "dependencies/iz2s-core/source/runtime-storage.patch",
     "line": 144,
     "text": "// SPDX-License-Identifier: ISC"
   },
@@ -1200,22 +1200,22 @@
     "text": "Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. Bitstream Vera"
   },
   {
-    "path": "modules/BlitBun/COPYRIGHT",
+    "path": "dependencies/browser-media/COPYRIGHT",
     "line": 1,
     "text": "Copyright (C) 2026 IZMYSH contributors"
   },
   {
-    "path": "modules/BlitBun/LICENSE",
+    "path": "dependencies/browser-media/LICENSE",
     "line": 4,
     "text": "Copyright (C) 1989, 1991 Free Software Foundation, Inc.,"
   },
   {
-    "path": "modules/BlitBun/LICENSE",
+    "path": "dependencies/browser-media/LICENSE",
     "line": 294,
     "text": "Copyright (C) <year>  <name of author>"
   },
   {
-    "path": "modules/BlitBun/LICENSE",
+    "path": "dependencies/browser-media/LICENSE",
     "line": 315,
     "text": "Gnomovision version 69, Copyright (C) year name of author"
   },

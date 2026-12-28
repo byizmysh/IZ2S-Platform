@@ -3,8 +3,8 @@
 const assert = require('node:assert/strict');
 const {randomUUID} = require('node:crypto');
 const path = require('node:path');
-const link = require('../engines/iz2s-core/tools/pc-link-service.cjs');
-const {pcmBytes,blitbunProfile} = require('../engines/iz2s-core/tools/pc-stream.cjs');
+const link = require('../dependencies/iz2s-core/tools/pc-link-service.cjs');
+const {pcmBytes,blitbunProfile} = require('../dependencies/iz2s-core/tools/pc-stream.cjs');
 
 const origin = 'http://127.0.0.1:39525';
 const stream = origin + '/stream/blitbun';

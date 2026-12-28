@@ -1,0 +1,309 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -20,5 +20,74 @@
+     std::mutex lock;
+     std::unique_ptr<PanePixels> pending;
++    // The VM belongs to one virtual display, never to the physical device.
++    // Its lifetime ends with the client even if the other pane stays open.
++    uint32_t next_id{}, active{};
++    bool registered{};
++    struct Backing { uint64_t address{}, size{}; };
++    std::array<Backing,16> backing{};
++    static SplitDisplay* Find(const void *key) {
++        for (auto* p=first;p;p=p->next) if (p->owner==key) return p;
++        return nullptr;
++    }
+ public:
++    // Use only the portable renderer's addressable space. User and
++    // display intervals are disjoint and reported with inclusive ends.
++    static constexpr uint64_t user_first=0x08000000ull, user_end=1ull<<36, display_end=1ull<<37;
++    static uint32_t CreateVm(const void* key) {
++        std::scoped_lock guard{registry_lock};
++        auto* p=Find(key);
++        if (!p || p->active) return 0;
++        if (!++p->next_id) ++p->next_id;
++        return p->active=p->next_id;
++    }
++    static bool RegisterVm(const void* key, uint32_t id) {
++        std::scoped_lock guard{registry_lock};
++        auto* p=Find(key);
++        if (!p || !id || p->active!=id || p->registered) return false;
++        return p->registered=true;
++    }
++    static bool MatchesVm(const void* key, uint32_t id) {
++        std::scoped_lock guard{registry_lock};
++        auto* p=Find(key);
++        return p && id && p->active==id && p->registered;
++    }
++    // Metadata for CPU window surfaces in the emulated process only.
++    // No host pointers or changes to system memory attributes.
++    static bool SetBacking(const void* key,uint64_t at,uint64_t size,bool prepare) {
++        if (!at || !size || ((at|size)&4095) || size>(64ull<<20) || at>UINT64_MAX-size)
++            return false;
++        std::scoped_lock guard{registry_lock};
++        auto* p=Find(key);
++        if (!p || !p->registered) return false;
++        Backing* empty=nullptr;
++        for (auto& b:p->backing) {
++            if (!b.size) { empty=&b; continue; }
++            if (b.address==at && b.size==size) {
++                if (!prepare) b={};
++                return true;
++            }
++            if (b.address<at+size && at<b.address+b.size) return false;
++        }
++        if (!prepare || !empty) return false;
++        *empty={at,size};
++        return true;
++    }
++    static bool HasBacking(const void* key,uint64_t at,uint64_t size) {
++        std::scoped_lock guard{registry_lock};
++        auto* p=Find(key);
++        if (!p || !p->registered || !size) return false;
++        for (const auto& b:p->backing)
++            if (at>=b.address && size<=b.size && at-b.address<=b.size-size) return true;
++        return false;
++    }
++    static void CloseVm(const void* key, uint32_t id) {
++        std::scoped_lock guard{registry_lock};
++        auto* p=Find(key);
++        if (p && id && p->active==id) {
++            p->backing={};
++            p->active=0;
++            p->registered=false;
++        }
++    }
+     explicit SplitDisplay(const void* key) : owner(key) {
+         std::scoped_lock guard{registry_lock};
+@@ -42,18 +111,21 @@
+         return false;
+     }
+-    void Publish(Ns1SplitMailbox& box, const PanePixels* vulkan=nullptr) {
++    void Publish(Ns1SplitMailbox& box, const PanePixels* vulkan=nullptr, bool invert_y=false) {
+         std::scoped_lock guard{lock};
+         const auto* pixels=vulkan ? vulkan : pending.get();
+-        if (!pixels || ns1_split_stop_requested(&box)) return;
+-        if (__atomic_load_n(&box.frame_state,__ATOMIC_ACQUIRE)!=NS1_SPLIT_WRITING &&
+-            !ns1_split_begin_frame(&box)) return;
+-        std::memcpy(box.bgra,pixels->data(),pixels->size());
++        // Only the producer winning EMPTY -> WRITING may commit. A busy
++        // consumer keeps the current frame and CPU retains the newest one.
++        if (!pixels || !ns1_split_begin_frame(&box)) return;
++        if (invert_y) {
++            for (size_t y=0; y<NS1_SPLIT_HEIGHT; ++y)
++                std::memcpy(box.bgra + y*NS1_SPLIT_STRIDE,
++                            pixels->data() + (NS1_SPLIT_HEIGHT-1-y)*NS1_SPLIT_STRIDE,
++                            NS1_SPLIT_STRIDE);
++        } else {
++            std::memcpy(box.bgra,pixels->data(),pixels->size());
++        }
+         ns1_split_complete_frame(&box);
+         if (!vulkan) pending.reset();
+     }
+-    void Cancel(Ns1SplitMailbox& box) {
+-        std::scoped_lock guard{lock};
+-        ns1_split_cancel_frame(&box);
+-    }
+ };
+ }
+--- a/platform/horizon-arm64/native-portable-v1/split_nro_core.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_nro_core.hpp
+@@ -40,5 +40,6 @@
+     Settings::values.cpu_debug_mode.SetValue(true);
+     Settings::values.cpuopt_fastmem.SetValue(false);
+-    Settings::values.program_args.SetValue("--iz2s-split");
++    // Host options do not belong in the guest command line.
++    Settings::values.program_args.SetValue("");
+ }
+
+@@ -121,6 +122,9 @@
+         display.Publish(mailbox);
+         auto& request = core.Renderer().Settings();
++        // An application may never use Vulkan. Keep the shared slot free
++        // for CPU surfaces until a GPU readback actually completes.
+         if (request.screenshot_requested.load(std::memory_order_acquire) ||
+-            !ns1_split_begin_frame(&mailbox)) return;
++            ns1_split_stop_requested(&mailbox) ||
++            __atomic_load_n(&mailbox.frame_state, __ATOMIC_ACQUIRE) != NS1_SPLIT_EMPTY) return;
+         if (!pane) {
+             pane = &mailbox;
+@@ -128,12 +132,8 @@
+             request.screenshot_bits = vulkan->data();
+             request.screenshot_framebuffer_layout = frame_layout;
+-            // Offscreen Vulkan copies top-down BGRA and calls this on the
+-            // GPU worker. Keep the mailbox alive through Core shutdown.
++            // The GPU worker owns its staging buffer until the callback
++            // returns. The mailbox lives through Core shutdown.
+             request.screenshot_complete_callback = [this,target = pane](bool invert_y) noexcept {
+-                if (invert_y) {
+-                    display.Cancel(*target);
+-                    return;
+-                }
+-                display.Publish(*target, vulkan.get());
++                display.Publish(*target, vulkan.get(), invert_y);
+             };
+         }
+--- a/platform/horizon-arm64/native-portable-v1/split-graphics.inc
++++ b/platform/horizon-arm64/native-portable-v1/split-graphics.inc
+@@ -281,7 +281,10 @@
+     Kernel::KEvent* ready{};
+     std::array<bool,17> clients{};
++    const void* owner;
++    u32 vm{};
+     CpuBuffers(Core::System& sys,std::shared_ptr<Images> img)
+-        : images{std::move(img)}, events{sys,"SplitBuffers"} {}
++        : images{std::move(img)}, events{sys,"SplitBuffers"}, owner{&sys} {}
+     ~CpuBuffers() {
++        Ns1::SplitDisplay::CloseVm(owner,vm);
+         if(ready)events.CloseEvent(ready);
+         std::scoped_lock lk{images->guard};
+@@ -312,4 +315,5 @@
+             const u64 start=Pair(w),last=Pair(w,2);
+             if(start && last>=start && last!=UINT64_MAX && last-start<64*1024*1024 &&
++               (!state->vm || Ns1::SplitDisplay::HasBacking(state->owner,start,last-start+1)) &&
+                c.GetThread().GetOwnerProcess()->GetMemory().IsValidVirtualAddressRange(start,last-start+1)) {
+                 for(u32 i=1;i<img.ranges.size();++i)if(!img.ranges[i].size) {
+@@ -338,5 +342,5 @@
+         : ServiceFramework{sys,"SplitClient"},state{std::move(s)} {
+         RegisterHandlersTipc({SPLIT_CMD(11),SPLIT_CMD(12),SPLIT_CMD(21),SPLIT_CMD(22),
+-                              SPLIT_CMD(33),SPLIT_CMD(41),SPLIT_CMD(42)});
++                              SPLIT_CMD(33),SPLIT_CMD(41),SPLIT_CMD(42),SPLIT_CMD(202),SPLIT_CMD(203)});
+     }
+ private:
+@@ -373,5 +377,16 @@
+             return Child(c,svc);
+         }
+-        case 33:return Unsupported(c,"GSV GPU VM");
++        case 33:
++            if (w.size()!=1 || w[0]!=0 || s.vm || !s.ready) break;
++            s.vm=Ns1::SplitDisplay::CreateVm(s.owner);
++            if (!s.vm) break;
++            return Value(c,s.vm);
++        case 202: case 203: {
++            if(w.size()!=1 || !s.vm || w[0]!=s.vm) break;
++            using D=Ns1::SplitDisplay;
++            if(c.GetCommand()==202)
++                return Value(c,std::array<u64,2>{D::user_end,D::display_end-1});
++            return Value(c,std::array<u64,9>{1,D::user_first,D::user_end-1});
++        }
+         case 41:
+             if(w.size()!=6 || !Pair(w) || Pair(w,2) || Pair(w,4))break;
+@@ -568,4 +583,11 @@
+         case 115:if(w.size()!=2)break;frame_mode=Pair(w);return Value(c,frame_mode);
+         case 1101:case 1102:return Finish(c);
++        case 434:{
++            auto buffers=cpu_buffers.lock();
++            if(!buffers || w.size()!=1) break;
++            std::scoped_lock lk{images->guard};
++            if(buffers->vm!=w[0] || !Ns1::SplitDisplay::RegisterVm(&system,w[0])) break;
++            return Finish(c);
++        }
+         case 497:{
+             if(w.size()!=2 || Pair(w)!=4 || !cpu_buffers.expired())break;
+--- a/platform/horizon-arm64/native-portable-v1/split-services.patch
++++ b/platform/horizon-arm64/native-portable-v1/split-services.patch
+@@ -268,2 +268,38 @@
+          default:
+              break;
++--- nvdrv/devices/nvhost_as_gpu.cpp
+++++ nvdrv/devices/nvhost_as_gpu.cpp
++@@ -3,6 +3,7 @@
++ // SPDX-FileCopyrightText: 2025 citron Emulator Project
++ // SPDX-License-Identifier: GPL-3.0-or-later
++
+++#include "split_vi2.hpp"
++ #include <cstring>
++ #include <utility>
++
++@@ -47,6 +48,25 @@
++         case 0x8:
++             return WrapFixed(this, &nvhost_as_gpu::GetVARegions1, input, output);
++         case 0x9:
+++            if (command.raw==0x40284109 && input.size()==sizeof(IoctlAllocAsEx)) {
+++                IoctlAllocAsEx request{};
+++                std::memcpy(&request,input.data(),sizeof(request));
+++                if (request.flags==5) {
+++                    // CPU window import. Allocate only the guest user interval
+++                    // within the bounds requested by the app. The legacy
+++                    // command uses the last field as a split, imports do not.
+++                    using D=Ns1::SplitDisplay;
+++                    if (request.reserved || request.big_page_size || request.va_range_split ||
+++                        request.va_range_start!=D::user_first || request.va_range_end<D::user_end ||
+++                        !D::MatchesVm(&system,static_cast<u32>(request.as_fd)))
+++                        return NvResult::BadValue;
+++                    IoctlAllocAsEx local{};
+++                    local.va_range_start=D::user_first;
+++                    local.va_range_split=VM::DEFAULT_VA_SPLIT;
+++                    local.va_range_end=D::user_end;
+++                    return AllocAsEx(local);
+++                }
+++            }
++             return WrapFixed(this, &nvhost_as_gpu::AllocAsEx, input, output);
++         case 0x14:
++             return WrapVariable(this, &nvhost_as_gpu::Remap, input, output);
+--- a/platform/horizon-arm64/native-portable-v1/split-app-info.patch
++++ b/platform/horizon-arm64/native-portable-v1/split-app-info.patch
+@@ -27,2 +27,33 @@
+              *result = process->GetCoreMask();
+              R_SUCCEED();
++--- kernel/svc.cpp
+++++ kernel/svc.cpp
++@@ -5,6 +5,9 @@
++ // This file is automatically generated using svc_generator.py.
++
++ #include <type_traits>
+++#include "core/memory.h"
+++#include "core/hle/kernel/svc_results.h"
+++#include "split_vi2.hpp"
++
++ #include "common/profiling.h"
++ #include "core/arm/arm_interface.h"
++@@ -4185,6 +4188,18 @@
++ }
++
++ static void Call64(Core::System& system, u32 imm, std::span<uint64_t, 8> args) {
+++    // Model only libounce CPU-window backing inside this virtual display.
+++    if (imm == 0x80) {
+++        const auto address = GetArg64(args,0), bytes = GetArg64(args,1);
+++        const auto mask = GetArg32(args,2), value = GetArg32(args,3);
+++        const bool ok = mask==0x20 && (value==mask || value==0) &&
+++            address && bytes && bytes<=(64ull<<20) && address<=UINT64_MAX-bytes &&
+++            !((address|bytes)&4095) &&
+++            GetCurrentProcess(system.Kernel()).GetMemory().IsValidVirtualAddressRange(address,bytes) &&
+++            Ns1::SplitDisplay::SetBacking(&system,address,bytes,value!=0);
+++        SetArg32(args,0,ok ? ResultSuccess.raw : ResultInvalidArgument.raw);
+++        return;
+++    }
++     switch (static_cast<SvcId>(imm)) {
++     case SvcId::SetHeapSize:
++         return SvcWrap_SetHeapSize64(system, args);
+--- a/tools/split_app_services.py
++++ b/tools/split_app_services.py
+@@ -16,5 +16,5 @@
+     inputs = [Path(__file__).resolve(), patch, graphics, patch.with_name('split_vi2.hpp'), patch.with_name('split_runtime_mailbox.h')]
+     objects = []
+-    units = ('nvdrv/devices/nvhost_ctrl_gpu.cpp', 'audio/audio.cpp', 'ns/platform_service_manager.cpp', 'am/service/self_controller.cpp')
++    units = ('nvdrv/devices/nvhost_as_gpu.cpp', 'nvdrv/devices/nvhost_ctrl_gpu.cpp', 'audio/audio.cpp', 'ns/platform_service_manager.cpp', 'am/service/self_controller.cpp')
+     for name in (*units, 'ns/platform_service_manager.h', 'am/service/self_controller.h', 'nvdrv/nvdrv_interface.h'):
+         (service / name).parent.mkdir(exist_ok=True, parents=True)
+@@ -28,9 +28,12 @@
+     hle = service.parent
+     (hle / info).parent.mkdir(parents=True, exist_ok=True)
++    dispatch = 'kernel/svc.cpp'
++    shutil.copyfile(base.parent / dispatch, hle / dispatch)
++    inputs.extend((base.parent / dispatch, hle / dispatch))
+     shutil.copyfile(base.parent / info, hle / info)
+     inputs.extend((base.parent / info, hle / info, info_patch))
+     run(['patch', '--batch', '--forward', '--fuzz=0', '-d', str(hle),
+          '-p0', '-i', str(info_patch)], 'prepare-split-app-info')
+-    for name in (*units, info):
++    for name in (*units, info, dispatch):
+         tag = 'split-svc-' + Path(name).stem
+         obj = output / (tag + '.o')
+@@ -39,5 +42,5 @@
+         command.insert(2, '-I' + str(patch.parent))
+         command.append('-I' + str(opus))
+-        command[command.index('-c') + 1] = str((hle if name == info else service) / name)
++        command[command.index('-c') + 1] = str((hle if name in (info,dispatch) else service) / name)
+         command[command.index('-o') + 1] = str(obj)
+         command[command.index('-MF') + 1] = str(output / (tag + '.d'))

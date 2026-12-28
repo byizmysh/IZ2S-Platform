@@ -61,7 +61,7 @@
   "licenseIndex": "LICENSES/INDEX.md",
   "sourceNotices": "LICENSES/copyrights.json",
   "npmComponents": "LICENSES/npm-components.json",
-  "engineProvenance": "engines/iz2s-core/runtime/provenance.json",
+  "engineProvenance": "dependencies/iz2s-core/runtime/provenance.json",
   "firmwareNotices": [
     "LICENSES/historical-input-devices/devices/cardputer-adv/firmware/NOTICE.txt",
     "LICENSES/historical-input-devices/devices/switch1/firmware/UPSTREAM.json"
@@ -80,7 +80,7 @@
       ],
       "source": "https://github.com/Gezine/CivSwitch",
       "notices": [
-        "engines/iz2sciv-shared/LICENSE",
+        "engines/iz2sciv-core/shared/LICENSE",
         "engines/iz2sciv-core/persist/LICENSE"
       ]
     },
@@ -91,8 +91,8 @@
       ],
       "source": "https://github.com/ItsNerisma/CivSwitchLDN",
       "notices": [
-        "engines/iz2sciv-network/LICENSE",
-        "engines/iz2sciv-network/THIRD_PARTY_NOTICES.md"
+        "engines/iz2sciv-core/connection/LICENSE",
+        "engines/iz2sciv-core/connection/THIRD_PARTY_NOTICES.md"
       ]
     },
     {
@@ -124,7 +124,7 @@
       ],
       "source": "https://github.com/kinnay/LDN",
       "notices": [
-        "engines/iz2sciv-network/LICENSES/LDN-GPL-3.0.txt"
+        "engines/iz2sciv-core/connection/LICENSES/LDN-GPL-3.0.txt"
       ]
     },
     {
@@ -184,7 +184,7 @@
   "nroSharedLibraries": {
     "release": "KaiHEN 20261127.1",
     "inventory": "sources/nro-runtime-stage2/shared-libraries.json",
-    "licenses": "engines/iz2s-core/runtime/package/licenses/",
+    "licenses": "dependencies/iz2s-core/runtime/package/licenses/",
     "dynamicNroOnly": true
   },
   "izaGraphicsCleanup": {

@@ -1,0 +1,88 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/fp_decode.inc
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/fp_decode.inc
+@@ -6,4 +6,58 @@
+   auto step=[&]{sim.WritePc(reinterpret_cast<const Instruction*>(pc+4),Simulator::NoBranchLog);retired++;};
+   auto calculate=[&](Fp::Op op,u64 a,u64 b=0){control();const auto r=Fp::Execute(op,a,b,fpcr,fpsr);fpsr=r.fpsr;return r;};
++  // Packed arithmetic and scalar/vector indexed elements used by UI
++  // transforms. Keep old rm and rd visible until all lanes are complete.
++  {
++   enum class Math {None,Mul,Plus,Minus,Abs,Neg,Sqrt};
++   Math math=Math::None;
++   bool scalar=false,indexed=false;
++   switch(w&NEON3SameFPMask){
++    case NEON_FMLA:math=Math::Plus;break;
++    case NEON_FMLS:math=Math::Minus;break;
++   }
++   switch(w&NEON2RegMiscFPMask){
++    case NEON_FABS:math=Math::Abs;break;
++    case NEON_FNEG:math=Math::Neg;break;
++    case NEON_FSQRT:math=Math::Sqrt;break;
++   }
++   switch(w&NEONByIndexedElementFPMask){
++    case NEON_FMUL_byelement:math=Math::Mul;indexed=true;break;
++    case NEON_FMLA_byelement:math=Math::Plus;indexed=true;break;
++    case NEON_FMLS_byelement:math=Math::Minus;indexed=true;break;
++   }
++   switch(w&NEONScalarByIndexedElementFPMask){
++    case NEON_FMUL_byelement_scalar:math=Math::Mul;indexed=scalar=true;break;
++    case NEON_FMLA_byelement_scalar:math=Math::Plus;indexed=scalar=true;break;
++    case NEON_FMLS_byelement_scalar:math=Math::Minus;indexed=scalar=true;break;
++   }
++   if(math!=Math::None){
++    control();
++    const bool wide=(w&(1u<<22))!=0,full=(w&NEON_Q)!=0;
++    const unsigned width=wide?64:32,high=(w>>11)&1,low=(w>>21)&1;
++    if(wide && (!full || (indexed && low)))
++      throw Stop{Core::HaltReason::PrefetchAbort,"fp-reserved-index"};
++    const unsigned count=scalar?1:(full?128u:64u)/width,index=wide?high:2*high+low;
++    const auto sign=u64(1)<<(width-1);
++    u128 result{};
++    for(unsigned i=0;i<count;i++){
++     const auto a=lane(rn,width,i);
++     u64 value;
++     if(math==Math::Abs)value=a&~sign;
++     else if(math==Math::Neg)value=a^sign;
++     else if(math==Math::Sqrt)value=calculate(wide?Fp::Op::SqrtD:Fp::Op::SqrtS,a).bits;
++     else {
++      const auto b=lane(rm,width,indexed?index:i);
++      if(math==Math::Mul)value=calculate(wide?Fp::Op::MulD:Fp::Op::MulS,a,b).bits;
++      else {
++       const auto f=Fp::Fused(math==Math::Minus?1u:0u,wide,a,b,lane(rd,width,i),fpcr,fpsr);
++       fpsr=f.fpsr;
++       value=f.bits;
++      }
++     }
++     memcpy(reinterpret_cast<unsigned char*>(&result)+i*(width/8),&value,width/8);
++    }
++    sim.WriteVRegister(rd,result);step();return true;
++   }
++  }
+   // Vector floating comparisons return all-ones or zero for each lane.
+   // The scalar backend applies the guest FPCR and accumulates FPSR.
+--- a/tests/split-vi2.c
++++ b/tests/split-vi2.c
+@@ -39,4 +39,24 @@
+ #define PIXEL_BYTES (160u*128*4)
+ int main(void) {
++    // Indexed broadcasts include overlapping source and destination.
++    const float xy[4]={1,2,3,4}, scale[4]={5,6,7,8};
++    const double dz[2]={2,3};
++    float matrix[24]; double doubles[4];
++    __asm__ volatile(
++      "ldr q31,[%0]\nldr q0,[%1]\nldr q2,[%2]\n"
++      "fmul v31.2s,v31.2s,v0.s[1]\nstr q31,[%3]\n"
++      "fmla v31.2s,v0.2s,v31.s[0]\nstr q31,[%3,#16]\n"
++      "ldr q1,[%0]\nfmla v1.4s,v0.4s,v1.4s\nstr q1,[%3,#32]\n"
++      "fmls v1.4s,v0.4s,v0.s[3]\nstr q1,[%3,#48]\n"
++      "fabs v1.4s,v1.4s\nfneg v1.4s,v1.4s\nstr q1,[%3,#64]\n"
++      "fmul s0,s0,v0.s[2]\nstr q0,[%3,#80]\n"
++      "fmul v3.2d,v2.2d,v2.d[1]\nstr q3,[%4]\n"
++      "fmls v3.2d,v2.2d,v2.2d\nfsqrt v3.2d,v3.2d\nstr q3,[%4,#16]\n"
++      :: "r"(xy),"r"(scale),"r"(dz),"r"(matrix),"r"(doubles)
++      : "memory","v0","v1","v2","v3","v31");
++    const float wanted[24]={6,12,0,0,36,48,0,0,6,14,24,36,-34,-34,-32,-28,
++                            -34,-34,-32,-28,35,0,0,0};
++    const double wanted_d[4]={6,9,1.4142135623730951,0};
++    if(memcmp(matrix,wanted,sizeof wanted) || memcmp(doubles,wanted_d,sizeof wanted_d))return 15;
+     const unsigned char pattern[8] __attribute__((aligned(8)))={1,2,3,4,5,6,7,8};
+     u64 b,h,w,q;

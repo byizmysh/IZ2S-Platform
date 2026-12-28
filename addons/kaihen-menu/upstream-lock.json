@@ -1,0 +1,72 @@
+{
+  "archive": {
+    "bytes": 21005617,
+    "name": "kaiHEN-20261219.1.zip",
+    "sha256": "8ca005f6e496b94eed6293eba591dc8fcd667289fcc6f699f90019db43a3cd68"
+  },
+  "consoleVerified": false,
+  "files": {
+    "hbmenu.nro": {
+      "bytes": 11852414,
+      "sha256": "e35776c5dbca6ef7694eaba9f9ff72a2cc619eed6ca73abbb1d41198e1fe1447"
+    },
+    "kaihen/bin/attach/subsdk": {
+      "bytes": 1203,
+      "sha256": "8e53ef4d0980bc824e29a998b72f22d0db1e7c213a5cca12cc37a022fc08cb01"
+    },
+    "kaihen/bin/bootstrap.bin": {
+      "bytes": 33856,
+      "sha256": "f9c110a137a5d18f75e632a0f68c21ced4e173a90a822d323fd523ab70044d81"
+    },
+    "kaihen/bin/game/main": {
+      "bytes": 71915,
+      "sha256": "b988d45167ac52e1fa777fe71fcde1a21c92d29512f0540c1f7402a3462e161e"
+    },
+    "kaihen/bin/hen/main": {
+      "bytes": 271199,
+      "sha256": "7ff7f38647a134cbba41846ff88f57b82077ee8addf6fd09f76c71bf46b5a725"
+    },
+    "kaihen/bin/ro/main": {
+      "bytes": 44220,
+      "sha256": "a40e7ff90ba9cb1ac4f339ed165523440dbcbf211126a993f7efd2e5c0385ff3"
+    },
+    "kaihen/lib/libEGL.so.1": {
+      "bytes": 12288,
+      "sha256": "02df70d8d7d7a5d150de2fb72455fe04fab0bb2f7451e6606f4da2c31e1e3120"
+    },
+    "kaihen/lib/libGL.so.1": {
+      "bytes": 12288,
+      "sha256": "66d8131cdbea276cfd1147a6a9ee7cc6f918bda7249c2b43b5beb3f63b3856ae"
+    },
+    "kaihen/lib/libGLESv2.so.2": {
+      "bytes": 12288,
+      "sha256": "a55d9de52f315899143cd5d8c8ff785ac16a31aef68ccc6942c4065264d2bdc2"
+    },
+    "kaihen/lib/libounce.so.1": {
+      "bytes": 2355200,
+      "sha256": "8b69349df178a1861d782a47aabfc7668cbc32e2f7a0061783e1fe641b94e881"
+    },
+    "kaihen/lib/libouncevk-gl.so.1": {
+      "bytes": 12644352,
+      "sha256": "65b927e5f5117450690f7d7c09ceafa939486ac935a22d79e349028098168f4b"
+    },
+    "kaihen/lib/libouncevk.so.1": {
+      "bytes": 9277440,
+      "sha256": "9bc713564fbcf8b26cb0ff3733996d989b864d519e1c9ac05a3256fc0af664fb"
+    },
+    "kaihen/lib/libstdc++.so.6": {
+      "bytes": 2756608,
+      "sha256": "559276ade71fcec0a6f72304871d8774843448aec1154465132efb3318117c8c"
+    },
+    "kaihen/lib/libvulkan.so.1": {
+      "bytes": 12288,
+      "sha256": "93f7b556817df5f7b0aa0a32a75aabd923a907714d82b3ae85a12c4f70ca67c0"
+    },
+    "kaihen/system.json": {
+      "bytes": 1386,
+      "sha256": "b39e3e2d43ef58b1cccd5de6d1d459d0ae85d8e468610ca17a58f1776e989e55"
+    }
+  },
+  "format": "iz2s.upstream-files.v1",
+  "version": "20261219.1"
+}

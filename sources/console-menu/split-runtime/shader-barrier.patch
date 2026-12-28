@@ -1,0 +1,15 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -1164,10 +1164,10 @@
+                     s.reference=*data;
+                 } else if(num==1 && opcode!=5 &&
++                          ((method==0x87 && !(*data&~0x1017u)) ||
+                           (sub ? ((method==0x44 && !*data) || (method==0xa6 && *data<=1) ||
+-                                  (method==0x87 && !(*data&~0x1017u)) ||
+                                   (method==0x4a2 && !*data) ||
+                                   (method==0x5a6 && !(*data&~0x1011u))) :
+                                  ((method==0x15b && !*data) ||
+-                                  (method==0x369 && !(*data&~0x1011u))))) {
++                                  (method==0x369 && !(*data&~0x1011u)))))) {
+                     // This synchronous guest-only path has no shader cache.
+                     ++s.cache_epoch;

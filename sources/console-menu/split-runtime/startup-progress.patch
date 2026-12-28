@@ -1,0 +1,128 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_runtime_mailbox.h
++++ b/platform/horizon-arm64/native-portable-v1/split_runtime_mailbox.h
+@@ -4,4 +4,5 @@
+
+ #include <stdint.h>
++#include <stddef.h>
+ #include <string.h>
+
+@@ -54,8 +55,17 @@
+     uint32_t audio_epoch, audio_write, audio_read;
+     Ns1SplitPcmBlock audio[NS1_SPLIT_PCM_BLOCKS];
++    /* Optional monotonic startup hint in the previous alignment gap.
++     * A zero-initialized older worker simply keeps the original deadline. */
++    uint32_t startup_pages;
+     /* Parent-owned file channel, initialized before starting the runtime. */
+     uint64_t file_mailbox;
+     uint64_t host_services;
+ } Ns1SplitMailbox;
++
++#define NS1_SPLIT_STARTUP_DONE UINT32_MAX
++#define NS1_SPLIT_STARTUP_BUCKETS 262144u
++typedef char Ns1SplitStartupLayout[
++    (sizeof(Ns1SplitMailbox)==247008 && offsetof(Ns1SplitMailbox,startup_pages)==246988 &&
++     offsetof(Ns1SplitMailbox,file_mailbox)==246992) ? 1 : -1];
+
+ typedef struct {
+--- a/platform/horizon-arm64/native-portable-v1/split_pad_delivery.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_pad_delivery.hpp
+@@ -6,4 +6,5 @@
+ #include <array>
+ #include "native_input_mailbox.h"
++#include "split_runtime_mailbox.h"
+ namespace Core::Memory { class Memory; }
+ namespace Ns1::SplitPad {
+@@ -111,5 +112,6 @@
+     }
+ };
+-void bind(Core::Memory::Memory& memory, const void* hid, const Ns1NativeInputMailbox* pad);
++void bind(Core::Memory::Memory& memory, const void* hid, const Ns1NativeInputMailbox* pad,
++          Ns1SplitMailbox* frames=nullptr);
+ std::uint64_t publish(const void* hid,const void* full,const void* legacy,std::uint64_t buttons);
+ }
+--- a/platform/horizon-arm64/native-portable-v1/split-main.cpp
++++ b/platform/horizon-arm64/native-portable-v1/split-main.cpp
+@@ -44,5 +44,5 @@
+         if (input_mailbox) {
+             auto& hid = guest.System().HIDCore();
+-            Ns1::SplitPad::bind(guest.System().ApplicationMemory(), &hid, input_mailbox);
++            Ns1::SplitPad::bind(guest.System().ApplicationMemory(), &hid, input_mailbox, &mailbox);
+             touch = std::make_unique<Ns1::SplitTouch>(mailbox);
+             input = std::make_unique<Ns1::NativeInput>(hid, input_mailbox);
+--- a/platform/horizon-arm64/native-portable-v1/source/core/reservation_coherence.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/core/reservation_coherence.cpp
+@@ -25,4 +25,23 @@
+     const Ns1NativeInputMailbox* pad_source{};
+     SplitPad::Delivery delivery;
++    // Record each 4 KiB page bucket once under domain.mappings. Collisions
++    // can only undercount. No addresses or contents leave this instance.
++    std::array<std::uint64_t,NS1_SPLIT_STARTUP_BUCKETS/64> touched{};
++    std::atomic<std::uint32_t*> startup{};
++    void observe_page(std::uint64_t va) {
++        auto* counter=startup.load(std::memory_order_acquire);
++        if (!counter) return;
++        const auto i=(va>>12)&(NS1_SPLIT_STARTUP_BUCKETS-1);
++        auto& bits=touched[i>>6];
++        const std::uint64_t mask=std::uint64_t(1)<<(i&63);
++        if (bits&mask) return;
++        bits|=mask;
++        // A single publisher, serialized by the mapping lock. The launcher
++        // may seal the counter concurrently when it takes the first frame.
++        auto n=__atomic_load_n(counter,__ATOMIC_RELAXED);
++        if (n>=NS1_SPLIT_STARTUP_BUCKETS ||
++            !__atomic_compare_exchange_n(counter,&n,n+1,false,__ATOMIC_RELAXED,__ATOMIC_RELAXED))
++            startup.store(nullptr,std::memory_order_release);
++    }
+     Detail::Resolver quantum_resolver;
+     std::atomic<bool> registered{true};
+@@ -525,7 +544,10 @@
+     // One validated page is one complete operation. Multi-page writes
+     // still take the ordinary validate-all-pages path below.
+-    if (input) return domain.storage.Write(resolved.physical_offset,input,size).status;
+-    auto status=domain.storage.Read(resolved.physical_offset,output,size).status;
+-    if (!fetch && status==Status::Ok) id.note(resolved.physical_offset,size);
++    const auto status=input ? domain.storage.Write(resolved.physical_offset,input,size).status
++                            : domain.storage.Read(resolved.physical_offset,output,size).status;
++    if (status==Status::Ok) {
++        id.observe_page(va);
++        if (!input && !fetch) id.note(resolved.physical_offset,size);
++    }
+     return status;
+ }
+@@ -805,9 +827,10 @@
+ #if defined(NS1_SPLIT_DATA_GUARD)
+ namespace Ns1::SplitPad {
+-void bind(Core::Memory::Memory& memory,const void* hid,const Ns1NativeInputMailbox* pad) {
++void bind(Core::Memory::Memory& memory,const void* hid,const Ns1NativeInputMailbox* pad,
++          Ns1SplitMailbox* frames) {
+     using namespace CoreReservations;
+     std::scoped_lock lock{registry_mutex};
+     const auto it=memories.find(&memory);
+-    if (!hid || !ns1_input_valid(pad) || it==memories.end() || !it->second.identity_state ||
++    if ((frames && !ns1_split_valid(frames)) || !hid || !ns1_input_valid(pad) || it==memories.end() || !it->second.identity_state ||
+         it->second.identity_state->pad_owner)
+         throw std::logic_error("Split controller needs its own live application memory");
+@@ -815,4 +838,5 @@
+     id.pad_owner=hid;
+     id.pad_source=pad;
++    if(frames) id.startup.store(&frames->startup_pages,std::memory_order_release);
+ }
+ std::uint64_t publish(const void* hid,const void* full,const void* legacy,std::uint64_t buttons) {
+--- a/tests/split-nro-host.cpp
++++ b/tests/split-nro-host.cpp
+@@ -108,5 +108,5 @@
+             throw std::runtime_error("Missing launcher pad");
+         auto& hid = runtime.System().HIDCore();
+-        Ns1::SplitPad::bind(runtime.System().ApplicationMemory(), &hid, source);
++        Ns1::SplitPad::bind(runtime.System().ApplicationMemory(), &hid, source, &frames);
+         touch = std::make_unique<Ns1::SplitTouch>(frames);
+         input = std::make_unique<Ns1::NativeInput>(hid, source);
+--- a/tools/check-nro-split-local.py
++++ b/tools/check-nro-split-local.py
+@@ -54,5 +54,5 @@
+     if args.app_frames is not None and (not args.app_pair or args.live_launcher or not 1 <= args.app_frames <= 120):
+         parser.error('--app-frames requires offscreen --app-pair and a value in 1..120')
+-    app_seconds = args.app_seconds or 70
++    app_seconds = args.app_seconds or (450 if args.live_launcher and observe else 70)
+     if args.live_launcher and args.app_seconds is not None:
+         parser.error('the launcher uses its own per-window deadlines')

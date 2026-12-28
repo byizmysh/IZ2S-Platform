@@ -1,0 +1,26 @@
+[
+  {
+    "path": "bootstrap.bin",
+    "bytes": 33856,
+    "sha256": "f9c110a137a5d18f75e632a0f68c21ced4e173a90a822d323fd523ab70044d81",
+    "upstreamPath": "kaihen/bin/bootstrap.bin"
+  },
+  {
+    "path": "ro/main",
+    "bytes": 44220,
+    "sha256": "a40e7ff90ba9cb1ac4f339ed165523440dbcbf211126a993f7efd2e5c0385ff3",
+    "upstreamPath": "kaihen/bin/ro/main"
+  },
+  {
+    "path": "core/main",
+    "bytes": 271199,
+    "sha256": "7ff7f38647a134cbba41846ff88f57b82077ee8addf6fd09f76c71bf46b5a725",
+    "upstreamPath": "kaihen/bin/hen/main"
+  },
+  {
+    "path": "game/main",
+    "bytes": 71915,
+    "sha256": "b988d45167ac52e1fa777fe71fcde1a21c92d29512f0540c1f7402a3462e161e",
+    "upstreamPath": "kaihen/bin/game/main"
+  }
+]

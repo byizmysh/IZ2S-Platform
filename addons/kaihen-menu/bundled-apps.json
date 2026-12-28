@@ -1,0 +1,172 @@
+{
+  "format": "iz2s.bundled-apps.v1",
+  "applications": {
+    "iz2s-cheese": {
+      "name": "IZ2S Cheese",
+      "version": "1.0-11",
+      "entry": "switch/iz2s-cheese/iz2s-cheese.nro",
+      "sourceArtifact": {
+        "name": "iz2s-cheese.nro",
+        "bytes": 2142979,
+        "sha256": "5d33c005952d0cf8d52d12f18e3178e7a328c1dd1903947cdbc1514462992513"
+      }
+    },
+    "nx2-brerun": {
+      "name": "NX2 BreRun",
+      "version": "1.2",
+      "entry": "switch/nx2-brerun/nx2-brerun.nro",
+      "sourceArchive": {
+        "bytes": 16424611,
+        "sha256": "0d5206d1284f58d98d97e60ce55c73fff567731279715b2f9a192d3911a38680"
+      },
+      "sourceCommit": "8e9daba262f5fc89e5c6913e9671e5f34df3abe6",
+      "sourceArtifact": {
+        "name": "nx2-brerun-v1.2.nro",
+        "bytes": 41525164,
+        "sha256": "82e6fa676515c6c83ea8d934745431b6ab4c2adf75d97859fb26e4140edd74da"
+      }
+    }
+  },
+  "files": {
+    "switch/iz2s-cheese/licenses/DejaVu.txt": {
+      "bytes": 8816,
+      "sha256": "7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93"
+    },
+    "switch/iz2s-cheese/licenses/LICENSE": {
+      "bytes": 1076,
+      "sha256": "892d5b16d5c95482204baacc0714e572d41eb9eec04400c2ad738069d36904b9"
+    },
+    "switch/iz2s-cheese/licenses/Octicons.txt": {
+      "bytes": 1068,
+      "sha256": "da259c8bd0de62713ccdcf88910aebca810644f98c2c912bad814fc79ea778df"
+    },
+    "switch/iz2s-cheese/licenses/miniz.txt": {
+      "bytes": 2402,
+      "sha256": "e295845367df64fe516a4ebd96c8cb3863244ae0347d4f1b138ca84e31f1ca74"
+    },
+    "switch/iz2s-cheese/iz2s-cheese.nro": {
+      "bytes": 2142979,
+      "sha256": "5d33c005952d0cf8d52d12f18e3178e7a328c1dd1903947cdbc1514462992513"
+    },
+    "switch/nx2-brerun/nx2-brerun.nro": {
+      "bytes": 41525164,
+      "sha256": "82e6fa676515c6c83ea8d934745431b6ab4c2adf75d97859fb26e4140edd74da"
+    },
+    "switch/nx2-brerun/licenses/LICENSE": {
+      "bytes": 18092,
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+    },
+    "switch/nx2-brerun/licenses/THIRD_PARTY_LICENSES.txt": {
+      "bytes": 19575,
+      "sha256": "0618a31459e6710a44929f4baafc43b20019d5dcf7a5f7829f5c83e6e01a8f47"
+    },
+    "switch/nx2-brerun/licenses/THIRD_PARTY_NOTICES.md": {
+      "bytes": 8960,
+      "sha256": "6ca6e82ef3dd8f2f6fda49685e11c65260ddd90e35797aca8705f19cb58edaa8"
+    },
+    "switch/nx2-brerun/licenses/common/FatFs.txt": {
+      "bytes": 1913,
+      "sha256": "b896e32fb2cdb3fc8b3b6fd854706fca4ac55619fbb6d5eb2429cb05ee338966"
+    },
+    "switch/nx2-brerun/licenses/common/GCC-Runtime-Exception-3.1.txt": {
+      "bytes": 3324,
+      "sha256": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74"
+    },
+    "switch/nx2-brerun/licenses/common/GPL-2.0.txt": {
+      "bytes": 19281,
+      "sha256": "a77e81713ddfe05f9f7f3a3c46de4147f82b5fe9d6e5e24af96e36a6de53f613"
+    },
+    "switch/nx2-brerun/licenses/common/GPL-3.0.txt": {
+      "bytes": 35147,
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    "switch/nx2-brerun/licenses/common/Newlib.txt": {
+      "bytes": 78388,
+      "sha256": "f3afe48e4bc6ed8466a42e9dacb6be1d8f9cbf5aac15cb8e474a5ccde8b40ef6"
+    },
+    "switch/nx2-brerun/licenses/common/Noto-Sans-OFL-1.1.txt": {
+      "bytes": 4445,
+      "sha256": "566cbb56a87b6896afee313b729541613a90dcbe1060b98e623a7d82bb331d4f"
+    },
+    "switch/nx2-brerun/licenses/common/ftpsrv-MIT.txt": {
+      "bytes": 1069,
+      "sha256": "5ca618cbc3309400c5a79ef5acb2a8467a5ae599ef23965738ffaba9522812ef"
+    },
+    "switch/nx2-brerun/licenses/common/libnx-ISC.txt": {
+      "bytes": 731,
+      "sha256": "5b6675f85016009624d29c9222201d3c0fc6a2d5c59253367f27d3e15011cdb2"
+    },
+    "switch/nx2-brerun/licenses/common/libounce-ISC.txt": {
+      "bytes": 739,
+      "sha256": "c125684a685ad177fb5c4650ab33981702b6eaf8aec6aba0a9dfe1b0f103ad16"
+    },
+    "switch/nx2-brerun/licenses/common/mimalloc-MIT.txt": {
+      "bytes": 1096,
+      "sha256": "82ade5d7d9b029044b5fbbc326207fc47c2d44ee4dd71e8a559c36d728217de9"
+    },
+    "switch/nx2-brerun/licenses/common/ouncevk-Mesa.rst": {
+      "bytes": 1816,
+      "sha256": "0d1a0472ecc81830e75c20d59b0ea02841e3db21255e0ebad97ab682c54d6615"
+    },
+    "switch/nx2-brerun/licenses/common/zlib.txt": {
+      "bytes": 1646,
+      "sha256": "807c3a7dd7f6203b3dae80e28c3064f231c333685488541825b040081087fc4d"
+    },
+    "switch/nx2-brerun/licenses/menu-icons/LICENSE": {
+      "bytes": 3208,
+      "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
+    },
+    "switch/nx2-brerun/licenses/standin/LICENSE": {
+      "bytes": 18092,
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+    },
+    "switch/nx2-brerun/licenses/standin/upstream.json": {
+      "bytes": 2364,
+      "sha256": "4e5b84dfbe28481c483e70d0312200f8270b0e14f3b1c569b93b37cf927d574a"
+    },
+    "switch/nx2-brerun/licenses/switch1/Boost-BSL-1.0.txt": {
+      "bytes": 1338,
+      "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566"
+    },
+    "switch/nx2-brerun/licenses/switch1/Direct.txt": {
+      "bytes": 3732,
+      "sha256": "53827759cfeb5283a96177503afdb048e495421e6c448e1bd98f2384554f16cb"
+    },
+    "switch/nx2-brerun/licenses/switch1/LICENSE-NX-BreRun": {
+      "bytes": 19640,
+      "sha256": "50a94d68eb7bdbd8a24877784578b6bb878d533af17c59a8082f8377993f466c"
+    },
+    "switch/nx2-brerun/licenses/switch1/LICENSE-SeedSwap": {
+      "bytes": 18092,
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+    },
+    "switch/nx2-brerun/licenses/switch1/LZ4-BSD-2-Clause.txt": {
+      "bytes": 1311,
+      "sha256": "d15d99c8dc6b0ec22174c0e563a95bc40f9363ca7f9d9d793bb5c5a8e8d0af71"
+    },
+    "switch/nx2-brerun/licenses/switch1/Maxwell-shader-compiler-MPL-2.0.md": {
+      "bytes": 15579,
+      "sha256": "64b7244f3febb7e29114bde77c670011aa67a17bc98802b61974fb61b7cf17e5"
+    },
+    "switch/nx2-brerun/licenses/switch1/SPIRV-Cross.txt": {
+      "bytes": 12534,
+      "sha256": "674875c39ae1166d260b5609d4b97fc1797755d0dbaa725b279a6966f0a4a2c6"
+    },
+    "switch/nx2-brerun/licenses/switch1/SPIRV-Headers-MIT.txt": {
+      "bytes": 1309,
+      "sha256": "9b243f6f0bf44e295ff411a0f7b7642d1d0dff7cdc42507e9f7206f439e51b5a"
+    },
+    "switch/nx2-brerun/licenses/switch1/fmt-MIT.rst": {
+      "bytes": 1408,
+      "sha256": "825c9324e70f8c839c8ba910543dd4a7daee243b86ef960594c11381a19980b8"
+    },
+    "switch/nx2-brerun/licenses/switch1/range-v3-BSL-1.0.txt": {
+      "bytes": 7233,
+      "sha256": "2b74ee37dd1a90b2b385534b7dbc171938409bda468673a123ff25302c9c5739"
+    },
+    "switch/nx2-brerun/licenses/switch1/sirit-BSD-3-Clause.txt": {
+      "bytes": 1492,
+      "sha256": "85037eeef55658177becb552477576a41bbc933705534b529c4c4818bb490480"
+    }
+  }
+}

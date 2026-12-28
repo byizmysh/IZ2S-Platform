@@ -5,7 +5,7 @@
     "version": "1.0.0"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/@jridgewell/gen-mapping/package.json",
+    "path": "dependencies/node_modules/@jridgewell/gen-mapping/package.json",
     "name": "@jridgewell/gen-mapping",
     "version": "0.3.13",
     "license": "MIT",
@@ -18,7 +18,7 @@
     "homepage": "https://github.com/jridgewell/sourcemaps/tree/main/packages/gen-mapping"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/@jridgewell/resolve-uri/package.json",
+    "path": "dependencies/node_modules/@jridgewell/resolve-uri/package.json",
     "name": "@jridgewell/resolve-uri",
     "version": "3.1.2",
     "license": "MIT",
@@ -26,7 +26,7 @@
     "repository": "https://github.com/jridgewell/resolve-uri"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/@jridgewell/source-map/package.json",
+    "path": "dependencies/node_modules/@jridgewell/source-map/package.json",
     "name": "@jridgewell/source-map",
     "version": "0.3.11",
     "license": "MIT",
@@ -39,7 +39,7 @@
     "homepage": "https://github.com/jridgewell/sourcemaps/tree/main/packages/source-map"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/@jridgewell/sourcemap-codec/package.json",
+    "path": "dependencies/node_modules/@jridgewell/sourcemap-codec/package.json",
     "name": "@jridgewell/sourcemap-codec",
     "version": "1.6.0",
     "license": "MIT",
@@ -52,7 +52,7 @@
     "homepage": "https://github.com/jridgewell/sourcemaps/tree/main/packages/sourcemap-codec"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/@jridgewell/trace-mapping/package.json",
+    "path": "dependencies/node_modules/@jridgewell/trace-mapping/package.json",
     "name": "@jridgewell/trace-mapping",
     "version": "0.3.31",
     "license": "MIT",
@@ -65,7 +65,7 @@
     "homepage": "https://github.com/jridgewell/sourcemaps/tree/main/packages/trace-mapping"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/acorn/package.json",
+    "path": "dependencies/node_modules/acorn/package.json",
     "name": "acorn",
     "version": "8.19.0",
     "license": "MIT",
@@ -76,14 +76,14 @@
     "homepage": "https://github.com/acornjs/acorn"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/buffer-from/package.json",
+    "path": "dependencies/node_modules/buffer-from/package.json",
     "name": "buffer-from",
     "version": "1.1.2",
     "license": "MIT",
     "repository": "LinusU/buffer-from"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/commander/package.json",
+    "path": "dependencies/node_modules/commander/package.json",
     "name": "commander",
     "version": "2.20.3",
     "license": "MIT",
@@ -94,7 +94,7 @@
     }
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map/package.json",
+    "path": "dependencies/node_modules/source-map/package.json",
     "name": "source-map",
     "version": "0.6.1",
     "license": "BSD-3-Clause",
@@ -144,7 +144,7 @@
     "homepage": "https://github.com/mozilla/source-map"
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/source-map-support/package.json",
+    "path": "dependencies/node_modules/source-map-support/package.json",
     "name": "source-map-support",
     "version": "0.5.21",
     "license": "MIT",
@@ -154,21 +154,21 @@
     }
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/bin/package.json",
+    "path": "dependencies/node_modules/terser/bin/package.json",
     "name": "bin",
     "version": "1.0.0",
     "license": "BSD-2-Clause",
     "author": ""
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/dist/package.json",
+    "path": "dependencies/node_modules/terser/dist/package.json",
     "name": "dist",
     "version": "1.0.0",
     "license": "BSD-2-Clause",
     "author": ""
   },
   {
-    "path": "engines/iz2sciv-network/node_modules/terser/package.json",
+    "path": "dependencies/node_modules/terser/package.json",
     "name": "terser",
     "version": "5.51.2",
     "license": "BSD-2-Clause",
@@ -177,13 +177,13 @@
     "homepage": "https://terser.org"
   },
   {
-    "path": "engines/iz2sciv-network/package.json",
+    "path": "engines/iz2sciv-core/connection/package.json",
     "name": "civswitchldn",
     "version": "1.0.0",
     "license": "GPL-3.0-only"
   },
   {
-    "path": "engines/iz2sciv-core/node_modules/@esbuild/linux-arm64/package.json",
+    "path": "dependencies/node_modules/@esbuild/linux-arm64/package.json",
     "name": "@esbuild/linux-arm64",
     "version": "0.28.2",
     "license": "MIT",
@@ -193,7 +193,7 @@
     }
   },
   {
-    "path": "engines/iz2sciv-core/node_modules/@esbuild/linux-x64/package.json",
+    "path": "dependencies/node_modules/@esbuild/linux-x64/package.json",
     "name": "@esbuild/linux-x64",
     "version": "0.28.2",
     "license": "MIT",
@@ -203,7 +203,7 @@
     }
   },
   {
-    "path": "engines/iz2sciv-core/node_modules/esbuild/package.json",
+    "path": "dependencies/node_modules/esbuild/package.json",
     "name": "esbuild",
     "version": "0.28.2",
     "license": "MIT",

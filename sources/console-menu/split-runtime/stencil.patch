@@ -1,0 +1,271 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -867,4 +867,48 @@
+             return first<end;
+         }
++        // Late, per-sample stencil for UI paths. Decode both C797 enum
++        // families once per face. Depth tests are not part of this path.
++        struct StencilFace {
++            uint8_t fail{},pass{},func{},ref{},compare{},write{};
++            static unsigned Action(unsigned v) {
++                if(v>=1 && v<=8)return v;
++                switch(v) {
++                case 0x1e00:return 1;case 0:return 2;case 0x1e01:return 3;
++                case 0x1e02:return 4;case 0x1e03:return 5;case 0x150a:return 6;
++                case 0x8507:return 7;case 0x8508:return 8;
++                default:return 0;
++                }
++            }
++            bool Load(const uint32_t* g,bool back) {
++                auto* ops=g+(back?0x566:0x4e1);
++                const unsigned mode=ops[3]>=0x200 && ops[3]<=0x207?ops[3]-0x1ff:ops[3];
++                if(mode<1 || mode>8)return false;
++                func=uint8_t(mode);
++                fail=uint8_t(Action(ops[0]));
++                pass=uint8_t(Action(ops[2]));
++                ref=uint8_t(g[back?0x3d5:0x4e5]);
++                write=uint8_t(g[back?0x3d6:0x4e7]);
++                compare=uint8_t(g[back?0x3d7:0x4e6]);
++                return fail && pass && (!(g[0x1fe]&16) || !write || (fail==1 && pass==1));
++            }
++            bool Test(uint8_t& pixel) const {
++                const unsigned a=ref&compare,b=pixel&compare;
++                const bool hit=func==8 || (func==2 && a<b) || (func==3 && a==b) ||
++                    (func==4 && a<=b) || (func==5 && a>b) ||
++                    (func==6 && a!=b) || (func==7 && a>=b);
++                unsigned next=pixel;
++                switch(hit?pass:fail) {
++                case 2:next=0;break;
++                case 3:next=ref;break;
++                case 4:if(next<255)++next;break;
++                case 5:if(next)--next;break;
++                case 6:next=~next;break;
++                case 7:++next;break;
++                case 8:--next;break;
++                }
++                pixel=uint8_t((pixel&~write)|(next&write));
++                return hit;
++            }
++        };
+         template<class Read,class Stage>
+         bool Draw(unsigned count,unsigned remaining,unsigned& work,Read& read,Stage& stage,
+@@ -878,6 +922,6 @@
+                (!strip && !fan && (topology!=4 || count%3)) ||
+                g[0x9c]>UINT32_MAX-count || g[0x446] || g[0x50d] || g[0x50e] ||
+-               g[0x54e] || g[0x574] || g[0x653] || g[0x4b3] || g[0x4ba] ||
+-               g[0x4e0] || g[0x671] || (g[0x680]&~0x1111u) ||
++               g[0x54e]>1 || g[0x574] || g[0x653] || g[0x4b3] || g[0x4ba] ||
++               g[0x4e0]>1 || g[0x671] || (g[0x680]&~0x1111u) ||
+                (g[0x487]&127)!=1 || g[0x678] || g[0xdf]!=1 || (g[0x651]!=1 && (g[0x651] || g[0x556]!=1)) ||
+                g[0x286]!=0x6420 || g[0x453] || g[0x544] ||
+@@ -927,7 +971,18 @@
+                    !Program::Finite(g[0x283+a]))return false;
+             }
++            DepthLayout zs;
++            StencilFace faces[2];
++            const bool stencil=g[0x4e0]!=0;
++            if(stencil) {
++                if(!DescribeDepth(remaining,zs) || zs.soff>=zs.size ||
++                   limit[0]>g[0x48a] || limit[1]>g[0x48b] ||
++                   (address<zs.address+zs.span && zs.address<address+bytes) ||
++                   g[0x565]>1 || !faces[0].Load(g.data(),false))return false;
++                if(g[0x565] && (!g[0x647] || !faces[1].Load(g.data(),true)))return false;
++            }
+             // Do not let a shader or a vertex stream read its attachment.
+             auto load=[&](uint64_t va,void* data,unsigned len) {
+                 if(va>=(1ull<<40) || len>(1ull<<40)-va ||
++                   (stencil && va<zs.address+zs.span && va+len>zs.address) ||
+                    (va<address+bytes && va+len>address))return false;
+                 return read(va,data,len);
+@@ -958,5 +1013,5 @@
+             tile.row_pitch=unsigned(pitch);
+             tile.rows_per_block=rows;
+-            uint8_t* dst=nullptr;
++            uint8_t *dst=nullptr,*stencil_data=nullptr;
+             const unsigned step=strip || fan?1:3;
+             for(unsigned i=0;i+2<count;i+=step) {
+@@ -1009,7 +1064,8 @@
+                 auto area=edge(v[0],v[1],v[2]);
+                 if(!area)continue;
++                // In the top-left framebuffer clockwise has positive area.
++                const bool front=(area>0)==(g[0x647]==0x900);
++                const unsigned face=(!front && g[0x565])?1:0;
+                 if(g[0x646]) {
+-                    // In the top-left framebuffer clockwise has positive area.
+-                    const bool front=(area>0)==(g[0x647]==0x900);
+                     if(g[0x648]==0x408 || front==(g[0x648]==0x404))continue;
+                 }
+@@ -1048,4 +1104,8 @@
+                 if(!per_pixel && discard)continue;
+                 if(!dst)dst=stage(address,unsigned(bytes));
++                if(stencil && !stencil_data) {
++                    stencil_data=stage(zs.address,zs.span,true);
++                    if(!stencil_data || dst==stencil_data)return false;
++                }
+                 if(!dst)return false;
+                 for(int y=low[1];y<high[1];++y) {
+@@ -1073,4 +1133,10 @@
+                             if(!shade(interpolate))return false;
+                             if(discard)continue;
++                        }
++                        if(stencil) {
++                            if(work<3)return false;
++                            work-=3;
++                            const unsigned at=zs.tile.Offset(unsigned(x)*zs.size,unsigned(y))+zs.soff;
++                            if(!faces[face].Test(stencil_data[at]))continue;
+                         }
+                         if(!blend || (over && color[3]==1.f)) {
+@@ -1137,8 +1203,12 @@
+             return true;
+         }
+-        template<class Stage>
+-        bool ClearDepth(unsigned flags,unsigned remaining,Stage& stage,
+-                        unsigned& work,const std::atomic<bool>& cancelled) const {
++        struct DepthLayout {
++            TiledDestination::Rect tile{};
++            uint64_t address{};
++            unsigned span{},size{4},zbytes{},zoff{},soff{8};
++        };
++        bool DescribeDepth(unsigned remaining,DepthLayout& out) const {
+             const auto& g=graphics;
++            out={};
+             const unsigned format=g[0x3fa],block=g[0x3fb];
+             const unsigned width=g[0x48a],height=g[0x48b];
+@@ -1146,9 +1216,7 @@
+                g[0x3f8]>255 || (g[0x3f9]&127) || (block&~0xf0u) || block>0x50 ||
+                !width || width>8192 || !height || height>8192)return false;
+-            const bool z=flags&1,st=flags&2;
+-            if((z && (g[0x1fe]&1)) || (st && (g[0x1fe]&16)))return false;
+             // Split keeps one virtual tiled copy. Masked aspects and all
+             // padding bytes survive partial clears and repeated submissions.
+-            unsigned size=4,zbytes=0,zoff=0,soff=8;
++            auto& [tile,address,span,size,zbytes,zoff,soff]=out;
+             switch(format) {
+             case 0x13:size=2;zbytes=2;break;                   // D16
+@@ -1161,4 +1229,22 @@
+             default:return false;
+             }
++            const unsigned rows=8u<<(block>>4),pitch=width*size;
++            const uint64_t bytes=uint64_t((height+rows-1)/rows)*rows*pitch;
++            if((pitch&63) || bytes>remaining || uint64_t(g[0x3fc])*4<bytes)return false;
++            tile.row_pitch=pitch;
++            tile.rows_per_block=rows;
++            address=(uint64_t(g[0x3f8])<<32)|g[0x3f9];
++            span=unsigned(bytes);
++            return true;
++        }
++        template<class Stage>
++        bool ClearDepth(unsigned flags,unsigned remaining,Stage& stage,
++                        unsigned& work,const std::atomic<bool>& cancelled) const {
++            const auto& g=graphics;
++            DepthLayout layout;
++            if(!DescribeDepth(remaining,layout))return false;
++            const auto& [tile,address,span,size,zbytes,zoff,soff]=layout;
++            const bool z=flags&1,st=flags&2;
++            if((z && (g[0x1fe]&1)) || (st && (g[0x1fe]&16)))return false;
+             if((st && (soff>=size || g[0x368]>255)) || (z && !zbytes))return false;
+             uint32_t depth=g[0x364];
+@@ -1166,15 +1252,9 @@
+                      (zbytes==3 && !Unorm<24>(depth,depth)) ||
+                      (zbytes==2 && !Unorm<16>(depth,depth))))return false;
+-            const unsigned rows=8u<<(block>>4),pitch=width*size;
+-            const uint64_t bytes=uint64_t((height+rows-1)/rows)*rows*pitch;
+-            if((pitch&63) || bytes>remaining || uint64_t(g[0x3fc])*4<bytes)return false;
+             unsigned lo[2]{},hi[2]{};
+-            if(!ClearRect(width,height,lo,hi,work))return false;
++            if(!ClearRect(g[0x48a],g[0x48b],lo,hi,work))return false;
+             if(lo[0]>=hi[0] || lo[1]>=hi[1])return true;
+-            auto* dst=stage((uint64_t(g[0x3f8])<<32)|g[0x3f9],unsigned(bytes));
++            auto* dst=stage(address,span,true);
+             if(!dst)return false;
+-            TiledDestination::Rect tile{};
+-            tile.row_pitch=pitch;
+-            tile.rows_per_block=rows;
+             for(unsigned y=lo[1];y<hi[1];++y) {
+                 if(cancelled.load(std::memory_order_relaxed))return false;
+@@ -1443,4 +1523,17 @@
+     // Decode an entire bounded batch before writing any guest memory.
+     // Commands outside this subset never reach the Maxwell renderer.
++    // Two 1920x1080 RGBA8 and D24S8 surfaces can each occupy 1152
++    // padded rows. Only depth/stencil snapshots can use the extra MiB.
++    struct SnapshotBudget {
++        static constexpr unsigned ordinary=16u<<20,combined=17u<<20;
++        unsigned color{},total{};
++        bool Reserve(uint64_t bytes,bool depth) {
++            if(!bytes || bytes>ordinary || bytes>combined-total ||
++               (!depth && bytes>ordinary-color))return false;
++            if(!depth)color+=unsigned(bytes);
++            total+=unsigned(bytes);
++            return true;
++        }
++    };
+     template<class Memory>
+     bool ExecuteReleases(Memory& memory,const uint32_t* entries,size_t count,
+@@ -1461,8 +1554,10 @@
+             std::unique_ptr<uint8_t[]> snapshot{};
+             unsigned bytes{};
++            bool depth{};
+             unsigned Size() const {return snapshot ? bytes : words*4;}
+         };
+-        constexpr unsigned copy_limit=16u*1024*1024;
+-        unsigned copied=0,streamed=0;
++        constexpr unsigned copy_limit=SnapshotBudget::ordinary;
++        SnapshotBudget snapshots;
++        unsigned streamed=0;
+         std::unique_ptr<uint8_t[]> upload_window;
+         std::array<Pending,64> writes{};
+@@ -1508,5 +1603,5 @@
+         };
+         auto selected=queue?queue->selected:std::array<bool,2>{};
+-        auto stage_surface=[&](uint64_t va,unsigned bytes)->uint8_t* {
++        auto stage_surface=[&](uint64_t va,unsigned bytes,bool depth=false)->uint8_t* {
+             if(!bytes || bytes>copy_limit)return nullptr;
+             auto dst=translate(va,bytes);
+@@ -1516,5 +1611,5 @@
+                 const auto& prior=writes[j];
+                 if(dst>=prior.address+prior.Size() || prior.address>=dst+bytes)continue;
+-                if(dst!=prior.address || prior.Size()!=bytes || !prior.snapshot)return nullptr;
++                if(dst!=prior.address || prior.Size()!=bytes || !prior.snapshot || depth!=prior.depth)return nullptr;
+                 previous=prior.snapshot.get();
+             }
+@@ -1522,5 +1617,5 @@
+             // draws share its private copy. All pixels still count as work.
+             if(previous)return previous;
+-            if(bytes>copy_limit-copied || n>=writes.size())return nullptr;
++            if(n>=writes.size() || !snapshots.Reserve(bytes,depth))return nullptr;
+             auto& op=writes[n++];
+             op.address=dst;
+@@ -1529,5 +1624,5 @@
+             if(!op.snapshot)return nullptr;
+             if(!memory.ReadBlock(dst,op.snapshot.get(),bytes))return nullptr;
+-            copied+=bytes;
++            op.depth=depth;
+             return op.snapshot.get();
+         };
+@@ -1642,5 +1737,5 @@
+                        !c[6] || !c[7] || c[4]!=c[6] || c[5]!=c[6] || n==writes.size())return false;
+                     const auto bytes=uint64_t(c[6])*c[7];
+-                    if(bytes>copy_limit-copied)return false;
++                    if(!snapshots.Reserve(bytes,false))return false;
+                     auto src=translate((uint64_t(c[0])<<32)|c[1],bytes);
+                     auto dst=translate((uint64_t(c[2])<<32)|c[3],bytes);
+@@ -1656,5 +1751,4 @@
+                     op.address=dst;
+                     op.bytes=unsigned(bytes);
+-                    copied+=op.bytes;
+                 } else if(method==0x14 && num==1 && opcode!=5) {
+                     s.reference=*data;
+@@ -1697,5 +1791,5 @@
+                 } else if(opcode==5 && method>=0xe00 && !(method&1)) {
+                     auto execute_clear=[&](uint32_t payload){
+-                        return s.Clear(payload,copy_limit-copied,stage_surface,work,cancelled);
++                        return s.Clear(payload,copy_limit,stage_surface,work,cancelled);
+                     };
+                     if(!s.Run((method-0xe00)/2,data,num,budget,execute_clear,draw))return false;
+@@ -1703,5 +1797,5 @@
+                     if(!s.Set(0x9c,data[0]) || !draw(data[1]))return false;
+                 } else if(!sub && method==0x674 && num==1 && opcode!=5) {
+-                    if(!s.Clear(*data,copy_limit-copied,stage_surface,work,cancelled))return false;
++                    if(!s.Clear(*data,copy_limit,stage_surface,work,cancelled))return false;
+                 } else if(opcode==5 && method==0x141) {
+                     if(!s.SelectRoot(data[0]) || num<2 || num-1>s.root_words-s.root_word)return false;

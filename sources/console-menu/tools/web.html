@@ -1,0 +1,45 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>IZ2S · Files</title>
+<style>
+*{box-sizing:border-box}body{margin:5vh auto;padding:0 20px;max-width:940px;background:#0d1527;color:#f2f6ff;font:16px system-ui}
+h1{letter-spacing:-1px;font-size:32px}b{color:#caff58}button,input,label{padding:12px 16px;border:1px solid #35435b;color:inherit;background:#1b2942;border-radius:12px;font:inherit}button,label{cursor:pointer}button:hover,label:hover{border-color:#caff58}
+nav,form{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#go,label{background:#caff58;color:#112232;font-weight:650}main{margin-top:18px}main button{display:block;width:100%;text-align:left;margin:5px 0;overflow-wrap:anywhere}small{color:#aac0dd;float:right}#path{overflow-wrap:anywhere;font-family:monospace;color:#83dcff}
+#drop{margin:14px 0;border:2px dashed #364868;padding:23px;text-align:center;border-radius:13px;color:#bccbe3}#msg{min-height:26px;color:#caff58}img{max-width:100%;border-radius:14px}ul{padding-left:20px}a{color:#83dcff}
+</style>
+<h1><b>IZ2S</b> &nbsp;Web Manager</h1>
+<form id=login><input id=code placeholder="Code on console" inputmode=numeric maxlength=6 required><button id=go>Connect</button></form>
+<p id=msg>Start Web Manager on your console. Use a trusted network.</p>
+<section id=workspace hidden>
+<nav><button id=up>↑ Up</button><button id=root>SD card</button><button id=albums>Album</button><button id=inbox>Downloads</button><label>Upload files<input hidden multiple type=file id=upload></label></nav>
+<div id=drop>Drop files or folders here to copy them into Downloads</div>
+<ul id=queue></ul><p id=path></p><img hidden id=photo alt="Screenshot"><main id=rows></main></section>
+<script>
+const el=id=>document.getElementById(id);let key='',cwd='',task=Promise.resolve(),preview;
+async function api(op,path,body){
+ let r=await fetch('/'+op+'?'+encodeURIComponent(path),{method:body?'PUT':'GET',headers:{'X-IZ2S':key},body});
+ if(!r.ok)throw Error(await r.text());return r
+}
+function fail(e){el('msg').textContent=e.message}
+async function browse(p){
+ let items=await(await api('list',p)).json();cwd=p;el('login').hidden=true;el('workspace').hidden=false;
+ el('photo').hidden=true;el('rows').replaceChildren();el('path').textContent='SD:/'+p;
+ el('msg').textContent=items.length+' entries  ·  '+(p=='Games'?'Uploads go to Games':'Uploads go to Downloads');
+ el('drop').textContent='Drop files or folders here to copy them into '+(p=='Games'?'Games':'Downloads');
+ for(let [name,dir,bytes] of items){
+ let f=p?p+'/'+name:name,b=document.createElement('button');b.textContent=(dir?'▸   ':'')+name;
+ let n=document.createElement('small');n.textContent=dir?'Folder':(bytes/1048576).toFixed(1)+' MiB';b.append(n);
+ b.onclick=async()=>{try{
+ if(dir)return await browse(f);
+ let r=await api('file',f);
+ if(/\.jpe?g$/i.test(f)){if(preview)URL.revokeObjectURL(preview);let im=el('photo');im.src=preview=URL.createObjectURL(await r.blob());im.hidden=false;im.scrollIntoView();return}
+ if(window.showSaveFilePicker){let h=await showSaveFilePicker({suggestedName:name});await r.body.pipeTo(await h.createWritable());return}
+ let a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ }catch(e){fail(e)}};el('rows').append(b)}
+}
+function push(f,name){let li=document.createElement('li');el('queue').append(li);li.textContent=name+' · queued';let to=(cwd=='Games'?'Games/':'Downloads/')+name;
+ task=task.then(async()=>{li.textContent=name+' · copying';await api('put',to,f);li.textContent=name+' · done';if(cwd==to.split('/')[0])await browse(cwd)}).catch(e=>li.textContent=name+' · '+e.message)}
+async function walk(item,path){if(item.isFile)item.file(f=>push(f,path+f.name));else{let reader=item.createReader();for(;;){let part=await new Promise((ok,no)=>reader.readEntries(ok,no));if(!part.length)break;for(let i of part)await walk(i,path+item.name+'/')}}}
+el('upload').onchange=e=>{for(let f of e.target.files)push(f,f.name);e.target.value=''};
+el('drop').ondragover=e=>e.preventDefault();el('drop').ondrop=e=>{e.preventDefault();for(let i of e.dataTransfer.items){let x=i.webkitGetAsEntry?.();if(x)walk(x,'').catch(fail);else if(i.getAsFile())push(i.getAsFile(),i.getAsFile().name)}};
+el('login').onsubmit=e=>{e.preventDefault();key=el('code').value;browse('').catch(fail)};
+el('root').onclick=()=>browse('').catch(fail);el('albums').onclick=()=>browse('Nintendo/Album').catch(fail);el('inbox').onclick=()=>browse('Downloads').catch(fail);el('up').onclick=()=>browse(cwd.split('/').slice(0,-1).join('/')).catch(fail);
+</script></html>

@@ -1,0 +1,295 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -172,4 +172,6 @@
+                 // constant buffer selector and per-channel scratch words.
+             } else switch(method) {
++            case 0x98: case 0x99: case 0x9c:
++            case 0x446: case 0x50d:
+             case 0x84: case 0xb3: case 0xd8: case 0xd9: case 0xdf:
+             case 0x1d0: case 0x35f: case 0x36b: case 0x36c: case 0x370:
+@@ -222,4 +224,238 @@
+         // A bounded TU104-style state macro. Decode only the register,
+         // control and output operations used for context initialization.
++        // Small CPU-only graphics path. Programs and attributes are data
++        // read through this submission's guest mapping. No executable memory
++        // or guest instructions are ever handed to a host graphics queue.
++        struct Program {
++            using Bits=__uint128_t;
++            struct Lane {
++                std::array<uint32_t,256> word{};
++                std::array<bool,256> valid{};
++                Lane(){valid[255]=true;}
++                bool Put(unsigned i,uint32_t v) {
++                    if(i>=255)return false;
++                    word[i]=v;valid[i]=true;
++                    return true;
++                }
++            };
++            static uint32_t BitsOf(float f) {
++                uint32_t v;std::memcpy(&v,&f,4);return v;
++            }
++            static float Float(uint32_t v) {
++                float f;std::memcpy(&f,&v,4);return f;
++            }
++            static bool Finite(uint32_t v) {return (v&0x7f800000)!=0x7f800000;}
++            std::array<Bits,64> code{};
++            unsigned count{};
++            // Fetch only a linear prefix ending in an unconditional exit.
++            // The prefetch count bounds the read, never authorizes it.
++            template<class Read>
++            bool Fetch(const uint32_t* p,unsigned kind,Read& read) {
++                count=0;
++                if(p[0]!=(1u|(kind<<4)) || p[5]>255 || (p[6]&127) ||
++                   !p[7] || p[7]>127)return false;
++                const uint64_t base=(uint64_t(p[5])<<32)|p[6];
++                for(unsigned n=0;n<code.size() && 128+16*n<256*p[7];++n) {
++                    Bits i{};
++                    if(!read(base+128+16*n,&i,16) || ((i>>12)&15)!=7)return false;
++                    code[n]=i;
++                    if((i&4095)==0x94d) {
++                        if(((i>>84)&127)!=56)return false;
++                        count=n+1;
++                        return true;
++                    }
++                }
++                return false;
++            }
++            template<class Attribute>
++            bool Execute(bool pixel,Attribute& input,Lane& out,unsigned& work) const {
++                if(!count || count>code.size() || work<count)return false;
++                work-=count;
++                Lane r;
++                for(unsigned pc=0;pc<count;++pc) {
++                    const Bits i=code[pc];
++                    const unsigned op=unsigned(i)&4095,d=(i>>16)&255,a=(i>>24)&255,
++                        b=(i>>32)&255,c=(i>>64)&255,f=(i>>72)&0xffff;
++                    if(op==0x94d) {
++                        if(pixel)for(unsigned j=0;j<4;++j) {
++                            if(!r.valid[j])return false;
++                            out.Put(j,r.word[j]);
++                        }
++                        return true;
++                    }
++                    if(op==0x918)continue;
++                    if(op==0x321 || op==0x322) {
++                        const unsigned at=(i>>40)&1023,n=1+((f>>2)&3);
++                        if(pixel || a!=255 || (at&3) || (f&0xb0) || at/4+n>255)return false;
++                        if(op==0x321) {
++                            if(b!=255 || d+n>255)return false;
++                            for(unsigned j=0;j<n;++j) {
++                                uint32_t data{};
++                                if(!input(at+4*j,data) || !r.Put(d+j,data))return false;
++                            }
++                        } else {
++                            if(c!=255 || b+n>255)return false;
++                            for(unsigned j=0;j<n;++j)
++                                if(!r.valid[b+j] || !out.Put(at/4+j,r.word[b+j]))return false;
++                        }
++                        continue;
++                    }
++                    const unsigned form=op>>9,alu=op&511;
++                    if(alu==2 && (form==1 || form==4)) {
++                        if((f&15)!=15 || (form==1 && (!r.valid[b] || ((i>>40)&0xffffff))))return false;
++                        if(!r.Put(d,form==1?r.word[b]:uint32_t(i>>32)))return false;
++                        continue;
++                    }
++                    // FP32 default-rounding ADD, MUL and fused multiply-add.
++                    if((alu!=0x20 && alu!=0x21 && alu!=0x23) ||
++                       (form!=1 && form!=2 && form!=4) || (f&0x1f0) ||
++                       !r.valid[a] || (form==1 && !r.valid[b]))return false;
++                    if(alu==0x20 && ((f>>12)&7)!=4)return false;
++                    if((alu==0x23 || form==2) && !r.valid[c])return false;
++                    auto source=[](uint32_t x,unsigned mods) {
++                        if(mods&1)x&=0x7fffffffu;
++                        return x^((mods&2)<<30);
++                    };
++                    const uint32_t x=source(r.word[a],((f&1)<<1)|((f>>1)&1));
++                    const uint32_t y=form==1 ? source(r.word[b],unsigned(i>>62)) : uint32_t(i>>32);
++                    const uint32_t z=source(r.word[c],f>>2);
++                    if(!Finite(x) || !Finite(y) || ((alu==0x23 || form==2) && !Finite(z)))return false;
++                    if(form==2 && alu==0x21 && c!=255)return false;
++                    if(form==2 && alu==0x20)return false;
++                    uint32_t value{};
++                    if(alu==0x21)value=BitsOf(Float(x)+Float(y));
++                    else if(alu==0x20)value=BitsOf(Float(x)*Float(y));
++                    else value=BitsOf(__builtin_fmaf(Float(x),Float(form==2?z:y),Float(form==2?y:z)));
++                    if(!Finite(value) || !r.Put(d,value))return false;
++                }
++                return false;
++            }
++        };
++        template<class Read,class Stage>
++        bool Draw(unsigned count,unsigned remaining,unsigned& work,Read& read,Stage& stage) const {
++            const auto& g=graphics;
++            // Only single-instance triangle lists, solid unblended color
++            // output and no additional shader stages or side effects.
++            if(g[0x98]!=0x200 || g[0x99]!=1 || g[0x65c]!=4 || count>3072 || !count || count%3 ||
++               g[0x9c]>UINT32_MAX-count || g[0x446] || g[0x50d] || g[0x50e] ||
++               g[0x54e] || g[0x574] || g[0x646] || g[0x653] || g[0x4b3] || g[0x4ba] ||
++               g[0x4e0] || g[0x671] || g[0x4d8] || g[0x680]!=0x1111 ||
++               (g[0x487]&127)!=1 || g[0x678] || g[0xdf]!=1 || g[0x651]!=1 ||
++               g[0x286]!=0x6420 || g[0x453] || g[0x544] ||
++               (g[0x800]&1) || (g[0x820]&1) || (g[0x830]&1) || (g[0x840]&1))return false;
++            const auto* t=g.data()+0x200;
++            if(t[0]>255 || (t[1]&127) || !t[2] || !t[3] || t[3]>8192 ||
++               (t[4]!=0xd5 && t[4]!=0xcf) || t[6]!=1 || t[8])return false;
++            const bool linear=t[5]==0x1000;
++            if(linear ? bool(t[2]&127) : ((t[5]&~0xf0u) || t[5]>0x50 || (t[2]&15)))return false;
++            const unsigned rows=linear?1u:(8u<<(t[5]>>4));
++            const uint64_t pitch=linear?t[2]:uint64_t(t[2])*4;
++            const uint64_t bytes=((t[3]+rows-1)/rows)*rows*pitch;
++            if(bytes>remaining || pitch>32768)return false;
++            const uint64_t address=(uint64_t(t[0])<<32)|t[1];
++            unsigned start[2]{},limit[2]={unsigned(pitch/4),t[3]};
++            for(unsigned a=0;a<2;a++) {
++                for(auto clip:{g[0x3fd+a],g[0x300+a]}) {
++                    unsigned x=clip&65535,end=x+(clip>>16);
++                    if(x>start[a])start[a]=x;
++                    if(end<limit[a])limit[a]=end;
++                }
++                if(g[0x380]) {
++                    unsigned clip=g[0x381+a];
++                    if((clip&65535)>start[a])start[a]=clip&65535;
++                    if((clip>>16)<limit[a])limit[a]=clip>>16;
++                }
++                if(limit[a]<=start[a] || !Program::Finite(g[0x280+a]) ||
++                   !Program::Finite(g[0x283+a]))return false;
++            }
++            // Do not let a shader or a vertex stream read its attachment.
++            auto load=[&](uint64_t va,void* data,unsigned len) {
++                if(va>=(1ull<<40) || len>(1ull<<40)-va ||
++                   (va<address+bytes && va+len>address))return false;
++                return read(va,data,len);
++            };
++            struct Scratch { Program vs,fs; Program::Lane result; };
++            std::unique_ptr<Scratch> tmp(new(std::nothrow) Scratch{});
++            if(!tmp || !tmp->vs.Fetch(&g[0x810],1,load) || !tmp->fs.Fetch(&g[0x850],5,load))return false;
++            // A fragment program without interpolants or memory operations
++            // is constant across this draw. Evaluate its actual RGBA once.
++            auto no_input=[](unsigned,uint32_t&){return false;};
++            if(!tmp->fs.Execute(true,no_input,tmp->result,work))return false;
++            uint8_t rgba[4]{};
++            for(unsigned j=0;j<4;++j)
++                if(!Unorm8(tmp->result.word[j],rgba[t[4]==0xcf && !(j&1)?2-j:j]))return false;
++            struct Point {int x,y;};
++            auto edge=[](Point a,Point b,Point p)->int64_t {
++                return int64_t(b.x-a.x)*(p.y-a.y)-int64_t(b.y-a.y)*(p.x-a.x);
++            };
++            auto covered=[&](Point a,Point b,Point p) {
++                auto e=edge(a,b,p);
++                return e>0 || (!e && (b.y<a.y || (b.y==a.y && b.x>a.x)));
++            };
++            TiledDestination::Rect tile{};
++            tile.row_pitch=unsigned(pitch);
++            tile.rows_per_block=rows;
++            uint8_t* dst=nullptr;
++            for(unsigned i=0;i<count;i+=3) {
++                Point v[3]{};
++                int low[2]={int(limit[0]),int(limit[1])},high[2]={int(start[0]),int(start[1])};
++                for(unsigned j=0;j<3;j++) {
++                    auto attribute=[&](unsigned at,uint32_t& value) {
++                        unsigned id=g[0x9c]+i+j;
++                        if(at==0x2fc){value=id;return true;}
++                        if(at==0x2f8){value=0;return true;}
++                        if(at<0x80 || at>=0x280)return false;
++                        unsigned attr=g[0x458+(at-0x80)/16],slot=attr&31;
++                        unsigned fmt=(attr>>21)&63,stream=0x700+4*slot;
++                        unsigned comps=fmt==1?4:fmt==2?3:fmt==4?2:fmt==0x12?1:0;
++                        if(!comps || (attr>>27)!=7 || (attr&0x40) || g[0x620+slot] ||
++                           !(g[stream]&0x1000) || g[stream+1]>255 || g[0x180+2*slot])return false;
++                        unsigned part=(at&15)/4;
++                        if(part>=comps){value=part==3?0x3f800000:0;return true;}
++                        uint64_t offset=uint64_t(id)*(g[stream]&4095)+((attr>>7)&0x3fff)+part*4;
++                        if(offset+4>g[0x181+2*slot])return false;
++                        return load(((uint64_t(g[stream+1])<<32)|g[stream+2])+offset,&value,4);
++                    };
++                    auto& out=tmp->result;
++                    out.valid.fill(false);
++                    if(!tmp->vs.Execute(false,attribute,out,work))return false;
++                    for(unsigned k=28;k<32;k++)
++                        if(!out.valid[k] || !Program::Finite(out.word[k]))return false;
++                    const float w=Program::Float(out.word[31]),z=Program::Float(out.word[30]);
++                    if(!(w>0) || z<0 || z>w)return false;
++                    for(unsigned axis=0;axis<2;++axis){
++                        float ndc=Program::Float(out.word[28+axis])/w;
++                        float pos=ndc*Program::Float(g[0x280+axis])+Program::Float(g[0x283+axis]);
++                        if(!(pos>=-32767 && pos<=32767))return false;
++                        // Fixed point sample centers and top-left fill rule.
++                        int fixed=int(pos*256+(pos<0?-0.5f:0.5f));
++                        (axis?v[j].y:v[j].x)=fixed;
++                        int pixel=fixed>>8;
++                        if(pixel<low[axis])low[axis]=pixel;
++                        if(pixel+1>high[axis])high[axis]=pixel+1;
++                    }
++                }
++                auto area=edge(v[0],v[1],v[2]);
++                if(!area)continue;
++                if(area<0){Point p=v[1];v[1]=v[2];v[2]=p;}
++                for(unsigned axis=0;axis<2;axis++){
++                    if(low[axis]<int(start[axis]))low[axis]=int(start[axis]);
++                    if(high[axis]>int(limit[axis]))high[axis]=int(limit[axis]);
++                }
++                if(low[0]>=high[0] || low[1]>=high[1])continue;
++                unsigned pixels=unsigned(high[0]-low[0])*unsigned(high[1]-low[1]);
++                if(pixels>work)return false;
++                work-=pixels;
++                if(!dst)dst=stage(address,unsigned(bytes));
++                if(!dst)return false;
++                for(int y=low[1];y<high[1];y++)for(int x=low[0];x<high[0];x++){
++                    Point p{x*256+128,y*256+128};
++                    if(!covered(v[0],v[1],p) || !covered(v[1],v[2],p) || !covered(v[2],v[0],p))continue;
++                    const unsigned pos=linear?unsigned(y)*unsigned(pitch)+4*unsigned(x):tile.Offset(4*unsigned(x),unsigned(y));
++                    std::memcpy(dst+pos,rgba,4);
++                }
++            }
++            return true;
++        }
+         // Convert a non-NaN IEEE single to UNORM8 with ties to even.
+         static bool Unorm8(uint32_t v,uint8_t& out) {
+@@ -281,4 +517,8 @@
+         template<class OnClear>
+         bool Run(unsigned id,const uint32_t* args,unsigned argc,unsigned& budget,OnClear&& on_clear) {
++            return Run(id,args,argc,budget,on_clear,[](uint32_t){return false;});
++        }
++        template<class OnClear,class OnDraw>
++        bool Run(unsigned id,const uint32_t* args,unsigned argc,unsigned& budget,OnClear&& on_clear,OnDraw&& on_draw) {
+             if(id>=start.size() || !length[id] || !args ||
+                start[id]>code.size() || length[id]>code.size()-start[id])return false;
+@@ -379,4 +619,6 @@
+                         if(method==0x674) {
+                             if(!on_clear(value[index]))return false;
++                        } else if(method==0x9d) {
++                            if(!on_draw(value[index]))return false;
+                         } else if(!Emit(method,value[index]))return false;
+                         method+=inc;
+@@ -473,5 +715,12 @@
+         auto* words=large?large.get():small.data();
+         std::unique_ptr<SplitQueue::State> staged;
+-        unsigned offset=0,n=0,budget=2048;
++        unsigned offset=0,n=0,budget=2048,work=4u*1024*1024;
++        auto draw_read=[&](uint64_t va,void* data,unsigned len) {
++            const auto at=translate(va,len);
++            if(!at || !len || len>16)return false;
++            for(unsigned j=0;j<n;++j)
++                if(at<writes[j].address+writes[j].Size() && at+len>writes[j].address)return false;
++            return memory.ReadBlock(at,data,len);
++        };
+         auto selected=queue?queue->selected:std::array<bool,2>{};
+         auto stage_surface=[&](uint64_t va,unsigned bytes)->uint8_t* {
+@@ -539,4 +788,7 @@
+                 }
+                 auto& s=*staged;
++                auto draw=[&](uint32_t vertices) {
++                    return s.Draw(vertices,copy_limit-copied,work,draw_read,stage_surface);
++                };
+                 if(sub==4) {
+                     auto& c=s.copy;
+@@ -646,5 +898,7 @@
+                         return s.Clear(payload,copy_limit-copied,stage_surface);
+                     };
+-                    if(!s.Run((method-0xe00)/2,data,num,budget,execute_clear))return false;
++                    if(!s.Run((method-0xe00)/2,data,num,budget,execute_clear,draw))return false;
++                } else if(!sub && method==0x9c && num==2 && opcode==1) {
++                    if(!s.Set(0x9c,data[0]) || !draw(data[1]))return false;
+                 } else if(!sub && method==0x674 && num==1 && opcode!=5) {
+                     if(!s.Clear(*data,copy_limit-copied,stage_surface))return false;

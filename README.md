@@ -1,85 +1,52 @@
-# IZ2S
+# IZ2S 0.7.0 — Linux x64
 
-[Installation](#installation) · [IZ2S 0.6.0 release](https://github.com/byizmysh/IZ2S-Platform/releases/tag/v0.6.0) · [FAQ](FAQ.md) · [Compatibility](COMPATIBILITY.md)
+The PC panel and SD package are separate downloads:
 
-FAQ: [English](FAQ.md) · [Russian](FAQ.ru.md) · [Simplified Chinese](FAQ.zh.md) · [Spanish](FAQ.es.md)
-
-IZ2S combines a PC setup panel and a console application launcher for **Nintendo Switch 2**, using **Civilization VII** as the entry point. This edition is dedicated to Civilization VII. The SmileBASIC 4 edition and its input-device setup are now maintained in the separate [IZ2S-SB4 repository](https://github.com/byizmysh/IZ2S-SB4).
-
-The panel guides SD preparation, PC preparation, connection with automatic save installation, and launch. Once IZ2S is running, the panel uses FTP to manage files and applications on the microSD card.
-
-**IZ2S 0.6.0 uses one combined installation: the IZ2S launcher now runs on top of KaiHEN.** The [SD package](https://github.com/byizmysh/IZ2S-Platform/releases/download/v0.6.0/iz2sciv-core-sd.zip) includes **IZ2S + KaiHEN 20261208.1** from [SeanHeuc/kaihen](https://github.com/SeanHeuc/kaihen); no separate KaiHEN download is needed. **Completely remove the previous IZ2S build before installing this package**, after backing up your personal data. See [Installation](#installation) below.
-
-![IZ2S 0.6.0 console launcher with the Mountains theme](docs/images/iz2s-launcher-0.6.0.jpg)
+- `IZ2S-0.7.0-linux.zip`: desktop panel, runtime dependencies and menu installation resources.
+- `iz2sciv-core-sd.zip`: files for the SD card, with the matching IZ2S 0.7.0 menu.
+- `SHA256SUMS.txt`: checksums of both downloads.
 
 ## Requirements
 
-- Nintendo Switch 2 with firmware **23.0.1**.
-- The **Nintendo Switch 1 cartridge of Civilization VII, version 1.0.0**.
-- A microSD card and card reader for the matching SD package.
-- For the first wireless-lobby installation: native Linux x64 / ARM64, a compatible Wi-Fi radio and your own Switch 1 `prod.keys`. Windows and WSL do not provide this initial LDN step.
-- Set the console interface to **English** before starting Civilization VII. See the [installation guide](docs/INSTALLATION.md) for the menu path.
-
-Firmware, game edition and version are specific requirements; this release does not claim compatibility with other combinations. No Nintendo keys, BIOS, game images or personal saves are included.
+This package targets Linux x86_64 with Node.js 20.20 or newer, **system Python 3.14**, `libpython3.14`, and Pillow for that Python installation. The included native Python helper is linked to Python 3.14; this is not a self-contained Python distribution. Native LDN features also require a compatible Wi-Fi adapter, NetworkManager and the permissions described by the panel. The installer does not change system packages or grant network permissions.
 
 ## Installation
 
-**The IZ2S launcher now runs on top of KaiHEN.** [iz2sciv-core-sd.zip](https://github.com/byizmysh/IZ2S-Platform/releases/download/v0.6.0/iz2sciv-core-sd.zip) already includes **IZ2S + KaiHEN 20261208.1** from [SeanHeuc/kaihen](https://github.com/SeanHeuc/kaihen). Install this single combined SD package; there is no separate IZ2S or KaiHEN installation to choose. **DualBoot, IZ2S and KaiHEN** are startup-menu choices available after installation.
+1. Download both ZIP files and `SHA256SUMS.txt` from the same release. Verify them with `sha256sum -c SHA256SUMS.txt`.
+2. Extract `IZ2S-0.7.0-linux.zip` using a tool that preserves Unix permissions and symlinks, such as `unzip`.
+3. Copy the separate `iz2sciv-core-sd.zip` **without unpacking it** into the extracted `IZ2S-0.7.0-linux` directory, beside `start.sh`. This enables the panel to use the exact SD package supplied with this release.
+4. Open a terminal in that directory and run:
 
-1. **If an older IZ2S build is on the SD card, remove it completely first.** Back up the card and any personal files stored inside the old installation, then remove the previous IZ2S build. Do not merge this release into it or reuse its launcher and system files. Keep the `Nintendo` folder and personal applications, saves and other user data; do not format the card. If IZ2S has never been installed on this card, skip this cleanup step.
-2. Download one PC package — [**Full**](https://github.com/byizmysh/IZ2S-Platform/releases/download/v0.6.0/IZ2S-0.6.0-linux-full.zip) or [**Lite**](https://github.com/byizmysh/IZ2S-Platform/releases/download/v0.6.0/IZ2S-0.6.0-linux-lite.zip) — for Linux x86_64 or ARM64, plus [iz2sciv-core-sd.zip](https://github.com/byizmysh/IZ2S-Platform/releases/download/v0.6.0/iz2sciv-core-sd.zip). Both PC packages install the same panel and use the same SD archive.
-3. **Extract the contents of [iz2sciv-core-sd.zip](https://github.com/byizmysh/IZ2S-Platform/releases/download/v0.6.0/iz2sciv-core-sd.zip) directly into the root of your microSD card.** The resulting paths must include `SD:/iz2s/`, `SD:/kaihen/`, `SD:/switch/` and `SD:/hbmenu.nro`. Do not leave the ZIP itself on the card or put its contents inside an extra enclosing folder. Keep the existing `Nintendo` folder and personal files.
-4. Extract the **Linux Full or Lite ZIP on your PC**. Open a normal desktop terminal in the extracted folder containing `install.sh` and run:
+```sh
+sh ./install.sh --check
+sh ./install.sh --launch
+```
 
-   ```sh
-   sh ./install.sh
-   ```
+The installer creates a separate copy under `~/.local/share/iz2s-platform/releases/` and an application-menu shortcut. Existing installations and their settings are left in place. Use `--prefix /absolute/new/folder` to select the destination, or `--no-desktop` to omit the shortcut. You can also run `./start.sh` directly from the extracted directory.
 
-   Run it as your normal user. The installer selects x86_64 or ARM64 automatically, prepares missing system packages with administrator authorization, creates the **IZ2S 0.6.0** application shortcut and opens the panel in your existing browser. Full includes Node.js, Python and application dependencies. Lite checks installed dependencies first, reuses compatible versions and automatically downloads missing components from official sources; verified downloads are cached and reused.
+The panel starts without the separate SD archive. To use it later, copy the ZIP beside `start.sh` in the installation you actually launch. A mismatched archive is rejected.
 
+## SD card and menus
 
-**Later updates:** once the card has been migrated to this combined IZ2S/KaiHEN installation, use **Update via card reader** in the panel to preserve applications and the saved startup choice. This update option does not replace the required cleanup when moving from an older IZ2S build. A fresh SD installation starts with DualBoot selected.
+DualBoot is the only installation package. Extract `iz2sciv-core-sd.zip` to the SD root for a new card. For an existing installation use **Update via card reader** in step 1. Extracting the full ZIP over the card resets the startup preference to DualBoot.
 
-## Applications and controls
+- In IZ2S, press **L3 → Library → On startup** and use Left or Right to select **DualBoot**, **IZ2S** or **KaiHEN**. The setting saves automatically.
+- **Open KaiHEN Menu** appears only in IZ2S. Use it to open the original menu without changing your startup preference.
+- In KaiHEN, open **DualBoot Settings**, select **DualBoot**, **IZ2S** or **KaiHEN** and press **A** to save. **B** cancels.
+- Both menus read `iz2s/config/menu-mode.txt`. A new session uses the saved choice. No PC or FTP connection is needed to change it.
 
-The **`iz2sciv-core-sd.zip`** release download includes the console environment, launcher and these applications. Other applications can be installed separately.
+DualBoot opens a menu chooser at the start of a new session. After an application launched from IZ2S exits normally, the launcher returns to IZ2S once for that session. The original menu backup is stored under `iz2s/backup/`.
 
-| Application | Version | Included in SD package |
-| --- | --- | --- |
-| [IZ2S Cheese](https://github.com/byizmysh/iz2s-cheese) | 0.9.6 | Yes |
-| [NX2 BreRun](https://github.com/byizmysh/nx2-brerun) | 1.0.1 | Yes, full-screen NRO |
-| OunceShell | Bundled with KaiHEN | Yes |
+## Library and appearance
 
-In the launcher, **A** opens the selected application, **X** opens Add, **L3** opens Settings, and **−** opens Search. Enabling FTP on the console and connecting the panel to it are separate steps.
+The library has Ribbon, grid and list layouts, search, favorites and BreRun shortcuts. `L` and `R` switch tabs; Minus opens search; `A` launches the selected card; `Y` opens details; `X` opens the add menu. `L3` opens Settings, and `L + R3` toggles FTP. Appearance settings include Classic and Mountains themes, background options, accents and motion controls.
 
-Use Split to place two compatible applications side by side or Float to show one in a floating window. NX2 BreRun opens full screen.
+`R + Up` opens selection of two compatible applications for Split or Float. Compatibility depends on each application and its required services; programs requiring unsupported graphics or system interfaces may not start. Full-screen application launch remains available.
 
-**NX2 BreRun 1.0.1** provides game shortcuts in the IZ2S library and is installed at `SD:/switch/nx2-brerun/nx2-brerun.nro`. See the [NX2 BreRun project](https://github.com/byizmysh/nx2-brerun) for supported games and formats.
+## Included applications and validation
 
-Application companions, manifests and license files must stay with their launchers. See [application storage and updates](docs/APPLICATIONS.md). The two menus share compatible NRO applications in `SD:/switch/`.
+The separate SD package includes kaiHEN 20261219.1 and the working panel's applications: NX2 BreRun 1.2 and IZ2S Cheese 1.0-11. No personal keys, saves, game dumps, session state or developer caches are included.
 
-## Documentation and support
+Packaging, file identities and desktop startup are checked locally. Console startup, real application compatibility and long-running Split sessions require device testing; local package checks are not console validation.
 
-- See the changes in the launcher, DualBoot and the PC panel in the [IZ2S 0.6.0 release notes](https://github.com/byizmysh/IZ2S-Platform/releases/tag/v0.6.0).
-- [Compatibility](COMPATIBILITY.md) lists the supported console and host configurations.
-- [Source layout and component origins](SOURCES.md).
-- [Support](SUPPORT.md): useful diagnostics without sharing private keys or session tokens.
-
-## Authors, upstream work and licenses
-
-**IZMYSH (@byizmysh)** develops and maintains IZ2S integration and the application adaptations. The console runtime, PC tools and SD applications retain their upstream authorship and licenses.
-
-- **BermTheSequel, pepsipu and kurumuz**: the [ns2jb family](https://gitlab.com/BermTheSequel/ns2jb2) and console connection work.
-- **Gezine, ItsNerisma / Nerisma, ave, Kinnay / Yannik Marchand**, and the contributors acknowledged by CivSwitchFS: [CivSwitch](https://github.com/Gezine/CivSwitch), [CivSwitchLDN](https://github.com/ItsNerisma/CivSwitchLDN), [CivSwitchFS](https://github.com/ItsNerisma/CivSwitchFS), its [kaiHEN port](https://github.com/s8n/CivSwitchFS-kaiHEN) and the [LDN library](https://github.com/kinnay/LDN).
-- **ouncebrew and contributors**: [kaiHEN](https://github.com/ouncebrew/kaihen), LayeredFS, libkaihen and libounce. **OunceVK, Mesa/NVK/Zink, devkitPro and switchbrew contributors**: graphics and homebrew runtime components.
-- **SeanHeuc and contributors** maintain the [KaiHEN fork bundled with IZ2S 0.6.0](https://github.com/SeanHeuc/kaihen).
-- **kurumuz and contributors** ported VitaShell by **TheOfficialFloW** as [OunceShell](https://github.com/kurumuz/ounceshell). OunceShell includes FTP code from [mtheall/ftpd](https://github.com/mtheall/ftpd).
-- **misshexa66 and OunceCake contributors**: [filesystem tools](https://github.com/misshexa66/OunceCake).
-- **PCSX-ReARMed and contributors** wrote the emulator used by IZPSX. **Olmectron** authored the nx2-relink and nx2-flow code used by NX2 BreRun. **TotalJustice** authored the [ftpsrv code used by NX2 BreRun](https://github.com/TotalJustice/ftpsrv).
-
-The 0.6.0 SD package includes license notices for KaiHEN and OunceShell under `licenses/`, and component notices for IZ2S Cheese and NX2 BreRun under `switch/iz2s-cheese/licenses/` and `switch/nx2-brerun/licenses/`.
-- **DejaVu/Bitstream, Monocypher, GitHub Octicons, Terser, Acorn and their dependencies' authors**: fonts, signature verification, icons and JavaScript processing. **Node.js, Python, Pillow, uv, OpenSSH, FFmpeg and other host-tool contributors** retain their own notices and terms.
-
-Full credits, including dependencies retained in native components, are recorded in [AUTHORS.md](AUTHORS.md) and the [license index](LICENSES/INDEX.md).
-
-`LICENSE` and `COPYRIGHT` cover independently authored IZMYSH code under **GPL-2.0-or-later**. Components with explicit licenses, including the MIT-licensed Foldrift and IZ2S Cheese, retain their own terms. See [LICENSE-SCOPE.md](LICENSE-SCOPE.md), [THIRD_PARTY.json](THIRD_PARTY.json) and [SOURCES.md](SOURCES.md).
+Run `npm run check` to verify the panel's runtime files. Licenses are included in `LICENSE`, `LICENSES/` and the component directories.

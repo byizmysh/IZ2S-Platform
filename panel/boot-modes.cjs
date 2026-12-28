@@ -2,9 +2,10 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
-const {randomUUID,createHash}=require('node:crypto');
+const {createHash}=require('node:crypto');
+const {publishTextFiles}=require('./ftp-text-files.cjs');
 const {privateIP}=require('../core/session/network-discovery.cjs');
-const official=require('../engines/iz2s-core/runtime/official-kaihen-release.json');
+const official=require('../dependencies/iz2s-core/runtime/official-kaihen-release.json');
 const kaihenRelease=require('./kaihen-release.cjs');
 const kaihenVersion=require('./kaihen-version.cjs');
 
@@ -111,7 +112,7 @@ async function defaultKit(root){
  return kit;
 }
 const defaultProfile=async root=>JSON.parse(await fs.readFile(path.join(root,'distribution/profile.json'),'utf8'));
-const defaultFtp=host=>require('../engines/iz2s-core/tools/paired-sd.cjs').create(null,[host]);
+const defaultFtp=host=>require('../dependencies/iz2s-core/tools/paired-sd.cjs').create(null,[host]);
 
 function create({root,loadKit=defaultKit,loadProfile=defaultProfile,ftpFactory=defaultFtp}={}){
  let current={selected:'iz2s',checked:false,kaihenReady:false,bootConfigReady:false,
@@ -188,47 +189,7 @@ function create({root,loadKit=defaultKit,loadProfile=defaultProfile,ftpFactory=d
   return {ftp,selected,kaihenReady,bootConfigReady,installedKaihen};
  }
 
- async function publishTextFiles(ftp,changes){
-  const records=[];
-  const directories=new Set();
-  try{
-   for(const {file,bytes} of changes){
-    assert(Buffer.isBuffer(bytes)&&bytes.length>0&&bytes.length<=128,'Invalid console configuration file');
-    const directory=path.posix.dirname(file);
-    const existing=await ftp.call('stat',file);
-    assert(!existing||existing.type==='file','A directory occupies the console configuration path');
-    if(existing?.size===bytes.length&&await ftp.call('digest',file)===sha(bytes))continue;
-    if(!directories.has(directory)){
-     await ftp.call('mkdir',directory,'parents');
-     directories.add(directory);
-    }
-    const row={file,stage:directory+'/.iz2s-browser-'+randomUUID().replaceAll('-',''),
-     backup:directory+'/.iz2s-browser-'+randomUUID().replaceAll('-',''),staged:false,moved:false,published:false};
-    records.push(row);
-    row.staged=true;
-    const pipe=ftp.upload(row.stage,bytes.length,new AbortController().signal);
-    await pipe.write(bytes);await pipe.finish();
-    await ftp.call('verify-stage',row.stage,String(bytes.length),sha(bytes));
-    if(existing){await ftp.call('rename',file,row.backup);row.moved=true;}
-    await ftp.call('publish',file,row.stage);row.published=true;
-    const actual=await ftp.call('stat',file);
-    assert(actual?.type==='file'&&actual.size===bytes.length,'Console configuration readback size differs');
-    assert.equal(await ftp.call('digest',file),sha(bytes),'Console configuration readback SHA256 differs');
-   }
-  }catch(error){
-   const rollback=[];
-   for(const row of records.reverse()){
-    if(row.published)try{await ftp.call('delete',row.file);}catch(cause){rollback.push(cause);}
-    if(row.moved)try{await ftp.call('rename',row.backup,row.file);}catch(cause){rollback.push(cause);}
-    if(row.staged&&!row.published)try{await ftp.call('discard-stage',row.stage);}catch(cause){rollback.push(cause);}
-   }
-   if(rollback.length)throw new AggregateError([error,...rollback],'Console configuration changed incompletely and rollback failed.');
-   throw error;
-  }
-  const cleanup=[];
-  for(const row of records)if(row.moved)try{await ftp.call('discard-stage',row.backup);}catch(error){cleanup.push(error.message);}
-  return {changed:records.length>0,...(cleanup.length?{cleanupWarning:cleanup.join('; ')}:{})};
- }
+
 
  async function prepare(host,profile=PROFILE){
   requireProfile(profile);

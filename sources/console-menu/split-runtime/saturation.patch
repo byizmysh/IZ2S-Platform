@@ -1,0 +1,45 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -585,4 +585,23 @@
+                     }
+                     if(op==0x918)continue;
++                    if(op==0x882 || op==0xc82 || op==0xc02) {
++                        // Uniform immediate, uniform copy or broadcast.
++                        // URZ reads zero and cannot be a destination.
++                        uint32_t value=uint32_t(i>>32);
++                        if(!pixel)return false;
++                        if(op!=0x882) {
++                            if(!((i>>91)&1) || b>=64 || ((i>>40)&0xffffff) ||
++                               !(ur_valid&(uint64_t(1)<<b)))return false;
++                            value=ur[b];
++                        }
++                        if(op==0xc02) {
++                            if((f&15)!=15 || !r.Put(d,value))return false;
++                        } else {
++                            if(d>=63)return false;
++                            ur[d]=value;
++                            ur_valid|=uint64_t(1)<<d;
++                        }
++                        continue;
++                    }
+                     if(op==0x3c2) {
+                         if(!pixel || d>=63 || !r.valid[a] || ((f>>9)&7)!=7)return false;
+@@ -731,5 +750,5 @@
+                     const bool compare=alu==9 || alu==11;
+                     if((alu!=0x20 && alu!=0x21 && alu!=0x23 && !compare) ||
+-                       (form!=1 && form!=2 && form!=4) || (compare ? form==2 : bool(f&(truncate?0x30:0xf0))) ||
++                       (form!=1 && form!=2 && form!=4) || (compare ? form==2 : bool(f&(truncate?0x10:0xd0))) ||
+                        !r.valid[a] || (form==1 && !r.valid[b]))return false;
+                     if(alu==0x20 && ((f>>12)&7)!=4)return false;
+@@ -779,4 +798,11 @@
+                     }
+                     else value=BitsOf(__builtin_fmaf(Float(x),Float(form==2?z:y),Float(form==2?y:z)));
++                    // SAT clamps a finite-input result to [0,1], including
++                    // overflow to infinity and negative zero. Comparison
++                    // instructions interpret bit 77 as a mask instead.
++                    if(f&0x20) {
++                        if(value>>31)value=0;
++                        else if(value>0x3f800000)value=0x3f800000;
++                    }
+                     if(flush)value=Flush(value);
+                     if(!Finite(value) || !r.Put(d,value))return false;

@@ -1,0 +1,175 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -21,4 +21,7 @@
+     std::array<bool,2> selected{};
+     struct State {
++        // One copy engine per guest channel. Store only guest addresses.
++        std::array<uint32_t,8> copy{};
++        uint32_t cache_epoch{},reference{};
+         struct Pool {
+             uint64_t address{};
+@@ -242,5 +245,13 @@
+             return 0;
+         };
+-        struct Pending {uint64_t address;unsigned offset,words;};
++        struct Pending {
++            uint64_t address;
++            unsigned offset,words;
++            std::unique_ptr<uint8_t[]> snapshot{};
++            unsigned bytes{};
++            unsigned Size() const {return snapshot ? bytes : words*4;}
++        };
++        constexpr unsigned copy_limit=16u*1024*1024;
++        unsigned copied=0;
+         std::array<Pending,64> writes{};
+         std::array<uint32_t,256> small;
+@@ -273,5 +284,5 @@
+                 const unsigned opcode=header>>29, payload=(header>>16)&8191;
+                 const unsigned sub=(header>>13)&7,method=header&8191;
+-                if(sub>1 || (opcode!=1 && opcode!=4 && opcode!=5))return false;
++                if((sub>1 && sub!=4) || (opcode!=1 && opcode!=4 && opcode!=5))return false;
+                 const unsigned num=opcode==4?1:payload;
+                 if(!num || (opcode!=4 && num>limit-offset))return false;
+@@ -280,9 +291,9 @@
+                 if(opcode!=4)offset+=num;
+                 if(method==0) {
+-                    if(opcode!=1 || num!=1 || *data!=(sub?0xc7c0u:0xc797u))return false;
++                    if(sub>1 || opcode!=1 || num!=1 || *data!=(sub?0xc7c0u:0xc797u))return false;
+                     selected[sub]=true;
+                     continue;
+                 }
+-                if(!selected[sub])return false;
++                if(!selected[sub==4?0:sub])return false;
+                 if(!sub && (method==0x451 || method==0x3e0)) {
+                     if(num!=1 || *data || opcode==5)return false;
+@@ -304,5 +315,50 @@
+                 }
+                 auto& s=*staged;
+-                if(method==0x557 || method==0x55d) {
++                if(sub==4) {
++                    auto& c=s.copy;
++                    if(method==0x40 && opcode==1 && num==1)continue; // NOP
++                    if(opcode==1 && ((method==0x100 && num==8) || (method==0x106 && num==2))) {
++                        std::memcpy(c.data()+(method-0x100),data,4*num);
++                        continue;
++                    }
++                    if(method!=0xc0 || num!=1 || opcode==5)return false;
++                    // OunceVK waits for the copy engine with a zero-sized
++                    // non-pipelined flush. No address is consumed by a wait.
++                    if(*data==0x586 && !c[6] && !c[7])continue;
++                    // Only linear, tightly pitched, unmodified byte copies.
++                    // No tiled transfers, scatter/gather or device addresses.
++                    if((*data!=0x385 && *data!=0x386) || c[0]>255 || c[2]>255 ||
++                       !c[6] || !c[7] || c[4]!=c[6] || c[5]!=c[6] || n==writes.size())return false;
++                    const auto bytes=uint64_t(c[6])*c[7];
++                    if(bytes>copy_limit-copied)return false;
++                    auto src=translate((uint64_t(c[0])<<32)|c[1],bytes);
++                    auto dst=translate((uint64_t(c[2])<<32)|c[3],bytes);
++                    if(!src || !dst || (src<dst+bytes && dst<src+bytes))return false;
++                    // Snapshot before commit. Reject dependencies on earlier
++                    // pending writes instead of reading stale guest memory.
++                    for(unsigned j=0;j<n;++j)
++                        if(src<writes[j].address+writes[j].Size() && writes[j].address<src+bytes)
++                            return false;
++                    auto& op=writes[n++];
++                    op.snapshot.reset(new(std::nothrow) uint8_t[bytes]);
++                    if(!op.snapshot || !memory.ReadBlock(src,op.snapshot.get(),bytes))return false;
++                    op.address=dst;
++                    op.bytes=unsigned(bytes);
++                    copied+=op.bytes;
++                } else if(method==0x14 && num==1 && opcode!=5) {
++                    s.reference=*data;
++                } else if(num==1 && opcode!=5 &&
++                          (sub ? ((method==0x44 && !*data) || (method==0xa6 && *data<=1) ||
++                                  (method==0x87 && !(*data&~0x1017u)) ||
++                                  (method==0x4a2 && !*data) ||
++                                  (method==0x5a6 && !(*data&~0x1011u))) :
++                                 ((method==0x15b && !*data) ||
++                                  (method==0x369 && !(*data&~0x1011u))))) {
++                    // This synchronous guest-only path has no shader cache.
++                    ++s.cache_epoch;
++                } else if(!sub && method==0x509 && opcode==1 && num==2) {
++                    if(!s.pools[0][0].Invalidate(data[0]) ||
++                       !s.pools[0][1].Invalidate(data[1]))return false;
++                } else if(method==0x557 || method==0x55d) {
+                     const bool texture=method==0x55d;
+                     auto& pool=s.pools[sub][texture];
+@@ -350,7 +406,10 @@
+         }
+         if(!released)return false;
+-        for(unsigned j=0;j<n;++j)
+-            if(!memory.WriteBlock(writes[j].address,words+writes[j].offset,writes[j].words*4))
+-                return false;
++        for(unsigned j=0;j<n;++j) {
++            const auto& op=writes[j];
++            const void* src=op.snapshot ? static_cast<const void*>(op.snapshot.get()) :
++                                         static_cast<const void*>(words+op.offset);
++            if(!memory.WriteBlock(op.address,src,op.Size()))return false;
++        }
+         if(queue)queue->selected=selected;
+         if(staged)queue->state=std::move(staged);
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -43,11 +43,17 @@
+ static std::mutex guest_memory_mutex;
+ struct Stop { Core::HaltReason reason;const char* text; };
+-// Integer ADDV and widening UADDLV reductions (8B,16B,4H,8H,4S).
+-// Exact allocated baseline encodings; Q0/2S and size3 stay closed.
+-static bool QualifiedIntegerSum(u32 w){switch(w&0xfffffc00u){
+- case 0x0e31b800u:case 0x4e31b800u:case 0x0e71b800u:case 0x4e71b800u:case 0x4eb1b800u:return true;
+- case 0x2e303800u:case 0x6e303800u:case 0x2e703800u:case 0x6e703800u:case 0x6eb03800u:return true;
+- default:return false;
+-}}
++// Integer reductions on 8B,16B,4H,8H or 4S lanes. No 2S or D forms.
++static constexpr bool QualifiedIntegerReduction(u32 w){
++ const auto size=(w>>22)&3;
++ if(size==3 || (size==2 && !(w&NEON_Q)))return false;
++ switch(w&NEONAcrossLanesMask){
++  case NEON_ADDV:case NEON_UADDLV:case NEON_SADDLV:
++  case NEON_SMAXV:case NEON_SMINV:case NEON_UMAXV:case NEON_UMINV:return true;
++  default:return false;
++ }
++}
++static_assert(QualifiedIntegerReduction(0x2e30a842u) &&
++              !QualifiedIntegerReduction(0x2eb0a842u) &&
++              !QualifiedIntegerReduction(0x6ef0a842u));
+ // Exact integer visitor classes only. The real decoder still rejects unallocated encodings.
+ // CNT vector8B/16B only. All bits except Q, Rn and Rd are fixed;
+@@ -126,5 +132,5 @@
+  const u32 w=i->GetInstructionBits();
+  if(QualifiedScalarFabd(w))return true;
+- if(QualifiedPackedLanes(w)||QualifiedScalarAddSub(w)||QualifiedCnt(w)||QualifiedIntegerSum(w)||QualifiedIntegerComparison(w)||QualifiedIntegerUnary(w)||QualifiedIntegerShift(w))return true;
++ if(QualifiedPackedLanes(w)||QualifiedScalarAddSub(w)||QualifiedCnt(w)||QualifiedIntegerReduction(w)||QualifiedIntegerComparison(w)||QualifiedIntegerUnary(w)||QualifiedIntegerShift(w))return true;
+  if((w&NEONCopyFMask)==NEONCopyFixed)return true;
+  if((w&NEON3SameLogicalFMask)==NEON3SameLogicalFixed)return true;
+@@ -199,5 +205,5 @@
+  }
+  void VisitNEONAcrossLanes(const Instruction* i)override {
+-  if(!QualifiedIntegerSum(i->GetInstructionBits()))throw Stop{Core::HaltReason::PrefetchAbort,"neon-across-unsupported"};
++  if(!QualifiedIntegerReduction(i->GetInstructionBits()))throw Stop{Core::HaltReason::PrefetchAbort,"neon-across-unsupported"};
+   Simulator::VisitNEONAcrossLanes(i);
+  }
+--- a/tests/split-vi2.c
++++ b/tests/split-vi2.c
+@@ -39,4 +39,21 @@
+ #define PIXEL_BYTES (160u*128*4)
+ int main(void) {
++    // Exercise reductions including a destination that aliases its input.
++    const unsigned char samples[16]={2,3,4,170,5,6,7,8,9,10,11,12,13,14,15,230};
++    unsigned m0,m1,m2,m3;
++    __asm__ volatile(
++        "ldr q2,[%4]\n"
++        "umaxv b2,v2.8b\n"
++        "umov %w0,v2.s[0]\n"
++        "ldr q2,[%4]\n"
++        "sminv b0,v2.16b\n"
++        "umov %w1,v0.s[0]\n"
++        "umaxv b0,v2.16b\n"
++        "umov %w2,v0.s[0]\n"
++        "saddlv h0,v2.8b\n"
++        "umov %w3,v0.s[0]\n"
++        : "=&r"(m0),"=&r"(m1),"=&r"(m2),"=&r"(m3)
++        : "r"(samples) : "v0","v2","memory");
++    if(m0!=170 || m1!=170 || m2!=230 || m3!=65485)return 12;
+     // Check the stock libounce SHA-256 routine before the first frame.
+     // The standard "abc" test vector exercises all four SHA2 forms.

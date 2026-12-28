@@ -1,0 +1,168 @@
+--- /dev/null
++++ b/platform/horizon-arm64/native-portable-v1/split_interrupt.hpp
+@@ -0,0 +1,69 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#include <cerrno>
++#include <fcntl.h>
++#include <unistd.h>
++
++namespace Ns1 {
++// The owner signals before shutdown and drains only after service workers
++// have stopped. Nothing in another Core may close or acknowledge this pipe.
++class SplitInterrupt {
++    int ends[2]{-1, -1};
++    void release() noexcept {
++        for (int& fd : ends) {
++            if (fd >= 0) ::close(fd);
++            fd = -1;
++        }
++    }
++public:
++    SplitInterrupt() noexcept {
++        if (::pipe(ends) != 0) {
++            ends[0] = ends[1] = -1;
++            return;
++        }
++        for (int fd : ends) {
++            const int flags = ::fcntl(fd, F_GETFL);
++            if (flags < 0 || ::fcntl(fd, F_SETFL, flags | O_NONBLOCK) < 0) {
++                release();
++                return;
++            }
++        }
++    }
++    SplitInterrupt(const SplitInterrupt&) = delete;
++    SplitInterrupt& operator=(const SplitInterrupt&) = delete;
++    ~SplitInterrupt() { release(); }
++    int reader() const noexcept { return ends[0]; }
++
++    bool cancel() noexcept {
++        if (ends[1] < 0) return false;
++        const unsigned char signal = 1;
++        ssize_t n;
++        do n = ::write(ends[1], &signal, 1); while (n < 0 && errno == EINTR);
++        return n == 1 || (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK));
++    }
++    bool reset() noexcept {
++        if (ends[0] < 0) return false;
++        unsigned char signal[64];
++        for (;;) {
++            const auto n = ::read(ends[0], signal, sizeof signal);
++            if (n > 0 || (n < 0 && errno == EINTR)) continue;
++            return n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK);
++        }
++    }
++
++    // A worker may serve a different system on its next dispatch. Borrow
++    // only for the synchronous wait and restore any enclosing binding.
++    class Scope {
++        inline static thread_local int active = -1;
++        const int previous;
++    public:
++        explicit Scope(const SplitInterrupt& pipe) noexcept : previous(active) {
++            active = pipe.reader();
++        }
++        Scope(const Scope&) = delete;
++        Scope& operator=(const Scope&) = delete;
++        ~Scope() { active = previous; }
++        static int current() noexcept { return active; }
++    };
++};
++}
+--- /dev/null
++++ b/platform/horizon-arm64/native-portable-v1/split-interrupt.patch
+@@ -0,0 +1,54 @@
++--- core.cpp
+++++ core.cpp
++@@ -97,0 +98,9 @@
+++#include "split_interrupt.hpp"
+++namespace Ns1 {
+++struct SplitRoom final : Network::RoomNetwork {
+++    SplitInterrupt interrupt;
+++};
+++const SplitInterrupt& RoomInterrupt(Network::RoomNetwork& room) {
+++    return static_cast<SplitRoom&>(room).interrupt;
+++}
+++}
++@@ -529 +538,2 @@
++-        Network::CancelPendingSocketOperations();
+++        if (!room_network.interrupt.cancel())
+++            LOG_ERROR(Network, "Split interrupt unavailable during shutdown");
++@@ -603 +613,2 @@
++-        Network::RestartSocketOperations();
+++        if (!room_network.interrupt.reset())
+++            LOG_ERROR(Network, "Split interrupt unavailable after shutdown");
++@@ -678 +689 @@
++-    Network::RoomNetwork room_network;
+++    Ns1::SplitRoom room_network;
++@@ -711,2 +722 @@
++-    /// Network instance
++-    Network::NetworkInstance network_instance;
+++
++--- bsd.cpp
+++++ bsd.cpp
++@@ -22,0 +23,4 @@
+++#include "split_interrupt.hpp"
+++namespace Ns1 {
+++const SplitInterrupt& RoomInterrupt(Network::RoomNetwork&);
+++}
++@@ -745,0 +750 @@
+++    const Ns1::SplitInterrupt::Scope wait(Ns1::RoomInterrupt(room_network));
++@@ -768,0 +774 @@
+++    const Ns1::SplitInterrupt::Scope wait(Ns1::RoomInterrupt(room_network));
++--- network.cpp
+++++ network.cpp
++@@ -37,0 +38 @@
+++#include "split_interrupt.hpp"
++@@ -221 +222 @@
++-    return interrupt_pipe_fd[0];
+++    return Ns1::SplitInterrupt::Scope::current();
++@@ -643,0 +645 @@
+++    if (GetInterruptSocket() < 0) return {-1, Errno::AGAIN};
++@@ -651,0 +654,2 @@
+++    // Do not count the private wakeup descriptor as a ready application socket.
+++    if (result > 0 && host_pollfds.back().revents) return {-1, Errno::AGAIN};
++@@ -720,0 +725 @@
+++        if (GetInterruptSocket() < 0) return {AcceptResult{}, Errno::AGAIN};
++@@ -728,0 +734 @@
+++            if (pollres < 0 && errno != EINTR) return {AcceptResult{}, Errno::AGAIN};
+--- a/tools/split_app_services.py
++++ b/tools/split_app_services.py
+@@ -62,5 +62,28 @@
+     inputs.extend((*guards, patch.with_name('quantum_coherence.hpp'),
+                    patch.with_name('fixed_object_pool.hpp')))
+-    for name in (*units, info, dispatch, video, pad, manager, *guards):
++    # Build all three interrupt consumers together. Never change the pinned
++    # core sources or the networking lifetime of non-Split builds.
++    net = dest / 'interrupt'
++    net.mkdir()
++    wake_patch = patch.with_name('split-interrupt.patch')
++    inputs.extend((wake_patch, patch.with_name('split_interrupt.hpp')))
++    wake_objects = []
++    for source, expected in (
++        (ROOT / 'platform/gpu-coherence-composed-v2/source/core/core.cpp',
++         '1d34101d4781ca989625a6b30141acafedf18d0ca6ce5249cfe12670ae761b19'),
++        (base / 'sockets/bsd.cpp',
++         '48b25372cbc8470b429c6754dea550b3f567cd7bc1a39e6134084fdcda702c81'),
++        (base.parents[1] / 'internal_network/network.cpp',
++         '882e6221deee69b84783a8ffedd15a019d627e45f335e43be62da2ba5e9b89d9'),
++    ):
++        if hashlib.sha256(source.read_bytes()).hexdigest() != expected:
++            raise ValueError('Unexpected Split interrupt source: ' + str(source))
++        local = net / source.name
++        shutil.copyfile(source, local)
++        inputs.extend((source, local))
++        wake_objects.append(local)
++    run(['patch', '--batch', '--forward', '--fuzz=0', '-d', str(net),
++         '-p0', '-i', str(wake_patch)], 'prepare-split-interrupt')
++    for name in (*units, info, dispatch, video, pad, manager, *guards, *wake_objects):
+         tag = 'split-svc-' + Path(name).stem
+         obj = output / (tag + '.o')
+@@ -69,4 +92,6 @@
+         command.insert(2, '-I' + str(patch.parent))
+         command.append('-I' + str(opus))
++        if name in wake_objects:
++            command.append('-I' + str(ROOT / 'vendor/citron-neo/externals/tz'))
+         if name in guards:
+             command.append('-DNS1_SPLIT_DATA_GUARD=1')

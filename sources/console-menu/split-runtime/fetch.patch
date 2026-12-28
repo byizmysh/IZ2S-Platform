@@ -1,0 +1,95 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
+@@ -33,4 +33,16 @@
+ }
+
++// One executable-page slice per dispatch. Keep a few words behind the
++// current PC for short back edges without fetching from the previous page.
++struct Window {
++    Wide first;
++    unsigned words,index;
++};
++constexpr Window fetchWindow(Wide pc,bool batch) {
++    const unsigned index=batch?std::min<unsigned>((pc&4095)/4,8):0;
++    const auto first=pc-4*index;
++    return {first,batch?std::min<unsigned>((4096-(first&4095))/4,32):1,index};
++}
++
+ // Keep this dispatcher separate from pure ALU operations. Fill/transform
+ // staging must never consume a flag write, control flow or memory access.
+@@ -40,11 +52,12 @@
+     const unsigned n=(op>>5)&31, m=(op>>16)&31, d=op&31;
+     const auto reg=[&](unsigned i)->Wide {return i==31 ? 0 : Wide(r.ReadXRegister(i));};
+-    // B (not BL), CBZ/CBNZ, TBZ/TBNZ and architectural NOP. None
+-    // touches memory or the link register. Offset is relative to this PC.
++    // Direct branches, CBZ/CBNZ, TBZ/TBNZ and architectural NOP.
++    // Only BL changes the link register. Offset is relative to this PC.
+     const auto target=[&](Word imm, unsigned bits) {
+         const Wide sign=Wide(1)<<(bits-1);
+         pc+=4*((Wide(imm)^sign)-sign);
+     };
+-    if ((op&0xfc000000u)==0x14000000u) {
++    if ((op&0x7c000000u)==0x14000000u) {
++        if(wide)r.WriteXRegister(30,pc+4);
+         target(op&0x3ffffffu,26);
+         return true;
+@@ -93,8 +106,17 @@
+         }
+         r.WriteXRegister(d,wide?x:Word(x));
+-    } else if ((op&0x7f800000u)==0x52800000u && d!=31) {
+-        const auto shift=((op>>21)&3)*16;
+-        if (!wide && shift>=32) return false;
+-        r.WriteXRegister(d,Wide((op>>5)&65535)<<shift);
++    } else if ((op&0x1f000000u)==0x10000000u && d!=31) {
++        // ADR and ADRP always write an X register. Keep all wraparound
++        // arithmetic unsigned for negative page offsets.
++        const Wide imm=(((op>>5)&0x7ffffu)<<2)|((op>>29)&3);
++        const Wide delta=(imm^0x100000u)-0x100000u;
++        r.WriteXRegister(d,wide?(pc&~Wide(4095))+(delta<<12):pc+delta);
++    } else if ((op&0x1f800000u)==0x12800000u && d!=31) {
++        const auto shift=((op>>21)&3)*16,kind=(op>>29)&3;
++        if ((!wide && shift>=32) || kind==1) return false;
++        Wide x=Wide((op>>5)&65535)<<shift;
++        if(kind==0)x=~x;
++        if(kind==3)x|=reg(d)&~(Wide(0xffff)<<shift);
++        r.WriteXRegister(d,wide?x:Word(x));
+     } else if (!SplitScalar::execute(r,op)) return false;
+     pc+=4;
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -359,7 +359,24 @@
+    }
+    alignas(4)u32 w=0;
+-   const auto fetch=GuestAccessRetry::Read(p->memory,guest_memory_mutex,pc,&w,4,true,GuestAccessRetry::Boundary::BeforeInstruction,[&]{return p->interrupt.load(std::memory_order_acquire);});
++   // The first instruction and register-only continuation share a single
++   // checked fetch. Never keep this snapshot across a guest memory operation,
++   // interrupt, page boundary, scheduler quantum or interpreter dispatch.
++   const bool batch=p->splitBatch && p->quantumLease && quantumAccess &&
++                    !p->detailedProfile && p->sampledTrace && p->integerFast;
++   auto window=SplitBranch::fetchWindow(pc,batch);
++   std::array<u32,32> snapshot;
++   const auto readWindow=[&] {
++    return GuestAccessRetry::Read(p->memory,guest_memory_mutex,window.first,
++       snapshot.data(),window.words*4,true,GuestAccessRetry::Boundary::BeforeInstruction,
++       [&]{return p->interrupt.load(std::memory_order_acquire);});
++   };
++   auto fetch=readWindow();
++   if(window.words>1 && fetch.status && *fetch.status!=CoreReservations::Status::Ok){
++    window=SplitBranch::fetchWindow(pc,false);
++    fetch=readWindow();
++   }
+    if(fetch.completion==GuestAccessRetry::Completion::Interrupted){p->interrupt.exchange(false);p->reservations->ClearOwned(p->threadId,p.get());p->last="interrupt";return Core::HaltReason::BreakLoop;}
+    const auto fetchStatus=*fetch.status;if(fetchStatus==CoreReservations::Status::PermissionDenied)throw Stop{Core::HaltReason::PrefetchAbort,"guest-fetch-permission"};if(fetchStatus!=CoreReservations::Status::Ok)throw Stop{Core::HaltReason::PrefetchAbort,"guest-coherent-fetch-failed"};
++   w=snapshot[window.index];
+ #ifdef NS1_DUAL_NRO_PROFILE
+    if (p->retired>=p->nextSample){
+@@ -502,5 +519,8 @@
+     if(SplitBranch::step(p->sim,w,next)){
+      u64 consumed=1;
+-     if(budget>1 && (next>>12)==(pc>>12) && !pending()){
++     if(batch) {
++      consumed+=SplitBranch::follow(p->sim,snapshot.data(),window.words,window.first,
++                                    budget-1,pending,next,p->lastPc,p->lastWord);
++     } else if(budget>1 && (next>>12)==(pc>>12) && !pending()){
+       std::array<u32,64> block;
+       // Center the snapshot on the next instruction to include short

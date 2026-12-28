@@ -11,6 +11,19 @@ function resolve(id, file, root = require('./root.cjs')) {
     assert(pinned.files.some(entry => entry.name === file), 'Unknown pinned module file: ' + id + '/' + file);
     return path.join(modulePaths.home(root, id), '.versions', pinned.sha256, file);
   }
+  if (id === 'blitbun' && file.startsWith('server/lib/')) {
+    const name = 'dependencies/browser-media/lib/' + file.slice('server/lib/'.length);
+    const inventory = JSON.parse(fs.readFileSync(path.join(root, 'distribution/files.json'), 'utf8'));
+    const expected = inventory.files?.[name];
+    assert(expected && Number.isSafeInteger(expected.bytes) && expected.bytes >= 0 &&
+      /^[a-f0-9]{64}$/.test(expected.sha256), 'Unknown bundled module file: ' + id + '/' + file);
+    const target = path.join(root, name), stat = fs.lstatSync(target);
+    assert(stat.isFile() && !stat.isSymbolicLink(), 'Invalid bundled module file: ' + id + '/' + file);
+    const bytes = fs.readFileSync(target);
+    assert(bytes.length === expected.bytes && archive.sha(bytes) === expected.sha256,
+      'Bundled module file differs: ' + id + '/' + file);
+    return target;
+  }
   const source = path.join(modulePaths.home(root, id), id + '.module.zip'), stat = fs.statSync(source);
   const stamp = [stat.ino, stat.size, stat.mtimeMs, stat.ctimeMs].join(':');
   let row = cache.get(source);

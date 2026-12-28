@@ -1,0 +1,131 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+layout(local_size_x=1) in;
+#include "launcher-state.glsl"
+#include "load-progress.glsl"
+#include "hb.glsl"
+#include "resilience.glsl"
+#include "focus-layout.glsl"
+#include "library.glsl"
+#include "focus-library.glsl"
+#include "iz2-layout.glsl"
+#include "nro-preview.glsl"
+#include "menu-removal.glsl"
+#include "menu-install.glsl"
+#include "features.glsl"
+#include "app-menu.glsl"
+#if defined(IZ_CALC) || defined(IZ_STREAM) || defined(IZ_CONTROLLERS)
+#include "tiny-calc.glsl"
+#endif
+#ifdef IZ_CALC
+#include "tiny-calc-number.glsl"
+#include "tiny-calc-input.glsl"
+#endif
+#ifdef IZ_STREAM
+#include "pc-screen.glsl"
+#include "pc-screen-input.glsl"
+#ifdef IZ_VACOOTUBE_MENU
+#include "vacootube-menu.glsl"
+#endif
+#endif
+#ifdef IZ_CONTROLLERS
+#include "controller-hub.glsl"
+#include "controller-hub-input.glsl"
+#endif
+void launchSelection(){uint count=min(c.library.x,15u);if(c.state.x>=count){c.piece.x=1;c.piece.y=0;return;}uint kind=c.atlas[524288u+c.state.x*32768u+25604u];
+ if(nroPreviewTile(nroPreviewBase(c.state.x))){c.rows[14]=c.state.x+1u;return;}
+#ifdef IZ_CALC
+ if(kind==2u&&c.atlas[CB+7u]==CMAGIC){calcOpen();return;}
+#endif
+#ifdef IZ_STREAM
+ if(kind==9u&&c.atlas[CB+7u]==CMAGIC){streamOpen();streamCommand(6u);c.atlas[SB+41u]=0u;return;} if(kind==8u&&c.atlas[CB+7u]==CMAGIC){streamOpen();streamCommand(5u);c.atlas[SB+41u]=0u;return;}if(kind==6u&&c.atlas[CB+7u]==CMAGIC){streamOpen();streamCommand(4u);return;}if(kind==5u&&c.atlas[CB+7u]==CMAGIC){streamOpen();streamCommand(3u);return;}if(kind==4u&&c.atlas[CB+7u]==CMAGIC){streamOpen();streamCommand(2u);return;}if(kind==3u&&c.atlas[CB+7u]==CMAGIC){streamOpen();uint command=c.atlas[524288u+c.state.x*32768u+25607u];if(command>0u&&command<=255u)streamCommand(command);return;}
+#endif
+#ifdef IZ_CONTROLLERS
+ if(kind==7u&&c.atlas[CB+7u]==CMAGIC){controllerHubOpen();return;}
+#endif
+ if(kind!=1u)c.transition.y=1.0;
+}
+#include "library-labels.glsl"
+#include "library-input.glsl"
+void launcherStep(){
+ uint pressed=hbPressed();c.motion.x+=FOCUS_DT;c.state.z++;
+ if(opt(57u)>0u&&opt(57u)<7u&&rsInlineVisible()&&opt(10u)==0u){
+  bool touch=libraryDown();
+  vec2 point=touch?hbTouch(0u)*1.5:vec2(0);
+  bool hit=touch&&c.library.w==0u;
+  if((pressed&HB_B)!=0u||(hit&&point.y>852.&&point.x<505.))rsPut(8u,0u);
+  else if(opt(57u)!=6u&&((pressed&HB_Y)!=0u||(hit&&insideKey(point,linkCenter(true),LINK_HALF))))setOpt(47u,2u);
+  c.library.w=uint(touch);if(touch)c.bag[7]=1u;
+  hbEndFrame();return;
+ }
+ uint filterButtons=rs(RS_SINGLE_RELEASE)&(HB_L|HB_R);
+ if(loadProgressVisible()&&c.atlas[LOAD_PROGRESS+2u]>=6u){if(c.atlas[LOAD_PROGRESS+5u]>0u)c.atlas[LOAD_PROGRESS+5u]--;else c.atlas[LOAD_PROGRESS]=0u;}
+ if(loadProgressBusy()){c.rows[12]=0u;c.rows[13]=0u;c.rows[1]=0u;c.rows[14]=0u;c.transition=vec4(0);hbEndFrame();return;}
+ if(c.atlas[TOAST]==0x495a4e31u){uint seq=c.atlas[TOAST+1u];if(seq!=c.atlas[TOAST+3u]){c.atlas[TOAST+3u]=seq;c.atlas[TOAST+4u]=floatBitsToUint(TOAST_SECONDS);}else c.atlas[TOAST+4u]=floatBitsToUint(max(0.0,uintBitsToFloat(c.atlas[TOAST+4u])-FOCUS_DT));}
+#ifdef IZ_CALC
+ if(c.atlas[CB+7u]==CMAGIC&&c.atlas[CB+1u]==1u){calcInput(pressed);return;}
+#endif
+#ifdef IZ_STREAM
+ if(c.atlas[CB+7u]==CMAGIC){streamLatch();if(c.atlas[CB+1u]==2u){
+#ifdef IZ_VACOOTUBE_MENU
+if(vacooMenuActive()){vacooMenuInput(pressed);return;}
+#endif
+streamInput(pressed);return;}}
+#endif
+#ifdef IZ_CONTROLLERS
+ if(c.atlas[CB+7u]==CMAGIC&&c.atlas[CB+1u]==3u){controllerHubInput(pressed);return;}
+#endif
+ if(menuLaunchErrorInput(pressed))return;
+ if(menuInstallInput(pressed))return;
+ if(nroPreviewInput(pressed))return;
+ if(rsInlineVisible()&&!loadProgressVisible()){
+  settingsInput((pressed&~(HB_L|HB_R))|filterButtons);hbEndFrame();return;
+ }
+ if(toolsMode()!=0u){c.library.w=0u;hbEndFrame();return;}
+ if(opt(12u)!=0u){addInput(pressed);hbEndFrame();return;}
+ if(menuRemovalInput(pressed))return;
+ float launchStep=opt(3u)==1u?1.:1./11.;
+ if(c.transition.y!=0.0){c.transition.x=min(1.,c.transition.x+launchStep);if(c.transition.x>=1.)c.reserved.y=c.state.x+1u;hbEndFrame();return;}
+ c.transition.x=max(0.,c.transition.x-launchStep);
+#ifdef IZ_CORE_LOCAL_ADD
+ // The native Add App screen owns its selection and installation input.
+ if(c.piece.x!=0&&c.atlas[(0x704000u+98308u-1024u)/4u]==0x495a4752u){
+  const uint addGrid=(0x704000u+98308u-1024u)/4u;
+  bool down=libraryDown();
+  bool back=down&&c.library.w==0u&&footerHit(hbTouch(0u)*1.5,FOOT_BACK);
+  c.library.w=uint(down);
+  if(back||(pressed&(HB_B|HB_X))!=0u){c.piece.x=0;c.bag[7]=1u;}
+  else{
+   uint total=min(c.atlas[addGrid+1u],64u),index=min(c.atlas[addGrid+2u],max(total,1u)-1u);
+   uint count=min(total-index/15u*15u,15u),selection=index%15u;
+   float target=clamp(float(selection)-2.0,0.0,max(float(count)-7.0,0.0));
+   if(c.stats.y!=1u){c.flow.x=target;c.stats.y=1u;}else c.flow.x=mix(c.flow.x,target,.22);
+   if(abs(c.flow.x-target)<.002)c.flow.x=target;
+   c.piece.y=int(selection);c.rows[11]=selection;
+  }
+  hbEndFrame();return;
+ }
+#endif
+ if(c.bagMeta.y!=0u){hbEndFrame();return;}
+ libraryStep(pressed,filterButtons);
+}
+// Read the monotonic wave clock once per frame. Never advance on a long
+// pause, and give the reader a fresh start when the selection or view changes.
+void titleTick(){
+ bool picker=c.piece.x!=0;
+ uint slot=picker?16u+uint(clamp(c.piece.y,0,15)):min(c.state.x,15u);
+ uint key=1u+slot+32u*(viewMode()+4u*c.rows[0]+16u*uint(pairing())+
+   32u*uint(c.rows[15]!=0u)+64u*uint(c.rows[16]!=0u)+128u*opt(13u));
+ key^=c.atlas[524288u+slot*32768u+25638u]*2654435761u;
+ bool timed=c.atlas[IZ2_WAVE]==IZ2_WAVE_MAGIC;
+ float now=timed?uintBitsToFloat(c.atlas[IZ2_WAVE+1u]):c.motion.x;
+ float dt=now-uintBitsToFloat(c.atlas[TITLE_LAST]);
+ if(dt<0.&&timed)dt+=628.31853;
+ float age=uintBitsToFloat(c.atlas[TITLE_TIME]);
+ if(opt(3u)!=0u||c.atlas[TITLE_KEY]!=key||!(age>=0.&&age<65536.))age=0.;
+ else age+=clamp(dt,0.,.1);
+ c.atlas[TITLE_KEY]=key;
+ c.atlas[TITLE_TIME]=floatBitsToUint(age);
+ c.atlas[TITLE_LAST]=floatBitsToUint(now);
+}
+void main(){izNormalizePad();bool run=rsBegin();if(run){launcherStep();titleTick();}c.state.z=rs(6u);rsEnd();}

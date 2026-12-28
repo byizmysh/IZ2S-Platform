@@ -1,0 +1,104 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -242,9 +242,12 @@
+  bool observerCurrent{};u64 observerPublications{};
+  Decoder decoder;SafeSimulator sim{&decoder};
++ bool ReadGuest(uint64_t addr,void* out,size_t n){
++   auto& p=*this;if(p.observerCurrent)FatalObserver::Phase(p.fatalSlot,2);
++   const auto result=GuestAccessRetry::Read(p.memory,guest_memory_mutex,addr,out,n,false,GuestAccessRetry::Boundary::CompleteInstruction,[&]{return p.interrupt.load(std::memory_order_acquire);});
++   const auto status=*result.status;if(status==CoreReservations::Status::PermissionDenied)throw Stop{Core::HaltReason::DataAbort,"guest-read-permission"};if(status!=CoreReservations::Status::Ok)throw Stop{Core::HaltReason::DataAbort,"guest-coherent-read-failed"};return true;
++ }
+  Impl(Core::Memory::Memory& m,std::function<u64()> t,u64 q):memory(m),tick(std::move(t)),quantum(q),reservations(AcquireReservationDomain(m)){
+   sim.SetGuestMemory(this,[](void* user,uint64_t addr,void* out,size_t n){
+-   auto& p=*static_cast<Impl*>(user);if(p.observerCurrent)FatalObserver::Phase(p.fatalSlot,2);
+-   const auto result=GuestAccessRetry::Read(p.memory,guest_memory_mutex,addr,out,n,false,GuestAccessRetry::Boundary::CompleteInstruction,[&]{return p.interrupt.load(std::memory_order_acquire);});
+-   const auto status=*result.status;if(status==CoreReservations::Status::PermissionDenied)throw Stop{Core::HaltReason::DataAbort,"guest-read-permission"};if(status!=CoreReservations::Status::Ok)throw Stop{Core::HaltReason::DataAbort,"guest-coherent-read-failed"};return true;
++   return static_cast<Impl*>(user)->ReadGuest(addr,out,n);
+   },[](void* user,uint64_t addr,const void* in,size_t n){
+    auto& p=*static_cast<Impl*>(user);if(p.observerCurrent)FatalObserver::Phase(p.fatalSlot,3);
+@@ -456,4 +459,12 @@
+     const auto budget=std::min<u64>(count-i,64-(i&63u));
+     const auto pending=[&]{return p->interrupt.load(std::memory_order_acquire);};
++    if(batch && (w&0x3e400000u)==0x38400000u &&
++       SplitBranch::load(p->sim,w,[&](u64 addr,void* out,unsigned bytes){
++           p->ReadGuest(addr,out,bytes);
++       })) {
++        p->sim.WritePc(reinterpret_cast<const Instruction*>(pc+4),Simulator::NoBranchLog);
++        ++p->retired;
++        continue;
++    }
+     const bool completeCopy=w==SplitCopy::prefix[0];
+     if(batch && (w==SplitCopy::pairs[0] || completeCopy) &&
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
+@@ -45,4 +45,33 @@
+ }
+
++// Complete one unsigned, non-writeback load from a freshly checked PC.
++// This is not a continuation of follow(): discard the instruction window
++// after every guest data read, including a failed read.
++template<class Registers,class Read>
++bool load(Registers& r,Word op,Read&& read) {
++    const unsigned d=op&31,n=(op>>5)&31,m=(op>>16)&31,scale=op>>30;
++    if(d==31 || n==31)return false;
++    Wide offset{};
++    if((op&0x3fc00000u)==0x39400000u) {
++        offset=Wide((op>>10)&4095)<<scale;
++    } else if((op&0x3fe00c00u)==0x38400000u) {
++        offset=(Wide((op>>12)&511)^256)-256;
++    } else if((op&0x3fe00c00u)==0x38600800u && (op&0x4000u)) {
++        offset=m==31 ? 0 : Wide(r.ReadXRegister(m));
++        if(!(op&0x2000u)){
++            offset=Word(offset);
++            if((op&0x8000u) && (offset>>31))offset|=0xffffffff00000000ull;
++        }
++        if(op&0x1000u)offset<<=scale;
++    } else return false;
++    const Wide address=Wide(r.ReadXRegister(n))+offset;
++    const unsigned bytes=1u<<scale;
++    if(address&(bytes-1))return false;
++    Wide result{};
++    read(address,&result,bytes);
++    r.WriteXRegister(d,result);
++    return true;
++}
++
+ // Keep this dispatcher separate from pure ALU operations. Fill/transform
+ // staging must never consume a flag write, control flow or memory access.
+@@ -52,4 +81,17 @@
+     const unsigned n=(op>>5)&31, m=(op>>16)&31, d=op&31;
+     const auto reg=[&](unsigned i)->Wide {return i==31 ? 0 : Wide(r.ReadXRegister(i));};
++    if((op&0xfffffc00u)==0x93407c00u && d!=31) { // SXTW
++        const Wide value=Word(reg(n));
++        r.WriteXRegister(d,(value^0x80000000ull)-0x80000000ull);
++        pc+=4;
++        return true;
++    }
++    if((op&0x7f800000u)==0x71000000u && n!=31 && d!=31) { // SUBS immediate
++        const Wide a=reg(n),b=Wide((op>>10)&4095)<<((op&(1u<<22))?12:0);
++        r.ReadNzcv().SetRawValue(wide?compare(a,b):compare(Word(a),Word(b)));
++        r.WriteXRegister(d,wide?a-b:Word(a-b));
++        pc+=4;
++        return true;
++    }
+     // Ordinary subroutine return. Do not match authenticated returns.
+     // Never fetch the target from outside the current checked window.
+--- a/tests/split-vi2.c
++++ b/tests/split-vi2.c
+@@ -39,4 +39,16 @@
+ #define PIXEL_BYTES (160u*128*4)
+ int main(void) {
++    const unsigned char pattern[8] __attribute__((aligned(8)))={1,2,3,4,5,6,7,8};
++    u64 b,h,w,q;
++    __asm__ volatile(
++        "mov w6,#-1\n"
++        "mov x7,#1\n"
++        "ldrb %w0,[%5,w6,sxtw]\n"
++        "ldrh %w1,[%4,x7,lsl #1]\n"
++        "ldur %w2,[%5,#-4]\n"
++        "ldr %3,[%4]\n"
++        : "=&r"(b),"=&r"(h),"=&r"(w),"=&r"(q)
++        : "r"(pattern),"r"(pattern+4) : "memory","x6","x7");
++    if(b!=4 || h!=0x403 || w!=0x04030201 || q!=0x0807060504030201ull)return 14;
+     // Check active lanes, cleared upper half, aliases and guest NZCV.
+     const u32 av[4]={0x3f800000,0xc0000000,0x80000000,0x7fc00000};

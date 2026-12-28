@@ -1,0 +1,47 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -112,4 +112,15 @@
+  return (w&NEONScalar3SameFPMask)==NEON_FABD_scalar;
+ }
++// The installed VIXL simulator implements the four ARMv8 SHA-256 forms.
++// Keep adjacent encodings subject to their own instruction checks.
++static constexpr bool SplitSha256(u32 w){
++ if((w&0xfffffc00u)==0x5e282800u)return true; // SHA256SU0
++ switch(w&0xffe0fc00u){
++  case 0x5e004000u:case 0x5e005000u:case 0x5e006000u:return true;
++  default:return false;
++ }
++}
++static_assert(SplitSha256(0x5e2828c5u) && SplitSha256(0x5e1f63ffu));
++static_assert(!SplitSha256(0x5e2824c5u) && !SplitSha256(0x5e007000u));
+ static bool QualifiedIntegerNeon(const Instruction* i){
+  const u32 w=i->GetInstructionBits();
+@@ -185,5 +196,5 @@
+   // Cortex-A57 architectural profile: the private VIXL GCS debug stack is
+   // not guest architectural state and is absent from Core ThreadContext.
+-  SetCPUFeatures(vixl::CPUFeatures::AArch64LegacyBaseline());DisableGCSCheck();
++  SetCPUFeatures(vixl::CPUFeatures::AArch64LegacyBaseline().With(vixl::CPUFeatures::kSHA2));DisableGCSCheck();
+  }
+  void VisitNEONAcrossLanes(const Instruction* i)override {
+@@ -564,5 +575,5 @@
+    if(p->Floating(w,pc))continue;
+    // Other FP/SIMD classes remain closed; exact scalar exclusives are handled below.
+-   if((w&0x0e000000)==0x0e000000 && !QualifiedIntegerNeon(reinterpret_cast<const Instruction*>(&w)))throw Stop{Core::HaltReason::PrefetchAbort,"simd-fp-unsupported"};
++   if((w&0x0e000000)==0x0e000000 && !SplitSha256(w) && !QualifiedIntegerNeon(reinterpret_cast<const Instruction*>(&w)))throw Stop{Core::HaltReason::PrefetchAbort,"simd-fp-unsupported"};
+    if((w&0x1e000000)==0x04000000)throw Stop{Core::HaltReason::PrefetchAbort,"sve-unsupported"};
+    if(p->Ordered(w,pc))continue;
+--- a/tests/split-vi2.c
++++ b/tests/split-vi2.c
+@@ -39,4 +39,12 @@
+ #define PIXEL_BYTES (160u*128*4)
+ int main(void) {
++    // Check the stock libounce SHA-256 routine before the first frame.
++    // The standard "abc" test vector exercises all four SHA2 forms.
++    static const unsigned char expected[32]={
++        0xba,0x78,0x16,0xbf,0x8f,0x01,0xcf,0xea,0x41,0x41,0x40,0xde,0x5d,0xae,0x22,0x23,
++        0xb0,0x03,0x61,0xa3,0x96,0x17,0x7a,0x9c,0xb4,0x10,0xff,0x61,0xf2,0x00,0x15,0xad};
++    unsigned char digest[32];
++    sha256CalculateHash(digest,"abc",3);
++    if(memcmp(digest,expected,sizeof digest))return 11;
+     CHECK(vi2Initialize());
+ #ifdef SPLIT_CHECK_OUNCEVK

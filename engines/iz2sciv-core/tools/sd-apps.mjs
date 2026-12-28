@@ -5,9 +5,9 @@ import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 const require = createRequire(import.meta.url);
 const archive = require('../../../core/archive.cjs');
-const {directImage} = require('../../iz2s-core/sd-compat.cjs');
+const {directImage} = require('../../../dependencies/iz2s-core/sd-compat.cjs');
 const storage = require('../../../core/module-storage.cjs');
-const nro = require('../../iz2s-core/tools/nro-package.cjs');
+const nro = require('../../../dependencies/iz2s-core/tools/nro-package.cjs');
 const {relative} = require('../../../core/descriptors.cjs');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 export const APP_IDS = Object.freeze(['iz2s-cheese', 'izpsx', 'iz-file-deck', 'nx2-brerun']);
@@ -20,7 +20,7 @@ export async function buildSdApplications(base = root) {
         const apps = bundled.manifest.apps;
         if (JSON.stringify(apps.map(app => app.id)) !== JSON.stringify(APP_IDS))
             throw Error('Bundled SD application set differs');
-        const nro = require('../../iz2s-core/tools/nro-package.cjs');
+        const nro = require('../../../dependencies/iz2s-core/tools/nro-package.cjs');
         const iza = require('../../../core/console/sd-launcher/package.cjs');
         const assets = require('../../../core/console/sd-launcher/assets.cjs');
         for (const app of apps) {

@@ -1,0 +1,35 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/fp_decode.inc
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/fp_decode.inc
+@@ -117,4 +117,13 @@
+    case FMUL_s:op=Fp::Op::MulS;bits=32;found=true;break;
+    case FMUL_d:op=Fp::Op::MulD;bits=64;found=true;break;
++   // FNMUL rounds the product first, then flips its sign (including
++   // signed zero). Use the same FPCR/FPSR path as scalar FMUL.
++   case FNMUL_s: case FNMUL_d:{
++    const bool wide=(w&(1u<<22))!=0;
++    bits=wide?64:32;
++    auto result=calculate(wide?Fp::Op::MulD:Fp::Op::MulS,lane(rn,bits),lane(rm,bits));
++    put(bits,result.bits^(u64(1)<<(bits-1)));
++    step();return true;
++   }
+    case FDIV_s:op=Fp::Op::DivS;bits=32;found=true;break;
+    case FDIV_d:op=Fp::Op::DivD;bits=64;found=true;break;
+--- a/tests/split-vi2.c
++++ b/tests/split-vi2.c
+@@ -39,4 +39,16 @@
+ #define PIXEL_BYTES (160u*128*4)
+ int main(void) {
++    // Exercise the exact single precision register tuple and a double
++    // precision alias. The high lanes must be cleared on scalar writes.
++    const uint64_t factors[]={0x4000000040400000ull,0x4000000000000000ull,0xc008000000000000ull,0};
++    uint64_t neg[6];
++    __asm__ volatile(
++        "ldr s0,[%0]\nldr s15,[%0,#4]\nmovi v10.16b,#255\n"
++        "fnmul s10,s0,s15\nstr q10,[%1]\n"
++        "ldr d0,[%0,#8]\nldr d1,[%0,#16]\nfnmul d0,d0,d1\nstr q0,[%1,#16]\n"
++        "ldr d1,[%0,#24]\nfnmul d1,d0,d1\nstr q1,[%1,#32]\n"
++        :: "r"(factors),"r"(neg) : "memory","v0","v1","v10","v15");
++    if(neg[0]!=0xc0c00000u || neg[1] || neg[2]!=0x4018000000000000ull ||
++       neg[3] || neg[4]!=0x8000000000000000ull || neg[5])return 87;
+     const uint32_t bits_in[]={0x12345678u,0x8050a0feu,1u,0xffffffffu};
+     uint32_t inserted[24];

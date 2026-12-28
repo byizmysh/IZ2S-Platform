@@ -1,0 +1,123 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -1555,5 +1555,14 @@
+             unsigned bytes{};
+             bool depth{};
+-            unsigned Size() const {return snapshot ? bytes : words*4;}
++            // A staged surface can span several ranges. Only the first
++            // slice owns the allocation. Pending entries never move.
++            unsigned span{};
++            uint8_t* slice{};
++            unsigned Size() const {return bytes ? bytes : words*4;}
++            const uint8_t* Data(const uint32_t* stream) const {
++                if(slice)return slice;
++                if(snapshot)return snapshot.get();
++                return reinterpret_cast<const uint8_t*>(stream+offset);
++            }
+         };
+         constexpr unsigned copy_limit=SnapshotBudget::ordinary;
+@@ -1597,5 +1606,5 @@
+                 const auto lo=at>op.address?at:op.address;
+                 const auto hi=at+len<op.address+op.Size()?at+len:op.address+op.Size();
+-                const auto* src=op.snapshot?op.snapshot.get():reinterpret_cast<const uint8_t*>(words+op.offset);
++                const auto* src=op.Data(words);
+                 std::memcpy(static_cast<uint8_t*>(data)+(lo-at),src+(lo-op.address),hi-lo);
+             }
+@@ -1604,26 +1613,59 @@
+         auto selected=queue?queue->selected:std::array<bool,2>{};
+         auto stage_surface=[&](uint64_t va,unsigned bytes,bool depth=false)->uint8_t* {
+-            if(!bytes || bytes>copy_limit)return nullptr;
+-            auto dst=translate(va,bytes);
+-            if(!dst)return nullptr;
+-            uint8_t* previous=nullptr;
+-            for(unsigned j=0;j<n;++j) {
+-                const auto& prior=writes[j];
+-                if(dst>=prior.address+prior.Size() || prior.address>=dst+bytes)continue;
+-                if(dst!=prior.address || prior.Size()!=bytes || !prior.snapshot || depth!=prior.depth)return nullptr;
+-                previous=prior.snapshot.get();
+-            }
+-            // A 1080p target consumes half the staging budget. Consecutive
+-            // draws share its private copy. All pixels still count as work.
+-            if(previous)return previous;
+-            if(n>=writes.size() || !snapshots.Reserve(bytes,depth))return nullptr;
+-            auto& op=writes[n++];
+-            op.address=dst;
+-            op.bytes=bytes;
+-            op.snapshot.reset(new(std::nothrow) uint8_t[bytes]);
+-            if(!op.snapshot)return nullptr;
+-            if(!memory.ReadBlock(dst,op.snapshot.get(),bytes))return nullptr;
+-            op.depth=depth;
+-            return op.snapshot.get();
++            if(!bytes || bytes>copy_limit || (va&3) || va>=limit || bytes>limit-va)return nullptr;
++            // A contiguous VA interval may be made of disjoint 4 MiB
++            // OunceVK allocation blocks. Resolve each range while holding
++            // the VM lock. Never infer the next CPU address from this one.
++            const unsigned begin=n;
++            uint8_t* image=nullptr;
++            bool reuse=false;
++            unsigned at=0;
++            while(at<bytes) {
++                if(cancelled.load(std::memory_order_relaxed))return nullptr;
++                unsigned length=0;
++                uint64_t dst=0;
++                for(const auto& p:pages) {
++                    if(va+at<p.va || va+at-p.va>=p.bytes)continue;
++                    const auto off=va+at-p.va;
++                    dst=p.cpu+off;
++                    length=unsigned(p.bytes-off);
++                    if(length>bytes-at)length=bytes-at;
++                    break;
++                }
++                if(!dst || !length)return nullptr;
++                bool matched=false;
++                for(unsigned j=0;j<n;++j) {
++                    const auto& prior=writes[j];
++                    if(dst>=prior.address+prior.Size() || prior.address>=dst+length)continue;
++                    if(j>=begin || matched || dst!=prior.address || prior.Size()!=length ||
++                       depth!=prior.depth || !prior.slice)return nullptr;
++                    if(!at) {
++                        if(prior.span!=bytes || !prior.snapshot)return nullptr;
++                        image=prior.snapshot.get();
++                        reuse=true;
++                    }
++                    if(!reuse || prior.slice!=image+at)return nullptr;
++                    matched=true;
++                }
++                if(matched!=reuse)return nullptr;
++                if(!reuse) {
++                    if(n>=writes.size())return nullptr;
++                    auto& op=writes[n++];
++                    if(!at) {
++                        if(!snapshots.Reserve(bytes,depth))return nullptr;
++                        op.snapshot.reset(new(std::nothrow) uint8_t[bytes]);
++                        if(!op.snapshot)return nullptr;
++                        image=op.snapshot.get();
++                        op.span=bytes;
++                    }
++                    op.address=dst;
++                    op.bytes=length;
++                    op.depth=depth;
++                    op.slice=image+at;
++                    if(!memory.ReadBlock(dst,op.slice,length))return nullptr;
++                }
++                at+=length;
++            }
++            return image;
+         };
+         bool released=false;
+@@ -1750,5 +1792,6 @@
+                     if(!op.snapshot || !memory.ReadBlock(src,op.snapshot.get(),bytes))return false;
+                     op.address=dst;
+-                    op.bytes=unsigned(bytes);
++                    op.bytes=op.span=unsigned(bytes);
++                    op.slice=op.snapshot.get();
+                 } else if(method==0x14 && num==1 && opcode!=5) {
+                     s.reference=*data;
+@@ -1820,6 +1863,5 @@
+         for(unsigned j=0;j<n;++j) {
+             const auto& op=writes[j];
+-            const void* src=op.snapshot ? static_cast<const void*>(op.snapshot.get()) :
+-                                         static_cast<const void*>(words+op.offset);
++            const void* src=op.Data(words);
+             if(!memory.WriteBlock(op.address,src,op.Size()))return false;
+         }

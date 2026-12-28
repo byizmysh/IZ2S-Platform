@@ -1,0 +1,55 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -639,10 +639,17 @@
+                (g[0x800]&1) || (g[0x820]&1) || (g[0x830]&1) || (g[0x840]&1))return false;
+             if(g[0x646] && (!g[0x647] || !g[0x648]))return false;
+-            // Source-over for straight-alpha UI, independent alpha
+-            // equation. Any other blend state needs its own handler.
+             const bool blend=g[0x4d8]!=0;
+-            if(blend && (g[0x4b9]!=1 || g[0x780]!=1 || g[0x781]!=0x8006 ||
+-               g[0x782]!=0x4302 || g[0x783]!=0x4303 || g[0x784]!=0x8006 ||
+-               g[0x785]!=0x4001 || g[0x786]!=0x4303))return false;
++            const auto* rgb=&g[0x781];
++            const auto* alpha=g[0x780]?&g[0x784]:rgb;
++            auto valid=[](const uint32_t* eq) {
++                auto factor=[](unsigned f) {
++                    return f==0x4000 || f==0x4001 || (f>=0x4300 && f<=0x4307);
++                };
++                return eq[0]==0x8006 && factor(eq[1]) && factor(eq[2]);
++            };
++            if(blend && (g[0x4b9]!=1 || g[0x780]>1 || !valid(rgb) || !valid(alpha)))return false;
++            const bool over=blend && (rgb[1]==0x4001 || rgb[1]==0x4302) &&
++                            rgb[2]==0x4303 && alpha[1]==0x4001 && alpha[2]==0x4303;
++            const bool premultiplied=rgb[1]==0x4001;
+             const auto* t=g.data()+0x200;
+             if(t[0]>255 || (t[1]&127) || !t[2] || !t[3] || t[3]>8192 ||
+@@ -811,8 +818,25 @@
+                             if(!shade(interpolate))return false;
+                         }
+-                        if(!blend || color[3]==1.f)std::memcpy(dst+pos,rgba,4);
+-                        else if(color[3]!=0.f)for(unsigned j=0;j<4;++j) {
+-                            const float add=j==3?color[3]:color[j]*color[3];
+-                            const float result=add+(1.f-color[3])*(float(dst[pos+j])/255.f);
++                        if(!blend || (over && color[3]==1.f)) {
++                            std::memcpy(dst+pos,rgba,4);
++                        } else if(over) {
++                            if(!premultiplied && color[3]==0.f)continue;
++                            for(unsigned j=0;j<4;++j) {
++                                const float add=(j==3 || premultiplied)?color[j]:color[j]*color[3];
++                                const float result=add+(1.f-color[3])*(float(dst[pos+j])/255.f);
++                                if(!Unorm8(Program::BitsOf(result),dst[pos+j]))return false;
++                            }
++                        } else for(unsigned j=0;j<4;++j) {
++                            // Alpha is the last destination channel written,
++                            // so every coefficient sees the original alpha.
++                            const auto* eq=j==3?alpha:rgb;
++                            const float d=float(dst[pos+j])/255.f;
++                            auto factor=[&](unsigned f) {
++                                if(f<=0x4001)return float(f&1);
++                                const float x=f<0x4302?color[j]:f<0x4304?color[3]:
++                                    f<0x4306?float(dst[pos+3])/255.f:d;
++                                return f&1?1.f-x:x;
++                            };
++                            const float result=color[j]*factor(eq[1])+d*factor(eq[2]);
+                             if(!Unorm8(Program::BitsOf(result),dst[pos+j]))return false;
+                         }

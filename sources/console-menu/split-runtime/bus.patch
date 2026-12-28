@@ -1,0 +1,161 @@
+--- /dev/null
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_bus.hpp
+@@ -0,0 +1,26 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#include <map>
++#include <memory>
++#include <mutex>
++
++namespace Ns1 {
++// The CPU bus belongs to a guest memory object. All CPUs of that guest
++// acquire the same bus, including workers started after a thread migrates.
++// Take the registry lock only during CPU construction. CoreReservations
++// continues to arbitrate storage and access from other domains.
++inline std::shared_ptr<std::mutex> AcquireSplitBus(const void* memory) {
++    static std::mutex guard;
++    static std::map<const void*,std::weak_ptr<std::mutex>> buses;
++    std::scoped_lock lock{guard};
++    for(auto i=buses.begin();i!=buses.end();) {
++        if(i->second.expired())i=buses.erase(i);
++        else ++i;
++    }
++    auto& entry=buses[memory];
++    if(auto bus=entry.lock())return bus;
++    auto bus=std::make_shared<std::mutex>();
++    entry=bus;
++    return bus;
++}
++} // namespace Ns1
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -2,4 +2,5 @@
+ #include "host_fp.hpp"
+ #include "split_fused.hpp"
++#include "split_bus.hpp"
+ #include "split_zero.hpp"
+ #include "split_scalar.hpp"
+@@ -40,6 +41,4 @@
+ VixlStats SnapshotVixl(){std::scoped_lock lock(registryMutex);auto s=stats;for(auto* a:registry)s.instructions+=a->Instructions();return s;}
+ bool IsVixl(const Core::ArmInterface* a){std::scoped_lock lock(registryMutex);for(auto* item:registry)if(static_cast<const Core::ArmInterface*>(item)==a)return true;return false;}
+-// CPU callbacks share this local bus lock. Cross-domain write coherence is owned by CoreReservations, not this lock.
+-static std::mutex guest_memory_mutex;
+ struct Stop { Core::HaltReason reason;const char* text; };
+ // Integer reductions on 8B,16B,4H,8H or 4S lanes. No 2S or D forms.
+@@ -240,4 +239,5 @@
+  std::function<bool(Kernel::KThread*)> currentThread; Core::Memory::Memory& memory;std::function<u64()> tick;u64 quantum,retired=0,tpidr=0,tpidrro=0;u32 fpcr=0,fpsr=0,svc=0,lastWord=0;u64 lastPc=0,threadId=0;
+  FatalObserver::Token fatalSlot=FatalObserver::Register();std::atomic<bool> interrupt{false};std::string last;ExecutionProfile profile;ExecutionProfileRecorder profileRecorder{profile};std::shared_ptr<VixlReservationDomain> reservations;
++ const std::shared_ptr<std::mutex> bus=AcquireSplitBus(&memory);
+ #ifdef NS1_DUAL_NRO_PROFILE
+  u64 nextSample=0;
+@@ -254,5 +254,5 @@
+  bool ReadGuest(uint64_t addr,void* out,size_t n){
+    auto& p=*this;if(p.observerCurrent)FatalObserver::Phase(p.fatalSlot,2);
+-   const auto result=GuestAccessRetry::Read(p.memory,guest_memory_mutex,addr,out,n,false,GuestAccessRetry::Boundary::CompleteInstruction,[&]{return p.interrupt.load(std::memory_order_acquire);});
++   const auto result=GuestAccessRetry::Read(p.memory,*p.bus,addr,out,n,false,GuestAccessRetry::Boundary::CompleteInstruction,[&]{return p.interrupt.load(std::memory_order_acquire);});
+    const auto status=*result.status;if(status==CoreReservations::Status::PermissionDenied)throw Stop{Core::HaltReason::DataAbort,"guest-read-permission"};if(status!=CoreReservations::Status::Ok)throw Stop{Core::HaltReason::DataAbort,"guest-coherent-read-failed"};return true;
+  }
+@@ -262,5 +262,5 @@
+   },[](void* user,uint64_t addr,const void* in,size_t n){
+    auto& p=*static_cast<Impl*>(user);if(p.observerCurrent)FatalObserver::Phase(p.fatalSlot,3);
+-   const auto result=GuestAccessRetry::Write(p.memory,guest_memory_mutex,addr,in,n,GuestAccessRetry::Boundary::CompleteInstruction,[&]{return p.interrupt.load(std::memory_order_acquire);});
++   const auto result=GuestAccessRetry::Write(p.memory,*p.bus,addr,in,n,GuestAccessRetry::Boundary::CompleteInstruction,[&]{return p.interrupt.load(std::memory_order_acquire);});
+ #ifdef NS1_DUAL_NRO_PROFILE
+    if(*result.status==CoreReservations::Status::PermissionDenied && !p.reportedDeniedWrite) {
+@@ -304,5 +304,5 @@
+    const u64 address=sim.ReadXRegister(w&31u)&~u64{63};
+    const std::array<u8,64> zero{};
+-   const auto result=GuestAccessRetry::Write(memory,guest_memory_mutex,address,
++   const auto result=GuestAccessRetry::Write(memory,*bus,address,
+        zero.data(),zero.size(),GuestAccessRetry::Boundary::CompleteInstruction,
+        [&]{return interrupt.load(std::memory_order_acquire);});
+@@ -346,5 +346,5 @@
+   u64 value=0;
+   if(load){
+-   const auto result=GuestAccessRetry::Read(memory,guest_memory_mutex,address,&value,bytes,false,GuestAccessRetry::Boundary::CompleteInstruction,[&]{return interrupt.load(std::memory_order_acquire);});
++   const auto result=GuestAccessRetry::Read(memory,*bus,address,&value,bytes,false,GuestAccessRetry::Boundary::CompleteInstruction,[&]{return interrupt.load(std::memory_order_acquire);});
+    const auto status=*result.status;if(status==CoreReservations::Status::PermissionDenied)throw Stop{Core::HaltReason::DataAbort,"ordered-read-permission"};if(status!=CoreReservations::Status::Ok)throw Stop{Core::HaltReason::DataAbort,"ordered-read-fault"};
+    std::atomic_thread_fence(std::memory_order_acquire);
+@@ -353,5 +353,5 @@
+    if(rt!=31)value=sim.ReadXRegister(rt);
+    std::atomic_thread_fence(std::memory_order_release);
+-   const auto result=GuestAccessRetry::Write(memory,guest_memory_mutex,address,&value,bytes,GuestAccessRetry::Boundary::CompleteInstruction,[&]{return interrupt.load(std::memory_order_acquire);});
++   const auto result=GuestAccessRetry::Write(memory,*bus,address,&value,bytes,GuestAccessRetry::Boundary::CompleteInstruction,[&]{return interrupt.load(std::memory_order_acquire);});
+    const auto status=*result.status;if(status==CoreReservations::Status::PermissionDenied)throw Stop{Core::HaltReason::DataAbort,"ordered-write-permission"};if(status!=CoreReservations::Status::Ok)throw Stop{Core::HaltReason::DataAbort,"ordered-write-fault"};
+   }
+@@ -397,5 +397,5 @@
+    std::array<u32,32> snapshot;
+    const auto readWindow=[&] {
+-    return GuestAccessRetry::Read(p->memory,guest_memory_mutex,window.first,
++    return GuestAccessRetry::Read(p->memory,*p->bus,window.first,
+        snapshot.data(),window.words*4,true,GuestAccessRetry::Boundary::BeforeInstruction,
+        [&]{return p->interrupt.load(std::memory_order_acquire);});
+@@ -444,9 +444,9 @@
+      std::array<uint32_t,4> block{};
+      const auto pending=[&]{return p->interrupt.load(std::memory_order_acquire);};
+-     const auto read=GuestAccessRetry::Read(p->memory,guest_memory_mutex,pc,
++     const auto read=GuestAccessRetry::Read(p->memory,*p->bus,pc,
+            block.data(),sizeof(block),true,GuestAccessRetry::Boundary::BeforeInstruction,pending);
+      if(read.status && *read.status==CoreReservations::Status::Ok && block==SplitZero::loop && !pending()){
+       static constexpr std::array<uint8_t,1024> zero{};
+-      const auto write=GuestAccessRetry::Write(p->memory,guest_memory_mutex,base+64,
++      const auto write=GuestAccessRetry::Write(p->memory,*p->bus,base+64,
+            zero.data(),size,GuestAccessRetry::Boundary::BeforeInstruction,pending);
+       if(write.status && *write.status==CoreReservations::Status::Ok){
+@@ -481,9 +481,9 @@
+        SplitCopy::row(p->sim,pc,snapshot.data()+window.index,window.words-window.index,
+                       budget,[&](u64 address,u32* data,unsigned bytes) {
+-         auto read=GuestAccessRetry::Read(p->memory,guest_memory_mutex,address,data,bytes,false,
++         auto read=GuestAccessRetry::Read(p->memory,*p->bus,address,data,bytes,false,
+              GuestAccessRetry::Boundary::BeforeInstruction,pending);
+          return read.status && *read.status==CoreReservations::Status::Ok;
+        },[&](u64 address,const u32* data,unsigned bytes) {
+-         auto write=GuestAccessRetry::Write(p->memory,guest_memory_mutex,address,data,bytes,
++         auto write=GuestAccessRetry::Write(p->memory,*p->bus,address,data,bytes,
+              GuestAccessRetry::Boundary::BeforeInstruction,pending);
+          return write.status && *write.status==CoreReservations::Status::Ok;
+@@ -506,5 +506,5 @@
+       if(lines>=2){
+        std::array<u32,4> block{};
+-       const auto read=GuestAccessRetry::Read(p->memory,guest_memory_mutex,pc,
++       const auto read=GuestAccessRetry::Read(p->memory,*p->bus,pc,
+             block.data(),sizeof(block),true,GuestAccessRetry::Boundary::BeforeInstruction,pending);
+        if(read.status && *read.status==CoreReservations::Status::Ok && block==flush && !pending()){
+@@ -521,10 +521,10 @@
+     if((w&0xffe0dc00u)==0xb8205800u && budget>=8 && (pc&4095)<=4080){
+      std::array<u32,4> block{};
+-     const auto read=GuestAccessRetry::Read(p->memory,guest_memory_mutex,pc,
++     const auto read=GuestAccessRetry::Read(p->memory,*p->bus,pc,
+           block.data(),sizeof(block),true,GuestAccessRetry::Boundary::BeforeInstruction,pending);
+      SplitFill::Fill fill;
+      if(read.status && *read.status==CoreReservations::Status::Ok && block[0]==w && fill.decode(block.data())){
+       const auto consumed=fill.run(p->sim,pc,budget,[&](u64 address,const u32* data,unsigned bytes){
+-       const auto written=GuestAccessRetry::Write(p->memory,guest_memory_mutex,address,data,bytes,
++       const auto written=GuestAccessRetry::Write(p->memory,*p->bus,address,data,bytes,
+                 GuestAccessRetry::Boundary::BeforeInstruction,pending);
+        return written.status && *written.status==CoreReservations::Status::Ok;
+@@ -543,14 +543,14 @@
+      const auto words=std::min<u64>(block.size(),(4096-(pc&4095))/4);
+      if(words>=5){
+-      const auto read=GuestAccessRetry::Read(p->memory,guest_memory_mutex,pc,
++      const auto read=GuestAccessRetry::Read(p->memory,*p->bus,pc,
+            block.data(),words*4,true,GuestAccessRetry::Boundary::BeforeInstruction,pending);
+       if(read.status && *read.status==CoreReservations::Status::Ok && block[0]==w){
+        const auto load=[&](u64 address,u32* data,unsigned bytes){
+-         const auto bytesRead=GuestAccessRetry::Read(p->memory,guest_memory_mutex,address,data,bytes,
++         const auto bytesRead=GuestAccessRetry::Read(p->memory,*p->bus,address,data,bytes,
+                  false,GuestAccessRetry::Boundary::BeforeInstruction,pending);
+          return bytesRead.status && *bytesRead.status==CoreReservations::Status::Ok;
+        };
+        const auto save=[&](u64 address,const u32* data,unsigned bytes){
+-         const auto written=GuestAccessRetry::Write(p->memory,guest_memory_mutex,address,data,bytes,
++         const auto written=GuestAccessRetry::Write(p->memory,*p->bus,address,data,bytes,
+                  GuestAccessRetry::Boundary::BeforeInstruction,pending);
+          return written.status && *written.status==CoreReservations::Status::Ok;
+@@ -587,5 +587,5 @@
+       const u64 first=next-std::min<u64>(offset,96);
+       const auto words=std::min<u64>(block.size(),(4096-(first&4095))/4);
+-      const auto read=GuestAccessRetry::Read(p->memory,guest_memory_mutex,first,
++      const auto read=GuestAccessRetry::Read(p->memory,*p->bus,first,
+            block.data(),words*4,true,GuestAccessRetry::Boundary::BeforeInstruction,pending);
+       if(read.status && *read.status==CoreReservations::Status::Ok)

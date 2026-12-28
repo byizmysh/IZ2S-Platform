@@ -430,7 +430,7 @@ globalThis.IZ2S_WORKSPACE = {create({document,api,notice,onSelect,invoke,storage
   function sync(entries){
     const valid=entries.filter(entry=>{try{validateRecord(entry);return true;}catch{return false;}});
     const invalidCount = entries.length - valid.length;
-    // Direct FTP and PC Link are two backends for the same launcher file view.
+    // Prefer the currently connected FTP file view over an old workspace tab.
     // Prefer a backend with live console access over a disconnected window.
     const launcherFiles = valid.filter(entry => isLauncherFiles(entry.id));
     const runningFiles = launcherFiles.filter(entry => entry.state === 'running');
@@ -544,7 +544,7 @@ if (new URLSearchParams(location.search).get('ui-preview') === 'files') {
 const $ = (id) => document.getElementById(id),
   key = location.hash.slice(1),
   selection = new Set();
-const viewTitles = Object.freeze({setup:'Install and launch', apps:'App library', history:'Attempts', faq:'FAQ'});
+const viewTitles = Object.freeze({setup:'Install and launch', addon:'Menu on KaiHEN', apps:'App library', history:'Connection history', faq:'FAQ'});
 let homeView = 'setup', workspaceView = {id:'home'};
 function viewFromUrl() {
   const view = new URLSearchParams(location.search).get('view');
@@ -553,7 +553,7 @@ function viewFromUrl() {
 function updateNavigation() {
   const title = workspaceView.id === 'home' ? viewTitles[homeView] : workspaceView.title;
   for (const button of document.querySelectorAll('#panel-sidebar [data-view]')) {
-    const current = workspaceView.id === 'home' && button.dataset.view === homeView;
+    const current = workspaceView.id === 'home' && (button.dataset.view === homeView || (homeView === 'addon' && button.dataset.view === 'setup'));
     button.classList.toggle('active', current);
     if (current) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
@@ -601,7 +601,19 @@ let startupStamp = '';
 let inputDesign = 'arm', manualDesignStage = 1;
 
 let ftpConnection = null, ftpPoll = null, connectionAction = false;
-const iz2scivUI = globalThis.IZ2S_IZ2SCIV.create({document,act,getLink:()=>{const value=coreView.current();return value?.refreshError?{online:false,error:value.refreshError.message}:value?.pcLink;},openLibrary:()=>openCorePcTool('apps'),openFiles:()=>openCorePcTool('files'),openFtp:openFtpDialog,getFtp:()=>ftpConnection,refreshLink:()=>Promise.all([coreView.refresh(true),refreshFtpStatus()]),setPcLink,configureLink,downloadLinkConfig:config=>saveDownload(new Blob([config],{type:'text/plain'}),'pc-link.cfg'),closeFtp:disconnectFtp,resetSession:resetLauncherSession,isUnavailable:()=>serverUnavailable,isPanelBusy:()=>busy,showLog:()=>{iz2scivLogFull=true;renderActivity();$('session-activity').open=true;$('log').setAttribute('tabindex','-1');$('log').focus();$('session-activity').scrollIntoView({block:'nearest'});},downloadWifiReport:report=>saveDownload(new Blob([JSON.stringify(report,null,2)+'\n'],{type:'application/json'}),'iz2s-windows-wifi.json'),downloadSd:async mode=>saveDownload(await api('/api/iz2sciv/sd-package?mode='+encodeURIComponent(mode),undefined,{responseType:'blob',timeoutMs:120000}),'iz2sciv-core-sd-'+mode+'.zip')});
+const iz2scivUI = globalThis.IZ2S_IZ2SCIV.create({document,act,openLibrary:()=>openCorePcTool('apps'),openFtp:openFtpDialog,getFtp:()=>ftpConnection,refreshLink:()=>Promise.all([coreView.refresh(true),refreshFtpStatus()]),closeFtp:disconnectFtp,resetSession:resetLauncherSession,isUnavailable:()=>serverUnavailable,isPanelBusy:()=>busy,showLog:()=>{iz2scivLogFull=true;renderActivity();$('session-activity').open=true;$('log').setAttribute('tabindex','-1');$('log').focus();$('session-activity').scrollIntoView({block:'nearest'});},downloadSd:async (mode,signal)=>{
+  const response=await api('/api/iz2sciv/sd-package?mode='+encodeURIComponent(mode),undefined,{responseType:'response',signal});
+  const filename=/filename="([a-z0-9._-]+\.zip)"/i.exec(response.headers.get('content-disposition')||'')?.[1];
+  const blob=await response.blob();
+  if (!filename || !blob.size || blob.type!=='application/zip') throw Error('Invalid ZIP response.');
+  return {blob,filename};
+}});
+
+let menuAddonUI = null;
+function ensureMenuAddon() {
+  if (!menuAddonUI) menuAddonUI = globalThis.IZ2S_MENU_ADDON.create({document,api,
+    openLibrary:()=>switchView('apps'),openFtp:openFtpDialog});
+}
 
 let workspaceReady = false;
 let workspaceRevision = 0;
@@ -614,9 +626,9 @@ function openWorkspaceTab(tab, select = true) {
 let installPreferences;try{installPreferences=localStorage;}catch{}
 const storageState=()=>{
  const base=globalThis.IZ2S_STORAGE.forStore(state),core=coreView.current();
- if(!base||base.coreSd?.selected||!core?.session)return base;
- return {...base,coreLive:true,connected:!!core.pcLink?.online,platform:{sdLauncher:true},
-  installed:[],sdInstalled:core.pcLink?.apps||[],sdRuntime:null,sdStorage:null};
+ if(!base||base.coreSd?.selected||base.platform?.loaderId!=='iz2sciv-core')return base;
+ return {...base,coreLive:true,connected:!!core?.ftp?.online&&!core?.refreshError,platform:{sdLauncher:true},
+  installed:[],sdInstalled:core?.ftp?.apps||[],sdRuntime:null,sdStorage:null};
 };
 const storageControls=globalThis.IZ2S_STORAGE.create({document,getState:storageState,getBusy:()=>busy||serverUnavailable,invoke:act,changed:()=>renderControls(),notice,confirm:(message,name)=>confirmRemoval(message,name),preferences:installPreferences});
 const workspace = globalThis.IZ2S_WORKSPACE.create({document,api,notice,invoke:act,storageControls,
@@ -689,7 +701,7 @@ async function api(route, data, options = {}) {
         ...(data === undefined ? {} : { 'content-type': options.upload ? 'application/octet-stream' : 'application/json' }),
       },
       ...(data === undefined ? {} : { body: options.upload ? data : JSON.stringify(data) }),
-      ...(controller ? { signal: controller.signal } : {}),
+      signal: options.signal || controller?.signal,
     });
     if (res.ok && options.responseType === 'blob') return await res.blob();
     if (res.ok && options.responseType === 'response') return res;
@@ -812,14 +824,16 @@ async function openCorePcTool(view) {
   if (serverUnavailable || state?.preview || openingPcFiles) return;
   openingPcFiles = true;
   try {
+    if(!ftpConnection?.online){openFtpDialog();return;}
     const target=await api('/api/iz2s-core/pc-tool?'+new URLSearchParams({view,open:'1'}),undefined,{timeoutMs:5000});
-    if(!target.available||!target.tab)throw Error(view==='files'?'IZ2S file manager is unavailable.':'IZ2S PC link is unavailable.');
+    if(!target.available||!target.tab)throw Error(view==='files'?'IZ2S file manager is unavailable.':'Connect FTP to manage console files.');
     openWorkspaceTab(target.tab);
   }catch(error){notice(error.message);}
   finally{openingPcFiles=false;}
 }
 let openingPcFiles = false;
 const ftpDialog=$('ftp-dialog');
+let openFilesAfterFtp = true;
 function refreshFtpStatus() {
   if (ftpPoll || !state || state.preview || serverUnavailable || state.platform?.loaderId!=='iz2sciv-core') return ftpPoll;
   ftpPoll = api('/api/iz2s-core/ftp/status', undefined, {timeoutMs:12000})
@@ -835,17 +849,6 @@ async function changeLauncherConnection(action) {
   catch (error) { notice(error.message); }
   finally { connectionAction = false; }
 }
-async function configureLink(host) {
-  const result=await api('/api/iz2s-core/pc/configure',{host});
-  void coreView.refresh(true);
-  return result;
-}
-function setPcLink(enabled) {
-  return changeLauncherConnection(async () => {
-    await api('/api/iz2s-core/pc/connection', {enabled});
-    await coreView.refresh(true);
-  });
-}
 function disconnectFtp() {
   return changeLauncherConnection(async () => {
     await api('/api/iz2s-core/ftp/close', {});
@@ -853,19 +856,21 @@ function disconnectFtp() {
     await refreshFtpStatus();
   });
 }
-function openFtpDialog({reuse=false}={}){
+function openFtpDialog({reuse=false,showFiles=true}={}){
   if(serverUnavailable||state?.preview||ftpDialog.open)return;
   if(reuse&&ftpConnection?.online&&ftpConnection.tab){
     openWorkspaceTab(ftpConnection.tab);
     return;
   }
   $('ftp-error').hidden=true;
+  openFilesAfterFtp=showFiles;
   $('ftp-host').value='';
-  $('ftp-host').placeholder=coreView.current()?.pcLink?.consoleAddress||'';
+  $('ftp-host').placeholder=ftpConnection?.host||state?.iz2sciv?.host||'';
   ftpDialog.showModal();
 }
 document.addEventListener('click',event=>{
-  if(event.target.closest('[data-open-ftp]'))openFtpDialog();
+  if(event.target.closest('[data-open-ftp]'))openFtpDialog({showFiles:false});
+  if(event.target.closest('[data-open-ftp-files]'))openFtpDialog({reuse:true});
 });
 $('ftp-cancel').onclick=()=>ftpDialog.close();
 ftpDialog.addEventListener('cancel',event=>{if($('ftp-connect').disabled)event.preventDefault();});
@@ -878,9 +883,12 @@ $('ftp-form').onsubmit=async event=>{
   try{
     const result=await api('/api/iz2s-core/ftp/open',{host:$('ftp-host').value.trim()});
     ftpDialog.close();
-    openWorkspaceTab(result.tab);
+    if(openFilesAfterFtp)openWorkspaceTab(result.tab);
     await ftpPoll;
-    void refreshFtpStatus();
+    await refreshFtpStatus();
+    try {await api('/api/iz2s-core/pc/refresh',{}, {timeoutMs:120000});}
+    catch (error) {notice(error.message);}
+    await coreView.refresh(true);
   }catch(failure){
     setText(error,failure.message);
     error.hidden=false;
@@ -888,11 +896,12 @@ $('ftp-form').onsubmit=async event=>{
   }finally{button.disabled=cancel.disabled=false;}
 };
 const coreText = globalThis.IZ2S_CORE.t;
-const coreView=globalThis.IZ2S_CORE.create({api,changed:()=>{renderPlatform();renderControls();;},updated:()=>{if(state){void refreshFtpStatus();iz2scivUI.render(state);;renderConnectionStatus();renderSessionPresentation();renderConsoleApps();;if(homeView==='apps')renderLibrary();updateBlitBunTab();showBlitBunWindowRequest();}},
+const coreView=globalThis.IZ2S_CORE.create({api,changed:()=>{renderPlatform();renderControls();;},updated:()=>{if(state){void refreshFtpStatus();iz2scivUI.render(state);;renderConnectionStatus();renderSessionPresentation();renderConsoleApps();;if(homeView==='apps')renderLibrary();}},
  openFiles:()=>openCorePcTool('files'),
  openApps:()=>openCorePcTool('apps')});
 function switchView(id, {focusApp=false, record=true, focus=true} = {}) {
   if (!Object.hasOwn(viewTitles, id)) return;
+  if (id === 'addon') ensureMenuAddon();
   const changed = homeView !== id || workspaceView.id !== 'home';
   if (changed) closeTransientMenus();
   if (!focusApp && libraryContext && leaveLibraryContext()) applyLibrarySearch();
@@ -914,11 +923,11 @@ let sessionModeChoice=null,sessionModeScope='';
 
 function renderControls(){
  if(!state)return;
- $('library-core-add').hidden=!!state.preview||!(state.coreSd?.selected||coreView.current()?.pcLink?.online);
- $('library-core-add').disabled=busy||serverUnavailable;
- $('library-core-add').textContent=coreText('addApp');
+ $('library-core-add').hidden=!!state.preview||!(state.coreSd?.selected||coreView.current()?.ftp?.online);
+ $('library-core-add').disabled=busy||serverUnavailable||!!coreView.current()?.ftp?.busy;
+ setText($('library-core-add'),'Install an app file');
  const error=selection.size?storageControls.selectionError([...selection]):'';
- $('load').disabled=busy||!(state.coreSd?.selected?state.coreSd.ready:coreView.current()?.pcLink?.online)||!selection.size||!!state.preview||!!error;
+ $('load').disabled=busy||!(state.coreSd?.selected?state.coreSd.ready:coreView.current()?.ftp?.online)||!selection.size||!!state.preview||!!error;
  $('load').title=error;storageControls.updateAll();
  document.querySelectorAll('.module-host-actions button').forEach(button=>{button.disabled=busy||!!state.preview||button.dataset.unavailable==='true';});
  iz2scivUI.render(state);renderServerAvailability();
@@ -968,162 +977,6 @@ function selectedShellName() {
 ;
 ;
 let libraryContext=null;
-let shownBlitBunWindowRequest;
-let blitBunTab;
-
-function mediaPhaseLabel(source) {
-  return {
-    choosing:'Choose a tab in the browser sharing dialog.',
-    starting:'Starting video…',
-    retrying:'Video interrupted. Retrying automatically.',
-    failed:'Video stopped. Start it again on this PC.',
-    running:source?.audio==='muted'?'Video playing without audio.':'Video source running.',
-  }[source?.phase] || '';
-}
-
-function updateBlitBunTab() {
-  const tab=blitBunTab;
-  if (!tab?.panel.isConnected) return;
-  const browser=tab.capture?.status();
-  const source=browser || coreView.current()?.pcLink?.media?.blitbun;
-  const active=['choosing','starting','running','retrying'].includes(source?.phase);
-  const unavailable=serverUnavailable || !!state?.preview;
-  const status=mediaPhaseLabel(source) || 'Waiting for window selection.';
-  tab.status.dataset.state=source?.phase || 'idle';
-  setText(tab.status,status+(source?.error?' '+source.error:''));
-  const link=coreView.current()?.pcLink;
-  const width=link?.blitbunProfile?.width;
-  const confirmed=link?.blitbunVideo;
-  tab.received.hidden=!confirmed;
-  const receivedLabel=confirmed?confirmed.width+' × '+confirmed.height:'';
-  if(tab.receivedSize.textContent!==receivedLabel)tab.receivedSize.textContent=receivedLabel;
-  tab.receivedFps.hidden=!link?.blitbunFps;
-  if(link?.blitbunFps)setText(tab.receivedFps,' · '+link.blitbunFps+' FPS');
-  if(width&&!tab.resolutionPending)tab.resolution.value=String(width);
-  tab.resolution.disabled=tab.resolutionPending || unavailable;
-  tab.choice.disabled=tab.pending || unavailable || tab.choice.options.length < 2;
-  tab.refresh.disabled=tab.pending || unavailable;
-  tab.start.disabled=tab.pending || unavailable || active || !tab.choice.value;
-  tab.shareTab.disabled=tab.pending || unavailable || active || !tab.capture?.available();
-  tab.stop.disabled=tab.pending || (!browser && (unavailable || !active && source?.phase!=='failed'));
-}
-
-function createBlitBunTab() {
-  const panel=element('div','blitbun-tab'),
-    heading=element('header','blitbun-heading'),
-    title=element('h1','','BlitBun'),
-    status=element('p','workspace-status'),
-    body=element('section','blitbun-settings'),
-    label=element('label','blitbun-window'),
-    choice=element('select'),
-    profileLabel=element('label','blitbun-window'),
-    resolution=element('select'),
-    received=element('p','hint blitbun-feedback'),
-    receivedSize=element('span'),
-    receivedFps=element('span'),
-    message=element('p','hint blitbun-feedback'),
-    preview=element('div','blitbun-preview'),
-    buttons=element('div','blitbun-actions'),
-    refresh=element('button','secondary','Refresh'),
-    start=element('button','secondary','Share selected window'),
-    shareTab=element('button','primary','Share a browser tab'),
-    stop=element('button','secondary','Stop PC source');
-  title.setAttribute('translate','no');
-  title.tabIndex=-1;
-  status.setAttribute('role','status');
-  message.setAttribute('role','status');
-  heading.append(title,element('p','hint','Share a window or game with your console.'),status);
-  label.append(element('span','','Window to share'),choice);
-  profileLabel.append(element('span','','Stream resolution'),resolution);
-  for(const [width,height] of [[640,360],[832,468],[960,540],[1280,720],[1600,900],[1920,1080]]) {
-    const option=element('option','',width+' × '+height);
-    option.value=String(width);
-    resolution.append(option);
-  }
-  resolution.value='960';
-  const placeholder=element('option','','Choose PC window');
-  placeholder.value='';
-  choice.append(placeholder);
-  choice.onchange=updateBlitBunTab;
-  refresh.type=start.type=shareTab.type=stop.type='button';
-  buttons.append(refresh,start,shareTab,stop);
-  const browserHint=element('p','hint blitbun-feedback',
-    'Open the page you want to share in another tab of this browser, then choose it in the sharing dialog.');
-  browserHint.id='blitbun-browser-hint';
-  shareTab.setAttribute('aria-describedby',browserHint.id);
-  preview.hidden=true;
-  received.hidden=true;
-  received.append(element('span','','Switch received'),': ',receivedSize,receivedFps);
-  body.append(label,profileLabel,received,buttons,browserHint,message,preview);
-  panel.append(heading,body);
-  const tab=blitBunTab={panel,title,status,choice,resolution,received,receivedSize,receivedFps,refresh,start,shareTab,stop,pending:false};
-  tab.capture=globalThis.IZ2S_BROWSER_CAPTURE?.({key,api,preview,changed:updateBlitBunTab,
-    feedback:text=>setText(message,text)});
-  shareTab.onclick=()=>{
-    setText(message,'');
-    void tab.capture.start();
-  };
-  async function run(action) {
-    if(tab.pending) return;
-    tab.pending=true;
-    setText(message,'');
-    updateBlitBunTab();
-    try { await action(); }
-    catch(error) { setText(message,error.message); }
-    finally { tab.pending=false;updateBlitBunTab(); }
-  }
-  resolution.onchange=async()=>{
-    const width=Number(resolution.value);
-    tab.resolutionPending=true;
-    updateBlitBunTab();
-    try {
-      await api('/api/iz2s-core/media/blitbun-profile',{width});
-      await coreView.refresh(true);
-    } catch(error) {setText(message,error.message);}
-    finally {tab.resolutionPending=false;updateBlitBunTab();}
-  };
-  refresh.onclick=()=>run(async()=>{
-    const selected=choice.value;
-    const {windows}=await api('/api/iz2s-core/media/windows',{});
-    choice.replaceChildren(placeholder);
-    for (const window of windows) {
-      const option=element('option','',window.title);
-      option.setAttribute('translate','no');
-      option.value=window.id;
-      choice.append(option);
-    }
-    choice.value=[...choice.options].some(option=>option.value===selected)?selected:'';
-    if (!windows.length) setText(message,'Open a visible PC window first.');
-  });
-  start.onclick=()=>run(async()=>{
-    await api('/api/iz2s-core/media/start',{id:'blitbun',window:Number(choice.value)});
-    await coreView.refresh(true);
-  });
-  stop.onclick=()=>run(async()=>{
-    if(tab.capture?.status())return tab.capture.stop();
-    await api('/api/iz2s-core/media/stop',{id:'blitbun'});
-    await coreView.refresh(true);
-  });
-  return panel;
-}
-
-function openBlitBunTab() {
-  closeTransientMenus();
-  workspace.openLocal('blitbun-settings','BlitBun',createBlitBunTab,()=>{void blitBunTab?.capture?.stop();});
-  updateBlitBunTab();
-  blitBunTab.title.focus({preventScroll:true});
-  blitBunTab.refresh.click();
-}
-
-function showBlitBunWindowRequest() {
-  const request=coreView.current()?.pcLink?.media?.blitbun?.windowRequest;
-  if (!request || request===shownBlitBunWindowRequest || !state || state.preview ||
-      serverUnavailable || document.hidden ||
-      !state.library?.some(app=>app.id==='blitbun')) return;
-  shownBlitBunWindowRequest=request;
-  openBlitBunTab();
-}
-document.addEventListener('visibilitychange',showBlitBunWindowRequest);
 function leaveLibraryContext(){
   if(!libraryContext)return;const previous=libraryContext;libraryContext=null;
   $('library-context').hidden=true;$('library-search').value=previous.query;$('library-status').value=previous.status;$('library-location').value=previous.location;$('library-format').value=previous.format;
@@ -1146,8 +999,8 @@ $('library-context-all').onclick=()=>{leaveLibraryContext();applyLibrarySearch()
 function renderConsoleApps(){
   const box=$('console-apps'),list=$('console-apps-list');if(!box||!list)return;
   const core=coreView.current();
-  // PC Link lists modules with a launcher.iza on SD.
-  const apps=core?.session?(core.pcLink?.apps||[]).map(row=>{
+  // Cached app inventory is refreshed explicitly through FTP.
+  const apps=core?.session?(core.ftp?.apps||[]).map(row=>{
     const known=state.library?.find(p=>p.id===row.id);
     return {id:row.id,name:known?.name||row.name||row.id,icon:known?.icon||'/icon.svg',sd:true,format:row.format||'.iza'};
   }):globalThis.IZ2S_PRESENTATION.consoleApps(state);
@@ -1169,7 +1022,7 @@ $('console-apps-library').onclick=()=>coreView.current()?.session?openCorePcTool
 function renderLibrary() {
   const state=storageState();
   const coreSd=state.coreSd?.selected;
-  const link=coreView.current()?.pcLink;
+  const link=coreView.current()?.ftp;
   const transfer=$('library-core-transfer');
   transfer.hidden=!state.coreLive||(!link?.queued&&!link?.imported&&!link?.inventoryError);
   if(!transfer.hidden) {
@@ -1200,8 +1053,8 @@ function renderLibrary() {
     $('library').replaceChildren();
     if (!packages.length) {
       const empty = element('section', 'empty empty-state');
-      empty.append(element('h2', '', 'No modules installed'),
-        element('p', '', 'Open the Modules folder to check which modules are installed.'));
+      empty.append(element('h2', '', 'No applications to display'),
+        element('p', '', 'Connect FTP to see apps on the SD card, or add an app file after connecting.'));
       $('library').append(empty);
     }
     $('module-host-actions').dataset.stamp = '';
@@ -1323,7 +1176,7 @@ function renderLibrary() {
           busy = true;
           renderLibrary();
           try {
-            const result = await api('/api/iz2s-core/pc/install-library', {id: pkg.id});
+            const result = await api('/api/iz2s-core/pc/install-library', {id: pkg.id}, {timeoutMs:300000});
             notice(result.queued ? coreText('openAddAppToInstall') :
               result.alreadyInstalled || result.reused ? coreText('sameVersion') : coreText('imported'), 'success');
             await coreView.refresh(true);
@@ -1355,32 +1208,6 @@ function renderLibrary() {
       card.append(element('small', 'app-memory'), actions);
       const technical=element('details','app-more'),summary=element('summary','','More'),detailBody=element('div','app-more-body menu-surface');technical.append(summary,detailBody);detailBody.append(element('p','app-full-description',pkg.description));if(pkg.sdOnly){const location=element('code');location.textContent=pkg.displayPath||'SD:/iz2s/modules/'+pkg.id+'/';detailBody.append(location);}
       const detailActions=element('div','app-detail-actions');detailBody.append(detailActions);
-      if (pkg.id==='blitbun' && !pkg.sdOnly && !state.preview) {
-        const open=element('button','secondary module-configure blitbun-choose-window','BlitBun settings');
-        open.type='button';
-        open.onclick=openBlitBunTab;
-        actions.append(open);
-      }
-      if (pkg.id==='vacootube' && !pkg.sdOnly && !state.preview) {
-        detailBody.append(element('p','hint','Open VacooTube on Switch to start the PC source automatically.'));
-        const media=element('div','app-detail-actions');
-        for (const [action,label] of [['start','Start video on PC'],['stop','Stop PC source']]) {
-          const button=element('button','secondary',label);
-          button.type='button';
-          button.onclick=async()=>{
-            button.disabled=true;
-            try {
-              await api('/api/iz2s-core/media/'+action,{id:pkg.id});
-              if (action==='start') notice('PC source started. Open '+pkg.name+' on Switch.','success');
-            } catch(error) { notice(error.message); }
-            finally { button.disabled=false; }
-          };
-          media.append(button);
-        }
-        const sourceStatus=element('p','hint app-media-status');
-        sourceStatus.setAttribute('role','status');
-        detailBody.append(sourceStatus,media);
-      }
       const cardActions=card.querySelector('.module-actions');if(cardActions){for(const button of [...cardActions.children])if(!button.classList.contains('module-configure'))if(!pkg.sdOnly)detailActions.append(button);else button.remove?.();const contents=card.querySelector('.module-contents');if(contents)detailBody.append(contents);const primaryActions=element('div','app-primary-actions');for(const control of cardActions.querySelectorAll(':scope > .module-configure'))primaryActions.append(control);cardActions.append(primaryActions,technical);}
       for(const child of [...card.children])if(child.tagName==='P'&&child.classList.contains('hint'))detailBody.append(child);
       card.querySelector('.app-select')?.querySelector('strong')?.setAttribute('translate','no');
@@ -1388,26 +1215,17 @@ function renderLibrary() {
     }
   }
   const sdRefresh=$('library-sd-refresh');
-  sdRefresh.hidden=civ||!(coreSd||state.platform?.sdLauncher||state.sdStorage?.enabled);
+  sdRefresh.hidden=!(coreSd||state.coreLive||state.platform?.sdLauncher||state.sdStorage?.enabled);
   const sdError=globalThis.IZ2S_STORAGE?.reason?.(state,{id:'sd-inventory'},'sd',{remove:true})||'';
-  sdRefresh.disabled=busy||serverUnavailable||(state.coreLive?!state.connected:(!coreSd&&!!sdError));sdRefresh.title=state.coreLive?'':sdError;
+  sdRefresh.disabled=busy||serverUnavailable||(state.coreLive?(!state.connected||!!link?.busy):(!coreSd&&!!sdError));sdRefresh.title=state.coreLive?'':sdError;
   const installed = new Set([...(state.installed||[]),...(state.sdInstalled||[])].map(app => typeof app === 'string' ? app : app.id));
   for (const card of $('library').querySelectorAll('.app-card')) {
-    const blitbunControl = card.querySelector('.blitbun-choose-window');
-    if (blitbunControl) blitbunControl.disabled = serverUnavailable;
-    const sourceStatus=card.querySelector('.app-media-status');
-    if(sourceStatus){
-      const source=link?.media?.[card.dataset.appId];
-      const label=mediaPhaseLabel(source);
-      sourceStatus.hidden=!label;
-      setText(sourceStatus,label+(source?.error?' '+source.error:''));
-    }
     const loaded = installed.has(card.dataset.appId);
     card.classList.toggle('installed', loaded);const presence=globalThis.IZ2S_STORAGE?.installed?.(state,card.dataset.appId)||{session:loaded,sd:false};card.classList.toggle('in-ram',presence.session);card.classList.toggle('on-sd',presence.sd);
     card.dataset.installed = String(loaded);
     const installStatus = card.querySelector('.app-install-status');
     const canCheckInstallation = !!coreSd || (state.coreLive
-      ? !!link?.online && !!link?.files && !link?.inventoryError
+      ? !!link?.online && !!link?.files && !!link?.inventoryLoaded && !link?.inventoryError
       : !!state.connected);
     const status = loaded ? 'installed' : canCheckInstallation ? 'missing' : 'unknown';
     card.dataset.installStatus = status;
@@ -1420,7 +1238,7 @@ function renderLibrary() {
       const samePackage = globalThis.IZ2S_PRESENTATION.sameSdPackage(sdRow,pkg);
       const update = sdRow?.versionVerified && pkg?.version && sdRow.version !== pkg.version;
       install.hidden = !!samePackage;
-      install.disabled = busy || serverUnavailable || !state.connected || !link?.files || !!link?.queued;
+      install.disabled = busy || serverUnavailable || !state.connected || !link?.files || !!link?.busy;
       const label = !presence.sd ? 'Install on SD' : update ? 'Update on SD' : 'Reinstall on SD';
       setText(install, install.dataset.pending ? 'Preparing installation…' : label);
     }
@@ -1430,21 +1248,6 @@ function renderLibrary() {
     const retained=state.residentMemory?.apps?.find(app=>app.id===card.dataset.appId),memoryLabel=card.querySelector('.app-memory');
     if(memoryLabel){memoryLabel.hidden=!retained;setText(memoryLabel,retained?(state.connected?'Retained in RAM':'Previously retained')+' · '+(retained.bufferBytes/1048576).toFixed(1)+' MiB':'');}
     storageControls.update(card.querySelector('.app-storage'),packages.find(pkg=>pkg.id===card.dataset.appId));
-    let remoteLaunch=card.querySelector('.core-remote-launch');
-    if(state.coreLive&&sdRow?.format==='.nro'&&!coreSd&&!remoteLaunch){
-      remoteLaunch=element('button','quiet core-remote-launch');remoteLaunch.type='button';
-      setText(remoteLaunch,'Launch on console');
-      remoteLaunch.onclick=async()=>{
-        if(remoteLaunch.dataset.pending)return;
-        remoteLaunch.dataset.pending='true';remoteLaunch.disabled=true;
-        try{await api('/api/iz2s-core/pc/launch',{id:card.dataset.appId});notice('Launch requested. Check the console.');}
-        catch(error){notice(error.message);}
-        finally{delete remoteLaunch.dataset.pending;renderLibrary();}
-      };
-      card.querySelector('.app-detail-actions').prepend(remoteLaunch);
-    }
-    if(remoteLaunch){remoteLaunch.hidden=!state.coreLive||sdRow?.format!=='.nro'||!!coreSd;
-      remoteLaunch.disabled=!!remoteLaunch.dataset.pending||busy||serverUnavailable||!state.connected;}
     if (state.coreLive || (coreSd && sdRow?.format === '.nro')) {
       let remove = card.querySelector('.core-remove');
       if (presence.sd && !remove) {
@@ -1459,10 +1262,10 @@ function renderLibrary() {
           remove.dataset.pending = 'true';
           remove.disabled = true;
           try {
-            const question = app.format === '.nro'
+            const question = coreSd && app.format === '.nro'
               ? 'Delete the entire folder? This also deletes games, BIOS, settings and saves inside it.'
               : 'Remove this app from the launcher? Games and saves will stay on SD.';
-            const target = app.format === '.nro' ? app.displayPath?.replace(/launcher\.nro$/, '') : pkg?.name;
+            const target = coreSd && app.format === '.nro' ? app.displayPath?.replace(/launcher\.nro$/, '') : app.displayPath || pkg?.name;
             if (!await confirmRemoval(question, target || pkg?.name)) return;
             if (snapshot.coreSd?.selection !== storageState().coreSd?.selection)
               throw Error('The selected IZ2S SD card changed. Refresh the panel and retry.');
@@ -1482,13 +1285,13 @@ function renderLibrary() {
       }
       if (remove) {
         remove.hidden = !presence.sd;
-        remove.disabled = !!remove.dataset.pending || busy || serverUnavailable || !state.connected;
+        remove.disabled = !!remove.dataset.pending || busy || serverUnavailable || !state.connected || !!link?.busy;
         remove.title = sdRow?.format === '.nro' && !coreSd
           ? globalThis.RUN21_LANGUAGE?.t('Enable FTP on IZ2S with L + R3 to remove an NRO.') || '' : '';
       }
     }
   }
-  if(coreSd)$('module-host-actions').hidden=true;
+  if(coreSd||state.coreLive)$('module-host-actions').hidden=true;
   else renderModuleHostActions();
   setText($('app-count'), packages.length);
   const libraryConnection = $('library-connection');
@@ -1501,7 +1304,7 @@ function renderLibrary() {
   $('load').hidden=!!state.coreLive;
   $('library-batch').hidden=!!state.coreLive;
   $('load').textContent=state.platform?.sdLauncher?'Install selected on SD':'Install / load selected';
-  $('library-note').textContent = state.coreLive?'Add a package to install it in SD:/iz2s/modules/.':coreSd ? 'Install or remove applications on the SD card connected to this PC. Games and saves are kept.' : state.platform?.sdLauncher
+  $('library-note').textContent = state.coreLive?'NRO apps go to SD:/switch/. Legacy IZA apps stay in SD:/iz2s/modules/. Open apps on the console.':coreSd ? 'Install or remove applications on the SD card connected to this PC. Games and saves are kept.' : state.platform?.sdLauncher
     ? 'Applications are installed in SD:/iz2s/modules/. The console discovers and opens them locally. Modules requiring PC services or a separate native entry are unavailable in this mode.'
     : state.platform?.residentGraphics && state.active
     ? 'Compatible apps remain in memory for this session. '+(state.residentMemory?'Session memory: '+(state.residentMemory.usedBytes/1048576).toFixed(1)+' / '+(state.residentMemory.budgetBytes/1048576).toFixed(0)+' MiB. ':'')+'Add apps from the menu while the PC is available. Select the full set before a retained-audio session.'
@@ -1819,20 +1622,20 @@ if($('library-core-sd')){
  detach.onclick=async()=>{if(!state?.coreSd?.selected||await act('/api/iz2s-core/sd/select',{target:null}))toggleVolumes(false);};
  const add=$('library-core-add'),input=$('library-core-file');
  add.onclick=()=>{
-  if(state?.coreSd?.ready||(!state?.coreSd?.selected&&coreView.current()?.pcLink?.online))input.click();
+  if(state?.coreSd?.ready||(!state?.coreSd?.selected&&coreView.current()?.ftp?.online))input.click();
   else if(region.hidden)$('library-core-sd').click();
  };
  input.onchange=async()=>{
   const file=input.files[0],selection=state?.coreSd?.selection;
   input.value='';
-  const live=!state?.coreSd?.selected&&coreView.current()?.pcLink?.online;
+  const live=!state?.coreSd?.selected&&coreView.current()?.ftp?.online;
   if(!file||(!selection&&!live)||busy)return;
   const format=file.name.split('.').at(-1).toLowerCase();
-  if(format!=='iza'){notice(coreText('importFormat'));return;}
+  if(!['iza','nro'].includes(format)){notice('Choose an .nro or .iza file.');return;}
   busy=true;renderControls();
   try{
    const route=!live?'/api/iz2s-core/sd/import?'+new URLSearchParams({format,selection,name:file.name}):
-     '/api/iz2s-core/pc/install';
+     format==='nro'?'/api/iz2s-core/pc/install-nro?name='+encodeURIComponent(file.name):'/api/iz2s-core/pc/install';
    const value=await api(route,file,{upload:true,timeoutMs:180000});
    notice(value.queued?'Queued: '+value.queued:(value.reused||value.alreadyInstalled)?coreText('sameVersion'):coreText('imported'),'success');
    if(live)await coreView.refresh(true);
@@ -1841,7 +1644,7 @@ if($('library-core-sd')){
   finally{busy=false;renderControls();}
  };
 }
-$('library-sd-refresh').onclick=async()=>{if(!storageState()?.coreLive)return act('/api/sd/refresh',{});try{await api('/api/iz2s-core/pc/refresh',{});await coreView.refresh(true);}catch(error){notice(error.message);}};
+$('library-sd-refresh').onclick=async()=>{if(!storageState()?.coreLive)return act('/api/sd/refresh',{});try{await api('/api/iz2s-core/pc/refresh',{}, {timeoutMs:120000});await coreView.refresh(true);}catch(error){notice(error.message);}};
 function renderHistory() {
  const rows=historyRows(),options={query:$('history-search').value,kind:$('history-filter').value,category:$('history-error-type').value||'all',period:$('history-period').value||'today',limit:historyLimit},stamp=JSON.stringify([rows.map(row=>[row.id,row.created,row.kind,row.status,row.error,row.connectedAt]),options,historyClearing,serverUnavailable,state.active?.id,state.historyAll,new Date().toDateString()]);
  setText($('fail-count'),rows.length);$('history-scope-note').hidden=state.historyAll===true;if(stamp===historyStamp)return;historyStamp=stamp;
@@ -1928,7 +1731,7 @@ function renderActivity() {
 
 function renderConnectionStatus(){
  const core=coreView.current();
- const online=!serverUnavailable&&!state?.preview&&((!!core?.pcLink?.online&&!core?.refreshError)||(!!ftpConnection?.online&&!ftpConnection?.refreshError));
+ const online=!serverUnavailable&&!state?.preview&&((!!core?.ftp?.online&&!core?.refreshError)||(!!ftpConnection?.online&&!ftpConnection?.refreshError));
  const status=serverUnavailable?'Server unavailable':state?.preview?'Design preview':online?'Console connected':state?.iz2sciv?.busy?'Connecting…':'Not connected';
  $('connection').className='connection '+(online?'online':'disconnected');
  $('connection').lastChild.textContent=globalThis.RUN21_LANGUAGE?.t(status)||status;

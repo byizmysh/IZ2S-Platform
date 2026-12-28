@@ -1,20 +1,9 @@
 /data/
-/dist/
-**/__pycache__/
+/node_modules
+/dependencies/
+/iz2sciv-core-sd.zip
+/sources/console-menu/build/
+/sources/console-menu/recovered/
+/sources/console-menu/launcher-candidate.nro
+__pycache__/
 *.pyc
-*.log
-*.core
-*.tmp
-.env
-.env.*
-*.key
-*.pem
-prod.keys
-title.keys
-/modules/*/data/
-/modules/*/downloads/
-/modules/*/.versions/
-/bootstrap/node/node.exe
-
-# Local Civ7 builder outputs and preview state
-/engines/*/dist/

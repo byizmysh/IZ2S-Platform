@@ -1,0 +1,40 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
+@@ -82,4 +82,15 @@
+             r.ReadNzcv().SetRawValue(wide ? compare(x,y) : compare(Word(x),Word(y)));
+         }
++    } else if ((op&0x3fe00800u)==0x1a800000u && d!=31) {
++        // CSEL/CSINC/CSINV/CSNEG. W writes zero-extend. Arithmetic uses
++        // unsigned wraparound and never updates condition flags.
++        Wide x;
++        if(passed(r.ReadNzcv().GetRawValue(),(op>>12)&15))x=reg(n);
++        else {
++            x=reg(m);
++            if(op&(1u<<30))x=~x;
++            if(op&(1u<<10))++x;
++        }
++        r.WriteXRegister(d,wide?x:Word(x));
+     } else if ((op&0x7f800000u)==0x52800000u && d!=31) {
+         const auto shift=((op>>21)&3)*16;
+@@ -128,4 +139,21 @@
+ bool copy(Registers& r,std::uint32_t op) {
+     static_assert(sizeof(Vector)==16);
++    // Byte NOT and bit reversal. Q=0 clears the upper half on writeback.
++    if((op&0xbfbffc00u)==0x2e205800u) {
++        std::uint8_t out[16]{};
++        const auto& source=r.ReadVRegister((op>>5)&31);
++        for(unsigned i=0;i<((op>>30)&1?16u:8u);++i) {
++            unsigned x=source.GetBytes()[i];
++            if(op&(1u<<22)) {
++                x=((x&0x55)<<1)|((x&0xaa)>>1);
++                x=((x&0x33)<<2)|((x&0xcc)>>2);
++                out[i]=std::uint8_t((x<<4)|(x>>4));
++            } else out[i]=std::uint8_t(~x);
++        }
++        Vector result{};
++        std::memcpy(&result,out,sizeof(out));
++        r.WriteVRegister(op&31,result);
++        return true;
++    }
+     // TBL/TBX use 1..4 consecutive 16-byte vectors, wrapping at V31.
+     // All reads precede writeback, including for an aliased destination.

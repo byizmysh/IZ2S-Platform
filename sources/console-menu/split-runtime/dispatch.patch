@@ -1,0 +1,277 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/core/reservation_coherence.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/core/reservation_coherence.cpp
+@@ -7,4 +7,5 @@
+ #include "core/guest_physical_translation.h"
+ #include <algorithm>
++#include <atomic>
+ #include <cstdlib>
+ #include <cstring>
+@@ -24,4 +25,6 @@
+     const Ns1NativeInputMailbox* pad_source{};
+     SplitPad::Delivery delivery;
++    Detail::Resolver quantum_resolver;
++    std::atomic<bool> registered{true};
+     void note(std::uint64_t offset, std::size_t bytes) {
+         if (!delivery.pending) return;
+@@ -51,5 +54,11 @@
+     if (!domain) return retired;
+     for (auto it = memories.begin(); it != memories.end();) {
+-        if (it->second.domain.lock() == domain) {retired.push_back(it->second);it = memories.erase(it);}
++        if (it->second.domain.lock() == domain) {
++#if defined(NS1_SPLIT_DATA_GUARD)
++            it->second.identity_state->registered.store(false,std::memory_order_release);
++#endif
++            retired.push_back(it->second);
++            it = memories.erase(it);
++        }
+         else ++it;
+     }
+@@ -198,4 +207,7 @@
+     auto domain = FindHost(host);
+     auto state = std::make_shared<IdentityState>();
++#if defined(NS1_SPLIT_DATA_GUARD)
++    state->quantum_resolver = resolve;
++#endif
+     std::scoped_lock guard{registry_mutex};
+     memories.insert_or_assign(&memory, MemoryBinding{domain, std::move(resolve), std::move(current_thread), std::move(state)});
+@@ -227,5 +239,11 @@
+         std::scoped_lock guard{registry_mutex};
+         const auto found = memories.find(&memory);
+-        if (found != memories.end()) {retired.push_back(found->second);memories.erase(found);}
++        if (found != memories.end()) {
++#if defined(NS1_SPLIT_DATA_GUARD)
++            found->second.identity_state->registered.store(false,std::memory_order_release);
++#endif
++            retired.push_back(found->second);
++            memories.erase(found);
++        }
+     }
+     // Memory::~Memory / Reset calls this before destroying its Impl. A reader
+@@ -402,4 +420,59 @@
+ }
+ #if defined(NS1_SPLIT_DATA_GUARD)
++thread_local QuantumWindow* QuantumWindow::active{};
++void QuantumWindow::reset() noexcept {
++    if (memory) {
++        // Retiring a suspended outer scope must not unlink a nested guest.
++        auto** cursor=&active;
++        while (*cursor && *cursor!=this) cursor=&(*cursor)->previous;
++        if (*cursor) *cursor=previous;
++        previous=nullptr;
++        memory=nullptr;
++    }
++    grant={};
++    state.reset();
++    domain.reset();
++    access.reset();
++}
++bool QuantumWindow::acquire(Core::Memory::Memory& target) {
++    reset();
++    auto binding=TryFindMemory(target);
++    auto owner=binding.domain.lock();
++    if (!owner || !binding.identity_state) return false;
++    access=GpuGate::TryQuantum(owner);
++    if (!access) return true; // writer queued, caller yields and tries again
++    auto scalar=GpuGate::TryScalar(owner);
++    if (scalar.nested && scalar.Status()==GpuGate::Admission::Ready) {
++        grant=std::move(scalar);
++        domain=std::move(owner);
++        state=std::move(binding.identity_state);
++        memory=&target;
++        previous=active;
++        active=this;
++    }
++    return true;
++}
++std::optional<Status> QuantumWindow::transfer(Core::Memory::Memory& target,
++        std::uint64_t va,void* output,const void* input,std::size_t size,bool fetch) {
++    auto* w=active;
++    if (!w || w->memory!=&target || !size || size>4096-(va&4095) ||
++        va>UINT64_MAX-size || bool(input)==bool(output) || (input && fetch) ||
++        !w->grant.Current()) return std::nullopt;
++    auto& id=*static_cast<IdentityState*>(w->state.get());
++    auto& domain=*w->domain;
++    std::scoped_lock guard{domain.mappings};
++    if (!id.alive || !id.registered.load(std::memory_order_acquire)) return std::nullopt;
++    const auto kind=input?Detail::Access::Write:
++                    fetch?Detail::Access::Execute:Detail::Access::Read;
++    const auto resolved=id.quantum_resolver(va,size,kind);
++    if (resolved.status!=Status::Ok) return resolved.status;
++    // One validated page is one complete operation. Multi-page writes
++    // still take the ordinary validate-all-pages path below.
++    if (input) return domain.storage.Write(resolved.physical_offset,input,size).status;
++    auto status=domain.storage.Read(resolved.physical_offset,output,size).status;
++    if (!fetch && status==Status::Ok) id.note(resolved.physical_offset,size);
++    return status;
++}
++
+ // A short, read-only sequence may borrow the CPU's existing grant.
+ // Every operation rechecks the gate and live mapping under the same locks
+@@ -435,4 +508,7 @@
+ Status ReadGuest(Core::Memory::Memory& memory, std::uint64_t va, void* output,
+                  std::size_t bytes, bool fetch) {
++#if defined(NS1_SPLIT_DATA_GUARD)
++    if (auto status=QuantumWindow::transfer(memory,va,output,nullptr,bytes,fetch)) return *status;
++#endif
+     auto binding = TryFindMemory(memory);
+     auto domain = binding.domain.lock();
+@@ -464,4 +540,7 @@
+ Status WriteGuest(Core::Memory::Memory& memory, std::uint64_t va, const void* input,
+                   std::size_t bytes) {
++#if defined(NS1_SPLIT_DATA_GUARD)
++    if (auto status=QuantumWindow::transfer(memory,va,nullptr,input,bytes,false)) return *status;
++#endif
+     auto binding = TryFindMemory(memory);
+     auto domain = binding.domain.lock();
+--- a/platform/horizon-arm64/native-portable-v1/quantum_coherence.hpp
++++ b/platform/horizon-arm64/native-portable-v1/quantum_coherence.hpp
+@@ -2,8 +2,9 @@
+ #pragma once
+ #include "core/gpu_coherence_gate.h"
++#include "core/reservation_coherence.h"
+ #include <optional>
+ namespace Core::Memory { class Memory; }
+ namespace Ns1::GpuCoherence {
+-#if defined(NS1_SPLIT_DATA_GUARD)
++#if defined(NS1_SPLIT_DATA_GUARD) || defined(NS1_DUAL_NRO_PROFILE) || defined(NS1_SPLIT_TERMINAL_FAULTS)
+ // A scalar access may share the calling thread's active CPU read grant.
+ // It owns a strong reference through the entire access, never a page or
+@@ -36,2 +37,29 @@
+ GuestQuantum TryGuestQuantum(Core::Memory::Memory&);
+ }
++
++#if defined(NS1_SPLIT_DATA_GUARD) || defined(NS1_DUAL_NRO_PROFILE) || defined(NS1_SPLIT_TERMINAL_FAULTS)
++namespace Ns1::CoreReservations {
++// Stack-bound to one CPU dispatch. No page, permission, translation or
++// storage pointer survives an individual read or write.
++class QuantumWindow final {
++public:
++    QuantumWindow() = default;
++    QuantumWindow(const QuantumWindow&) = delete;
++    QuantumWindow& operator=(const QuantumWindow&) = delete;
++    ~QuantumWindow() { reset(); }
++    void reset() noexcept;
++    bool acquire(Core::Memory::Memory&);
++    explicit operator bool() const noexcept { return access.has_value(); }
++    static std::optional<Status> transfer(Core::Memory::Memory&,std::uint64_t,
++                                          void*,const void*,std::size_t,bool);
++private:
++    std::optional<GpuCoherence::CpuAccess> access;
++    GpuCoherence::ScalarGuard grant;
++    std::shared_ptr<Detail::Domain> domain;
++    std::shared_ptr<void> state;
++    Core::Memory::Memory* memory{};
++    QuantumWindow* previous{};
++    static thread_local QuantumWindow* active;
++};
++}
++#endif
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -374,5 +374,9 @@
+  try{
+   p->last.clear();
++#if defined(NS1_SPLIT_DATA_GUARD) || defined(NS1_DUAL_NRO_PROFILE) || defined(NS1_SPLIT_TERMINAL_FAULTS)
++  CoreReservations::QuantumWindow quantumAccess;
++#else
+   std::optional<GpuCoherence::CpuAccess> quantumAccess;
++#endif
+   for(u64 i=0;i<count;i++){
+    if(p->interrupt.exchange(false)){p->reservations->ClearOwned(p->threadId,p.get());p->last="interrupt";return Core::HaltReason::BreakLoop;}
+@@ -386,7 +390,12 @@
+       p->interrupt.exchange(false);p->reservations->ClearOwned(p->threadId,p.get());p->last="interrupt";return Core::HaltReason::BreakLoop;
+      }
++#if defined(NS1_SPLIT_DATA_GUARD) || defined(NS1_DUAL_NRO_PROFILE) || defined(NS1_SPLIT_TERMINAL_FAULTS)
++     if(!quantumAccess.acquire(p->memory))throw Stop{Core::HaltReason::PrefetchAbort,"guest-coherent-fetch-failed"};
++     if(quantumAccess)break;
++#else
+      auto admission=CoreReservations::TryGuestQuantum(p->memory);
+      if(!admission.ownerAvailable)throw Stop{Core::HaltReason::PrefetchAbort,"guest-coherent-fetch-failed"};
+      if(admission.access){quantumAccess=std::move(admission.access);break;}
++#endif
+      std::this_thread::yield();
+     }
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
+@@ -177,4 +177,74 @@
+     return true;
+ }
++// AArch64 logical immediates replicate a rotated, nonempty run of ones.
++// Reject reserved encodings before changing any register or flag.
++inline bool logicalMask(Word op,Wide& value) {
++    const unsigned width=op>>31?64:32;
++    const unsigned n=(op>>22)&1, s=(op>>10)&63, rot=(op>>16)&63;
++    const unsigned tag=(n<<6)|(~s&63u);
++    if(tag<2 || (n && width==32))return false;
++    const unsigned bits=1u<<(31-__builtin_clz(tag));
++    const unsigned ones=(s&(bits-1))+1, shift=rot&(bits-1);
++    if(ones==bits)return false;
++    const Wide low=(Wide(1)<<ones)-1;
++    value=low>>shift;
++    if(shift)value|=low<<(bits-shift);
++    if(bits<64)value&=(Wide(1)<<bits)-1;
++    for(unsigned span=bits;span<width;span*=2)value|=value<<span;
++    return true;
++}
++
++template<class Registers>
++bool bitStep(Registers& r,Word op) {
++    const bool wide=op>>31;
++    const unsigned d=op&31, n=(op>>5)&31, m=(op>>16)&31;
++    const unsigned bits=wide?64:32;
++    const auto get=[&](unsigned index)->Wide {
++        if(index==31)return 0;
++        const Wide x=r.ReadXRegister(index);
++        return wide?x:Word(x);
++    };
++    Wide result;
++    bool flags=false;
++    if((op&0x7ffffc00u)==0x5ac00000u) { // RBIT
++        Wide x=get(n);
++        x=((x&0x5555555555555555ull)<<1)|((x>>1)&0x5555555555555555ull);
++        x=((x&0x3333333333333333ull)<<2)|((x>>2)&0x3333333333333333ull);
++        x=((x&0x0f0f0f0f0f0f0f0full)<<4)|((x>>4)&0x0f0f0f0f0f0f0f0full);
++        result=wide?__builtin_bswap64(x):__builtin_bswap32(Word(x));
++    } else if((op&0x7ffffc00u)==0x5ac01000u) { // CLZ
++        const Wide x=get(n);
++        result=x?unsigned(__builtin_clzll(x))-(64-bits):bits;
++    } else if((op&0xfffffc00u)==0xdac00c00u || (op&0xfffffc00u)==0x5ac00800u) {
++        result=wide?__builtin_bswap64(get(n)):__builtin_bswap32(Word(get(n)));
++    } else if((op&0x7fe0f800u)==0x1ac02000u) { // LSLV and LSRV
++        const unsigned shift=get(m)&(bits-1);
++        result=(op&1024)?get(n)>>shift:get(n)<<shift;
++    } else if((op&0x3fe00000u)==0x0b400000u) { // ADD/SUB shifted right
++        const unsigned shift=(op>>10)&63;
++        if(shift>=bits)return false;
++        const Wide y=get(m)>>shift;
++        result=(op&(1u<<30))?get(n)-y:get(n)+y;
++    } else if((op&0x1f800000u)==0x12000000u) {
++        const unsigned kind=(op>>29)&3;
++        if(d==31 && kind!=3)return false; // SP destination
++        Wide mask;
++        if(!logicalMask(op,mask))return false;
++        const Wide x=get(n);
++        result=kind==1 ? x|mask : kind==2 ? x^mask : x&mask;
++        flags=kind==3;
++    } else if((op&0x7fc00000u)==0x6a000000u) { // ANDS/BICS LSL
++        const unsigned shift=(op>>10)&63;
++        if(shift>=bits)return false;
++        const Wide y=get(m)<<shift;
++        result=get(n)&((op&(1u<<21))?~y:y);
++        flags=true;
++    } else return false;
++    if(!wide)result=Word(result);
++    if(flags)r.ReadNzcv().SetRawValue(Word(result>>(bits-1))<<31|Word(!result)<<30);
++    if(d!=31)r.WriteXRegister(d,result);
++    return true;
++}
++
+ // Keep this dispatcher separate from pure ALU operations. Fill/transform
+ // staging must never consume a flag write, control flow or memory access.
+@@ -285,5 +355,5 @@
+         if(kind==3)x|=reg(d)&~(Wide(0xffff)<<shift);
+         r.WriteXRegister(d,wide?x:Word(x));
+-    } else if (!SplitScalar::execute(r,op)) return false;
++    } else if (!SplitScalar::execute(r,op) && !bitStep(r,op)) return false;
+     pc+=4;
+     return true;

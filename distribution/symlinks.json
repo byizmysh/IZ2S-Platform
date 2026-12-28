@@ -1,0 +1,8 @@
+{
+  "dependencies/runtime/civswitchldn/bin/python": "python3",
+  "dependencies/runtime/civswitchldn/bin/python3": "/usr/bin/python3",
+  "dependencies/runtime/civswitchldn/bin/python3.14": "python3",
+  "dependencies/runtime/civswitchldn/bin/\ud835\udf0bthon": "python3",
+  "dependencies/runtime/civswitchldn/lib64": "lib",
+  "node_modules": "dependencies/node_modules"
+}

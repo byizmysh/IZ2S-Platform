@@ -1,0 +1,69 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -16,5 +16,34 @@
+ struct SplitQueue {
+     static constexpr unsigned max_words=8192;
++    // SET_OBJECT binds a class to a subchannel until the channel closes
++    // or a later SET_OBJECT replaces it. Never infer a binding from a
++    // method alone, even when a different pane has initialized it.
++    std::array<bool,2> selected{};
+     struct State {
++        struct Pool {
++            uint64_t address{};
++            uint32_t count{},generation{};
++            static constexpr uint32_t descriptor_bytes=32;
++            bool Bind(const uint32_t* data,bool texture) {
++                const auto limit=texture?0x3fffffu:0xfffffu;
++                if(data[0]>255 || (data[1]&31) || data[2]>limit)return false;
++                const uint64_t start=(uint64_t(data[0])<<32)|data[1];
++                const uint64_t size=uint64_t(data[2]+1)*descriptor_bytes;
++                if(start<0x08000000ull || start>(1ull<<40)-size)return false;
++                address=start;
++                count=data[2]+1;
++                ++generation;
++                return true;
++            }
++            bool Invalidate(uint32_t word) {
++                // There is no host descriptor cache. Advance the virtual
++                // generation conservatively, even on a single-line flush.
++                if(!count || (word && ((word&0xfc00000f)!=1 || (word>>4)>=count)))return false;
++                ++generation;
++                return true;
++            }
++        };
++        // First index is 3D or compute, second index is sampler or image.
++        std::array<std::array<Pool,2>,2> pools{};
+         std::array<uint32_t,0xe00> graphics{};
+         std::array<uint32_t,0x200> compute{};
+@@ -231,5 +260,6 @@
+         std::unique_ptr<SplitQueue::State> staged;
+         unsigned offset=0,n=0,budget=2048;
+-        bool selected[2]{},released=false;
++        auto selected=queue?queue->selected:std::array<bool,2>{};
++        bool released=false;
+         for(size_t e=0;e<count;++e) {
+             const auto low=entries[e*2],high=entries[e*2+1];
+@@ -274,5 +304,16 @@
+                 }
+                 auto& s=*staged;
+-                if(sub) {
++                if(method==0x557 || method==0x55d) {
++                    const bool texture=method==0x55d;
++                    auto& pool=s.pools[sub][texture];
++                    // Pools can span multiple allocations. Validate the first
++                    // descriptor now. Every future read must retranslate its
++                    // own virtual address, never retain a host pointer.
++                    if(opcode!=1 || num!=3 || !pool.Bind(data,texture) ||
++                       !translate(pool.address,pool.descriptor_bytes))return false;
++                } else if(method==0x509 || method==(sub?0x91u:0x50au)) {
++                    if(num!=1 || opcode==5 ||
++                       !s.pools[sub][method!=0x509].Invalidate(*data))return false;
++                } else if(sub) {
+                     if(opcode!=1 || num!=2 || (method!=0xa8 && method!=0x1ec))return false;
+                     s.compute[method]=data[0];s.compute[method+1]=data[1];
+@@ -312,4 +353,5 @@
+             if(!memory.WriteBlock(writes[j].address,words+writes[j].offset,writes[j].words*4))
+                 return false;
++        if(queue)queue->selected=selected;
+         if(staged)queue->state=std::move(staged);
+         return true;

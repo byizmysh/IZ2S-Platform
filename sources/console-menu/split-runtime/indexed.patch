@@ -1,0 +1,119 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/core/reservation_coherence.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/core/reservation_coherence.cpp
+@@ -527,4 +527,21 @@
+ // as ReadGuest. No pointer, translated range or page survives an access.
+ unsigned WithGuestReads(Core::Memory::Memory& memory,void* state,ReadTask run) {
++    // A grouped read already inside a live quantum needs no second lookup
++    // of the same owner. Each transfer still performs full permission,
++    // mapping, grant and storage checks. Never change owner mid-group.
++    if (auto* window=QuantumWindow::active; window && window->memory==&memory) {
++        struct Batch {
++            Core::Memory::Memory& memory;
++            QuantumWindow* window;
++            unsigned remaining;
++        } batch{memory,window,32};
++        ReadGroup group{&batch,[](void* context,std::uint64_t va,void* data,unsigned size,bool fetch) {
++            auto& b=*static_cast<Batch*>(context);
++            if (!b.remaining || QuantumWindow::active!=b.window || size>(fetch?128u:8u))return false;
++            --b.remaining;
++            return QuantumWindow::transfer(b.memory,va,data,nullptr,size,fetch)==Status::Ok;
++        }};
++        return run(state,group);
++    }
+     auto binding=TryFindMemory(memory);
+     auto domain=binding.domain.lock();
+--- a/platform/horizon-arm64/native-portable-v1/quantum_coherence.hpp
++++ b/platform/horizon-arm64/native-portable-v1/quantum_coherence.hpp
+@@ -60,4 +60,5 @@
+     Core::Memory::Memory* memory{};
+     QuantumWindow* previous{};
++    friend unsigned WithGuestReads(Core::Memory::Memory&,void*,ReadTask);
+     static thread_local QuantumWindow* active;
+ };
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -208,4 +208,5 @@
+ struct SafeSimulator final : Simulator {
+  u64 SplitStackPointer(){return ReadXRegister(31,Reg31IsStackPointer);}
++ void SplitSetStackPointer(u64 x){WriteXRegister(31,x,Simulator::LogRegWrites,Reg31IsStackPointer);}
+  bool GuestConditionPassed(Condition cond){return ConditionPassed(cond);}
+  explicit SafeSimulator(Decoder* d):Simulator(d,stdout,SimStack().Allocate(),MemoryMode::GuestCallbacksOnly){
+@@ -591,4 +592,11 @@
+         p->retired+=steps;i+=steps-1;
+         continue;
++    }
++    if(batch && SplitBranch::indexed(p->sim,w,
++        [&](u64 a,void* d,unsigned n){p->ReadGuest(a,d,n);},
++        [&](u64 a,const void* d,unsigned n){p->WriteGuest(a,d,n);})) {
++      p->sim.WritePc(reinterpret_cast<const Instruction*>(pc+4),Simulator::NoBranchLog);
++      ++p->retired;
++      continue;
+     }
+     // Try the existing multi-instruction copy first. Other integer pairs
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
+@@ -89,4 +89,47 @@
+         write(address+size,&second,size);
+     }
++    return true;
++}
++
++// Pre/post-index integer operands. Reject writeback overlap and keep
++// all register changes after both checked accesses. A fault on the
++// second store retains the first store, just like the signed offset pair.
++template<class Registers,class Read,class Write>
++bool indexed(Registers& r,Word op,Read&& read,Write&& write) {
++    const bool pair=(op&0x7e800000u)==0x28800000u;
++    if(!pair && (op&0x3fa00400u)!=0x38000400u)return false;
++    const unsigned d=op&31,n=(op>>5)&31,e=(op>>10)&31;
++    const bool reading=op&(1u<<22);
++    if((reading && (d==31 || (pair && (e==31 || d==e)))) ||
++       (n!=31 && (d==n || (pair && e==n))))return false;
++    const unsigned size=pair?(op>>31?8u:4u):(1u<<(op>>30));
++    const Wide off=pair?((Wide((op>>15)&127)^64)-64)*size
++                       :(Wide((op>>12)&511)^256)-256;
++    const bool pre=op&(1u<<(pair?24:11));
++    Wide base{};
++    if(!addressBase(r,n,base))return false;
++    const Wide after=base+off;
++    if(n==31) {
++        if constexpr(!requires { r.SplitSetStackPointer(after); })return false;
++        if(after&15)return false;
++    }
++    const Wide address=pre?after:base;
++    const unsigned span=pair?2*size:size;
++    if((address&(size-1)) || (address&4095)>4096-span ||
++       address>UINT64_MAX-span)return false;
++    Wide lo{},hi{};
++    if(reading) {
++        read(address,&lo,size);
++        if(pair)read(address+size,&hi,size);
++        r.WriteXRegister(d,lo);
++        if(pair)r.WriteXRegister(e,hi);
++    } else {
++        if(d!=31)lo=r.ReadXRegister(d);
++        if(pair && e!=31)hi=r.ReadXRegister(e);
++        write(address,&lo,size);
++        if(pair)write(address+size,&hi,size);
++    }
++    if(n!=31)r.WriteXRegister(n,after);
++    else if constexpr(requires { r.SplitSetStackPointer(after); })r.SplitSetStackPointer(after);
+     return true;
+ }
+@@ -254,4 +297,16 @@
+     const unsigned n=(op>>5)&31, m=(op>>16)&31, d=op&31;
+     const auto reg=[&](unsigned i)->Wide {return i==31 ? 0 : Wide(r.ReadXRegister(i));};
++    // ADD/SUB immediate with SP in either operand, no flag updates.
++    if constexpr(requires { r.SplitStackPointer(); r.SplitSetStackPointer(Wide{}); }) {
++        if((op&0x3f800000u)==0x11000000u && (d==31 || n==31)) {
++            const Wide a=n==31?Wide(r.SplitStackPointer()):reg(n);
++            const Wide b=Wide((op>>10)&4095)<<((op&(1u<<22))?12:0);
++            const Wide x=(op&(1u<<30))?a-b:a+b;
++            if(d==31)r.SplitSetStackPointer(wide?x:Word(x));
++            else r.WriteXRegister(d,wide?x:Word(x));
++            pc+=4;
++            return true;
++        }
++    }
+     if((op&0xfffffc00u)==0x93407c00u && d!=31) { // SXTW
+         const Wide value=Word(reg(n));

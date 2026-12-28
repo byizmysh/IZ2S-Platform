@@ -186,9 +186,7 @@ export async function run() {
         let usePreReservation = false;
         let preReservationFallbackUsed = false;
 
-        await log("IZ2s 0.3.5 by IZMYSH");
-        await log("Thanks to Nerisma, ave, Gezine, Slapah/Hokage, pepsipu, Kurumuz, Alula, " +
-            "the civswitch-kit and civ7-fs contributors, epiccsolar, and IZMYSH.");
+        await log("Thanks to Nerisma, gezine, slapah/hokage, pepsipu, Kurtumuz, Alkula and other.");
         await log("Payload compatibility v" + PAYLOAD_VERSION);
         await log(isVerboseLogging()
             ? "Verbose logging is on (controller Y toggles the mode)."

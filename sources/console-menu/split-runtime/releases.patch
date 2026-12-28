@@ -1,0 +1,279 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -43,4 +43,63 @@
+         return true;
+     }
++    // CPU-side C797 semaphore releases. Decode an entire bounded batch
++    // before writing any guest memory. Never send unsupported methods to
++    // the Maxwell renderer. Only an owned linear mapping is addressable.
++    template<class Memory>
++    bool ExecuteReleases(Memory& memory,const uint32_t* entries,size_t count) {
++        if(!entries || !count || count>16)return false;
++        std::scoped_lock lk{guard};
++        if(closed)return false;
++        auto translate=[&](uint64_t va,uint64_t bytes)->uint64_t {
++            if(va&3)return 0;
++            for(const auto& p:pages)
++                if(p.bytes>=bytes && va>=p.va && va-p.va<=p.bytes-bytes)
++                    return p.cpu+(va-p.va);
++            return 0;
++        };
++        struct Release {uint64_t address;uint32_t value;};
++        std::array<Release,32> releases{};
++        size_t n=0;
++        bool selected=false;
++        uint32_t regs[3]{},written=0;
++        for(size_t e=0;e<count;++e) {
++            const auto low=entries[e*2],high=entries[e*2+1];
++            const uint64_t va=(uint64_t(high&255)<<32)|low;
++            const size_t length=(high>>10)&0x1fffff;
++            std::array<uint32_t,256> words;
++            if(!length || length>words.size() || (high&0x300)!=0x200)return false;
++            const auto address=translate(va,length*4);
++            if(!address || !memory.ReadBlock(address,words.data(),length*4))return false;
++            for(size_t pos=0;pos<length;) {
++                const auto header=words[pos++];
++                const unsigned opcode=header>>29, payload=(header>>16)&8191;
++                if((header&0xe000) || (opcode!=1 && opcode!=4))return false;
++                unsigned method=header&8191;
++                const unsigned num=opcode==4?1:payload;
++                if(!num || (opcode==1 && num>length-pos))return false;
++                for(unsigned j=0;j<num;++j,++method) {
++                    const uint32_t value=opcode==4?payload:words[pos++];
++                    if(method==0 && value==0xc797 && !written){selected=true;continue;}
++                    if(!selected)return false;
++                    if((method==0x451 || method==0x3e0) && !value)continue;
++                    if(method>=0x6c0 && method<=0x6c2) {
++                        regs[method-0x6c0]=value;
++                        written|=1u<<(method-0x6c0);
++                        continue;
++                    }
++                    if(method!=0x6c3 || value!=0x1000f010 || written!=7 || n==releases.size())
++                        return false;
++                    const auto dest=translate((uint64_t(regs[0])<<32)|regs[1],4);
++                    if(!dest)return false;
++                    releases[n++]={dest,regs[2]};
++                    written=0;
++                }
++            }
++        }
++        if(!n || written)return false;
++        for(size_t j=0;j<n;++j)
++            if(!memory.WriteBlock(releases[j].address,&releases[j].value,4))return false;
++        return true;
++    }
+     bool Exact(uint64_t va,uint64_t size,bool remove) {
+         std::scoped_lock lk{guard};
+@@ -99,4 +158,5 @@
+         const void* address_space{};
+         uint32_t producer{};
++        bool semaphore_class{}, queue_error{};
+     };
+     std::array<Channel,32> channels{};
+@@ -173,4 +233,26 @@
+         }
+         return false;
++    }
++    static std::shared_ptr<SplitSpace> SemaphoreSpace(const void* key,int fd,const void* gpu,
++                                                      bool bind=false) {
++        std::scoped_lock guard{registry_lock};
++        auto* p=Find(key);
++        auto* ch=ChannelFor(p,fd);
++        if(!ch || !gpu || !ch->producer || ch->group<0 || ch->address_space!=gpu ||
++           p->gpu!=gpu || !p->space || ch->semaphore_class==bind)return {};
++        if(bind)ch->semaphore_class=true;
++        return p->space;
++    }
++    static bool QueueStatus(const void* key,int fd,bool failed=false) {
++        std::scoped_lock guard{registry_lock};
++        auto* ch=ChannelFor(Find(key),fd);
++        if(!ch || !ch->semaphore_class || !ch->producer || ch->group<0)return true;
++        if(failed)ch->queue_error=true;
++        return ch->queue_error;
++    }
++    static bool IsSemaphoreChannel(const void* key,int fd) {
++        std::scoped_lock guard{registry_lock};
++        auto* ch=ChannelFor(Find(key),fd);
++        return ch && ch->semaphore_class;
+     }
+     static void CloseGroup(const void* key,int group) {
+--- a/platform/horizon-arm64/native-portable-v1/split-services.patch
++++ b/platform/horizon-arm64/native-portable-v1/split-services.patch
+@@ -612,0 +613,91 @@
++--- nvdrv/devices/nvhost_gpu.cpp
+++++ nvdrv/devices/nvhost_gpu.cpp
++@@ -10,4 +10,5 @@
++ #include "core/core.h"
++ #include "core/hle/kernel/k_process.h"
+++#include "core/hle/kernel/k_event.h"
++ #include "core/hle/service/nvdrv/core/container.h"
++ #include "core/hle/service/nvdrv/core/nvmap.h"
++@@ -54,4 +55,37 @@
++ NvResult nvhost_gpu::Ioctl1(DeviceFD fd, Ioctl command, std::span<const u8> input,
++                             std::span<u8> output) {
+++    using D=Ns1::SplitDisplay;
+++    if(command.raw==0xc0104809 && input.size()==16 && output.size()==16) {
+++        std::array<u32,4> request{};
+++        std::memcpy(request.data(),input.data(),16);
+++        if(request[0]==0xc797) {
+++            std::fill(output.begin(),output.end(),0);
+++            if(request[1] || !channel_state ||
+++               !D::SemaphoreSpace(&system,fd,channel_state->memory_manager.get(),true))
+++                return NvResult::InvalidState;
+++            std::memcpy(output.data(),request.data(),16);
+++            return NvResult::Success;
+++        }
+++    }
+++    if(D::IsSemaphoreChannel(&system,fd)) {
+++        if(command.raw==0xc0104817) {
+++            if(input.size()!=16 || output.size()!=16)return NvResult::InvalidSize;
+++            std::array<u16,8> notification{};
+++            if(D::QueueStatus(&system,fd))notification[7]=0xffff;
+++            std::memcpy(output.data(),notification.data(),16);
+++            return NvResult::Success;
+++        }
+++        if(command.raw==0xc008481f && input.size()==8 && output.size()==8) {
+++            // The portable release queue executes one synchronous batch
+++            // at a time. Only the driver's default boundary is supported.
+++            std::array<u32,2> mode{};
+++            std::memcpy(mode.data(),input.data(),8);
+++            if(mode[0] || mode[1]!=2)return NvResult::NotImplemented;
+++            std::memcpy(output.data(),mode.data(),8);
+++            return NvResult::Success;
+++        }
+++        if(command.group=='H' && (command.cmd==8 || command.cmd==0x1b || command.cmd==9))
+++            return NvResult::NotImplemented;
+++    }
++     if(command.raw==0xc010481e) {
++         // NVDRV also copies the reply on failure. Never return a previous request.
++@@ -129,4 +163,38 @@
++ NvResult nvhost_gpu::Ioctl2(DeviceFD fd, Ioctl command, std::span<const u8> input,
++                             std::span<const u8> inline_input, std::span<u8> output) {
+++    using D=Ns1::SplitDisplay;
+++    if(D::IsSemaphoreChannel(&system,fd)) {
+++        std::fill(output.begin(),output.end(),0);
+++        if(command.raw!=0xc018481b || input.size()!=24 || output.size()!=24)
+++            return NvResult::InvalidSize;
+++        std::array<u32,6> ctrl{};
+++        std::memcpy(ctrl.data(),input.data(),24);
+++        if(ctrl[0] || ctrl[1] || !ctrl[2] || ctrl[2]>16 || ctrl[3]!=6 || ctrl[4] ||
+++           ctrl[5] || inline_input.size()!=ctrl[2]*8)return NvResult::BadValue;
+++        std::array<u32,32> entries{};
+++        std::memcpy(entries.data(),inline_input.data(),inline_input.size());
+++        std::scoped_lock lock{channel_mutex};
+++        auto space=D::SemaphoreSpace(&system,fd,channel_state->memory_manager.get());
+++        const auto found=sessions.find(fd);
+++        if(!space || D::QueueStatus(&system,fd) || found==sessions.end())return NvResult::InvalidState;
+++        auto* session=core.GetSession(found->second);
+++        if(!session || !session->is_active || !session->process)return NvResult::InvalidState;
+++        auto& timeline=system.Host1x().GetSyncpointManager();
+++        const u32 start=syncpoint_manager.GetSyncpointFence(channel_syncpoint).value;
+++        if(timeline.GetGuestSyncpointValue(channel_syncpoint)!=start ||
+++           timeline.GetHostSyncpointValue(channel_syncpoint)!=start)return NvResult::Busy;
+++        if(!space->ExecuteReleases(session->process->GetMemory(),entries.data(),ctrl[2])) {
+++            D::QueueStatus(&system,fd,true);
+++            error_notifier_event->Signal();
+++            return NvResult::NotImplemented;
+++        }
+++        ctrl[4]=channel_syncpoint;
+++        ctrl[5]=syncpoint_manager.IncrementSyncpointMaxExt(channel_syncpoint,1);
+++        timeline.IncrementGuest(channel_syncpoint);
+++        timeline.IncrementHost(channel_syncpoint);
+++        syncpoint_manager.UpdateMin(channel_syncpoint);
+++        std::memcpy(output.data(),ctrl.data(),24);
+++        return NvResult::Success;
+++    }
++     switch (command.group) {
++     case 'H':
++@@ -444,4 +512,5 @@
++         return sm_exception_breakpoint_pause_report_event;
++     case 3:
+++    case 7:
++         return error_notifier_event;
++     default:
+--- a/tests/split-vi2.c
++++ b/tests/split-vi2.c
+@@ -137,4 +137,37 @@
+     CHECK(nvIoctl(channel,0xc010481e,signal));
+     if(!ring[3] || ring[3]>=shim.count || signal[0]!=shim.base+(u64)shim.stride*ring[3] || signal[1])return 23;
++    u32 object[4]={0xc797,0,0xdeadbeef,0};
++    CHECK(nvIoctl(channel,0xc0104809,object));
++    Event error={0};
++    CHECK(nvQueryEvent(channel,7,&error));
++    u32 preempt[2]={0,2};
++    CHECK(nvIoctl(channel,0xc008481f,preempt));
++    const u32 marker=0xa1230000+SIDE;
++    const u64 dest=map.va+256;
++    const u32 push[]={0x20010000,0xc797,0x80000451,0x200406c0,
++                      dest>>32,(u32)dest,marker,0x1000f010,0x800003e0};
++    memcpy(pixels,push,sizeof(push));
++    pixels[63]=1;pixels[64]=0;pixels[65]=2;
++    armDCacheFlush(pixels,512);
++    u32 submit[6]={0,0,1,6,0,0};
++    u32 entry[2]={(u32)map.va,(map.va>>32)|(9u<<10)|0x200};
++    CHECK(nvIoctl2(channel,0xc018481b,submit,entry,sizeof(entry)));
++    __asm__ volatile("dsb sy" ::: "memory");
++    if(pixels[63]!=1 || pixels[64]!=marker || pixels[65]!=2 ||
++       submit[4]!=ring[3] || submit[5]!=ring[4]+1)return 26;
++    ring[4]=submit[5];
++    u16 status[8]={0};
++    CHECK(nvIoctl(channel,0xc0104817,status));
++    if(status[7])return 27;
++    // A malformed method must not complete or publish another fence.
++    pixels[7]^=1;
++    pixels[64]=0;
++    armDCacheFlush(pixels,512);
++    u32 invalid[6]={0,0,1,6,0,0};
++    if(R_SUCCEEDED(nvIoctl2(channel,0xc018481b,invalid,entry,sizeof(entry))))return 28;
++    CHECK(eventWait(&error,100000000));
++    CHECK(nvIoctl(channel,0xc0104817,status));
++    if(!status[7] || pixels[64] || invalid[4] || invalid[5])return 29;
++    eventClose(&error);
+     CHECK(gsvReserveImageMemory(3,size,&memory));
+     if(R_SUCCEEDED(gsvRegisterImageMemory(memory,(uintptr_t)pixels,size,range,1)))return 18;
+@@ -202,5 +235,7 @@
+     CHECK(gsvGpuUnmap(&gpu,vm,map.va,size,1));
+     CHECK(eventWait(&mapped,100000000));
+-    CHECK(eventClear(&ready));
++    // The ready event has not fired since the negative check before
++    // presentation. Resetting an unsignalled event returns InvalidState.
++    if(R_SUCCEEDED(eventWait(&ready,0)))return 30;
+     CHECK(gsvGpuUnregisterMemory(&gpu,range,0));
+     CHECK(eventWait(&ready,100000000));
+@@ -213,4 +248,7 @@
+     eventClose(&ready);
+     CHECK(vi2ClearLayerSelection(&e));CHECK(vi2DetachLayer(&layer));CHECK(vi2CloseLayer(&layer));
+-    vi2CloseEndpoint(&e); CHECK(vi2CloseDisplay(&d));vi2Exit();free(pixels);return 0;
++    vi2CloseEndpoint(&e); CHECK(vi2CloseDisplay(&d));vi2Exit();free(pixels);
++    const char* done=SIDE==1?"Split fixture 1 teardown complete":"Split fixture 2 teardown complete";
++    svcOutputDebugString(done,strlen(done));
++    return 0;
+ }
+--- a/tools/check-nro-split-local.py
++++ b/tools/check-nro-split-local.py
+@@ -38,5 +38,9 @@
+                         help='Host-only first frame timeout for --app-single or --app-pair (1..1500, default 70)')
+     parser.add_argument('--quantum-lease', action='store_true', help='Use the existing batched guest CPU execution profile')
++    parser.add_argument('--require-vi2-teardown', action='store_true',
++                        help='Require both VI2 counter fixtures to finish their cleanup checks')
+     args = parser.parse_args()
++    if args.require_vi2_teardown and not (args.live_launcher and args.app_pair):
++        parser.error('--require-vi2-teardown needs a live launcher and two VI2 fixtures')
+     observe = args.app_pair or args.app_single
+     if args.app_single and args.live_launcher:
+@@ -270,4 +274,15 @@
+         run = ROOT/'build'/('local-game-run-' + args.label)/'runtime'/'result.json'
+         status = json.loads(run.read_text())
++        if args.require_vi2_teardown:
++            # Some NRO startup stubs do not forward the main() return code.
++            # A stopped renderer alone does not certify clean guest teardown.
++            log = (run.parent / 'user/log/citron_log.txt').read_text(errors='replace')
++            done = [log.count(f'OutputDebugString: Split fixture {side} teardown complete') == 1
++                    for side in (1, 2)]
++            verdict = {'guestTeardown': done, 'guestError': 'OutputDebugString: VI2 line ' in log}
++            (run.parent / 'fixture-status.json').write_text(json.dumps(verdict) + '\n')
++            print(json.dumps(verdict))
++            if not all(done) or verdict['guestError']:
++                return 1
+         evidence = summarize(run.parent, status)
+         (run.parent / 'first-frame.json').write_text(json.dumps(evidence, indent=2) + '\n')

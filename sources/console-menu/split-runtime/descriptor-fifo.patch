@@ -1,0 +1,73 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -1320,7 +1320,19 @@
+         template<class OnClear,class OnDraw>
+         bool Run(unsigned id,const uint32_t* args,unsigned argc,unsigned& budget,OnClear&& on_clear,OnDraw&& on_draw) {
++            return Run(id,args,argc,budget,on_clear,on_draw,
++                       [](uint64_t,void*,unsigned){return false;});
++        }
++        template<class OnClear,class OnDraw,class Read>
++        bool Run(unsigned id,const uint32_t* args,unsigned argc,unsigned& budget,
++                 OnClear&& on_clear,OnDraw&& on_draw,Read&& read) {
+             if(id>=start.size() || !length[id] || !args ||
+                start[id]>code.size() || length[id]>code.size()-start[id])return false;
+             uint32_t r[24]{};
++            // TU104 descriptor reads are local to this invocation. Never
++            // follow a guest pointer directly or carry words into a later macro.
++            uint32_t fifo[3]{};
++            uint64_t address=0;
++            unsigned address_words=0,pending=0;
++            bool loaded=false;
+             unsigned method=0,inc=0,used=0;
+             int pc=0,repeat_first=0,repeat_last=-1;
+@@ -1364,4 +1376,15 @@
+                     case 0:result=a+b;break;
+                     case 2:result=a-b;break;
++                    case 7:
++                        // EXTENDED(0x1000,1) drains a pending FIFO read.
++                        // All original parameters must have been consumed.
++                        if(a!=0x1000 || b!=1 || dst!=24 || !pending ||
++                           used!=argc || pending>budget)return false;
++                        budget-=pending;
++                        for(unsigned j=0;j<pending;++j)
++                            if(!read(address+4*j,&fifo[j],4))return false;
++                        args=fifo;argc=pending;used=0;
++                        pending=address_words=0;loaded=true;
++                        break;
+                     case 9:result=a<<(b&31);break;
+                     case 10:result=a>>(b&31);break;
+@@ -1416,5 +1439,18 @@
+                     if(index==7 || index>=11)return false;
+                     if(i&1) {
+-                        if(method==0x674) {
++                        if(method==0x154) {
++                            if(address_words || value[index]>255)return false;
++                            address=uint64_t(value[index])<<32;
++                            address_words=1;
++                        } else if(method==0x155) {
++                            if(address_words!=1 || (value[index]&3))return false;
++                            address|=value[index];
++                            address_words=2;
++                        } else if(method==0x158) {
++                            const unsigned count=value[index];
++                            if(address_words!=2 || pending || count<2 || count>3 ||
++                               !address || address>(1ull<<40)-4*count)return false;
++                            pending=count;
++                        } else if(method==0x674) {
+                             if(!on_clear(value[index]))return false;
+                         } else if(method==0x9d) {
+@@ -1428,5 +1464,6 @@
+                 }
+                 // A parameterless NVK invocation still carries one zero word.
+-                if(end)return used==argc || (!used && argc==1 && !args[0]);
++                if(end)return !address_words && !pending &&
++                    (used==argc || (!loaded && !used && argc==1 && !args[0]));
+                 end=field(0,1);
+                 if(extra && pc==repeat_last) {
+@@ -1836,5 +1873,5 @@
+                         return s.Clear(payload,copy_limit,stage_surface,work,cancelled);
+                     };
+-                    if(!s.Run((method-0xe00)/2,data,num,budget,execute_clear,draw))return false;
++                    if(!s.Run((method-0xe00)/2,data,num,budget,execute_clear,draw,draw_read))return false;
+                 } else if(!sub && method==0x9c && num==2 && opcode==1) {
+                     if(!s.Set(0x9c,data[0]) || !draw(data[1]))return false;

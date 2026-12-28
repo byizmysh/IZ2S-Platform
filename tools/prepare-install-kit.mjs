@@ -57,6 +57,20 @@ export function embeddedRuntime(standalone, parse) {
   return found[0];
 }
 
+function verifyEmbeddedRuntime(embedded, current, policy) {
+  assert.equal(embedded.packagePath, current.packagePath);
+  assert.equal(embedded.bootPolicy, current.bootPolicy);
+  assert.deepEqual(Object.keys(embedded.manifest).sort(), Object.keys(current.manifest).sort());
+  for (const [name, record] of Object.entries(embedded.manifest)) {
+    const installed = current.manifest[name];
+    assert.equal(record.path, installed.path, name + ' SD path mismatch');
+    // Load Game hashes these boot files. Later game and launcher files follow
+    // the mutable size/header policy, so their release hashes may differ.
+    if (Object.hasOwn(policy.FIXED_FILES, name))
+      assert.deepEqual(record, installed, name + ' boot file mismatch');
+  }
+}
+
 export function verifyFiles(runtime, entries) {
   const files = new Map(entries.map(entry => [entry.name, entry.bytes]));
   assert.equal(files.size, entries.length);
@@ -111,13 +125,14 @@ export async function prepare(panel, output) {
   const engine = path.join(panel, 'engines/iz2sciv-core');
   const require = createRequire(path.join(panel, 'package.json'));
   const {parse} = require(require.resolve('acorn', {
-    paths: [path.join(panel, 'engines/iz2sciv-network')]
+    paths: [path.join(panel, 'engines/iz2sciv-core/connection')]
   }));
   const archive = require(path.join(panel, 'core/archive.cjs'));
   const importTool = name => import(pathToFileURL(path.join(engine, 'tools', name)).href);
   const {loadIz2sRuntime} = await importTool('iz2s-runtime.mjs');
   const expected = loadIz2sRuntime();
-  const before = await fs.readFile(path.join(panel, 'engines/iz2s-core/runtime/package-manifest.json'));
+  const policy = require(path.join(engine, 'src/runtime-policy.cjs'));
+  const before = await fs.readFile(path.join(panel, 'dependencies/iz2s-core/runtime/package-manifest.json'));
   const {buildPersistentImage} = await importTool('persist-build.mjs');
   const built = await buildPersistentImage({chain: true});
   assert.equal(built.image.minifyPayload, false);
@@ -126,8 +141,16 @@ export async function prepare(panel, output) {
   const {writeSdPackage} = await importTool('sd-package.mjs');
   const sd = await writeSdPackage();
   const entries = archive.decode(sd.bytes);
-  assert.deepEqual(embeddedRuntime(built.standalone, parse), expected);
+  verifyEmbeddedRuntime(embeddedRuntime(built.standalone, parse), expected, policy);
   const metadata = verifyFiles(expected, entries);
+  const sdFiles = new Map(entries.map(entry => [entry.name, entry.bytes]));
+  for (const [name, record] of Object.entries(expected.manifest)) {
+    if (Object.hasOwn(policy.FIXED_FILES, name)) continue;
+    const bytes = sdFiles.get(record.path.slice(1));
+    assert(bytes && bytes.length >= policy.HEADER_BYTES[name] &&
+      bytes.length <= policy.LIMITS[name], name + ' mutable SD file size');
+    policy.validateMutable(name, bytes.subarray(0, policy.HEADER_BYTES[name]), bytes.length);
+  }
 
   const template = await fs.readFile(path.join(engine, 'persist/save_template.bin'));
   assert.equal(sha(template), '32fa8a0d6dd0a480d8e541e63ea44c4619bc6f7be4282cfc3cb6a4f6d305dfae');
@@ -145,7 +168,7 @@ export async function prepare(panel, output) {
   assert(encoded, 'Launch stage has no compressed image');
   const unpacked = inflateRawSync(Buffer.from(encoded, 'base64')).toString('ascii');
   assert.equal(unpacked, built.standalone);
-  assert.deepEqual(embeddedRuntime(unpacked, parse), expected);
+  verifyEmbeddedRuntime(embeddedRuntime(unpacked, parse), expected, policy);
 
   // Check the image offered by the actual panel installer, not just the exported save.
   const offered = [];
@@ -156,7 +179,7 @@ export async function prepare(panel, output) {
   });
   assert.equal(offered.length, 1);
   assert.deepEqual(offered[0], built.image);
-  assert.deepEqual(await fs.readFile(path.join(panel, 'engines/iz2s-core/runtime/package-manifest.json')),
+  assert.deepEqual(await fs.readFile(path.join(panel, 'dependencies/iz2s-core/runtime/package-manifest.json')),
     before, 'Runtime changed while preparing the installation');
 
   await fs.mkdir(output); // A new kit must not silently overwrite an older one.
@@ -185,7 +208,7 @@ export async function prepare(panel, output) {
       'It is not an SD-root file. The panel installs it into the game save storage.\n' +
       'Do not copy it into Nintendo or delete your personal game saves.\n\n' +
       'Compatible IZA applications can use Split. NRO applications remain fullscreen.\n' +
-      'See docs/INSTALLATION.md and tools/layeredfs/README.md for the current instructions.\n' +
+      'See docs/INSTALLATION.md and tools/layeredfs/README.ru.md for the current instructions.\n' +
       'The archive contains IZ2S Cheese, IZPSX, Foldrift and NX2 BreRUN with their licences.\n\n' +
       'After a full console restart, activate the environment through Load Game again.\n')
   };

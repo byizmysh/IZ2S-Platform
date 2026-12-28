@@ -1,0 +1,100 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
+@@ -52,4 +52,25 @@
+     const unsigned n=(op>>5)&31, m=(op>>16)&31, d=op&31;
+     const auto reg=[&](unsigned i)->Wide {return i==31 ? 0 : Wide(r.ReadXRegister(i));};
++    // Ordinary subroutine return. Do not match authenticated returns.
++    // Never fetch the target from outside the current checked window.
++    if(op==0xd65f03c0u){
++        const Wide target=reg(30);
++        if(target&3)return false;
++        pc=target;
++        return true;
++    }
++    // ADD/SUB with a W index (UXTW/SXTW) and no flags. Keep SP forms
++    // and the three reserved shift counts in the general decoder.
++    if((op&0xbfe06000u)==0x8b204000u){
++        const auto shift=(op>>10)&7;
++        if(shift>4 || n==31 || d==31)return false;
++        Wide y=Word(reg(m));
++        if((op&0x8000) && (y>>31))y|=0xffffffff00000000ull;
++        y<<=shift;
++        const Wide x=reg(n);
++        r.WriteXRegister(d,(op&0x40000000u)?x-y:x+y);
++        pc+=4;
++        return true;
++    }
+     // Direct branches, CBZ/CBNZ, TBZ/TBNZ and architectural NOP.
+     // Only BL changes the link register. Offset is relative to this PC.
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_copy.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_copy.hpp
+@@ -16,7 +16,19 @@
+     0xa93f34acu  // stp x12,x13,[x5,#-16]
+ };
++// Short libc copy with the three size tests and its ordinary return.
++// The branches are only untaken for the lengths accepted below.
++constexpr std::array<Word,8> prefix{
++    0x8b020024u,0x8b020005u,0xf102005fu,0x54000788u,
++    0xf100805fu,0x540003c8u,0xf100405fu,0x540000c3u
++};
+ template<class Registers,class Read,class Write,class Pending>
+ bool row(Registers& r,Wide pc,const Word* code,unsigned words,unsigned budget,
+-         Read&& read,Write&& write,Pending&& pending) {
++         Read&& read,Write&& write,Pending&& pending,bool complete=false) {
++    if(complete) {
++        if(words<13 || budget<13 || (pc&4095)>4096-52 ||
++           !std::equal(prefix.begin(),prefix.end(),code) ||
++           code[12]!=0xd65f03c0u || (Wide(r.ReadXRegister(30))&3))return false;
++        code+=8;
++    }
+     if(budget<4 || words<4 || (pc&3) || (pc&4095)>4080 ||
+        !std::equal(pairs.begin(),pairs.end(),code))return false;
+@@ -25,5 +37,5 @@
+        from>UINT64_MAX-bytes || to>UINT64_MAX-bytes ||
+        (from&4095)+bytes>4096 || (to&4095)+bytes>4096 ||
+-       Wide(r.ReadXRegister(4))!=from+bytes || Wide(r.ReadXRegister(5))!=to+bytes ||
++       (!complete && (Wide(r.ReadXRegister(4))!=from+bytes || Wide(r.ReadXRegister(5))!=to+bytes)) ||
+        (to>>12)==(pc>>12) || (to<from+bytes && from<to+bytes))return false;
+     std::array<Word,8> data{};
+@@ -31,8 +43,13 @@
+        !write(to,data.data(),bytes))return false;
+     const auto wide=[&](unsigned i){return Wide(data[i])|(Wide(data[i+1])<<32);};
++    if(complete) {
++        r.WriteXRegister(4,from+bytes);
++        r.WriteXRegister(5,to+bytes);
++        r.ReadNzcv().SetRawValue(SplitBranch::compare(bytes,Wide(16)));
++    }
+     r.WriteXRegister(6,wide(0));
+     r.WriteXRegister(7,wide(2));
+-    r.WriteXRegister(12,wide(bytes/4-4));
+-    r.WriteXRegister(13,wide(bytes/4-2));
++    r.WriteXRegister(12,wide(unsigned(bytes/4)-4));
++    r.WriteXRegister(13,wide(unsigned(bytes/4)-2));
+     return true;
+ }
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -456,5 +456,6 @@
+     const auto budget=std::min<u64>(count-i,64-(i&63u));
+     const auto pending=[&]{return p->interrupt.load(std::memory_order_acquire);};
+-    if(batch && w==SplitCopy::pairs[0] &&
++    const bool completeCopy=w==SplitCopy::prefix[0];
++    if(batch && (w==SplitCopy::pairs[0] || completeCopy) &&
+        SplitCopy::row(p->sim,pc,snapshot.data()+window.index,window.words-window.index,
+                       budget,[&](u64 address,u32* data,unsigned bytes) {
+@@ -466,8 +467,11 @@
+              GuestAccessRetry::Boundary::BeforeInstruction,pending);
+          return write.status && *write.status==CoreReservations::Status::Ok;
+-       },pending)) {
+-        p->lastPc=pc+12;p->lastWord=SplitCopy::pairs.back();
+-        p->sim.WritePc(reinterpret_cast<const Instruction*>(pc+16),Simulator::NoBranchLog);
+-        p->retired+=4;i+=3;
++       },pending,completeCopy)) {
++        const unsigned steps=completeCopy?13:4;
++        const u64 target=completeCopy?u64(p->sim.ReadXRegister(30)):pc+16;
++        p->lastPc=pc+4*(steps-1);
++        p->lastWord=completeCopy?0xd65f03c0u:SplitCopy::pairs.back();
++        p->sim.WritePc(reinterpret_cast<const Instruction*>(target),Simulator::NoBranchLog);
++        p->retired+=steps;i+=steps-1;
+         continue;
+     }

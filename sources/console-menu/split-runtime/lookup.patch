@@ -1,0 +1,93 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -489,4 +489,19 @@
+         ++p->retired;
+         continue;
++    }
++    if(batch && w==SplitBranch::lookupStart && budget>=11 &&
++       SplitBranch::lookupShape(snapshot.data()+window.index,window.words-window.index)){
++     u64 after=pc;
++     const auto steps=SplitBranch::lookup(p->sim,pc,unsigned(budget),
++        [&](u64 address,void* data,unsigned bytes){
++         auto read=GuestAccessRetry::Read(p->memory,*p->bus,address,data,bytes,false,
++             GuestAccessRetry::Boundary::BeforeInstruction,pending);
++         return read.status && *read.status==CoreReservations::Status::Ok;
++        },pending,after,p->lastPc,p->lastWord);
++     if(steps){
++      p->sim.WritePc(reinterpret_cast<const Instruction*>(after),Simulator::NoBranchLog);
++      p->retired+=steps;i+=steps-1;
++      continue;
++     }
+     }
+     const bool completeCopy=w==SplitCopy::prefix[0];
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
+@@ -4,4 +4,5 @@
+ #include "split_zero.hpp"
+ #include <cstring>
++#include <array>
+ namespace Ns1::SplitBranch {
+ using SplitScalar::Word;
+@@ -232,4 +233,56 @@
+ }
+
++// A common match-finder loop follows a halfword chain and compares one
++// byte per candidate. Decode the whole loop before reading any data. No
++// code pointer is retained by the executor. Data uses checked reads only.
++constexpr Word lookupStart=0x0a0b0021u;
++constexpr std::array<Word,11> lookupWords{
++    lookupStart,0x78617941u,0x6b01011fu,0x54000002u,0x710004a5u,
++    0x54000000u,0x8b2140e2u,0x3866c844u,0x93407cc3u,0x6b09009fu,0x54fffec1u
++};
++constexpr bool lookupShape(const Word* code,unsigned words) {
++    if(words<lookupWords.size())return false;
++    for(unsigned j=0;j<lookupWords.size();++j) {
++        // Both forward branches are handed back to the normal decoder
++        // before they could be taken. Their destinations are immaterial.
++        const Word mask=(j==3 || j==5)?0xff00001fu:0xffffffffu;
++        if((code[j]&mask)!=lookupWords[j])return false;
++    }
++    return true;
++}
++template<class Registers,class Read,class Pending>
++unsigned lookup(Registers& r,Wide pc,unsigned budget,Read&& read,Pending&& pending,
++                Wide& next,Wide& last,Word& op) {
++    if((pc&3) || (pc&4095)>4096-44 || budget>64)return 0;
++    const auto reg=[&](unsigned j){return Wide(r.ReadXRegister(j));};
++    const Wide table=reg(10),base=reg(7),offset=(Wide(Word(reg(6)))^0x80000000ull)-0x80000000ull;
++    const Word mask=Word(reg(11)),limit=Word(reg(8)),key=Word(reg(9));
++    unsigned done=0;
++    while(budget-done>=11 && !pending()) {
++        const Word count=Word(reg(5));
++        const Wide address=table+Wide(Word(reg(1))&mask)*2;
++        if(count<=1 || address<table || (address&1) || (address>>12)==(pc>>12))break;
++        std::uint16_t index{};
++        if(!read(address,&index,2))break;
++        r.WriteXRegister(1,index);
++        // Preserve a successful first read even when the second is not
++        // possible. Resume exactly at CMP. AND and LDRH leave NZCV alone.
++        next=pc+8;last=pc+4;op=lookupWords[1];done+=2;
++        if(limit>=index || pending())break;
++        const Wide start=base+index,probe=start+offset;
++        std::uint8_t value{};
++        if(start<base || (probe>>12)==(pc>>12) || !read(probe,&value,1))break;
++        r.WriteXRegister(5,count-1);
++        r.WriteXRegister(2,start);
++        r.WriteXRegister(4,value);
++        r.WriteXRegister(3,offset);
++        r.ReadNzcv().SetRawValue(compare(Word(value),key));
++        last=pc+40;op=lookupWords[10];done+=9;
++        next=value==key?pc+44:pc;
++        if(next!=pc)break;
++    }
++    return done;
++}
++
+ // Retire register-only instructions inside a single checked fetch. A
+ // branch outside the snapshot, a memory operation or a pending interrupt
+@@ -244,4 +297,5 @@
+         const auto index=(here-first)/4;
+         const Word current=code[index];
++        if(current==lookupStart && lookupShape(code+index,words-index))break;
+         // Leave ADD + DC ZVA intact for the page-aware bulk zero decoder.
+         if (current==SplitZero::loop[0] && index+1<words &&

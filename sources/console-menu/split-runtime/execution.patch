@@ -1,0 +1,692 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -2,4 +2,7 @@
+ #include "host_fp.hpp"
+ #include "split_fused.hpp"
++#include "split_zero.hpp"
++#include "split_scalar.hpp"
++#include "split_fill.hpp"
+ #include "execution_profile.hpp"
+ #include "execution_profile_recorder.hpp"
+@@ -205,4 +208,9 @@
+  std::function<bool(Kernel::KThread*)> currentThread; Core::Memory::Memory& memory;std::function<u64()> tick;u64 quantum,retired=0,tpidr=0,tpidrro=0;u32 fpcr=0,fpsr=0,svc=0,lastWord=0;u64 lastPc=0,threadId=0;
+  FatalObserver::Token fatalSlot=FatalObserver::Register();std::atomic<bool> interrupt{false};std::string last;ExecutionProfile profile;ExecutionProfileRecorder profileRecorder{profile};std::shared_ptr<VixlReservationDomain> reservations;
++#ifdef NS1_DUAL_NRO_PROFILE
++ u64 nextSample=0;
++ unsigned svcReports=0;
++#endif
++ const bool splitBatch=[] {const auto* value=std::getenv("NS1_SPLIT_ALU_BATCH");return value&&std::strcmp(value,"1")==0;}();
+  const bool sampledTrace=[] {const auto* value=std::getenv("NS1_FAST_DIAGNOSTICS");return value&&std::strcmp(value,"1")==0;}();
+  const bool detailedProfile=[] {const auto* value=std::getenv("NS1_EXECUTION_PROFILE");return !value||std::strcmp(value,"0")!=0;}();
+@@ -325,5 +333,5 @@
+    p->lastPc=pc;p->lastWord=0;p->observerCurrent=false;
+    if(pc&3)throw Stop{Core::HaltReason::PrefetchAbort,"unmapped-fetch"};
+-   if(p->quantumLease&&count>1&&(i&63u)==0){
++   if(p->quantumLease&&count>1&&((i&63u)==0 || !quantumAccess)){
+     quantumAccess.reset();
+     for(;;){
+@@ -341,4 +349,17 @@
+    if(fetch.completion==GuestAccessRetry::Completion::Interrupted){p->interrupt.exchange(false);p->reservations->ClearOwned(p->threadId,p.get());p->last="interrupt";return Core::HaltReason::BreakLoop;}
+    const auto fetchStatus=*fetch.status;if(fetchStatus==CoreReservations::Status::PermissionDenied)throw Stop{Core::HaltReason::PrefetchAbort,"guest-fetch-permission"};if(fetchStatus!=CoreReservations::Status::Ok)throw Stop{Core::HaltReason::PrefetchAbort,"guest-coherent-fetch-failed"};
++#ifdef NS1_DUAL_NRO_PROFILE
++   if (p->retired>=p->nextSample){
++    p->nextSample=p->retired+262144;
++    std::fprintf(stderr,"split-sample core=%p count=%llu thread=%llu pc=%llx op=%08x\n",
++       static_cast<void*>(&p->memory), (unsigned long long)p->retired, (unsigned long long)p->threadId, (unsigned long long)pc, w);
++   }
++   if ((w&0xffe0001f)==0xd4000001){
++    const auto svc=(w>>5)&0xffff;
++    if(svc==7 || svc==10 || svc==0x26 || svc==0x27)
++       std::fprintf(stderr,"split-event core=%p count=%llu thread=%llu svc=%02x\n",
++         static_cast<void*>(&p->memory),(unsigned long long)p->retired,(unsigned long long)p->threadId,svc);
++   }
++#endif
+    p->lastWord=w;
+    // Diagnostic checkpoints only. Every instruction still uses the original
+@@ -352,4 +373,130 @@
+    if((w&0xffe0001f)==0xd4000001){{std::scoped_lock lock(registryMutex);stats.svc++;}if(!p->reservations->ClearOwned(p->threadId,p.get()))throw Stop{Core::HaltReason::PrefetchAbort,"exclusive-context-epoch-exhausted"};p->svc=(w>>5)&0xffff;p->sim.WritePc(reinterpret_cast<const Instruction*>(pc+4),Simulator::NoBranchLog);p->retired++;p->last="svc";FatalObserver::Phase(p->fatalSlot,20);return Core::HaltReason::SupervisorCall;}
+    p->lastWord=w;
++   // A bounded instruction block, limited to one executable page and one
++   // writable page. Re-fetch the exact block each time. No cached guest
++   // pointer or permission survives a dispatch, remap or context switch.
++   if(p->splitBatch && w==SplitZero::loop[0] && !p->detailedProfile && p->sampledTrace && p->integerFast){
++    const auto base=static_cast<u64>(p->sim.ReadXRegister(3));
++    const auto remaining=static_cast<u64>(p->sim.ReadXRegister(2));
++    const auto budget=std::min<u64>(count-i,64-(i&63u));
++    const auto size=SplitZero::span(pc,remaining,base,budget);
++    if(size){
++     std::array<uint32_t,4> block{};
++     const auto pending=[&]{return p->interrupt.load(std::memory_order_acquire);};
++     const auto read=GuestAccessRetry::Read(p->memory,guest_memory_mutex,pc,
++           block.data(),sizeof(block),true,GuestAccessRetry::Boundary::BeforeInstruction,pending);
++     if(read.status && *read.status==CoreReservations::Status::Ok && block==SplitZero::loop && !pending()){
++      static constexpr std::array<uint8_t,1024> zero{};
++      const auto write=GuestAccessRetry::Write(p->memory,guest_memory_mutex,base+64,
++           zero.data(),size,GuestAccessRetry::Boundary::BeforeInstruction,pending);
++      if(write.status && *write.status==CoreReservations::Status::Ok){
++       std::atomic_thread_fence(std::memory_order_seq_cst);
++       p->sim.WriteXRegister(3,base+size);
++       p->sim.WriteXRegister(2,remaining-size);
++       p->sim.ReadNzcv().SetRawValue(0x20000000u); // C set, positive result
++       p->sim.WritePc(reinterpret_cast<const Instruction*>(pc),Simulator::NoBranchLog);
++       p->lastPc=pc+12;p->lastWord=SplitZero::loop.back();
++       p->retired+=size/16;
++       i+=size/16-1;
++       continue;
++      }
++     }
++    }
++   }
++   // Batch one straight-line prefix of integer operations. Keep the original
++   // decoder and fresh individual fetch for memory, barriers and control flow.
++   if(p->splitBatch && !p->detailedProfile && p->sampledTrace && p->integerFast){
++    const auto budget=std::min<u64>(count-i,64-(i&63u));
++    const auto pending=[&]{return p->interrupt.load(std::memory_order_acquire);};
++    if (w==0xd50b7e28u && budget>=8 && (pc&4095)<=4080) {
++     // dc civac,x8; add x8,x8,x9; cmp x8,x10; b.lo. In coherent RAM
++     // cache maintenance is a fence. Preserve the last untaken iteration.
++     constexpr std::array<u32,4> flush={0xd50b7e28u,0x8b090108u,0xeb0a011fu,0x54ffffa3u};
++     const auto start=u64(p->sim.ReadXRegister(8)),end=u64(p->sim.ReadXRegister(10));
++     if(p->sim.ReadXRegister(9)==64 && start<end && end<=INT64_MAX){
++      const auto lines=std::min<u64>(budget/4,(end-start-1)/64);
++      if(lines>=2){
++       std::array<u32,4> block{};
++       const auto read=GuestAccessRetry::Read(p->memory,guest_memory_mutex,pc,
++            block.data(),sizeof(block),true,GuestAccessRetry::Boundary::BeforeInstruction,pending);
++       if(read.status && *read.status==CoreReservations::Status::Ok && block==flush && !pending()){
++        std::atomic_thread_fence(std::memory_order_seq_cst);
++        p->sim.WriteXRegister(8,start+64*lines);
++        p->sim.ReadNzcv().SetRawValue(0x80000000u);
++        p->lastPc=pc+12;p->lastWord=flush.back();
++        p->retired+=lines*4;i+=lines*4-1;
++        continue;
++       }
++      }
++     }
++    }
++    if((w&0xffe0dc00u)==0xb8205800u && budget>=8 && (pc&4095)<=4080){
++     std::array<u32,4> block{};
++     const auto read=GuestAccessRetry::Read(p->memory,guest_memory_mutex,pc,
++          block.data(),sizeof(block),true,GuestAccessRetry::Boundary::BeforeInstruction,pending);
++     SplitFill::Fill fill;
++     if(read.status && *read.status==CoreReservations::Status::Ok && block[0]==w && fill.decode(block.data())){
++      const auto consumed=fill.run(p->sim,pc,budget,[&](u64 address,const u32* data,unsigned bytes){
++       const auto written=GuestAccessRetry::Write(p->memory,guest_memory_mutex,address,data,bytes,
++                GuestAccessRetry::Boundary::BeforeInstruction,pending);
++       return written.status && *written.status==CoreReservations::Status::Ok;
++      });
++      if(consumed){
++       p->lastPc=pc+12;p->lastWord=block.back();
++       p->retired+=consumed;i+=consumed-1;
++       continue;
++      }
++     }
++    }
++    const bool transform=(w&0xfffffc00u)==0xd37e7c00u;
++    if((transform || (w&0x7f000000u)==0x1b000000u) && count-i>=10){
++     std::array<u32,32> block{};
++     const auto words=std::min<u64>(block.size(),(4096-(pc&4095))/4);
++     if(words>=5){
++      const auto read=GuestAccessRetry::Read(p->memory,guest_memory_mutex,pc,
++           block.data(),words*4,true,GuestAccessRetry::Boundary::BeforeInstruction,pending);
++      if(read.status && *read.status==CoreReservations::Status::Ok && block[0]==w){
++       const auto load=[&](u64 address,u32* data,unsigned bytes){
++         const auto bytesRead=GuestAccessRetry::Read(p->memory,guest_memory_mutex,address,data,bytes,
++                 false,GuestAccessRetry::Boundary::BeforeInstruction,pending);
++         return bytesRead.status && *bytesRead.status==CoreReservations::Status::Ok;
++       };
++       const auto save=[&](u64 address,const u32* data,unsigned bytes){
++         const auto written=GuestAccessRetry::Write(p->memory,guest_memory_mutex,address,data,bytes,
++                 GuestAccessRetry::Boundary::BeforeInstruction,pending);
++         return written.status && *written.status==CoreReservations::Status::Ok;
++       };
++       const auto span=std::min<u64>(count-i,384);
++       const auto consumed=transform ?
++           SplitFill::transform(p->sim,pc,block.data(),words,span,load,save,pending) :
++           SplitFill::pixels(p->sim,pc,block.data(),words,span,save,pending);
++       if(consumed){
++        // Renew the GPU lease after a whole bounded contiguous store.
++        // Arithmetic still checks cancellation between pixels.
++        if(consumed>=budget)quantumAccess.reset();
++        p->retired+=consumed;i+=consumed-1;
++        continue;
++       }
++      }
++     }
++    }
++    if(SplitScalar::execute(p->sim,w)){
++     std::array<u32,31> block{};
++     const auto words=std::min<u64>({budget-1,block.size(),(4092-(pc&4095))/4});
++     u64 consumed=1;
++     if(words){
++      const auto read=GuestAccessRetry::Read(p->memory,guest_memory_mutex,pc+4,
++           block.data(),words*4,true,GuestAccessRetry::Boundary::BeforeInstruction,pending);
++      if(read.status && *read.status==CoreReservations::Status::Ok){
++       while(consumed<=words && !pending() && SplitScalar::execute(p->sim,block[consumed-1])){
++        p->lastPc=pc+4*consumed;p->lastWord=block[consumed-1];++consumed;
++       }
++      }
++     }
++     p->sim.WritePc(reinterpret_cast<const Instruction*>(pc+4*consumed),Simulator::NoBranchLog);
++     p->retired+=consumed;i+=consumed-1;
++     continue;
++    }
++   }
+    if(p->integerFast&&p->ScalarInteger(w,pc))continue;
+    if(p->Floating(w,pc))continue;
+@@ -433,5 +580,12 @@
+ void ArmVixl64::SetTpidrroEl0(u64 v){p->tpidrro=v;}
+ void ArmVixl64::GetSvcArguments(std::span<uint64_t,8> a)const{for(int i=0;i<8;i++)a[i]=p->sim.ReadXRegister(i);}
+-void ArmVixl64::SetSvcArguments(std::span<const uint64_t,8> a){for(int i=0;i<8;i++)p->sim.WriteXRegister(i,a[i]);}
++void ArmVixl64::SetSvcArguments(std::span<const uint64_t,8> a){
++#ifdef NS1_DUAL_NRO_PROFILE
++ if (a[0] && p->svc && p->svc!=0x1e && p->svc!=0x1f && p->svc!=0x1d && p->svc!=0x1c &&
++     p->svc!=0x0b && p->svc!=0x10 && p->svcReports++<100)
++   std::fprintf(stderr,"split-result core=%p count=%llu svc=%02x code=%08x\n",
++     static_cast<void*>(&p->memory),(unsigned long long)p->retired,p->svc,static_cast<unsigned>(a[0]));
++#endif
++ for(int i=0;i<8;i++)p->sim.WriteXRegister(i,a[i]);}
+ u32 ArmVixl64::GetSvcNumber()const{return p->svc;}
+ void ArmVixl64::SignalInterrupt(Kernel::KThread*){p->interrupt.store(true);}
+--- /dev/null
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_fill.hpp
+@@ -0,0 +1,163 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#include <algorithm>
++#include <array>
++#include <cstdint>
++#include "split_scalar.hpp"
++
++namespace Ns1::SplitFill {
++using namespace SplitScalar;
++// A common fill loop has four instructions. There must be no register
++// alias between its incrementing index and its three invariant operands.
++struct Fill {
++    unsigned value{},base{},index{},limit{};
++    bool narrow{};
++    bool decode(const Word* words) {
++        const Word store=words[0], cmp=words[2];
++        narrow=(store&0xffe0fc00u)==0xb8205800u;
++        if (!narrow && (store&0xffe0fc00u)!=0xb8207800u) return false;
++        value=store&31; base=(store>>5)&31; index=(store>>16)&31;
++        limit=narrow ? (cmp>>16)&31 : (cmp>>5)&31;
++        if (base==31 || index==31 || limit==31 || index==value ||
++            index==base || index==limit) return false;
++        if (narrow) return words[1]==(0x11000400u|(index<<5)|index) &&
++            cmp==(0x6b00001fu|(limit<<16)|(index<<5)) && words[3]==0x54ffffa1u;
++        return words[1]==(0x91000400u|(index<<5)|index) &&
++               cmp==(0x6b00001fu|(index<<16)|(limit<<5)) && words[3]==0x54ffffacu;
++    }
++    template<class Registers,class Writer>
++    unsigned run(Registers& r,Wide pc,unsigned budget,Writer&& write) const {
++        const Wide origin=r.ReadXRegister(base);
++        const Wide pos=narrow ? Word(r.ReadXRegister(index)) : Wide(r.ReadXRegister(index));
++        const auto stop=Word(r.ReadXRegister(limit));
++        if (stop>INT32_MAX || pos>=stop || origin>UINT64_MAX-4*pos) return 0;
++        const Wide address=origin+4*pos;
++        if ((address&3) || (address>>12)==(pc>>12)) return 0;
++        // Leave the last store and branch to the scalar path. Both operands
++        // fit signed W registers. CMP order controls N and C.
++        const unsigned count=std::min<unsigned>({16,budget/4,stop-Word(pos)-1,
++                                                unsigned(4096-(address&4095))/4});
++        if (count<2 || address>UINT64_MAX-count*4) return 0;
++        std::array<Word,16> data;
++        std::fill_n(data.begin(),count,value==31?0:Word(r.ReadXRegister(value)));
++        if (!write(address,data.data(),count*4)) return 0;
++        r.WriteXRegister(index,pos+count);
++        r.ReadNzcv().SetRawValue(narrow ? 0x80000000u : 0x20000000u);
++        return count*4;
++    }
++};
++}
++
++namespace Ns1::SplitFill {
++// Closed register-only loop with a single forward vector of 32-bit writes.
++// Evaluate into a scratch register file. Nothing is committed until every
++// instruction, target address, branch condition and the store are accepted.
++struct Scratch {
++    Wide x[31];
++    Word dirty{};
++    Wide ReadXRegister(unsigned i) const { return i==31 ? 0 : x[i]; }
++    void WriteXRegister(unsigned i, Wide val) { x[i]=val;dirty|=Word(1)<<i; }
++};
++template<class Registers,class Writer,class Cancel>
++unsigned pixels(Registers& r, Wide pc, const Word* code,unsigned length,unsigned budget,
++                Writer&& write, Cancel&& cancel) {
++    unsigned store=0;
++    for(unsigned j=1;j<length;j++){
++        if((code[j]&0xffe0fc00u)!=0xb8205800u)continue;
++        store=j;
++        break;
++    }
++    const auto body=store+4;
++    if(!store || body>length || body>32 || budget<2*body ||
++       code[body-1]!=(0x54000001u|((1u-body)&0x7ffffu)<<5) ||
++       (code[body-2]&0xffe0fc1fu)!=0x6b00001fu) return 0;
++    const unsigned idx=(code[store]>>16)&31u, base=(code[store]>>5)&31u;
++    const unsigned color=code[store]&31u;
++    if(idx==31 || base==31 || code[store+1]!=(0x11000400u|(idx<<5)|idx))return 0;
++    Scratch state{};
++    for(unsigned i=0;i<31;i++)state.x[i]=r.ReadXRegister(i);
++    const Word initial=Word(state.x[idx]);
++    if(state.x[base]>UINT64_MAX-4ull*initial)return 0;
++    const Wide address=state.x[base]+4ull*initial;
++    if((address&3) || (address>>12)==(pc>>12))return 0;
++    unsigned times=std::min<unsigned>({16,budget/body,unsigned(4096-(address&4095))/4});
++    if(times<2 || address>UINT64_MAX-4*times || initial>UINT32_MAX-times)return 0;
++    Word data[16];
++    for(unsigned j=0;j<times;j++){
++        if(cancel())return 0;
++        for(unsigned n=0;n<store;n++)if(!SplitScalar::execute(state,code[n]))return 0;
++        if(state.dirty&((1u<<idx)|(1u<<base)))return 0;
++        data[j]=Word(state.ReadXRegister(color));
++        state.x[idx]=initial+j+1;
++        const Word left=Word(state.ReadXRegister((code[store+2]>>5)&31));
++        const Word right=Word(state.ReadXRegister((code[store+2]>>16)&31));
++        // A non-taken branch ends the iteration in the ordinary decoder.
++        if(left==right)return 0;
++    }
++    if(cancel() || !write(address,data,4*times))return 0;
++    const Word left=Word(state.ReadXRegister((code[store+2]>>5)&31));
++    const Word right=Word(state.ReadXRegister((code[store+2]>>16)&31));
++    const Word result=left-right;
++    const Word flags=(result&0x80000000u) | (left>=right ? 0x20000000u : 0) |
++        (((left^right)&(left^result)&0x80000000u)>>3);
++    state.dirty|=1u<<idx;
++    for(unsigned i=0;i<31;i++)if(state.dirty&(1u<<i))r.WriteXRegister(i,state.x[i]);
++    r.ReadNzcv().SetRawValue(flags);
++    return times*body;
++}
++}
++
++namespace Ns1::SplitFill {
++// In-place 32-bit element transforms. Read one bounded run through the same
++// checked guest memory path as scalar LDR. Require identical LDR/STR indices,
++// a linear counter and a taken back edge after every staged store.
++template<class Registers,class Reader,class Writer,class Cancel>
++unsigned transform(Registers& r,Wide pc,const Word* code,unsigned length,unsigned budget,
++                   Reader&& read,Writer&& write,Cancel&& cancel) {
++    if(length<7 || (code[0]&0xfffffc00u)!=0xd37e7c00u ||
++       (code[2]&0xffe0fc00u)!=0xb8606800u)return 0;
++    const unsigned idx=(code[0]>>5)&31, offset=code[0]&31, base=(code[2]>>5)&31;
++    const unsigned input=code[2]&31;
++    if(idx==31 || base==31 || offset==31 || input==31 || idx==offset ||
++       idx==base || offset==base || input==base || input==idx || input==offset ||
++       ((code[2]>>16)&31)!=offset || code[1]!=(0x11000400u|(idx<<5)|idx))return 0;
++    unsigned store=0;
++    for(unsigned k=3;k+2<length;++k){
++        if((code[k]&0xffffffe0u)==((code[2]&0xffffffe0u)^0x00400000u)){store=k;break;}
++    }
++    const auto body=store+3;
++    if(!store || body>32 || (code[store+1]&0xffe0fc1fu)!=0x6b00001fu ||
++       code[store+2]!=(0x54000001u|((1u-body)&0x7ffffu)<<5))return 0;
++    Scratch state{};
++    for(unsigned i=0;i<31;i++)state.x[i]=r.ReadXRegister(i);
++    const Word initial=Word(state.x[idx]);
++    if(state.x[base]>UINT64_MAX-4ull*initial)return 0;
++    const Wide address=state.x[base]+4ull*initial;
++    if((address&3) || (address>>12)==(pc>>12))return 0;
++    const auto times=std::min<unsigned>({16,budget/body,unsigned(4096-(address&4095))/4});
++    if(times<2 || initial>UINT32_MAX-times || address>UINT64_MAX-4*times)return 0;
++    Word data[16];
++    if(cancel() || !read(address,data,4*times))return 0;
++    Word left{},right{};
++    for(unsigned j=0;j<times;j++){
++        if(cancel())return 0;
++        state.x[offset]=4ull*(initial+j);
++        state.x[idx]=initial+j+1;
++        state.x[input]=data[j];
++        for(unsigned n=3;n<store;n++)if(!SplitScalar::execute(state,code[n]))return 0;
++        if(state.dirty&((1u<<idx)|(1u<<base)|(1u<<offset)))return 0;
++        data[j]=Word(state.ReadXRegister(code[store]&31));
++        left=Word(state.ReadXRegister((code[store+1]>>5)&31));
++        right=Word(state.ReadXRegister((code[store+1]>>16)&31));
++        if(left==right)return 0;
++    }
++    if(cancel() || !write(address,data,4*times))return 0;
++    const Word result=left-right;
++    const Word flags=(result&0x80000000u) | (left>=right ? 0x20000000u : 0) |
++        (((left^right)&(left^result)&0x80000000u)>>3);
++    state.dirty|=(1u<<idx)|(1u<<offset)|(1u<<input);
++    for(unsigned i=0;i<31;i++)if(state.dirty&(1u<<i))r.WriteXRegister(i,state.x[i]);
++    r.ReadNzcv().SetRawValue(flags);
++    return times*body;
++}
++}
+--- /dev/null
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_zero.hpp
+@@ -0,0 +1,28 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#include <algorithm>
++#include <array>
++#include <cstdint>
++
++namespace Ns1::SplitZero {
++// Common AArch64 libc zero loop. Only fuse taken branches. The final
++// subtraction and fall-through always use the ordinary decoder.
++constexpr std::array<std::uint32_t,4> loop = {
++    0x91010063u, // add  x3,x3,#64
++    0xd50b7423u, // dc   zva,x3
++    0xf1010042u, // subs x2,x2,#64
++    0x54ffffa8u  // b.hi .-12
++};
++constexpr std::uint64_t span(std::uint64_t pc, std::uint64_t counter,
++                             std::uint64_t base, std::uint64_t budget) {
++    if (counter <= 128 || counter > INT64_MAX || (base & 63) ||
++        base > UINT64_MAX-64 || (pc & 4095) > 4080) return 0;
++    const auto address = base + 64;
++    if ((address >> 12) == (pc >> 12)) return 0;
++    const auto lines = std::min<std::uint64_t>({
++        16, (counter-1)/64, budget/4, (4096-(address&4095))/64
++    });
++    if (lines < 2 || address > UINT64_MAX - 64*lines) return 0;
++    return 64*lines;
++}
++}
+--- /dev/null
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_scalar.hpp
+@@ -0,0 +1,55 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#include <cstdint>
++namespace Ns1::SplitScalar {
++using Word = std::uint32_t;
++using Wide = std::uint64_t;
++
++// ALU only. Stop before any operation that can change flags, use SP,
++// access memory, branch or trap. W writes always clear the high half.
++template<class Registers> inline bool execute(Registers& r, Word op) {
++    const auto dst=op&31u, n=(op>>5)&31u, m=(op>>16)&31u;
++    if (dst==31) return false;
++    const bool wide=op>>31;
++    const auto get=[&](unsigned i)->Wide {
++        if (i==31) return 0;
++        const Wide x=r.ReadXRegister(i);
++        return wide ? x : Word(x);
++    };
++    Wide result;
++    if ((op&0x7fe08000u)==0x1b000000u) { // MADD and MUL
++        result=get(n)*get(m)+get((op>>10)&31);
++    } else if ((op&0xffe08000u)==0x9ba00000u) { // UMADDL, UMULL
++        result=Wide(Word(get(n)))*Word(get(m))+get((op>>10)&31);
++    } else if ((op&0x7f800000u)==0x53000000u && ((op>>22)&1u)==wide) {
++        const auto rot=(op>>16)&63, top=(op>>10)&63;
++        if (!wide && (rot>=32 || top>=32)) return false;
++        if (top>=rot) result=(get(n)>>rot) & (~Wide(0)>>(63-(top-rot)));
++        else result=(get(n)&(~Wide(0)>>(63-top)))<<((wide?64:32)-rot);
++    } else if ((op&0x3f800000u)==0x11000000u && n!=31) {
++        const Wide imm=((op>>10)&4095u)<<((op&0x400000u)?12:0);
++        result=(op&0x40000000u)?get(n)-imm:get(n)+imm;
++    } else if ((op&0x3fe00000u)==0x0b000000u || (op&0x1fe00000u)==0x0a000000u) {
++        const unsigned shift=(op>>10)&63;
++        if (!wide && shift>=32) return false;
++        const Wide y=get(m)<<shift;
++        switch ((op>>24)&0x7f) {
++        case 0x0b: result=get(n)+y; break;
++        case 0x4b: result=get(n)-y; break;
++        case 0x0a: result=get(n)&y; break;
++        case 0x2a: result=get(n)|y; break;
++        case 0x4a: result=get(n)^y; break;
++        default: return false;
++        }
++    } else if ((op&0xdfc00000u)==0x12000000u) {
++        // AND and ORR immediate, 32-bit element only. Other sizes use VIXL.
++        const unsigned top=(op>>10)&63, rot=(op>>16)&31;
++        if (top>=31) return false;
++        const Word bits=(Word(1)<<(top+1))-1;
++        const Word mask=(bits>>rot)|(bits<<((32-rot)&31));
++        result=(op&0x20000000u) ? get(n)|mask : get(n)&mask;
++    } else return false;
++    r.WriteXRegister(dst,static_cast<std::int64_t>(wide?result:Word(result)));
++    return true;
++}
++}
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -26,4 +26,16 @@
+     struct Backing { uint64_t address{}, size{}; };
+     std::array<Backing,16> backing{};
++    // Device numbers are local to a guest. The combined GPU service
++    // also has a separate NV session for each of its clients.
++    struct Channel {
++        int fd{-1}, group{-1};
++        size_t session{};
++        bool allocated{}, mapped{};
++    };
++    std::array<Channel,32> channels{};
++    static Channel* ChannelFor(SplitDisplay* p, int fd) {
++        if(p && fd>=0) for(auto& ch:p->channels) if(ch.fd==fd)return &ch;
++        return nullptr;
++    }
+     static SplitDisplay* Find(const void *key) {
+         for (auto* p=first;p;p=p->next) if (p->owner==key) return p;
+@@ -34,4 +46,44 @@
+     // display intervals are disjoint and reported with inclusive ends.
+     static constexpr uint64_t user_first=0x08000000ull, user_end=1ull<<36, display_end=1ull<<37;
++    static bool OpenChannel(const void* key, int fd, size_t session) {
++        std::scoped_lock guard{registry_lock};
++        auto* p=Find(key);
++        if(!p || fd<0 || ChannelFor(p,fd))return false;
++        for(auto& ch:p->channels)if(ch.fd<0){
++            ch=Channel{fd,-1,session,false,false};
++            return true;
++        }
++        return false;
++    }
++    static void CloseChannel(const void* key,int fd) {
++        std::scoped_lock guard{registry_lock};
++        if(auto* ch=ChannelFor(Find(key),fd))*ch=Channel{};
++    }
++    static bool AllocateChannel(const void* key,int fd,uint32_t selector) {
++        std::scoped_lock guard{registry_lock};
++        auto* ch=ChannelFor(Find(key),fd);
++        if(!ch || selector!=0 || ch->allocated || ch->mapped)return false;
++        ch->allocated=true;
++        return true;
++    }
++    static bool MapChannel(const void* key,int fd,size_t session) {
++        std::scoped_lock guard{registry_lock};
++        auto* ch=ChannelFor(Find(key),fd);
++        if(!ch || ch->session!=session || ch->mapped)return false;
++        ch->mapped=true;
++        return true;
++    }
++    static bool JoinGroup(const void* key,int fd,int group,size_t session) {
++        std::scoped_lock guard{registry_lock};
++        auto* ch=ChannelFor(Find(key),fd);
++        if(!ch || group<0 || ch->session!=session || !ch->allocated ||
++           !ch->mapped || ch->group>=0)return false;
++        ch->group=group;
++        return true;
++    }
++    static void CloseGroup(const void* key,int group) {
++        std::scoped_lock guard{registry_lock};
++        if(auto* p=Find(key))for(auto& ch:p->channels)if(ch.group==group)ch.group=-1;
++    }
+     static uint32_t CreateVm(const void* key) {
+         std::scoped_lock guard{registry_lock};
+--- a/tools/split_app_services.py
++++ b/tools/split_app_services.py
+@@ -16,6 +16,6 @@
+     inputs = [Path(__file__).resolve(), patch, graphics, patch.with_name('split_vi2.hpp'), patch.with_name('split_runtime_mailbox.h')]
+     objects = []
+-    units = ('nvdrv/devices/nvhost_as_gpu.cpp', 'nvdrv/devices/nvhost_ctrl_gpu.cpp', 'audio/audio.cpp', 'ns/platform_service_manager.cpp', 'am/service/self_controller.cpp')
+-    for name in (*units, 'ns/platform_service_manager.h', 'am/service/self_controller.h', 'nvdrv/nvdrv_interface.h'):
++    units = ('nvdrv/nvdrv.cpp', 'nvdrv/devices/nvhost_gpu.cpp', 'nvdrv/devices/nvhost_as_gpu.cpp', 'nvdrv/devices/nvhost_ctrl_gpu.cpp', 'audio/audio.cpp', 'ns/platform_service_manager.cpp', 'am/service/self_controller.cpp')
++    for name in (*units, 'nvdrv/devices/nvhost_as_gpu.h', 'ns/platform_service_manager.h', 'am/service/self_controller.h', 'nvdrv/nvdrv_interface.h'):
+         (service / name).parent.mkdir(exist_ok=True, parents=True)
+         shutil.copyfile(base / name, service / name)
+--- a/platform/horizon-arm64/native-portable-v1/split-main.cpp
++++ b/platform/horizon-arm64/native-portable-v1/split-main.cpp
+@@ -92,5 +92,6 @@
+         setenv("NS1_COHERENT_STORAGE", "1", 1) || setenv("NS1_SOFTCPU_VIXL", "1", 1) ||
+         setenv("NS1_ACCESS_LAZY_PHYSICAL", "1", 1) || setenv("NS1_GPU_SERIALIZED", "1", 1) ||
+-        setenv("NS1_FAST_DIAGNOSTICS", "1", 0) || setenv("NS1_EXECUTION_PROFILE", "0", 1)) {
++        setenv("NS1_CPU_QUANTUM_LEASE", "1", 1) ||
++        setenv("NS1_FAST_DIAGNOSTICS", "1", 0) || setenv("NS1_SPLIT_ALU_BATCH", "1", 1) || setenv("NS1_EXECUTION_PROFILE", "0", 1)) {
+         ns1_split_set_phase(mailbox, NS1_SPLIT_FAILED, InvalidArguments);
+         return InvalidArguments;
+--- a/platform/horizon-arm64/native-portable-v1/split-services.patch
++++ b/platform/horizon-arm64/native-portable-v1/split-services.patch
+@@ -231 +231 @@
+-@@ -69,12 +69,38 @@
++@@ -69,12 +69,49 @@
+@@ -254,0 +255,11 @@
+++        case 0x1f: {
+++            // One virtual graphics engine. Unused record bytes stay zero.
+++            if(command.raw!=0xc010471f) return NvResult::NotImplemented;
+++            if(input.size()!=16 || output.size()!=16 || inline_output.size()!=1024)
+++                return NvResult::InvalidSize;
+++            std::memset(output.data(),0,output.size());
+++            std::memset(inline_output.data(),0,inline_output.size());
+++            output[0]=16; // one <type=0, instance=0, selector=0, reserved=0> record
+++            LOG_INFO(Service_NVDRV,"Split graphics engine catalog returned");
+++            return NvResult::Success;
+++        }
+@@ -305,0 +317,107 @@
++--- nvdrv/nvdrv.cpp
+++++ nvdrv/nvdrv.cpp
++@@ -3,4 +3,5 @@
++ // SPDX-License-Identifier: GPL-3.0-or-later
++
+++#include "split_vi2.hpp"
++ #include <utility>
++
++@@ -34,4 +35,32 @@
++
++ namespace Service::Nvidia {
+++namespace Devices {
+++// Guest scheduling group. The portable renderer executes channels on
+++// its own queue. No host GPU handles or operating system FDs are used.
+++class SplitGroup final : public nvdevice {
+++    size_t session{};
+++public:
+++    explicit SplitGroup(Core::System& sys) : nvdevice(sys) {}
+++    void OnOpen(NvCore::SessionId id,DeviceFD) override { session=id.id; }
+++    void OnClose(DeviceFD fd) override { Ns1::SplitDisplay::CloseGroup(&system,fd); }
+++    NvResult Ioctl1(DeviceFD fd,Ioctl command,std::span<const u8> input,
+++                    std::span<u8> output) override {
+++        if(command.raw!=0xc018540b)return NvResult::NotImplemented;
+++        if(input.size()!=24 || output.size()!=24)return NvResult::InvalidSize;
+++        if(!std::all_of(input.begin()+4,input.end(),[](u8 b){return !b;}))
+++            return NvResult::BadValue;
+++        int channel{};
+++        std::memcpy(&channel,input.data(),sizeof(channel));
+++        if(!Ns1::SplitDisplay::JoinGroup(&system,channel,fd,session))return NvResult::InvalidState;
+++        std::memmove(output.data(),input.data(),input.size());
+++        return NvResult::Success;
+++    }
+++    NvResult Ioctl2(DeviceFD,Ioctl,std::span<const u8>,std::span<const u8>,
+++                    std::span<u8>) override {return NvResult::NotImplemented;}
+++    NvResult Ioctl3(DeviceFD,Ioctl,std::span<const u8>,std::span<u8>,
+++                    std::span<u8>) override {return NvResult::NotImplemented;}
+++};
+++}
+++
++
++ EventInterface::EventInterface(Module& module_) : module{module_}, guard{}, on_signal{} {}
++@@ -77,4 +106,8 @@
++         return open_files.emplace(fd, std::move(device)).first;
++     };
+++    builders["/dev/nvhost-tsg-gpu"] = [this, &system](DeviceFD fd) {
+++        auto device=std::make_shared<Devices::SplitGroup>(system);
+++        return open_files.emplace(fd,std::move(device)).first;
+++    };
++     builders["/dev/nvhost-gpu"] = [this, &system](DeviceFD fd) {
++         auto device = std::make_shared<Devices::nvhost_gpu>(system, events_interface, container);
++--- nvdrv/devices/nvhost_gpu.cpp
+++++ nvdrv/devices/nvhost_gpu.cpp
++@@ -2,4 +2,5 @@
++ // SPDX-License-Identifier: GPL-2.0-or-later
++
+++#include "split_vi2.hpp"
++ #include <cstring>
++ #include <vector>
++@@ -53,4 +54,11 @@
++ NvResult nvhost_gpu::Ioctl1(DeviceFD fd, Ioctl command, std::span<const u8> input,
++                             std::span<u8> output) {
+++    if(command.raw==0x40044820) {
+++        if(input.size()!=4)return NvResult::InvalidSize;
+++        u32 selector;
+++        std::memcpy(&selector,input.data(),4);
+++        return Ns1::SplitDisplay::AllocateChannel(&system,fd,selector)
+++             ? NvResult::Success : NvResult::BadValue;
+++    }
++     switch (command.group) {
++     case 0x0:
++@@ -127,8 +135,10 @@
++
++ void nvhost_gpu::OnOpen(NvCore::SessionId session_id, DeviceFD fd) {
+++    Ns1::SplitDisplay::OpenChannel(&system,fd,session_id.id);
++     sessions[fd] = session_id;
++ }
++
++ void nvhost_gpu::OnClose(DeviceFD fd) {
+++    Ns1::SplitDisplay::CloseChannel(&system,fd);
++     sessions.erase(fd);
++ }
++--- nvdrv/devices/nvhost_as_gpu.cpp
+++++ nvdrv/devices/nvhost_as_gpu.cpp
++@@ -108,5 +108,5 @@
++ }
++
++-void nvhost_as_gpu::OnOpen(NvCore::SessionId session_id, DeviceFD fd) {}
+++void nvhost_as_gpu::OnOpen(NvCore::SessionId session_id, DeviceFD fd) {split_session=session_id.id;}
++ void nvhost_as_gpu::OnClose(DeviceFD fd) {}
++
++@@ -479,5 +479,8 @@
++     LOG_DEBUG(Service_NVDRV, "called, fd={:X}", params.fd);
++
+++    if(!gmmu || !Ns1::SplitDisplay::MapChannel(&system,params.fd,split_session))
+++        return NvResult::BadValue;
++     auto gpu_channel_device = module.GetDevice<nvhost_gpu>(params.fd);
+++    if(!gpu_channel_device || !gpu_channel_device->channel_state)return NvResult::BadValue;
++     gpu_channel_device->channel_state->memory_manager = gmmu;
++     return NvResult::Success;
++--- nvdrv/devices/nvhost_as_gpu.h
+++++ nvdrv/devices/nvhost_as_gpu.h
++@@ -155,4 +155,5 @@
++     void FreeMappingLocked(u64 offset);
++
+++    size_t split_session{};
++     Module& module;
++
+--- a/tests/split-nro-host.cpp
++++ b/tests/split-nro-host.cpp
+@@ -135,4 +135,5 @@
+         }
+         runtime.Load(path.string(), std::move(factory), audio);
++        std::fprintf(stderr,"split-path core=%p file=%s\n",static_cast<void*>(&runtime.System().ApplicationMemory()),path.filename().string().c_str());
+     }
+
+@@ -221,5 +222,5 @@
+     void request_frame(Ns1SplitMailbox& target) {
+         call([&target](auto& core) {
+-            if (core.runtime.Exited()) throw std::runtime_error("NRO exited while rendering");
++            if (core.runtime.Exited()) throw std::runtime_error("NRO exited while rendering, status " + std::to_string(unsigned(core.runtime.System().GetExitResult())));
+ #ifdef NS1_TEST_LIVE_LAUNCHER
+             core.queue_test_stream();
+@@ -500,5 +501,5 @@
+                 ns1_split_set_phase(pane, NS1_SPLIT_RUNNING, 0);
+                 while (!ns1_split_stop_requested(pane)) {
+-                    if (core.runtime.Exited()) throw std::runtime_error("NRO exited while rendering");
++                    if (core.runtime.Exited()) throw std::runtime_error("NRO exited while rendering, status " + std::to_string(unsigned(core.runtime.System().GetExitResult())));
+                     core.runtime.PollFrame(*pane);
+                     std::this_thread::sleep_for(8ms);
+@@ -714,5 +715,5 @@
+     const auto directory = fs::absolute(argv[2]);
+     if (!fs::is_regular_file(image) || !fs::is_regular_file(right_image) || fs::exists(directory) ||
+-        setenv("NS1_EXECUTION_PROFILE", "0", 1)) return 2;
++        setenv("NS1_SPLIT_ALU_BATCH", "1", 1) || setenv("NS1_EXECUTION_PROFILE", "0", 1)) return 2;
+     fs::create_directories(directory / "user");
+     fs::current_path(directory);
+--- a/tools/check-nro-split-local.py
++++ b/tools/check-nro-split-local.py
+@@ -61,4 +61,5 @@
+     cpu_source = portable / 'source/cpu/arm_vixl.cpp'
+     source_pins = {str(p): sha(p) for p in [frontend, observer, cpu_source, cpu_source.with_name('fp_decode.inc'), cpu_source.with_name('split_fused.hpp'),
++                   cpu_source.with_name('split_zero.hpp'), cpu_source.with_name('split_scalar.hpp'), cpu_source.with_name('split_fill.hpp'),
+                    cpu_source.with_name('split_lse.hpp'), cpu_source.with_name('split_lse.inc'),
+                    observer.with_name('arm_vixl.hpp'), portable / 'split_nro_core.hpp',

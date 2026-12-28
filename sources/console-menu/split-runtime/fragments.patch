@@ -1,0 +1,97 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -2,4 +2,5 @@
+ #pragma once
+ #include <array>
++#include <atomic>
+ #include <cstdint>
+ #include <cstring>
+@@ -463,5 +464,8 @@
+                     if((form==5 || form==3) && (op==2 || op==0x20 || op==0x21 || op==0x23)){
+                         uint32_t bits{};
+-                        if((form==3 && op!=0x23) || ((i>>91)&1) || ((i>>32)&63) ||
++                        // FADD uses its third source for constants, with
++                        // the unused register operand set to RZ.
++                        const bool add=form==3 && op==0x21 && ((i>>64)&255)==255;
++                        if((form==3 && op!=0x23 && !add) || ((i>>91)&1) || ((i>>32)&63) ||
+                            ((i>>59)&7) || !state.Constant(kind-1,(i>>54)&31,(i>>38)&65535,bits,read))return false;
+                         if(op==2 && ((i>>62)&3))return false;
+@@ -624,5 +628,6 @@
+         }
+         template<class Read,class Stage>
+-        bool Draw(unsigned count,unsigned remaining,unsigned& work,Read& read,Stage& stage) const {
++        bool Draw(unsigned count,unsigned remaining,unsigned& work,Read& read,Stage& stage,
++                  const std::atomic<bool>* cancelled=nullptr) const {
+             const auto& g=graphics;
+             // Single-instance non-indexed UI geometry, one attachment.
+@@ -709,4 +714,5 @@
+             const unsigned step=strip || fan?1:3;
+             for(unsigned i=0;i+2<count;i+=step) {
++                if(cancelled && cancelled->load(std::memory_order_relaxed))return false;
+                 Point v[3]{};
+                 int low[2]={int(limit[0]),int(limit[1])},high[2]={int(start[0]),int(start[1])};
+@@ -796,4 +802,5 @@
+                 if(!dst)return false;
+                 for(int y=low[1];y<high[1];++y) {
++                    if(cancelled && cancelled->load(std::memory_order_relaxed))return false;
+                     int first=low[0],end=high[0];
+                     if(!Span(v,y,first,end))continue;
+@@ -1037,4 +1044,5 @@
+     static constexpr unsigned max_ranges=128;
+ private:
++    std::atomic<bool> cancelled{};
+     std::weak_ptr<const void> release_owner;
+     uint64_t release_value{};
+@@ -1057,4 +1065,6 @@
+     virtual void Detach(uint64_t va,uint64_t device,uint64_t size)=0;
+ public:
++    // Teardown must not wait for the submission lock to request a stop.
++    void CancelDraws() { cancelled.store(true,std::memory_order_relaxed); }
+     static constexpr uint32_t stride=4096,count=1024;
+     static constexpr uint64_t base=(1ull<<36)-uint64_t(stride)*count;
+@@ -1099,5 +1109,5 @@
+     bool ExecuteReleases(Memory& memory,const uint32_t* entries,size_t count,
+                          SplitQueue* queue=nullptr) {
+-        if(!entries || !count || count>16)return false;
++        if(!entries || !count || count>16 || cancelled.load(std::memory_order_relaxed))return false;
+         std::scoped_lock lk{guard};
+         if(closed)return false;
+@@ -1140,5 +1150,6 @@
+         // One common budget for scanlines, covered samples, shader
+         // instructions and texel misses. Never reset it between draws.
+-        unsigned work=16u*1024*1024;
++        // Full HD at up to 32 combined shader/coverage units per pixel.
++        unsigned work=1920u*1080*32;
+         auto draw_read=[&](uint64_t va,void* data,unsigned len) {
+             const auto at=translate(va,len);
+@@ -1238,5 +1249,5 @@
+                 auto& s=*staged;
+                 auto draw=[&](uint32_t vertices) {
+-                    return s.Draw(vertices,copy_limit,work,draw_read,stage_surface);
++                    return s.Draw(vertices,copy_limit,work,draw_read,stage_surface,&cancelled);
+                 };
+                 if(sub==4) {
+@@ -1374,5 +1385,5 @@
+             }
+         }
+-        if(!released)return false;
++        if(!released || cancelled.load(std::memory_order_relaxed))return false;
+         for(unsigned j=0;j<n;++j) {
+             const auto& op=writes[j];
+@@ -1654,4 +1665,8 @@
+         if(current)current->PublishRelease(owner,value);
+     }
++    void CancelDraws() {
++        std::scoped_lock guard{registry_lock};
++        if(space)space->CancelDraws();
++    }
+     void RevokeSignals() {
+         for(auto& ch:channels)if(ch.address_space==gpu) {
+--- a/platform/horizon-arm64/native-portable-v1/split_nro_core.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_nro_core.hpp
+@@ -145,4 +145,5 @@
+     void Stop() {
+         if (core.IsPoweredOn()) {
++            display.CancelDraws();
+             Pause();
+             core.ShutdownMainProcess();

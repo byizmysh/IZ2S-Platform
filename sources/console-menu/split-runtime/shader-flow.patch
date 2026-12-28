@@ -1,0 +1,177 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -443,14 +443,44 @@
+                 }
+             } texture{};
+-            std::array<Bits,64> code{};
++            std::array<Bits,256> code{};
+             unsigned count{};
+             bool varying{};
+-            std::array<uint8_t,64> inputs{};
++            std::array<uint8_t,256> inputs{};
+             unsigned input_count{};
+-            // Fetch only a linear prefix ending in an unconditional exit.
++            // A fragment export often ends with a long register shuffle.
++            // Resolve the final sources once, retaining all live-in checks.
++            std::array<uint8_t,4> outputs{0,1,2,3};
++            std::array<uint8_t,256> required{};
++            unsigned required_count{};
++            void CollapseExports() {
++                unsigned start=count-1;
++                while(start && (code[start-1]&4095)==0x202)--start;
++                if(start==count-1)return;
++                std::array<uint8_t,256> from{};
++                std::array<bool,256> seen{};
++                for(unsigned j=0;j<256;++j)from[j]=uint8_t(j);
++                for(unsigned j=start;j+1<count;++j) {
++                    const auto i=code[j];
++                    const unsigned dst=(i>>16)&255,src=(i>>32)&255;
++                    if(dst==255 || ((i>>72)&15)!=15 || ((i>>40)&0xffffff))return;
++                    const auto original=from[src];
++                    if(!seen[original]) {
++                        required[required_count++]=original;
++                        seen[original]=true;
++                    }
++                    from[dst]=original;
++                }
++                for(unsigned j=0;j<4;++j)outputs[j]=from[j];
++                code[start]=code[count-1];
++                count=start+1;
++            }
++            // Allow only bounded forward branches to complete instructions.
+             // The prefetch count bounds the read, never authorizes it.
+             template<class Read>
+             bool Fetch(const uint32_t* p,unsigned kind,Read& read,const State& state) {
+-                count=0;
++                count=required_count=input_count=0;
++                outputs={0,1,2,3};
++                varying=false;
++                unsigned furthest=0;
+                 if(p[0]!=(1u|(kind<<4)) || p[5]>255 || (p[6]&127) ||
+                    !p[7] || p[7]>127)return false;
+@@ -465,5 +495,5 @@
+                     const unsigned form=(i>>9)&7,op=i&511;
+                     if((form==5 || form==3) && (op==2 || op==0x20 || op==0x21 || op==0x23 ||
+-                                                  op==0x108 || op==9 || op==11)){
++                                                  op==0x108 || op==0x105 || op==9 || op==11)){
+                         uint32_t bits{};
+                         // FADD uses its third source for constants, with
+@@ -486,7 +516,18 @@
+                     }
+                     code[n]=i;
+-                    if((i&4095)==0x94d) {
++                    const unsigned inst=i&4095;
++                    if(inst==0x547 || inst==0x947) {
++                        // The relative displacement is encoded in words,
++                        // based on the next instruction. No back edges.
++                        const auto words=uint64_t(i>>34)&0xffffffffffffull;
++                        if(kind!=5 || (words&3) || words/4>=code.size()-n-1 ||
++                           (inst==0x547 && (((i>>32)&1)==0 || ((i>>91)&1)==0)))return false;
++                        furthest=std::max(furthest,n+1+unsigned(words/4));
++                    }
++                    if(inst==0x94d) {
+                         if(((i>>84)&127)!=56)return false;
++                        if(n<furthest)continue;
+                         count=n+1;
++                        if(kind==5 && !furthest)CollapseExports();
+                         return true;
+                     }
+@@ -508,4 +549,15 @@
+                     return bool(defined&bit);
+                 };
++                // Uniform ALU state is separate from lane registers. URZ
++                // and UPT are the only defined initial values.
++                uint32_t ur[64];
++                ur[63]=0;
++                uint64_t ur_valid=uint64_t(1)<<63;
++                unsigned up=128,up_valid=128;
++                auto uniform=[&](unsigned p,bool& result) {
++                    const unsigned bit=1u<<(p&7);
++                    result=bool(up&bit)!=bool(p&8);
++                    return bool(up_valid&bit);
++                };
+                 for(unsigned pc=0;pc<count;++pc) {
+                     const Bits i=code[pc];
+@@ -513,11 +565,55 @@
+                         b=(i>>32)&255,c=(i>>64)&255,f=(i>>72)&0xffff;
+                     if(op==0x94d) {
+-                        if(pixel)for(unsigned j=0;j<4;++j) {
+-                            if(!r.valid[j])return false;
+-                            out.Put(j,r.word[j]);
++                        if(pixel) {
++                            for(unsigned j=0;j<required_count;++j)
++                                if(!r.valid[required[j]])return false;
++                            for(unsigned j=0;j<4;++j) {
++                                if(!r.valid[outputs[j]])return false;
++                                out.Put(j,r.word[outputs[j]]);
++                            }
+                         }
+                         return true;
+                     }
+                     if(op==0x918)continue;
++                    if(op==0x3c2) {
++                        if(!pixel || d>=63 || !r.valid[a] || ((f>>9)&7)!=7)return false;
++                        ur[d]=r.word[a];
++                        ur_valid|=uint64_t(1)<<d;
++                        continue;
++                    }
++                    if(op==0x28c || op==0x88c) {
++                        const unsigned dst=(f>>9)&7,cmp=(f>>4)&7,combine=(f>>2)&3;
++                        bool acc{};
++                        if(!pixel || (f&1) || dst==7 || ((f>>12)&7)!=7 || combine==3 ||
++                           a>=64 || !(ur_valid&(uint64_t(1)<<a)) ||
++                           !uniform(unsigned(i>>87),acc))return false;
++                        if(op==0x28c && (b>=64 || !(ur_valid&(uint64_t(1)<<b))))return false;
++                        const uint32_t flip=f&2?0x80000000u:0;
++                        const auto x=ur[a]^flip, y=(op==0x28c?ur[b]:uint32_t(i>>32))^flip;
++                        const bool test=bool(cmp&(x<y?1u:x==y?2u:4u));
++                        const bool set=combine==0?(test && acc):combine==1?(test || acc):test!=acc;
++                        const unsigned bit=1u<<dst;
++                        up_valid|=bit;
++                        up=(up&~bit)|(set?bit:0);
++                        continue;
++                    }
++                    if(op==0x547 || op==0x947) {
++                        bool take{};
++                        if(!pixel || !(op==0x547?uniform(a,take):predicate(unsigned(i>>87),take)))return false;
++                        const auto words=uint64_t(i>>34)&0xffffffffffffull;
++                        if((words&3) || words/4>=count-pc-1)return false;
++                        if(take)pc+=unsigned(words/4);
++                        continue;
++                    }
++                    if(op==0x905 || op==0x305) {
++                        // F2I.S32.F32 with truncation towards zero.
++                        if((f&0x3fff)!=0x21d1 || (op==0x305 && (!r.valid[b] || ((i>>40)&0xffffff))))return false;
++                        const auto bits=op==0x905?uint32_t(i>>32):r.word[b];
++                        if(!Finite(bits))return false;
++                        const auto value=Float(Flush(bits));
++                        if(value < -2147483648.f || value >= 2147483648.f ||
++                           !r.Put(d,uint32_t(int32_t(value))))return false;
++                        continue;
++                    }
+                     if(op==0x95b) {
+                         bool enabled{},kill{};
+@@ -558,8 +654,9 @@
+                     }
+                     if(op==0x308 || op==0x908) {
+-                        if((f&255)!=16 || (op==0x308 && (!r.valid[b] || ((i>>40)&0xffffff))))return false;
++                        const unsigned fn=f&255;
++                        if((fn!=16 && fn!=32) || (op==0x308 && (!r.valid[b] || ((i>>40)&0xffffff))))return false;
+                         const uint32_t operand=op==0x908?uint32_t(i>>32):r.word[b];
+-                        if(!Finite(operand) || !(operand&0x7fffffffu))return false;
+-                        uint32_t result=BitsOf(1.f/Float(operand));
++                        if(!Finite(operand) || (fn==16 ? !(operand&0x7fffffffu) : Float(operand)<0))return false;
++                        uint32_t result=BitsOf(fn==16?1.f/Float(operand):__builtin_sqrtf(Float(operand)));
+                         if(!Finite(result) || !r.Put(d,result))return false;
+                         continue;
+@@ -1198,7 +1295,7 @@
+         // One common budget for scanlines, covered samples, shader
+         // instructions and texel misses. Never reset it between draws.
+-        // One full-screen 64-op fragment pass plus coverage, vertex
+-        // processing and texture fetches. Cancellation is checked per row.
+-        unsigned work=1920u*1080*80;
++        // Bound cumulative overdraw, including repeated UI passes.
++        // Cancellation is checked between scanlines and between triangles.
++        unsigned work=1920u*1080*160;
+         auto draw_read=[&](uint64_t va,void* data,unsigned len) {
+             const auto at=translate(va,len);

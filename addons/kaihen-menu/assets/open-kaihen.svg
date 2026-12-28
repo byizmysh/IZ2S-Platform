@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Open KaiHEN Menu</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2=".95" y2="1">
+      <stop stop-color="#167a96"/><stop offset=".54" stop-color="#143c62"/><stop offset="1" stop-color="#0b1837"/>
+    </linearGradient>
+    <radialGradient id="aura" cx=".2" cy=".08" r=".82">
+      <stop stop-color="#40ddea" stop-opacity=".48"/><stop offset="1" stop-color="#0e4b7f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ice" x1=".15" y1="0" x2=".7" y2="1">
+      <stop stop-color="#ebffff"/><stop offset=".56" stop-color="#8ef8fe"/><stop offset="1" stop-color="#56dbff"/>
+    </linearGradient>
+    <g id="tiles">
+      <rect x="48" y="48" width="71" height="71" rx="18"/>
+      <g fill="none" stroke-width="10">
+        <rect x="53" y="142" width="61" height="61" rx="13"/>
+        <rect x="142" y="142" width="61" height="61" rx="13"/>
+        <path d="M146 110L202 54M156 54H202V100" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="256" height="256" fill="url(#sky)"/>
+  <rect width="256" height="256" fill="url(#aura)"/>
+  <path d="M-20 174L174 -20H220L-20 220ZM43 276L276 43V73L73 276Z" fill="#b9ffff" opacity=".038"/>
+  <use href="#tiles" transform="translate(0 5)" fill="#091e42" stroke="#091e42" opacity=".34"/>
+  <use href="#tiles" fill="url(#ice)" stroke="#82ecff"/>
+  <path d="M146 110L202 54M156 54H202V100" fill="none" stroke="#f1ffff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

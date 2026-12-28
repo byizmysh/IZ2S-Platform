@@ -1,0 +1,144 @@
+--- a/platform/horizon-arm64/native-portable-v1/native_input.hpp
++++ b/platform/horizon-arm64/native-portable-v1/native_input.hpp
+@@ -20,5 +20,5 @@
+     Ns1NativeInputSample previous{};
+     std::uint64_t applied{};
+-    bool registered{}, stopped{}, seen{};
++    bool registered{}, detached{}, stopped{}, seen{};
+     static float Axis(std::int32_t value) {
+         return static_cast<float>(std::clamp(value, -32767, 32767)) / 32767.0f;
+@@ -66,4 +66,12 @@
+         if (engine) engine->ResetControllers();
+     }
++    // Split binds each guest once. After ReloadInputDevices, these devices
++    // borrow the engine held by this owner. Do not expose it to another HID.
++    void DetachFactories() {
++        if (!registered || detached) return;
++        Common::Input::UnregisterInputFactory("virtual_gamepad");
++        Common::Input::UnregisterOutputFactory("virtual_gamepad");
++        detached = true;
++    }
+     void Shutdown() {
+         if (!registered) return;
+@@ -72,6 +80,5 @@
+         // must detach their engine callbacks before its factories are removed.
+         hid.UnloadInputDevices();
+-        Common::Input::UnregisterInputFactory("virtual_gamepad");
+-        Common::Input::UnregisterOutputFactory("virtual_gamepad");
++        DetachFactories();
+         registered = false; engine.reset();
+     }
+--- a/platform/horizon-arm64/native-portable-v1/split_touch.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_touch.hpp
+@@ -17,4 +17,5 @@
+     std::shared_ptr<InputCommon::TouchScreen> engine;
+     Ns1SplitTouch previous{};
++    bool registered = true;
+
+ public:
+@@ -30,6 +31,11 @@
+     SplitTouch& operator=(const SplitTouch&) = delete;
+
+-    // The owner detaches Core HID devices before destroying this factory.
+-    ~SplitTouch() { Common::Input::UnregisterInputFactory("touch"); }
++    // Devices retain access to the engine until Core HID has detached.
++    void DetachFactory() {
++        if (!registered) return;
++        Common::Input::UnregisterInputFactory("touch");
++        registered = false;
++    }
++    ~SplitTouch() { DetachFactory(); }
+
+     void Poll() {
+--- a/platform/horizon-arm64/native-portable-v1/split-main.cpp
++++ b/platform/horizon-arm64/native-portable-v1/split-main.cpp
+@@ -45,4 +45,6 @@
+             touch = std::make_unique<Ns1::SplitTouch>(mailbox);
+             input = std::make_unique<Ns1::NativeInput>(hid, input_mailbox);
++            input->DetachFactories();
++            touch->DetachFactory();
+             auto* pad = hid.GetEmulatedControllerByIndex(0);
+             pad->SetNpadStyleIndex(Core::HID::NpadStyleIndex::Fullkey);
+--- a/tools/split_app_services.py
++++ b/tools/split_app_services.py
+@@ -48,5 +48,13 @@
+     video = patch.parent / 'source/video_core/memory_manager.cpp'
+     inputs.append(video)
+-    for name in (*units, info, dispatch, video, pad):
++    # NativeInput already binds the pane before Run. A second lookup on
++    # the HID service thread could attach another guest's input devices.
++    hid = base.parents[2] / 'hid_core/resource_manager.cpp'
++    if hashlib.sha256(hid.read_bytes()).hexdigest() != 'fd0fb4c6f914697ebe4b11b529f84be2a66e920ef841a5bc82f00999682e5074':
++        raise ValueError("Unexpected Split HID resource manager revision")
++    manager = dest / 'resource_manager.cpp'
++    manager.write_text(hid.read_text().replace('    system.HIDCore().ReloadInputDevices();', ''))
++    inputs.extend((hid, manager))
++    for name in (*units, info, dispatch, video, pad, manager):
+         tag = 'split-svc-' + Path(name).stem
+         obj = output / (tag + '.o')
+--- a/tests/split-nro-host.cpp
++++ b/tests/split-nro-host.cpp
+@@ -35,4 +35,5 @@
+ #include "native_vulkan_source.hpp"
+ #include "split_touch.hpp"
++#include "native_input.hpp"
+ #include "split-runtime-host.h"
+ extern "C" unsigned iz_test_app_pair(const IzSplitRuntimeProvider*, unsigned*);
+@@ -240,4 +241,45 @@
+
+ #ifdef NS1_TEST_LIVE_LAUNCHER
++static void verify_pad_isolation() {
++    // Construct both cores before wiring the inputs, as in the two-app path.
++    Core::HID::HIDCore left, right;
++    Ns1NativeInputMailbox ports[2]{};
++    auto connect = [&](Core::HID::HIDCore& hid, unsigned i) {
++        ns1_input_initialize(&ports[i], NS1_INPUT_BUTTONS | NS1_INPUT_ATTRIBUTES);
++        auto source = std::make_unique<Ns1::NativeInput>(hid, &ports[i]);
++        source->DetachFactories();
++        auto* pad = hid.GetEmulatedControllerByIndex(0);
++        pad->SetNpadStyleIndex(Core::HID::NpadStyleIndex::Fullkey);
++        pad->Connect();
++        source->Poll();
++        return source;
++    };
++    auto a = connect(left, 0);
++    auto b = connect(right, 1);
++    auto check = [&](unsigned l, unsigned r) {
++        for (auto i : {0, 1}) {
++            auto& source = i ? b : a;
++            if (!source) continue;
++            int32_t axes[4]{};
++            ns1_input_publish(&ports[i], i ? r : l, axes, 1);
++            if (!source->Poll()) throw std::runtime_error("Missing Split input");
++        }
++        for (auto i : {0, 1}) {
++            if (!(i ? b : a)) continue;
++            auto* pad = (i ? right : left).GetEmulatedControllerByIndex(0);
++            if (uint64_t(pad->GetNpadButtons().raw) != (i ? r : l))
++                throw std::runtime_error("Pad state crossed pane boundaries");
++        }
++    };
++    check(1u << 14, 0);
++    check(0, 1u << 12);
++    check(1u << 12, 1u << 14);
++    a.reset();
++    check(0, 0);
++    check(0, 1u << 12);
++    check(0, 0);
++    std::cerr << "Split: pad isolation and release verified" << std::endl;
++}
++
+ static void verify_touch_pipeline() {
+     auto mailbox = std::make_unique_for_overwrite<Ns1SplitMailbox>();
+@@ -246,4 +288,5 @@
+     Core::HID::EmulatedConsole console;
+     console.ReloadInput();
++    input.DetachFactory();
+     const auto verify = [&](const Ns1SplitTouch& sample, bool publish = true) {
+         if (publish) ns1_split_publish_touch(mailbox.get(), &sample);
+@@ -823,4 +866,5 @@
+     report["launcherSessionLoop"] = true;
+     report["launcherVulkanCallsSimulated"] = true;
++    verify_pad_isolation();
+     verify_touch_pipeline();
+     report["splitTouchReachedGuestHid"] = true;

@@ -1,0 +1,124 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -598,4 +598,29 @@
+             }
+         };
++        struct Point {int x,y;};
++        static int64_t edge(Point a,Point b,Point p) {
++            return int64_t(b.x-a.x)*(p.y-a.y)-int64_t(b.y-a.y)*(p.x-a.x);
++        }
++        // Intersect a half-open pixel row with three fixed-point edge
++        // inequalities. Normalized winding, sample centers, top-left rule.
++        static bool Span(const Point (&v)[3],int y,int& first,int& end) {
++            if(first>=end)return false;
++            for(int i=0;i<3;++i) {
++                const Point a=v[i],b=v[(i+1)%3];
++                const bool inclusive=b.y<a.y || (b.y==a.y && b.x>a.x);
++                const int64_t value=edge(a,b,{first*256+128,y*256+128})-!inclusive;
++                const int64_t slope=int64_t(a.y-b.y)*256;
++                if(value<0) {
++                    if(slope<=0)return false;
++                    const auto skip=(-value+slope-1)/slope;
++                    if(skip>=end-first)return false;
++                    first+=int(skip);
++                } else if(slope<0) {
++                    const auto width=value/(-slope)+1;
++                    if(width<end-first)end=first+int(width);
++                }
++            }
++            return first<end;
++        }
+         template<class Read,class Stage>
+         bool Draw(unsigned count,unsigned remaining,unsigned& work,Read& read,Stage& stage) const {
+@@ -671,12 +696,4 @@
+             auto no_input=[](unsigned,uint32_t&){return false;};
+             if(!tmp->fs.varying && !shade(no_input))return false;
+-            struct Point {int x,y;};
+-            auto edge=[](Point a,Point b,Point p)->int64_t {
+-                return int64_t(b.x-a.x)*(p.y-a.y)-int64_t(b.y-a.y)*(p.x-a.x);
+-            };
+-            auto covered=[&](Point a,Point b,Point p) {
+-                auto e=edge(a,b,p);
+-                return e>0 || (!e && (b.y<a.y || (b.y==a.y && b.x>a.x)));
+-            };
+             TiledDestination::Rect tile{};
+             tile.row_pitch=unsigned(pitch);
+@@ -744,7 +761,7 @@
+                 }
+                 if(low[0]>=high[0] || low[1]>=high[1])continue;
+-                unsigned pixels=unsigned(high[0]-low[0])*unsigned(high[1]-low[1]);
+-                if(pixels>work)return false;
+-                work-=pixels;
++                const unsigned scanlines=unsigned(high[1]-low[1]);
++                if(scanlines>work)return false;
++                work-=scanlines;
+                 // UI quads frequently sample one atlas texel at all
+                 // three corners. With unit W and identical inputs the
+@@ -771,28 +788,33 @@
+                 if(!dst)dst=stage(address,unsigned(bytes));
+                 if(!dst)return false;
+-                for(int y=low[1];y<high[1];y++)for(int x=low[0];x<high[0];x++){
+-                    Point p{x*256+128,y*256+128};
+-                    if(!covered(v[0],v[1],p) || !covered(v[1],v[2],p) || !covered(v[2],v[0],p))continue;
+-                    const unsigned pos=linear?unsigned(y)*unsigned(pitch)+4*unsigned(x):tile.Offset(4*unsigned(x),unsigned(y));
+-                    if(per_pixel) {
+-                        const double u=double(edge(v[2],v[0],p))/double(area);
+-                        const double v2=double(edge(v[0],v[1],p))/double(area);
+-                        auto interpolate=[&](unsigned at,uint32_t& value) {
+-                            if(at==0x7c){value=0x3f800000;return true;}
+-                            if(at<0x80 || at>=0x280)return false;
+-                            const unsigned k=at/4;
+-                            auto& verts=tmp->vertices;
+-                            const double x=Program::Float(verts[0].word[k]);
+-                            value=Program::BitsOf(float(x+u*(Program::Float(verts[b].word[k])-x)+
+-                                                          v2*(Program::Float(verts[c].word[k])-x)));
+-                            return Program::Finite(value);
+-                        };
+-                        if(!shade(interpolate))return false;
+-                    }
+-                    if(!blend)std::memcpy(dst+pos,rgba,4);
+-                    else for(unsigned j=0;j<4;++j) {
+-                        const float add=j==3?color[3]:color[j]*color[3];
+-                        const float result=add+(1.f-color[3])*(float(dst[pos+j])/255.f);
+-                        if(!Unorm8(Program::BitsOf(result),dst[pos+j]))return false;
++                for(int y=low[1];y<high[1];++y) {
++                    int first=low[0],end=high[0];
++                    if(!Span(v,y,first,end))continue;
++                    if(unsigned(end-first)>work)return false;
++                    work-=unsigned(end-first);
++                    for(int x=first;x<end;++x) {
++                        Point p{x*256+128,y*256+128};
++                        const unsigned pos=linear?unsigned(y)*unsigned(pitch)+4*unsigned(x):tile.Offset(4*unsigned(x),unsigned(y));
++                        if(per_pixel) {
++                            const double u=double(edge(v[2],v[0],p))/double(area);
++                            const double v2=double(edge(v[0],v[1],p))/double(area);
++                            auto interpolate=[&](unsigned at,uint32_t& value) {
++                                if(at==0x7c){value=0x3f800000;return true;}
++                                if(at<0x80 || at>=0x280)return false;
++                                const unsigned k=at/4;
++                                auto& verts=tmp->vertices;
++                                const double x=Program::Float(verts[0].word[k]);
++                                value=Program::BitsOf(float(x+u*(Program::Float(verts[b].word[k])-x)+
++                                                              v2*(Program::Float(verts[c].word[k])-x)));
++                                return Program::Finite(value);
++                            };
++                            if(!shade(interpolate))return false;
++                        }
++                        if(!blend || color[3]==1.f)std::memcpy(dst+pos,rgba,4);
++                        else if(color[3]!=0.f)for(unsigned j=0;j<4;++j) {
++                            const float add=j==3?color[3]:color[j]*color[3];
++                            const float result=add+(1.f-color[3])*(float(dst[pos+j])/255.f);
++                            if(!Unorm8(Program::BitsOf(result),dst[pos+j]))return false;
++                        }
+                     }
+                 }
+@@ -1091,5 +1113,8 @@
+         // Several UI passes can share one submission. Charge macro
+         // steps per input word with an absolute cap, separately from pixels.
+-        unsigned offset=0,n=0,budget=2048+unsigned(total)*4,work=4u*1024*1024;
++        unsigned offset=0,n=0,budget=2048+unsigned(total)*4;
++        // One common budget for scanlines, covered samples, shader
++        // instructions and texel misses. Never reset it between draws.
++        unsigned work=16u*1024*1024;
+         auto draw_read=[&](uint64_t va,void* data,unsigned len) {
+             const auto at=translate(va,len);

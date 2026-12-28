@@ -1,0 +1,155 @@
+--- a/platform/horizon-arm64/native-portable-v1/quantum_coherence.hpp
++++ b/platform/horizon-arm64/native-portable-v1/quantum_coherence.hpp
+@@ -16,4 +16,5 @@
+     Admission Status() const noexcept { return ordinary.Status(); }
+ };
++std::optional<ScalarGuard> TryWindow(const std::shared_ptr<CoreReservations::Detail::Domain>&);
+ ScalarGuard TryScalar(const std::shared_ptr<CoreReservations::Detail::Domain>&);
+ #endif
+@@ -50,9 +51,9 @@
+     void reset() noexcept;
+     bool acquire(Core::Memory::Memory&);
+-    explicit operator bool() const noexcept { return access.has_value(); }
++    explicit operator bool() const noexcept { return admitted; }
+     static std::optional<Status> transfer(Core::Memory::Memory&,std::uint64_t,
+                                           void*,const void*,std::size_t,bool);
+ private:
+-    std::optional<GpuCoherence::CpuAccess> access;
++    bool admitted{};
+     GpuCoherence::ScalarGuard grant;
+     std::shared_ptr<Detail::Domain> domain;
+--- a/platform/horizon-arm64/native-portable-v1/source/core/gpu_coherence_gate.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/core/gpu_coherence_gate.cpp
+@@ -6,4 +6,5 @@
+ #endif
+ #include "core/reservation_domain.h"
++#include <atomic>
+ #include <condition_variable>
+ #include <cstdlib>
+@@ -20,5 +21,8 @@
+     std::mutex mutex;std::condition_variable cv;
+     std::uint64_t readers{},waiting{},busy{},completed{};
+-    bool writer{},publishing{},poisoned{},retiring{};
++    // State transitions and reader accounting remain mutex protected.
++    // Live counted readers also observe closure between scalar accesses.
++    std::atomic<bool> writer{},poisoned{},retiring{};
++    bool publishing{};
+     std::vector<std::function<void()>> retirement;
+     std::shared_ptr<Protocol> protocol;
+@@ -34,4 +38,11 @@
+     }
+ };
++std::shared_ptr<ReadGrant> AllocateReader() {
++#if defined(NS1_NATIVE_GATE_POOL)
++    return std::allocate_shared<ReadGrant>(GateAllocation::Allocator<ReadGrant>{});
++#else
++    return std::make_shared<ReadGrant>();
++#endif
++}
+ thread_local std::map<const Domain*,std::weak_ptr<ReadGrant>> cpu_grants;
+ thread_local bool last_gate_busy{};
+@@ -153,9 +164,5 @@
+     if(const auto it=cpu_grants.find(domain.get());it!=cpu_grants.end())p.grant=it->second.lock();
+     if(p.grant)return out;
+-#if defined(NS1_NATIVE_GATE_POOL)
+-    p.grant=std::allocate_shared<ReadGrant>(GateAllocation::Allocator<ReadGrant>{});
+-#else
+-    p.grant=std::make_shared<ReadGrant>();
+-#endif
++    p.grant=AllocateReader();
+     p.grant->domain=domain;p.grant->gate=FindGate(domain);
+     {std::scoped_lock lock{p.grant->gate->mutex};if(cleanup_domain!=domain.get())CheckPoison(*p.grant->gate);
+@@ -180,8 +187,52 @@
+ }
+ #if defined(NS1_SPLIT_DATA_GUARD)
++// Acquire the Split reader and the per-access guard together. A queued
++// writer and an active writer are examined under the same admission lock
++// that increments readers. Do not hold it across allocation or callbacks.
++std::optional<ScalarGuard> TryWindow(const std::shared_ptr<Domain>& domain) {
++    last_gate_busy=false;
++    if(!IsEnabled())return ScalarGuard{};
++    if(current_batch)throw std::logic_error("CPU quantum inside GPU batch is forbidden");
++    if(!domain)throw std::logic_error("Split quantum requires a live domain");
++    if(auto it=cpu_grants.find(domain.get());it!=cpu_grants.end()) {
++        if(auto shared=it->second.lock()) {
++            if(!shared->counted || shared->domain.get()!=domain.get() ||
++               domain.owner_before(shared->domain) || shared->domain.owner_before(domain))
++                throw std::logic_error("Mismatched Split reader owner");
++            std::scoped_lock lock{shared->gate->mutex};
++            CheckPoison(*shared->gate);
++            if(shared->gate->writer)
++                throw std::logic_error("Concurrent graphics writer during CPU read grant");
++            return ScalarGuard{std::move(shared),{}};
++        }
++    }
++    auto grant=AllocateReader();
++    grant->domain=domain;
++    grant->gate=FindGate(domain);
++    auto& gate=*grant->gate;
++    {
++        std::scoped_lock lock{gate.mutex};
++        CheckPoison(gate);
++        // Publication callbacks must be allowed to finish even if the next
++        // writer has already arrived. A new reader otherwise yields.
++        if(gate.writer || (gate.waiting && !gate.publishing)) {
++            ++gate.busy;
++            last_gate_busy=true;
++            return std::nullopt;
++        }
++        ++gate.readers;
++        grant->counted=true;
++    }
++    cpu_grants[domain.get()]=grant;
++    return ScalarGuard{std::move(grant),{}};
++}
+ bool ScalarGuard::Current() const {
+     if(!nested || current_batch)return false;
+-    auto& gate=*static_cast<ReadGrant*>(nested.get())->gate;
+-    std::scoped_lock lock{gate.mutex};
++    const auto& reader=*static_cast<const ReadGrant*>(nested.get());
++    if(!reader.counted)return false;
++    // This strong reference keeps readers positive. A GPU writer cannot
++    // start until the last reference is released. Retirement can still
++    // begin while a reader runs, so check all three flags on every access.
++    const auto& gate=*reader.gate;
+     CheckPoison(gate);
+     return !gate.writer;
+--- a/platform/horizon-arm64/native-portable-v1/source/core/reservation_coherence.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/core/reservation_coherence.cpp
+@@ -481,18 +481,26 @@
+     state.reset();
+     domain.reset();
+-    access.reset();
++    admitted=false;
+ }
+ bool QuantumWindow::acquire(Core::Memory::Memory& target) {
+     reset();
+-    auto binding=TryFindMemory(target);
+-    auto owner=binding.domain.lock();
+-    if (!owner || !binding.identity_state) return false;
+-    access=GpuGate::TryQuantum(owner);
+-    if (!access) return true; // writer queued, caller yields and tries again
+-    auto scalar=GpuGate::TryScalar(owner);
+-    if (scalar.nested && scalar.Status()==GpuGate::Admission::Ready) {
+-        grant=std::move(scalar);
++    std::shared_ptr<Detail::Domain> owner;
++    std::shared_ptr<IdentityState> identity;
++    {
++        // Avoid copying both resolver functions for every CPU quantum.
++        std::scoped_lock lock{registry_mutex};
++        const auto it=memories.find(&target);
++        if(it==memories.end())return false;
++        owner=it->second.domain.lock();
++        identity=it->second.identity_state;
++    }
++    if (!owner || !identity) return false;
++    auto scalar=GpuGate::TryWindow(owner);
++    if (!scalar) return true; // writer queued, caller yields and tries again
++    admitted=true;
++    if (scalar->nested) {
++        grant=std::move(*scalar);
+         domain=std::move(owner);
+-        state=std::move(binding.identity_state);
++        state=std::move(identity);
+         memory=&target;
+         previous=active;

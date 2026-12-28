@@ -1,0 +1,114 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -207,4 +207,5 @@
+ }
+ struct SafeSimulator final : Simulator {
++ u64 SplitStackPointer(){return ReadXRegister(31,Reg31IsStackPointer);}
+  bool GuestConditionPassed(Condition cond){return ConditionPassed(cond);}
+  explicit SafeSimulator(Decoder* d):Simulator(d,stdout,SimStack().Allocate(),MemoryMode::GuestCallbacksOnly){
+@@ -551,4 +552,14 @@
+         p->retired+=steps;i+=steps-1;
+         continue;
++    }
++    // Try the existing multi-instruction copy first. Other integer pairs
++    // still go through the same checked per-element accessors as VIXL.
++    if(batch && (w&0x7f800000u)==0x29000000u &&
++       SplitBranch::offsetPair(p->sim,w,
++        [&](u64 a,void* d,unsigned n){p->ReadGuest(a,d,n);},
++        [&](u64 a,const void* d,unsigned n){p->WriteGuest(a,d,n);})) {
++      p->sim.WritePc(reinterpret_cast<const Instruction*>(pc+4),Simulator::NoBranchLog);
++      ++p->retired;
++      continue;
+     }
+     if (w==0xd50b7e28u && budget>=8 && (pc&4095)<=4080) {
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
+@@ -46,4 +46,50 @@
+ }
+
++// Only register 31 in the address field selects SP. A misaligned SP
++// must reach the full simulator even if an offset would realign it.
++template<class Registers>
++bool addressBase(Registers& r,unsigned n,Wide& out) {
++    if(n!=31) {
++        out=Wide(r.ReadXRegister(n));
++        return true;
++    }
++    if constexpr(requires { r.SplitStackPointer(); }) {
++        out=Wide(r.SplitStackPointer());
++        return !(out&15u);
++    }
++    return false;
++}
++
++// Ordinary W/X LDP and STP, signed offset only. Preserve the two separate
++// memory operations and fault order. No writeback, SIMD or non-temporal
++// forms. Capture both addresses before writing any aliased register.
++template<class Registers,class Read,class Write>
++bool offsetPair(Registers& r,Word op,Read&& read,Write&& write) {
++    if((op&0x7f800000u)!=0x29000000u)return false;
++    const unsigned d=op&31,n=(op>>5)&31,e=(op>>10)&31;
++    const unsigned size=op>>31?8:4;
++    const bool reading=op&(1u<<22);
++    if(reading && (d==e || d==31 || e==31))return false;
++    Wide base{};
++    if(!addressBase(r,n,base))return false;
++    const Wide displacement=(Wide((op>>15)&127)^64)-64;
++    const Wide address=base+displacement*size;
++    if((address&(size-1)) || (address&4095)>4096-2*size ||
++       address>UINT64_MAX-2*size)return false;
++    Wide first{},second{};
++    if(reading){
++        read(address,&first,size);
++        read(address+size,&second,size);
++        r.WriteXRegister(d,first);
++        r.WriteXRegister(e,second);
++    }else{
++        if(d!=31)first=Wide(r.ReadXRegister(d));
++        if(e!=31)second=Wide(r.ReadXRegister(e));
++        write(address,&first,size);
++        write(address+size,&second,size);
++    }
++    return true;
++}
++
+ // Complete one unsigned, non-writeback load from a freshly checked PC.
+ // Discard the instruction window
+@@ -52,5 +98,5 @@
+ bool checkedLoad(Registers& r,Word op,Read&& read) {
+     const unsigned d=op&31,n=(op>>5)&31,m=(op>>16)&31,scale=op>>30;
+-    if(d==31 || n==31)return false;
++    if(d==31)return false;
+     Wide offset{};
+     if((op&0x3fc00000u)==0x39400000u) {
+@@ -66,5 +112,7 @@
+         if(op&0x1000u)offset<<=scale;
+     } else return false;
+-    const Wide address=Wide(r.ReadXRegister(n))+offset;
++    Wide base{};
++    if(!addressBase(r,n,base))return false;
++    const Wide address=base+offset;
+     const unsigned bytes=1u<<scale;
+     if(address&(bytes-1))return false;
+@@ -102,5 +150,5 @@
+ }
+ // A scalar store may finish a register-only snapshot. Leave register
+-// offsets, SP and writeback to the full decoder and dedicated fill loops.
++// offsets and writeback to the full decoder and dedicated fill loops.
+ // The writer performs the ordinary coherent access and throws on a fault.
+ template<class Registers,class Pending,class Write>
+@@ -111,5 +159,4 @@
+     const Word ins=code[(next-first)/4];
+     const unsigned source=ins&31,n=(ins>>5)&31,scale=ins>>30;
+-    if(n==31)return false;
+     Wide offset{};
+     if((ins&0x3fc00000u)==0x39000000u)
+@@ -119,5 +166,7 @@
+     else return false;
+     const unsigned bytes=1u<<scale;
+-    const Wide address=Wide(r.ReadXRegister(n))+offset;
++    Wide base{};
++    if(!addressBase(r,n,base))return false;
++    const Wide address=base+offset;
+     if((address&(bytes-1)) || pending())return false;
+     const Wide value=source==31?0:Wide(r.ReadXRegister(source));

@@ -1,0 +1,68 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -36,12 +36,24 @@
+                         ((col&32)<<3)+((row&4)<<5)+((col&16)<<2)+((row&3)<<4)+(col&15);
+                 }
+-                void Upload(uint8_t* dst,const uint8_t* src,unsigned pitch) const {
+-                    for(unsigned j=0;j<height;++j)
+-                        for(unsigned i=0;i<width;) {
+-                            unsigned count=16-((x+i)&15);
+-                            if(count>width-i)count=width-i;
+-                            std::memcpy(dst+Offset(x+i,y+j),src+j*pitch+i,count);
+-                            i+=count;
++                // Keep one bounded input window for the whole submission.
++                // Only destination snapshots survive a tiled transfer.
++                static constexpr unsigned chunk=4096;
++                template<class Read>
++                bool Upload(uint8_t* dst,uint8_t* tmp,unsigned pitch,Read&& read) const {
++                    for(unsigned row=0;row<height;++row) {
++                        for(unsigned base=0;base<width;) {
++                            const unsigned size=width-base<chunk?width-base:chunk;
++                            if(!read(row*pitch+base,tmp,size))return false;
++                            for(unsigned j=0;j<size;) {
++                                const unsigned col=x+base+j;
++                                unsigned count=16-(col&15);
++                                if(count>size-j)count=size-j;
++                                std::memcpy(dst+Offset(col,y+row),tmp+j,count);
++                                j+=count;
++                            }
++                            base+=size;
+                         }
++                    }
++                    return true;
+                 }
+             };
+@@ -974,5 +986,6 @@
+         };
+         constexpr unsigned copy_limit=16u*1024*1024;
+-        unsigned copied=0;
++        unsigned copied=0,streamed=0;
++        std::unique_ptr<uint8_t[]> upload_window;
+         std::array<Pending,64> writes{};
+         std::array<uint32_t,256> small;
+@@ -1107,5 +1120,6 @@
+                         SplitQueue::State::TiledDestination::Rect rect{};
+                         if(n==writes.size() || c[0]>255 || c[2]>255 ||
+-                           !tiled.Plan(c,*data==0x686,copy_limit-copied,rect))return false;
++                           !tiled.Plan(c,*data==0x686,2*copy_limit,rect) ||
++                           rect.src_bytes>copy_limit-streamed || rect.dst_bytes>copy_limit)return false;
+                         auto src=translate((uint64_t(c[0])<<32)|c[1],rect.src_bytes);
+                         auto dst=translate((uint64_t(c[2])<<32)|c[3],rect.dst_bytes);
+@@ -1117,10 +1131,12 @@
+                             if(src<prior.address+prior.Size() && prior.address<src+rect.src_bytes)return false;
+                         }
+-                        std::unique_ptr<uint8_t[]> linear(new(std::nothrow) uint8_t[rect.src_bytes]);
+-                        if(!linear || !memory.ReadBlock(src,linear.get(),rect.src_bytes))return false;
+-                        copied+=rect.src_bytes;
++                        if(!upload_window)upload_window.reset(new(std::nothrow) uint8_t[rect.chunk]);
++                        if(!upload_window)return false;
+                         auto* surface=stage_surface((uint64_t(c[2])<<32)|c[3],rect.dst_bytes);
+-                        if(!surface)return false;
+-                        rect.Upload(surface,linear.get(),c[4]);
++                        if(!surface || !rect.Upload(surface,upload_window.get(),c[4],
++                            [&](unsigned start,uint8_t* bytes,unsigned len){
++                                return memory.ReadBlock(src+start,bytes,len);
++                            }))return false;
++                        streamed+=rect.src_bytes;
+                         continue;
+                     }

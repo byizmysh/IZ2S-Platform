@@ -1,0 +1,131 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -5,4 +5,5 @@
+ #include "split_scalar.hpp"
+ #include "split_branch.hpp"
++#include "split_copy.hpp"
+ #include "split_fill.hpp"
+ #include "execution_profile.hpp"
+@@ -451,5 +452,6 @@
+     }
+     const bool transform=(w&0xfffffc00u)==0xd37e7c00u;
+-    if((transform || (w&0x7f000000u)==0x1b000000u) && count-i>=10){
++    const bool copy=(w&0xffe0fc00u)==0x0b000000u && (w&31)==((w>>5)&31);
++    if((copy || transform || (w&0x7f000000u)==0x1b000000u) && count-i>=10){
+      std::array<u32,32> block{};
+      const auto words=std::min<u64>(block.size(),(4096-(pc&4095))/4);
+@@ -469,8 +471,12 @@
+        };
+        const auto span=std::min<u64>(count-i,384);
+-       const auto consumed=transform ?
++       u64 after=pc;
++       const auto consumed=copy ?
++           SplitCopy::run(p->sim,pc,block.data(),words,span,load,save,pending,after) :
++           transform ?
+            SplitFill::transform(p->sim,pc,block.data(),words,span,load,save,pending) :
+            SplitFill::pixels(p->sim,pc,block.data(),words,span,save,pending);
+        if(consumed){
++        if(after!=pc)p->sim.WritePc(reinterpret_cast<const Instruction*>(after),Simulator::NoBranchLog);
+         // Renew the GPU lease after a whole bounded contiguous store.
+         // Arithmetic still checks cancellation between pixels.
+--- /dev/null
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_copy.hpp
+@@ -0,0 +1,64 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++#include "split_branch.hpp"
++#include <algorithm>
++#include <array>
++namespace Ns1::SplitCopy {
++using SplitScalar::Word;
++using SplitScalar::Wide;
++
++// Four-byte packed pixels, optionally forcing opaque alpha. Only coalesce
++// contiguous samples. Strides, wrapping counters, aliasing and partial
++// pages take the ordinary checked instruction path.
++template<class Registers,class Reader,class Writer,class Cancel>
++unsigned run(Registers& r, Wide pc, const Word* code, unsigned words, unsigned budget,
++             Reader&& read, Writer&& write, Cancel&& cancel, Wide& next) {
++    if(words<9 || (code[0]&0xffe0fc00u)!=0x0b000000u) return 0;
++    const auto offset=code[0]&31, stride=(code[0]>>16)&31;
++    const auto pixel=code[1]&31, row=(code[1]>>5)&31, source=(code[2]>>5)&31;
++    const auto tmp=code[4]&31, dst=(code[4]>>5)&31, index=(code[4]>>16)&31;
++    if(code[0]!=(0x0b000000u|(stride<<16)|(offset<<5)|offset) ||
++       code[1]!=(0x8b204000u|(offset<<16)|(row<<5)|pixel) ||
++       code[2]!=(0x8b000000u|(pixel<<16)|(source<<5)|pixel) ||
++       code[3]!=(0xb9400000u|(pixel<<5)|pixel) ||
++       code[4]!=(0x8b000800u|(index<<16)|(dst<<5)|tmp) ||
++       code[5]!=(0x91000400u|(index<<5)|index))return 0;
++    const bool alpha=code[6]==(0x32081c00u|(pixel<<5)|pixel);
++    const unsigned body=9+unsigned(alpha);
++    if(words<body || budget<2*body ||
++       code[body-3]!=(0xb81fc000u|(tmp<<5)|pixel) ||
++       (code[body-2]&0xffe0fc1fu)!=0xeb00001fu ||
++       code[body-1]!=(0x54000001u|(((1u-body)&0x7ffffu)<<5)))return 0;
++    const unsigned left=(code[body-2]>>5)&31, right=(code[body-2]>>16)&31;
++    if((left==index)==(right==index))return 0;
++    const unsigned limit=left==index?right:left;
++    Word used=1u<<31;
++    for(unsigned reg:{offset,stride,pixel,row,source,tmp,dst,index,limit}) {
++        if(used&(1u<<reg))return 0;
++        used|=1u<<reg;
++    }
++    const auto x=[&](unsigned i){return Wide(r.ReadXRegister(i));};
++    const Word delta=Word(x(offset));
++    const Wide pos=x(index), end=x(limit);
++    if(Word(x(stride))!=4 || pos>=end || pos>UINT32_MAX || x(source)>UINT64_MAX-x(row))return 0;
++    const unsigned times=unsigned(std::min<Wide>({16,budget/body,end-pos}));
++    const unsigned bytes=4*times;
++    if(times<2 || delta>UINT32_MAX-bytes || x(source)+x(row)>UINT64_MAX-delta-4 ||
++       x(dst)>UINT64_MAX-4*pos)return 0;
++    const Wide from=x(source)+x(row)+delta+4, to=x(dst)+4*pos;
++    if(((from|to)&3) || from>UINT64_MAX-bytes || to>UINT64_MAX-bytes ||
++       (from&4095)+bytes>4096 || (to&4095)+bytes>4096 ||
++       (to>>12)==(pc>>12) || (from<to+bytes && to<from+bytes))return 0;
++    std::array<Word,16> data{};
++    if(cancel() || !read(from,data.data(),bytes))return 0;
++    if(alpha)for(unsigned i=0;i<times;i++)data[i]|=0xff000000u;
++    if(cancel() || !write(to,data.data(),bytes))return 0;
++    r.WriteXRegister(index,pos+times);
++    r.WriteXRegister(offset,delta+bytes);
++    r.WriteXRegister(pixel,data[times-1]);
++    r.WriteXRegister(tmp,to+bytes-4);
++    r.ReadNzcv().SetRawValue(SplitBranch::compare(x(left),x(right)));
++    next=pos+times==end ? pc+4*body : pc;
++    return times*body;
++}
++}
+--- a/tools/check-nro-split-local.py
++++ b/tools/check-nro-split-local.py
+@@ -34,5 +34,5 @@
+                               help='Use unmodified NRO apps in the offscreen viewer, without fixture color/PCM assumptions')
+     parser.add_argument('--app-seconds', type=int,
+-                        help='Host-only first frame timeout for --app-single or --app-pair (1..600, default 70)')
++                        help='Host-only first frame timeout for --app-single or --app-pair (1..1500, default 70)')
+     parser.add_argument('--quantum-lease', action='store_true', help='Use the existing batched guest CPU execution profile')
+     args = parser.parse_args()
+@@ -40,6 +40,6 @@
+     if args.app_single and args.live_launcher:
+         parser.error('the launcher requires two applications')
+-    if args.app_seconds is not None and (not observe or not 1 <= args.app_seconds <= 600):
+-        parser.error('--app-seconds requires --app-pair or --app-single and a value in 1..600')
++    if args.app_seconds is not None and (not observe or not 1 <= args.app_seconds <= 1500):
++        parser.error('--app-seconds requires --app-pair or --app-single and a value in 1..1500')
+     app_seconds = args.app_seconds or 70
+     if args.live_launcher and args.app_seconds is not None:
+@@ -61,5 +61,5 @@
+     cpu_source = portable / 'source/cpu/arm_vixl.cpp'
+     source_pins = {str(p): sha(p) for p in [frontend, observer, cpu_source, cpu_source.with_name('fp_decode.inc'), cpu_source.with_name('split_fused.hpp'),
+-                   cpu_source.with_name('split_zero.hpp'), cpu_source.with_name('split_scalar.hpp'), cpu_source.with_name('split_fill.hpp'), cpu_source.with_name('split_branch.hpp'),
++                   cpu_source.with_name('split_zero.hpp'), cpu_source.with_name('split_scalar.hpp'), cpu_source.with_name('split_fill.hpp'), cpu_source.with_name('split_branch.hpp'), cpu_source.with_name('split_copy.hpp'),
+                    cpu_source.with_name('split_lse.hpp'), cpu_source.with_name('split_lse.inc'),
+                    observer.with_name('arm_vixl.hpp'), portable / 'split_nro_core.hpp',
+--- a/tests/split-nro-host.cpp
++++ b/tests/split-nro-host.cpp
+@@ -531,5 +531,5 @@
+ #define NS1_TEST_APP_TIMEOUT 70
+ #endif
+-    static_assert(NS1_TEST_APP_TIMEOUT > 0 && NS1_TEST_APP_TIMEOUT <= 600);
++    static_assert(NS1_TEST_APP_TIMEOUT > 0 && NS1_TEST_APP_TIMEOUT <= 1500);
+     report["timeoutSeconds"] = NS1_TEST_APP_TIMEOUT;
+     auto until = start + std::chrono::seconds(NS1_TEST_APP_TIMEOUT);

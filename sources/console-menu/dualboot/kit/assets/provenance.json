@@ -1,0 +1,13 @@
+{
+  "format": "iz2s.menu-assets.v1",
+  "font": "DejaVu Sans / DejaVu Sans Bold",
+  "fontLicense": "DejaVu-LICENSE.txt",
+  "inputs": {
+    "/usr/share/fonts/TTF/DejaVuSans.ttf": "6038a160b491e121c1f12c7bccb4a9c8730296e3adc1086a059404ed84b7451c",
+    "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf": "b5d64817b6331723b5e59eaaa6db90057cbed58e9733f65687f110638192359f",
+    "iz2s.svg": "fa88560b5f56add1c7478f517ffa99c1f4c9ae1f93557129c0b81c0d380fa3dd",
+    "mountains.rle": "fa297281b969a5a717cef22e24114846ed8eb2f9c991b07fc4897c40c51a0ce3"
+  },
+  "generatorSha256": "32af43a88259984fa28dfeae6be81f1ae0dda4846eb9153daf517f2759ff74dc",
+  "outputSha256": "d706b216e248bfca9b8f1ea71cf02c7652c4781dad5be4385b3d8ab4dc315e78"
+}

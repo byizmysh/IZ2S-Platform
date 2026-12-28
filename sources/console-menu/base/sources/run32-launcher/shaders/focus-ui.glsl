@@ -1,0 +1,17 @@
+#include "focus-type.glsl"
+float focusText(vec2 p,vec2 origin,ivec4 rect,float scale){
+ vec2 d=(p-origin)/scale;
+ return packedCoverage(d,rect.zw,FOCUS_TYPE,uint(rect.y)*FOCUS_WIDTH+uint(rect.x),FOCUS_WIDTH,2u);
+}
+ivec4 focusDigit(uint n){if(n==0u)return F_NUM_0;if(n==1u)return F_NUM_1;if(n==2u)return F_NUM_2;if(n==3u)return F_NUM_3;if(n==4u)return F_NUM_4;if(n==5u)return F_NUM_5;if(n==6u)return F_NUM_6;if(n==7u)return F_NUM_7;if(n==8u)return F_NUM_8;return F_NUM_9;}
+float focusNumber(vec2 p,vec2 origin,uint n){float m=0.0;uint div=n>=1000u?1000u:n>=100u?100u:n>=10u?10u:1u;for(int i=0;i<4;i++){m=max(m,focusText(p,origin,focusDigit((n/div)%10u),1.0));origin.x+=14.0;if(div==1u)break;div/=10u;}return m;}
+float focusCounter(vec2 p,vec2 origin,uint current,uint count){float m=focusNumber(p,origin,current);float dx=current>=100u?48.0:current>=10u?34.0:20.0;m=max(m,focusText(p,origin+vec2(dx+4.0,0),F_NUM_10,1.0));return max(m,focusNumber(p,origin+vec2(dx+28.0,0),count));}
+uint slotBase(uint index){return 524288u+index*32768u;}
+float focusLabel(vec2 p,vec2 origin,uint base,float scale){return packedCoverage((p-origin)/scale,ivec2(c.atlas[base+25600u],c.atlas[base+25601u]),base,0u,512u,8u);}
+#include "icon-filter.glsl"
+float focusPlus(vec2 p,vec2 center,float size){return fill(min(box(p,center,vec2(size,2.1),1.8),box(p,center,vec2(2.1,size),1.8)));}
+
+float heroLabel(vec2 p,vec2 origin,uint base){vec2 d=p-origin;ivec2 q=ivec2(floor(d));uint width=c.atlas[base+25605u],height=c.atlas[base+25606u];if(any(lessThan(d,vec2(0)))||q.x>=int(width)||q.y>=int(height))return 0.0;uint n=uint(q.y)*512u+uint(q.x);return float((c.atlas[base+26624u+(n>>4u)]>>((n&15u)*2u))&3u)/3.0;}
+
+float focusAscii(vec2 p,vec2 origin,uint ch){uint i=clamp(ch,32u,127u)-32u;return focusText(p,origin,ivec4(int(i%32u)*24,F_ASCII.y+int(i/32u)*32,24,32),1.0);}
+float focusQueryText(vec2 p,vec2 origin){if(any(lessThan(p,origin))||any(greaterThanEqual(p-origin,vec2(400,32))))return 0.0;float m=0.0;for(uint i=0u;i<min(c.rows[2],16u);i++){uint ch=focusQuery(i);if(ch>=97u&&ch<=122u)ch-=32u;m=max(m,focusAscii(p,origin+vec2(float(i)*25.0,0),ch));}return m;}

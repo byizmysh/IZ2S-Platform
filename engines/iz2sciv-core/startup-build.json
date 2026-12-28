@@ -52,8 +52,8 @@
       "sha256": "acccac769a8dea747209fa6776f206e6054b6b404acc4b511a7522a2bdce6555"
     },
     "engines/iz2sciv-core/tools/persist-build.mjs": {
-      "bytes": 14974,
-      "sha256": "b9288569e92a42a2dff1e6cf1efe95c466b3d9af52246c8d8bb65ed5dff9a681"
+      "bytes": 15088,
+      "sha256": "76fa06141b18671001c1a79960dd7fd6ec472505e2317ee081896161d07001a0"
     },
     "engines/iz2sciv-core/tools/sd-verify.test.mjs": {
       "bytes": 8667,
@@ -86,12 +86,24 @@
     "engines/iz2sciv-core/tools/fixtures/loader-scan-full-opt1.mjs": {
       "bytes": 9464,
       "sha256": "44c152995406b136465bba36a59f41923322a4535d134c96db6aba22fa4852d1"
+    },
+    "engines/iz2sciv-core/src/core/console-frame.cjs": {
+      "bytes": 11326,
+      "sha256": "bc2ff0f2774c3da4984f465bccda3a855674a9e5dc169a4aaed636fcb7437e84"
+    },
+    "engines/iz2sciv-core/tools/console-theme.cjs": {
+      "bytes": 1964,
+      "sha256": "f48c1ad667919909cb402a9cc1547f4640fa83da134eb2e31c1ccf8aa9de3620"
+    },
+    "engines/iz2sciv-core/src/core.js": {
+      "bytes": 91321,
+      "sha256": "f0e09e66ec6d1fe9e0e80673bd69c559bdac250245298f7523d07d956f5f495a"
     }
   },
   "nativePackageUnchanged": false,
   "requiresSaveReinstallation": true,
   "consoleVerified": false,
-  "sourceOfNativeComponents": "engines/iz2s-core/runtime/system-build.json",
+  "sourceOfNativeComponents": "dependencies/iz2s-core/runtime/system-build.json",
   "saveCompatibilityScope": "HEN protocol 14 and the dual frontend boot revision require a matching IZ2S 0.5 launch save and a full console restart before Load Game.",
   "previousSourceCommit": "dc521e8f184beb568c1a7d0787d3841209f72e32",
   "optimization": {

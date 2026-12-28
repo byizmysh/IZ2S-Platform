@@ -10,7 +10,7 @@ function frame(type,payload){
 function parser(onFrame){
  let buffer=Buffer.alloc(0);
  return bytes=>{
-  // Bound buffering even when an attacker sends many records in one chunk.
+  // Bound buffering when one chunk contains many records.
   while(bytes.length){
    const count=Math.min(bytes.length,MAX+8-buffer.length);
    if(count<=0)throw Error('Recovery frame exceeds limit');

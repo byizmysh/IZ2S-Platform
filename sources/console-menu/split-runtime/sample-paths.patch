@@ -1,0 +1,92 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -442,5 +442,10 @@
+                     return true;
+                 }
+-            } texture{};
++            };
++            // One slot per sample instruction, local to this draw. Inactive
++            // branches may reference descriptors that were never bound.
++            std::array<std::unique_ptr<Texture>,8> samplers{};
++            std::array<uint8_t,256> sample_index{};
++            unsigned sample_count{};
+             std::array<Bits,256> code{};
+             unsigned count{};
+@@ -479,5 +484,6 @@
+             template<class Read>
+             bool Fetch(const uint32_t* p,unsigned kind,Read& read,const State& state) {
+-                count=required_count=input_count=0;
++                for(unsigned j=0;j<sample_count;++j)samplers[j].reset();
++                count=required_count=input_count=sample_count=0;
+                 outputs={0,1,2,3};
+                 varying=false;
+@@ -508,5 +514,8 @@
+                         i^=Bits(1)<<9;
+                     }
+-                    if((i&4095)==0xb60 && (kind!=5 || !texture.Bind(i,state,read)))return false;
++                    if((i&4095)==0xb60) {
++                        if(kind!=5 || sample_count>=samplers.size())return false;
++                        sample_index[n]=uint8_t(sample_count++);
++                    }
+                     if((i&4095)==0x326) {
+                         const unsigned k=(i>>64)&255;
+@@ -537,5 +546,5 @@
+             template<class Attribute,class Read>
+             bool Execute(bool pixel,Attribute& input,Lane& out,unsigned& work,Read& read,
+-                         bool* discard=nullptr) {
++                         bool* discard=nullptr,const State* bindings=nullptr) {
+                 if(discard)*discard=false;
+                 if(!count || count>code.size() || work<count)return false;
+@@ -623,9 +632,42 @@
+                         continue;
+                     }
++                    if(op==0x81c) {
++                        // PLOP3 has two independent truth tables. Read all
++                        // three inputs before either destination is changed.
++                        const unsigned first=(i>>81)&7,second=(i>>84)&7;
++                        bool x{},y{},z{};
++                        if((first==second && first!=7) ||
++                           !predicate(unsigned(i>>87),x) || !predicate(unsigned(i>>77),y) ||
++                           !((i>>67)&1?uniform(unsigned(i>>68),z):predicate(unsigned(i>>68),z)))return false;
++                        const unsigned index=(unsigned(x)<<2)|(unsigned(y)<<1)|unsigned(z);
++                        auto put=[&](unsigned dst,unsigned table) {
++                            if(dst==7)return;
++                            const unsigned mask=1u<<dst;
++                            defined|=mask;
++                            predicates=(predicates&~mask)|(((table>>index)&1)<<dst);
++                        };
++                        put(first,(c&7)|((f&31)<<3));
++                        put(second,d);
++                        continue;
++                    }
++                    if(op==0x207) {
++                        bool take{};
++                        if(((i>>40)&0xffffff) || (f&0x7fff) || c || ((i>>91)&1) ||
++                           !predicate(unsigned(i>>87),take))return false;
++                        const unsigned src=take?a:b;
++                        if(!r.valid[src] || !r.Put(d,r.word[src]))return false;
++                        continue;
++                    }
+                     if(op==0xb60) {
+                         uint32_t texel[4]{};
+-                        if(!pixel || !r.valid[a] || !r.valid[b] || d>=254 || c>=254 ||
+-                           (d<c+2 && c<d+2) ||
+-                           !texture.Sample(Float(r.word[a]),Float(r.word[b]),texel,read,work))return false;
++                        if(!pixel || !bindings || !r.valid[a] || !r.valid[b] || d>=254 || c>=254 ||
++                           (d<c+2 && c<d+2) || sample_index[pc]>=sample_count)return false;
++                        auto& tex=samplers[sample_index[pc]];
++                        if(!tex) {
++                            std::unique_ptr<Texture> fresh(new(std::nothrow) Texture{});
++                            if(!fresh || !fresh->Bind(i,*bindings,read))return false;
++                            tex=std::move(fresh);
++                        }
++                        if(!tex->Sample(Float(r.word[a]),Float(r.word[b]),texel,read,work))return false;
+                         r.Put(d,texel[0]);r.Put(d+1,texel[1]);
+                         r.Put(c,texel[2]);r.Put(c+1,texel[3]);
+@@ -836,5 +878,5 @@
+             bool discard=false;
+             auto shade=[&](auto& input) {
+-                if(!tmp->fs.Execute(true,input,tmp->result,work,load,&discard))return false;
++                if(!tmp->fs.Execute(true,input,tmp->result,work,load,&discard,this))return false;
+                 if(discard)return true;
+                 for(unsigned j=0;j<4;++j) {

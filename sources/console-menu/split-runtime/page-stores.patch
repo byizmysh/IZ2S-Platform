@@ -1,0 +1,165 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -257,9 +257,6 @@
+    const auto status=*result.status;if(status==CoreReservations::Status::PermissionDenied)throw Stop{Core::HaltReason::DataAbort,"guest-read-permission"};if(status!=CoreReservations::Status::Ok)throw Stop{Core::HaltReason::DataAbort,"guest-coherent-read-failed"};return true;
+  }
+- Impl(Core::Memory::Memory& m,std::function<u64()> t,u64 q):memory(m),tick(std::move(t)),quantum(q),reservations(AcquireReservationDomain(m)){
+-  sim.SetGuestMemory(this,[](void* user,uint64_t addr,void* out,size_t n){
+-   return static_cast<Impl*>(user)->ReadGuest(addr,out,n);
+-  },[](void* user,uint64_t addr,const void* in,size_t n){
+-   auto& p=*static_cast<Impl*>(user);if(p.observerCurrent)FatalObserver::Phase(p.fatalSlot,3);
++ bool WriteGuest(uint64_t addr,const void* in,size_t n){
++   auto& p=*this;if(p.observerCurrent)FatalObserver::Phase(p.fatalSlot,3);
+    const auto result=GuestAccessRetry::Write(p.memory,*p.bus,addr,in,n,GuestAccessRetry::Boundary::CompleteInstruction,[&]{return p.interrupt.load(std::memory_order_acquire);});
+ #ifdef NS1_DUAL_NRO_PROFILE
+@@ -271,4 +268,10 @@
+ #endif
+    const auto status=*result.status;if(status==CoreReservations::Status::PermissionDenied)throw Stop{Core::HaltReason::DataAbort,"guest-write-permission"};if(status!=CoreReservations::Status::Ok)throw Stop{Core::HaltReason::DataAbort,"guest-coherent-write-failed"};return true;
++ }
++ Impl(Core::Memory::Memory& m,std::function<u64()> t,u64 q):memory(m),tick(std::move(t)),quantum(q),reservations(AcquireReservationDomain(m)){
++  sim.SetGuestMemory(this,[](void* user,uint64_t addr,void* out,size_t n){
++   return static_cast<Impl*>(user)->ReadGuest(addr,out,n);
++  },[](void* user,uint64_t addr,const void* in,size_t n){
++   return static_cast<Impl*>(user)->WriteGuest(addr,in,n);
+   });
+  }
+@@ -433,4 +436,15 @@
+    if((w&0xffe0001f)==0xd4000001){{std::scoped_lock lock(registryMutex);stats.svc++;}if(!p->reservations->ClearOwned(p->threadId,p.get()))throw Stop{Core::HaltReason::PrefetchAbort,"exclusive-context-epoch-exhausted"};p->svc=(w>>5)&0xffff;p->sim.WritePc(reinterpret_cast<const Instruction*>(pc+4),Simulator::NoBranchLog);p->retired++;p->last="svc";FatalObserver::Phase(p->fatalSlot,20);return Core::HaltReason::SupervisorCall;}
+    p->lastWord=w;
++   // Check short loops against the instruction window that was just
++   // fetched. Never extend a partial window into a different code page.
++   auto loopWords=[&](std::array<u32,4>& block,auto& pending) {
++    if(window.words-window.index>=block.size()){
++     std::copy_n(snapshot.data()+window.index,block.size(),block.begin());
++     return !pending();
++    }
++    const auto read=GuestAccessRetry::Read(p->memory,*p->bus,pc,block.data(),sizeof(block),
++       true,GuestAccessRetry::Boundary::BeforeInstruction,pending);
++    return read.status && *read.status==CoreReservations::Status::Ok && !pending();
++   };
+    // A bounded instruction block, limited to one executable page and one
+    // writable page. Re-fetch the exact block each time. No cached guest
+@@ -440,12 +454,10 @@
+     const auto remaining=static_cast<u64>(p->sim.ReadXRegister(2));
+     const auto budget=std::min<u64>(count-i,64-(i&63u));
+-    const auto size=SplitZero::span(pc,remaining,base,budget);
++    const auto size=SplitZero::span(pc,remaining,base,batch?count-i:budget);
+     if(size){
+      std::array<uint32_t,4> block{};
+      const auto pending=[&]{return p->interrupt.load(std::memory_order_acquire);};
+-     const auto read=GuestAccessRetry::Read(p->memory,*p->bus,pc,
+-           block.data(),sizeof(block),true,GuestAccessRetry::Boundary::BeforeInstruction,pending);
+-     if(read.status && *read.status==CoreReservations::Status::Ok && block==SplitZero::loop && !pending()){
+-      static constexpr std::array<uint8_t,1024> zero{};
++     if(loopWords(block,pending) && block==SplitZero::loop){
++      static constexpr std::array<uint8_t,4096> zero{};
+       const auto write=GuestAccessRetry::Write(p->memory,*p->bus,base+64,
+            zero.data(),size,GuestAccessRetry::Boundary::BeforeInstruction,pending);
+@@ -457,4 +469,5 @@
+        p->sim.WritePc(reinterpret_cast<const Instruction*>(pc),Simulator::NoBranchLog);
+        p->lastPc=pc+12;p->lastWord=SplitZero::loop.back();
++       if(size/16>=budget)quantumAccess.reset();
+        p->retired+=size/16;
+        i+=size/16-1;
+@@ -506,7 +519,5 @@
+       if(lines>=2){
+        std::array<u32,4> block{};
+-       const auto read=GuestAccessRetry::Read(p->memory,*p->bus,pc,
+-            block.data(),sizeof(block),true,GuestAccessRetry::Boundary::BeforeInstruction,pending);
+-       if(read.status && *read.status==CoreReservations::Status::Ok && block==flush && !pending()){
++       if(loopWords(block,pending) && block==flush){
+         std::atomic_thread_fence(std::memory_order_seq_cst);
+         p->sim.WriteXRegister(8,start+64*lines);
+@@ -521,9 +532,8 @@
+     if((w&0xffe0dc00u)==0xb8205800u && budget>=8 && (pc&4095)<=4080){
+      std::array<u32,4> block{};
+-     const auto read=GuestAccessRetry::Read(p->memory,*p->bus,pc,
+-          block.data(),sizeof(block),true,GuestAccessRetry::Boundary::BeforeInstruction,pending);
+      SplitFill::Fill fill;
+-     if(read.status && *read.status==CoreReservations::Status::Ok && block[0]==w && fill.decode(block.data())){
+-      const auto consumed=fill.run(p->sim,pc,budget,[&](u64 address,const u32* data,unsigned bytes){
++     if(loopWords(block,pending) && block[0]==w && fill.decode(block.data())){
++      const auto span=batch?std::min<u64>(count-i,256):budget;
++      const auto consumed=fill.run(p->sim,pc,unsigned(span),[&](u64 address,const u32* data,unsigned bytes){
+        const auto written=GuestAccessRetry::Write(p->memory,*p->bus,address,data,bytes,
+                 GuestAccessRetry::Boundary::BeforeInstruction,pending);
+@@ -531,4 +541,5 @@
+       });
+       if(consumed){
++       if(consumed>=budget)quantumAccess.reset();
+        p->lastPc=pc+12;p->lastWord=block.back();
+        p->retired+=consumed;i+=consumed-1;
+@@ -597,10 +608,15 @@
+      p->sim.WritePc(reinterpret_cast<const Instruction*>(next),Simulator::NoBranchLog);
+      p->retired+=consumed;i+=consumed-1;
+-     if(batch && consumed<budget && SplitBranch::trailingLoad(
++     if(batch && consumed<budget && (SplitBranch::trailingLoad(
+           p->sim,snapshot.data(),window.words,window.first,unsigned(budget-consumed),
+           pending,next,p->lastPc,p->lastWord,[&](u64 address,void* out,unsigned size) {
+             p->observerCurrent=false;
+             p->ReadGuest(address,out,size);
+-          })) {
++          }) || SplitBranch::trailingStore(
++          p->sim,snapshot.data(),window.words,window.first,unsigned(budget-consumed),
++          pending,next,p->lastPc,p->lastWord,[&](u64 address,const void* in,unsigned size) {
++            p->observerCurrent=false;
++            p->WriteGuest(address,in,size);
++          }))) {
+          p->sim.WritePc(reinterpret_cast<const Instruction*>(next),Simulator::NoBranchLog);
+          ++p->retired;
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_fill.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_fill.hpp
+@@ -36,8 +36,8 @@
+         // Leave the last store and branch to the scalar path. Both operands
+         // fit signed W registers. CMP order controls N and C.
+-        const unsigned count=std::min<unsigned>({16,budget/4,stop-Word(pos)-1,
++        const unsigned count=std::min<unsigned>({64,budget/4,stop-Word(pos)-1,
+                                                 unsigned(4096-(address&4095))/4});
+         if (count<2 || address>UINT64_MAX-count*4) return 0;
+-        std::array<Word,16> data;
++        std::array<Word,64> data;
+         std::fill_n(data.begin(),count,value==31?0:Word(r.ReadXRegister(value)));
+         if (!write(address,data.data(),count*4)) return 0;
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_zero.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_zero.hpp
+@@ -21,5 +21,5 @@
+     if ((address >> 12) == (pc >> 12)) return 0;
+     const auto lines = std::min<std::uint64_t>({
+-        16, (counter-1)/64, budget/4, (4096-(address&4095))/64
++        64, (counter-1)/64, budget/4, (4096-(address&4095))/64
+     });
+     if (lines < 2 || address > UINT64_MAX - 64*lines) return 0;
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
+@@ -89,4 +89,31 @@
+         read(addr,out,bytes);
+     }))return false;
++    next+=4;
++    return true;
++}
++// A scalar store may finish a register-only snapshot. Leave register
++// offsets, SP and writeback to the full decoder and dedicated fill loops.
++// The writer performs the ordinary coherent access and throws on a fault.
++template<class Registers,class Pending,class Write>
++bool trailingStore(Registers& r,const Word* code,unsigned words,Wide first,
++                   unsigned remaining,Pending&& pending,Wide& next,Wide& last,Word& op,Write&& write) {
++    if(!remaining || !words || words>32 || (first&3) || (next&3) ||
++       (first&4095)+4*words>4096 || next-first>=4*words)return false;
++    const Word ins=code[(next-first)/4];
++    const unsigned source=ins&31,n=(ins>>5)&31,scale=ins>>30;
++    if(n==31)return false;
++    Wide offset{};
++    if((ins&0x3fc00000u)==0x39000000u)
++        offset=Wide((ins>>10)&4095)<<scale;
++    else if((ins&0x3fe00c00u)==0x38000000u)
++        offset=(Wide((ins>>12)&511)^256)-256;
++    else return false;
++    const unsigned bytes=1u<<scale;
++    const Wide address=Wide(r.ReadXRegister(n))+offset;
++    if((address&(bytes-1)) || pending())return false;
++    const Wide value=source==31?0:Wide(r.ReadXRegister(source));
++    last=next;
++    op=ins;
++    write(address,&value,bytes);
+     next+=4;
+     return true;

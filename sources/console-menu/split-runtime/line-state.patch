@@ -1,0 +1,18 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -169,4 +169,8 @@
+                 // Stream out parameters, viewports, clip, scissor, vertex
+                 // attributes, sample masks, stencil and per-target blend.
++            } else if(method==0x5a0 || method==0x59b) {
++                // The driver resets line stippling even for triangle batches.
++                // Only store the pattern, factor and enable bit. Lines remain unsupported.
++                if(value>(method==0x5a0 ? 0xffffffu : 1u))return false;
+             } else if(method==0x1d5 || (method>=0xa80 && method<=0xabc && !(method&3))) {
+                 if(value>(method==0x1d5 ? 63u : 1u))return false;
+@@ -203,5 +207,5 @@
+             case 0x452: case 0x453: case 0x4b3: case 0x4ba: case 0x4c3:
+             case 0x4ec: case 0x4ed: case 0x506: case 0x544: case 0x54f:
+-            case 0x55b: case 0x55c: case 0x56f: case 0x591: case 0x59b:
++            case 0x55b: case 0x55c: case 0x56f: case 0x591:
+             case 0x5a1: case 0x61f: case 0x646: case 0x647: case 0x650:
+             case 0x654: case 0x65c: case 0x66f: case 0x671: case 0x672:

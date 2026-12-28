@@ -16,3 +16,6 @@ async function copySource(source,destination){
  for(const name of ['data','dist'])await fs.mkdir(path.join(destination,name),{recursive:true});return files+1;
 }
 module.exports={inventory,verify,copySource};
+if(require.main===module)verify(path.resolve(__dirname,'..'))
+  .then(({files,bytes})=>console.log(JSON.stringify({verified:true,files,bytes})))
+  .catch(error=>{console.error(error.message);process.exitCode=1;});

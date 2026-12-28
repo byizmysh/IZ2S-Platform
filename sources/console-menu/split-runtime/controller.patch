@@ -1,0 +1,77 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_nro_core.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_nro_core.hpp
+@@ -143,4 +143,5 @@
+     Core::System& System() { return core; }
+
++    void CancelDraws() { display.CancelDraws(); }
+     void Stop() {
+         if (core.IsPoweredOn()) {
+--- a/platform/horizon-arm64/native-portable-v1/split-main.cpp
++++ b/platform/horizon-arm64/native-portable-v1/split-main.cpp
+@@ -69,4 +69,5 @@
+
+     ns1_split_set_phase(&mailbox, NS1_SPLIT_STOPPING, result);
++    guest.CancelDraws();
+     guest.Pause();
+     if (input) input->StopPolling();
+--- /dev/null
++++ b/platform/horizon-arm64/native-portable-v1/split-pad.patch
+@@ -0,0 +1,29 @@
++--- npad.cpp
+++++ npad.cpp
++@@ -135,0 +136,10 @@
+++    // Virtual input can arrive before an app activates NPad, or while
+++    // the app's resources are being recycled. Never write to an inactive
+++    // user's slot. The next poll reconciles the current controller state.
+++    if (!applet_resource_holder.shared_mutex || !applet_resource_holder.applet_resource) {
+++        return;
+++    }
+++    std::unique_lock resource_lock{*applet_resource_holder.shared_mutex, std::try_to_lock};
+++    if (!resource_lock) {
+++        return;
+++    }
++@@ -147,0 +158,5 @@
+++        if (!controller.is_active || !data->shared_memory_format ||
+++            controller.shared_memory !=
+++                &data->shared_memory_format->npad.npad_entry[controller_idx].internal_state) {
+++            continue;
+++        }
++@@ -155 +170 @@
++-                return;
+++                continue;
++@@ -161 +176 @@
++-                return;
+++                continue;
++@@ -185,0 +201,3 @@
+++    if (!controller.is_active || !shared_memory) {
+++        return;
+++    }
+--- a/tools/split_app_services.py
++++ b/tools/split_app_services.py
+@@ -35,7 +35,18 @@
+     run(['patch', '--batch', '--forward', '--fuzz=0', '-d', str(hle),
+          '-p0', '-i', str(info_patch)], 'prepare-split-app-info')
++    # Compile the input fix only for Split. Keep the pinned HID base intact.
++    pad_root = ROOT / 'platform/paged-physical-coherent-barriers-v1/source'
++    pad_src = pad_root / 'hid_core/resources/npad/npad.cpp'
++    pad_fix = patch.with_name('split-pad.patch')
++    pad = dest / 'npad.cpp'
++    if hashlib.sha256(pad_src.read_bytes()).hexdigest() != '07bf63009f22799db8c714556cd7a84b114a302159c86db25ee855ac34cc4166':
++        raise ValueError("Unexpected Split HID source revision")
++    shutil.copyfile(pad_src, pad)
++    run(['patch', '--batch', '--forward', '--fuzz=0', '-d', str(dest),
++         '-p0', '-i', str(pad_fix)], 'prepare-split-pad')
++    inputs.extend((pad_src, pad, pad_fix, pad_root / 'hid_coherent_write.hpp'))
+     video = patch.parent / 'source/video_core/memory_manager.cpp'
+     inputs.append(video)
+-    for name in (*units, info, dispatch, video):
++    for name in (*units, info, dispatch, video, pad):
+         tag = 'split-svc-' + Path(name).stem
+         obj = output / (tag + '.o')
+@@ -44,4 +55,6 @@
+         command.insert(2, '-I' + str(patch.parent))
+         command.append('-I' + str(opus))
++        if name == pad:
++            command.append('-I' + str(pad_root))
+         if name == video:
+             command.append('-DNS1_SPLIT_SYNC_READS')

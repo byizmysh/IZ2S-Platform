@@ -1,9 +1,0 @@
-{
-  "version": "0.5.3",
-  "sourceRebuild": "abi/native-053-rebuild.json",
-  "files": {
-    "asset-4b0a995128b0cb0708aa38c800f16bbe509050c43e354a8d0ffeffb261425121.izdata": "4b0a995128b0cb0708aa38c800f16bbe509050c43e354a8d0ffeffb261425121",
-    "launcher.iza": "7257c46bb8a018849cf25d2e38591fbddb5a1083303c9ee859bf1ab2edb86a3b",
-    "sd-bundle.json": "357b889b2a78b5756c66847fb9b648a472ccdd67b9aa77bbfdbb03db2adeca5d"
-  }
-}

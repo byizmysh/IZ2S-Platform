@@ -1,0 +1,92 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/core/reservation_coherence.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/core/reservation_coherence.cpp
+@@ -388,5 +388,9 @@
+     if (!domain) return Status::UnknownPointer;
+     if ((bytes && !output) || bytes > std::numeric_limits<std::uint64_t>::max() - va) return Status::Bounds;
++#if defined(NS1_SPLIT_DATA_GUARD)
++    auto access=GpuGate::TryScalar(domain);
++#else
+     auto access=GpuGate::TryGuest(domain);
++#endif
+     if(access.Status()!=GpuGate::Admission::Ready)return Status::ActiveWriter;
+     std::scoped_lock guard{domain->mappings};
+@@ -410,5 +414,9 @@
+     if (!domain) return Status::UnknownPointer;
+     if ((bytes && !input) || bytes > std::numeric_limits<std::uint64_t>::max() - va) return Status::Bounds;
++#if defined(NS1_SPLIT_DATA_GUARD)
++    auto access=GpuGate::TryScalar(domain);
++#else
+     auto access=GpuGate::TryGuest(domain);
++#endif
+     if(access.Status()!=GpuGate::Admission::Ready)return Status::ActiveWriter;
+     std::scoped_lock guard{domain->mappings};
+--- a/platform/horizon-arm64/native-portable-v1/source/core/gpu_coherence_gate.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/core/gpu_coherence_gate.cpp
+@@ -179,4 +179,26 @@
+     return TryCpu(domain);
+ }
++#if defined(NS1_SPLIT_DATA_GUARD)
++ScalarGuard TryScalar(const std::shared_ptr<Domain>& domain) {
++    if(domain && !current_batch && IsEnabled()) {
++        const auto it=cpu_grants.find(domain.get());
++        if(it!=cpu_grants.end()) {
++            auto grant=it->second.lock();
++            if(grant && grant->counted && grant->domain.get()==domain.get() &&
++               !domain.owner_before(grant->domain) && !grant->domain.owner_before(domain)) {
++                // The same registered gate stays alive until the last CPU
++                // reader leaves. Recheck retirement and poison on each call.
++                std::scoped_lock lock{grant->gate->mutex};
++                CheckPoison(*grant->gate);
++                if(grant->gate->writer)
++                    throw std::logic_error("Concurrent graphics writer during CPU read grant");
++                last_gate_busy=false;
++                return {std::move(grant),{}};
++            }
++        }
++    }
++    return {{},TryGuest(domain)};
++}
++#endif
+ std::optional<CpuAccess> TryQuantum(const std::shared_ptr<Domain>& domain) {
+     last_gate_busy=false;
+--- a/platform/horizon-arm64/native-portable-v1/quantum_coherence.hpp
++++ b/platform/horizon-arm64/native-portable-v1/quantum_coherence.hpp
+@@ -5,4 +5,15 @@
+ namespace Core::Memory { class Memory; }
+ namespace Ns1::GpuCoherence {
++#if defined(NS1_SPLIT_DATA_GUARD)
++// A scalar access may share the calling thread's active CPU read grant.
++// It owns a strong reference through the entire access, never a page or
++// an address. Outside a live quantum the normal admission rules apply.
++struct ScalarGuard {
++    std::shared_ptr<void> nested;
++    CpuAccess ordinary;
++    Admission Status() const noexcept { return ordinary.Status(); }
++};
++ScalarGuard TryScalar(const std::shared_ptr<CoreReservations::Detail::Domain>&);
++#endif
+ // Empty means retry before the instruction, with no bus/mapping locks held.
+ // New CPU chunks yield to a queued GPU writer. Nested permits and publication
+--- a/tools/split_app_services.py
++++ b/tools/split_app_services.py
+@@ -56,5 +56,11 @@
+     manager.write_text(hid.read_text().replace('    system.HIDCore().ReloadInputDevices();', ''))
+     inputs.extend((hid, manager))
+-    for name in (*units, info, dispatch, video, pad, manager):
++    # Supply both sides of the scoped read-grant API ahead of the core
++    # archive. Standalone and non-Split builds retain their original gate.
++    core = patch.parent / 'source/core'
++    guards = (core / 'gpu_coherence_gate.cpp', core / 'reservation_coherence.cpp')
++    inputs.extend((*guards, patch.with_name('quantum_coherence.hpp'),
++                   patch.with_name('fixed_object_pool.hpp')))
++    for name in (*units, info, dispatch, video, pad, manager, *guards):
+         tag = 'split-svc-' + Path(name).stem
+         obj = output / (tag + '.o')
+@@ -63,4 +69,7 @@
+         command.insert(2, '-I' + str(patch.parent))
+         command.append('-I' + str(opus))
++        if name in guards:
++            command.append('-DNS1_SPLIT_DATA_GUARD=1')
++            command.append('-DNS1_NATIVE_GATE_POOL=1' if native else '-DNS1_LOCAL_GATE_LOOKUP_CACHE=1')
+         if name == pad:
+             command.append('-I' + str(pad_root))

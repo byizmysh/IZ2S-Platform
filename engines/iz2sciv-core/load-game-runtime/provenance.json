@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/SeanHeuc/kaihen",
+  "tag": "20261219.1",
+  "commit": "",
+  "archiveSha256": "8ca005f6e496b94eed6293eba591dc8fcd667289fcc6f699f90019db43a3cd68",
+  "systemFilesModified": false,
+  "bootstrapArgumentBytes": 432,
+  "henProtocol": 14,
+  "installer": "iz2sciv-core",
+  "consoleVerified": false
+}

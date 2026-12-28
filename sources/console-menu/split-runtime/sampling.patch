@@ -1,0 +1,203 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -297,7 +297,94 @@
+                 return (value&0x7f800000)?value:(value&0x80000000);
+             }
++            // Binding-based normalized 2D sampling. This cache belongs
++            // to one draw, so a later upload cannot reuse stale texels.
++            struct Texture {
++                bool bound=false,linear=false;
++                uint64_t base{};
++                unsigned width{},height{},bpp{},map[4]{},wrap[2]{};
++                TiledDestination::Rect tile{};
++                struct Line {uint64_t tag{};uint8_t bytes[16]{};};
++                std::array<Line,64> lines{};
++                template<class Read>
++                bool Bind(Bits i,const State& state,Read& read) {
++                    if(bound || ((i>>59)&31)!=6 || ((i>>72)&0xfff)!=0xe0f ||
++                       ((i>>87)&7)>1)return false;
++                    uint32_t h{};
++                    if(!state.Constant(4,(i>>54)&31,((i>>40)&16383)*4,h,read))return false;
++                    auto descriptor=[&](unsigned kind,unsigned index,uint32_t* words) {
++                        const auto& p=state.pools[0][kind];
++                        auto addr=p.address+uint64_t(index)*32;
++                        return index<p.count && read(addr,words,16) && read(addr+16,words+4,16);
++                    };
++                    uint32_t im[8]{},sm[8]{};
++                    if(!descriptor(1,h&0xfffff,im) || !descriptor(0,h>>20,sm))return false;
++                    // Block-linear Color2D, one base level, no multisampling,
++                    // array layers, sRGB conversion or comparison sampler.
++                    if(((im[2]>>21)&7)!=3 || (im[2]&0x1fff00) || (im[1]&511) ||
++                       (im[3]&0xf800ffc7u) || ((im[3]>>3)&7)>5 ||
++                       (im[4]&0x07c60000)!=0x00800000 || (im[5]>>16)!=0x8000 ||
++                       (im[7]&0xfff) || (im[0]>>31))return false;
++                    base=(uint64_t(im[2]&255)<<32)|im[1];
++                    width=(im[4]&0x1ffff)+1;
++                    height=(im[5]&65535)+1;
++                    const unsigned fmt=im[0]&127;
++                    bpp=fmt==8?4:fmt==0x1d?1:0;
++                    if(!bpp || !base || width>8192 || height>8192)return false;
++                    for(unsigned c=0;c<4;++c) {
++                        if(c<bpp && ((im[0]>>(7+c*3))&7)!=2)return false;
++                        map[c]=(im[0]>>(19+c*3))&7;
++                        if(map[c]!=0 && map[c]!=7 && (map[c]<2 || map[c]>=2+bpp))return false;
++                    }
++                    tile.row_pitch=(width*bpp+63)&~63u;
++                    tile.rows_per_block=8u<<((im[3]>>3)&7);
++                    const auto size=uint64_t(tile.row_pitch)*((height+tile.rows_per_block-1)&~(tile.rows_per_block-1));
++                    if(base>(1ull<<40)-size)return false;
++                    unsigned filter=sm[1]&7;
++                    if((sm[0]&0x80700200u) || (sm[1]&0xc00) ||
++                       ((sm[1]>>4)&3)!=filter || (filter!=1 && filter!=2))return false;
++                    linear=filter==2;
++                    for(unsigned j=0;j<2;++j) {
++                        wrap[j]=(sm[0]>>(3*j))&7;
++                        if(wrap[j]!=0 && wrap[j]!=2)return false;
++                    }
++                    bound=true;
++                    return true;
++                }
++                template<class Read>
++                bool Sample(float u,float v,uint32_t* values,Read& read,unsigned& work) {
++                    if(!bound || !(u>=-4096 && u<=4096 && v>=-4096 && v<=4096))return false;
++                    const auto address=[](int p,int n,unsigned mode) {
++                        if(mode==2)return p<0?0:(p>=n?n-1:p);
++                        p%=n;return p<0?p+n:p;
++                    };
++                    const double a=double(u)*width-(linear?0.5:0.);
++                    const double b=double(v)*height-(linear?0.5:0.);
++                    const int x=int(a)-(a<int(a)),y=int(b)-(b<int(b));
++                    const double dx=a-x,dy=b-y;
++                    double sum[4]{};
++                    for(unsigned i=0;i<(linear?4u:1u);++i){
++                        const unsigned xx=address(x+int(i&1),width,wrap[0]);
++                        const unsigned yy=address(y+int(i>>1),height,wrap[1]);
++                        auto off=tile.Offset(xx*bpp,yy);
++                        auto& entry=lines[(off>>4)%lines.size()];
++                        const auto tag=base+(off&~15u);
++                        if(entry.tag!=tag) {
++                            if(work<4 || !read(tag,entry.bytes,16))return false;
++                            work-=4;
++                            entry.tag=tag;
++                        }
++                        const double scale=linear?((i&1)?dx:1-dx)*((i&2)?dy:1-dy):1.;
++                        for(unsigned j=0;j<bpp;++j)sum[j]+=entry.bytes[(off&15)+j]*scale;
++                    }
++                    for(unsigned j=0;j<4;++j)values[j]=map[j]==0?0:map[j]==7?0x3f800000:
++                        BitsOf(float(sum[map[j]-2]/255.));
++                    return true;
++                }
++            } texture{};
+             std::array<Bits,64> code{};
+             unsigned count{};
+             bool varying{};
++            std::array<uint8_t,64> inputs{};
++            unsigned input_count{};
+             // Fetch only a linear prefix ending in an unconditional exit.
+             // The prefetch count bounds the read, never authorizes it.
+@@ -324,5 +411,11 @@
+                         i^=Bits(1)<<9;
+                     }
+-                    if((i&4095)==0x326)varying=true;
++                    if((i&4095)==0xb60 && (kind!=5 || !texture.Bind(i,state,read)))return false;
++                    if((i&4095)==0x326) {
++                        const unsigned k=(i>>64)&255;
++                        if(kind!=5 || k<31 || k>=160)return false;
++                        inputs[input_count++]=uint8_t(k);
++                        varying=true;
++                    }
+                     code[n]=i;
+                     if((i&4095)==0x94d) {
+@@ -334,6 +427,6 @@
+                 return false;
+             }
+-            template<class Attribute>
+-            bool Execute(bool pixel,Attribute& input,Lane& out,unsigned& work) const {
++            template<class Attribute,class Read>
++            bool Execute(bool pixel,Attribute& input,Lane& out,unsigned& work,Read& read) {
+                 if(!count || count>code.size() || work<count)return false;
+                 work-=count;
+@@ -351,4 +444,13 @@
+                     }
+                     if(op==0x918)continue;
++                    if(op==0xb60) {
++                        uint32_t texel[4]{};
++                        if(!pixel || !r.valid[a] || !r.valid[b] || d>=254 || c>=254 ||
++                           (d<c+2 && c<d+2) ||
++                           !texture.Sample(Float(r.word[a]),Float(r.word[b]),texel,read,work))return false;
++                        r.Put(d,texel[0]);r.Put(d+1,texel[1]);
++                        r.Put(c,texel[2]);r.Put(c+1,texel[3]);
++                        continue;
++                    }
+                     // Center-sampled pass interpolation. For the 2D path
+                     // clip W is one, so perspective and linear values agree.
+@@ -498,5 +600,5 @@
+             float color[4]{};
+             auto shade=[&](auto& input) {
+-                if(!tmp->fs.Execute(true,input,tmp->result,work))return false;
++                if(!tmp->fs.Execute(true,input,tmp->result,work,load))return false;
+                 for(unsigned j=0;j<4;++j) {
+                     const unsigned index=t[4]==0xcf && !(j&1)?2-j:j;
+@@ -550,5 +652,5 @@
+                     auto& out=tmp->vertices[j];
+                     out.valid.fill(false);
+-                    if(!tmp->vs.Execute(false,attribute,out,work))return false;
++                    if(!tmp->vs.Execute(false,attribute,out,work,load))return false;
+                     for(unsigned k=28;k<32;k++)
+                         if(!out.valid[k] || !Program::Finite(out.word[k]))return false;
+@@ -579,4 +681,26 @@
+                 if(pixels>work)return false;
+                 work-=pixels;
++                // UI quads frequently sample one atlas texel at all
++                // three corners. With unit W and identical inputs the
++                // fragment result is constant, even for textured draws.
++                bool per_pixel=false;
++                if(tmp->fs.varying) {
++                    const auto& verts=tmp->vertices;
++                    for(unsigned a=0;a<tmp->fs.input_count;++a) {
++                        const auto k=tmp->fs.inputs[a];
++                        for(const auto& vertex:verts) {
++                            if(!vertex.valid[k] || !Program::Finite(vertex.word[k]))return false;
++                            if(vertex.word[k]!=verts[0].word[k])per_pixel=true;
++                        }
++                    }
++                    if(!per_pixel) {
++                        auto constant=[&](unsigned at,uint32_t& value) {
++                            if(at/4>=255 || !verts[0].valid[at/4])return false;
++                            value=verts[0].word[at/4];
++                            return true;
++                        };
++                        if(!shade(constant))return false;
++                    }
++                }
+                 if(!dst)dst=stage(address,unsigned(bytes));
+                 if(!dst)return false;
+@@ -585,5 +709,5 @@
+                     if(!covered(v[0],v[1],p) || !covered(v[1],v[2],p) || !covered(v[2],v[0],p))continue;
+                     const unsigned pos=linear?unsigned(y)*unsigned(pitch)+4*unsigned(x):tile.Offset(4*unsigned(x),unsigned(y));
+-                    if(tmp->fs.varying) {
++                    if(per_pixel) {
+                         const double u=double(edge(v[2],v[0],p))/double(area);
+                         const double v2=double(edge(v[0],v[1],p))/double(area);
+@@ -593,6 +717,4 @@
+                             const unsigned k=at/4;
+                             auto& verts=tmp->vertices;
+-                            for(auto& q:verts)
+-                                if(!q.valid[k] || !Program::Finite(q.word[k]))return false;
+                             const double x=Program::Float(verts[0].word[k]);
+                             value=Program::BitsOf(float(x+u*(Program::Float(verts[b].word[k])-x)+
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -679,4 +679,12 @@
+ #endif
+   hasStops.store(true,std::memory_order_release);
++#if defined(NS1_DUAL_NRO_PROFILE) || defined(NS1_SPLIT_TERMINAL_FAULTS)
++  // A synchronous guest fault is terminal in Split. PhysicalCore retries
++  // a bare DataAbort when no debugger is attached. Preserve the data-fault
++  // flag and reason and also select its non-resumable suspension path.
++  // Do not let the failed instruction run again during worker shutdown.
++  if(s.reason==Core::HaltReason::DataAbort)
++   return s.reason | Core::HaltReason::PrefetchAbort;
++#endif
+   return s.reason;}
+ }

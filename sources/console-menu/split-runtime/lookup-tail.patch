@@ -1,0 +1,70 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -593,5 +593,6 @@
+              GuestAccessRetry::Boundary::BeforeInstruction,pending);
+          return read.status && *read.status==CoreReservations::Status::Ok;
+-        },pending,after,p->lastPc,p->lastWord);
++        },pending,after,p->lastPc,p->lastWord,
++        SplitBranch::lookupTailShape(snapshot.data()+window.index,window.words-window.index));
+      if(steps){
+       p->sim.WritePc(reinterpret_cast<const Instruction*>(after),Simulator::NoBranchLog);
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
+@@ -5,4 +5,5 @@
+ #include <cstring>
+ #include <array>
++#include <algorithm>
+ namespace Ns1::SplitBranch {
+ using SplitScalar::Word;
+@@ -520,8 +521,20 @@
+     return true;
+ }
++// Optional remainder of the match finder. All three B.NE instructions
++// must return to the AND of the checked prefix. Never look across a page.
++constexpr std::array<Word,12> lookupTail{
++    0x8b030043u,0x385ff063u,0x6b0d007fu,0x54fffe41u,
++    0x386148e4u,0x39400183u,0x6b03009fu,0x54fffdc1u,
++    0x39400444u,0x39400583u,0x6b03009fu,0x54fffd41u
++};
++constexpr bool lookupTailShape(const Word* code,unsigned words) {
++    return words>=lookupWords.size()+lookupTail.size() &&
++           std::equal(lookupTail.begin(),lookupTail.end(),code+lookupWords.size());
++}
+ template<class Registers,class Read,class Pending>
+ unsigned lookup(Registers& r,Wide pc,unsigned budget,Read&& read,Pending&& pending,
+-                Wide& next,Wide& last,Word& op) {
++                Wide& next,Wide& last,Word& op,bool tail=false) {
+     if((pc&3) || (pc&4095)>4096-44 || budget>64)return 0;
++    tail=tail && (pc&4095)<=4096-92;
+     const auto reg=[&](unsigned j){return Wide(r.ReadXRegister(j));};
+     const Wide table=reg(10),base=reg(7),offset=(Wide(Word(reg(6)))^0x80000000ull)-0x80000000ull;
+@@ -549,4 +562,29 @@
+         last=pc+40;op=lookupWords[10];done+=9;
+         next=value==key?pc+44:pc;
++        if(next==pc)continue;
++        if(!tail || budget-done<4 || pending())break;
++        // Leave the ADD to normal execution if its following load cannot
++        // be batched. A conflicting writer or cancellation is not a match.
++        if(!probe || ((probe-1)>>12)==(pc>>12) || !read(probe-1,&value,1))break;
++        r.WriteXRegister(3,value);
++        const Word previous=Word(reg(13));
++        r.ReadNzcv().SetRawValue(compare(Word(value),previous));
++        last=pc+56;op=lookupTail[3];done+=4;
++        next=value==previous?pc+60:pc;
++        for(unsigned k=0;k<2 && next!=pc && budget-done>=4;++k) {
++            const Wide a=start+k,b=reg(12)+k;
++            if(a<start || b<reg(12) || (a>>12)==(pc>>12) || (b>>12)==(pc>>12) ||
++               pending() || !read(a,&value,1))break;
++            r.WriteXRegister(4,value);
++            // Commit the first load separately. If the second is denied
++            // or interrupted, resume at it without repeating the first.
++            last=next;next+=4;op=lookupTail[4+k*4];++done;
++            std::uint8_t other{};
++            if(pending() || !read(b,&other,1))break;
++            r.WriteXRegister(3,other);
++            r.ReadNzcv().SetRawValue(compare(Word(value),Word(other)));
++            last=pc+72+16*k;op=lookupTail[7+k*4];done+=3;
++            next=value==other?last+4:pc;
++        }
+         if(next!=pc)break;
+     }

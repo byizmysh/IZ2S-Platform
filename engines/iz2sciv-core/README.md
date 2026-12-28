@@ -1,52 +1,38 @@
-# IZ2SCiv core - Civilization VII entry for IZ2S
+# IZ2SCiv — native Civilization VII installer for stock KaiHEN
 
-This is the panel's sole entry engine in **IZ2S 0.4.0**, paired with menu **0.4.0**, release revision `IZ2S-0.4.0`. Target: Switch 2 firmware **23.0.1**, **Nintendo Switch 1 cartridge of Civilization VII 1.0.0**.
-
-Use the current [English installation guide](../../docs/INSTALLATION.md). The panel has four steps: SD card, PC preparation, connection with automatic save installation, and launch. Initial LDN delivery requires native Linux and a compatible Wi-Fi radio.
+This is the native installer from IZ2S Panel, adapted to start unchanged official KaiHEN files. LDN delivery, Wi-Fi recovery, filesystem acquisition, loader discovery, save staging and readback use the existing IZ2SCiv code.
 
 ## Runtime and SD layout
 
-The SD kit puts the following under `SD:/iz2s/`:
-
 | Path | Purpose |
 | --- | --- |
-| `core/bin/bootstrap.bin` | Native bootstrap |
-| `core/bin/ro/main` | RO component |
-| `core/bin/core/main` | Core component |
-| `core/bin/game/main` | Embedded native menu / game entry |
-| `izlauncher.iza` | Launcher application |
-| `izlauncher.romfs` | Launcher resources |
-| `modules/` | IZ2S Cheese, IZPSX, IZPS2, Foldrift and their companions |
-| `licenses/` | Retained component notices |
-| `iz2sciv-sd-manifest.json` | File inventory and compatibility metadata |
+| `SD:/kaihen/bin/bootstrap.bin` | Official native bootstrap (legacy `/kaihen/bootstrap.bin` accepted) |
+| `SD:/kaihen/bin/ro/main` | Official RO component |
+| `SD:/kaihen/bin/hen/main` | Official HEN component |
+| `SD:/kaihen/bin/game/main` | Official game/homebrew loader |
+| `SD:/kaihen/lib/` | Official shared libraries |
+| `SD:/hbmenu.nro` | Selected ordinary homebrew menu entry |
+| `SD:/iz2s/iz2s.nro` | Native IZ2S menu |
+| `SD:/switch/kaihen-menu/hbmenu.nro` | Open KaiHEN Menu shortcut |
+| `SD:/iz2s/backup/hbmenu.nro` | Preserved original menu in IZ2S/DualBoot |
+| `SD:/switch/` | Homebrew apps shared by both menus |
+| `SD:/iz2s/` | IZ2S settings and installed app packages |
+| `SD:/iz2s/config/menu-mode.txt` | IZ2S or DualBoot menu selection |
+| `SD:/iz2s-setup-manifest.json` | Complete prepared SD inventory |
 
-Bootstrap-generated ExeFS packages are not prerequisites in this SD ZIP. There is no separate Homebrew Menu package in this edition. All files live under `iz2s/`; preserve Nintendo and the user's other files when merging an update.
+`load-game-runtime/package-manifest.json` records the four official activation inputs and their upstream paths. The current reference is KaiHEN 20261219.1. The native bootstrap contract is 432 bytes and HEN protocol 14. Generated ExeFS packages are not prerequisites in the downloaded SD ZIP.
 
-The builder validates full runtime sizes and SHA-256 using `../iz2s-core/runtime/package-manifest.json`. Native input/output bindings remain in `menu-build.json`. The `iz2s.sd-flex.v1` save strictly pins only `bootstrap.bin`, `ro/main` and `core/main`. Compatible launcher, menu and ROMFS updates no longer require reinstalling the save. Existing exact-size saves require one policy upgrade. Boot core or ABI changes still require a matching save.
+The `iz2s.stock-kaihen.v1` save retains full SHA-256 checks for RO and HEN. The bootstrap is validated structurally instead of by fixed size or hash: any kaiHEN bootstrap that fits the NRO segment and targets `/kaihen` is accepted, so compatible upstream rebuilds do not require a new save. It structurally validates the game loader NSO; all distributed files are fully hashed on the PC. There is no bypass of the activation checks. Launcher menu updates do not inherently require a new save, but boot-system or ABI changes require a matching handoff and save.
 
-Console preflight checks mutable NSO/IZA/ROMFS headers and file extents, reading 848 bytes total. This is structural validation, not a full content hash or proof that arbitrary builds can be mixed. Complete file hashes remain checked on the PC, and native IZA CRC checks are retained. There is no skip-check flag. The session retains a full build fingerprint to reject changes during installation, but uses the boot core and policy fingerprint to decide whether an installed save needs updating.
+## Installation and verification
 
-## Save installation and connection
+LDN first sends the original userland loader. PC Wi-Fi is restored, the console is rediscovered and verified on TCP 9026, and the original persist installer transfers the save. FTP is not used. Only the canonical `IZ2SCIV.Civ7Save` is replaced automatically; the original temporary-write, readback and commit sequence is retained. The user performs any full profile cleanup explicitly on the console using the repeat-installation instructions.
 
-**Connect and install save** performs LDN delivery, restores PC Wi-Fi, verifies the game loader and automatically installs `IZ2SCIV.Civ7Save`. Only that trigger save is replaced; the filesystem commit must confirm success. Conditional deletion of the whole profile's game save data during migration is a separate, explicit console step.
+The panel rejects a stale SD confirmation when the selected menu changes. Before any LDN delivery it verifies the generated save, its embedded stage and the stock component identities. Save preparation does not require the official ZIP to be downloaded again. Preview cannot install a save or change installation settings.
 
-The console IP controls are directly below session status. A candidate address or open FTP port is not accepted as proof of a compatible loader. Leave Awaiting payload open while installing. Preview allows local navigation and SD downloads but disables console actions.
+After installing a new save, restart the console once, open Load Game and wait for `KAIHEN IS RUNNING`. Close Civ7 through HOME → X and hold R while opening a supported game. DualBoot selects a menu inside the console entry; the old L-button system interception is not used.
 
-After installation, return to HOME, close Civilization VII with X, reopen it and choose Load Game without rebooting. Follow the panel through IZ2S CORE IS RUNNING and the R-held game launch. PC Link is R + L3; FTP is L + R3.
-
-## Command-line alternatives
-
-Run these from this engine's directory:
-
-```sh
-./iz2sciv.sh prepare-sd
-./iz2sciv.sh build
-./iz2sciv.sh check
-```
-
-These are local operations. The SD output is `dist/iz2sciv-core-sd.zip`. Use the PC panel for initial wireless setup; the old `setup` CLI alias now explains this instead of relying on a developer-specific key path and an unshipped local environment. For an intentionally prepared console session, `./iz2sciv.sh install --host IPv4` installs through an already verified loader; `./iz2sciv.sh launch --host IPv4` sends a one-time launch.
-
-Historical helper names such as `src/kaihen/` and compatibility aliases preserve upstream provenance and ABI relationships. They do not select another runtime or expose an SB4 setup route. Local build, ABI and archive checks do not prove an on-console boot.
+`node tools/persist-build.mjs --chain` rebuilds the native save image. `node tools/check.mjs` checks source and payload limits. Panel tests in `tests/stock-setup.test.cjs` exercise consistency gates, the original save-codec/installer with a simulated filesystem, readback failure and commit failure. They do not execute the hardware-specific activation chain.
 
 ## License
 

@@ -1,10 +1,37 @@
 'use strict';
 // Shared by the save builder, console preflight and PC session. Bump the policy
 // when the boot ABI changes, not when rebuilding a compatible launcher.
-const BOOT_POLICY = 'iz2s.sd-flex.v1';
+const BOOT_POLICY = 'iz2s.stock-kaihen.v1';
 const FIXED_FILES = {bootstrap: 'bootstrap.bin', ro: 'ro/main', core: 'core/main'};
+const BOOTSTRAP_PATHS = Object.freeze(['/kaihen/bin/bootstrap.bin', '/kaihen/bootstrap.bin']);
+// buildNroImage places text at 0x80 in a 0x12000 NRO with a 64 KiB text
+// segment. Leave room for 16-byte alignment and the 20-byte tryWait adapter.
+const BOOTSTRAP_MAX_BYTES = 0xff80 - 32;
 const HEADER_BYTES = {game: 256, launcher: 512, resources: 80};
 const LIMITS = {game: 512 * 1024 * 1024, launcher: 32 * 1024 * 1024, resources: 1024 * 1024 * 1024};
+
+function hasAscii(bytes, text) {
+    const needle = Array.from(text, character => character.charCodeAt(0));
+    outer: for (let at = 0; at <= bytes.length - needle.length; at++) {
+        for (let i = 0; i < needle.length; i++)
+            if (bytes[at + i] !== needle[i]) continue outer;
+        return true;
+    }
+    return false;
+}
+
+// The bootstrap is raw NRO text, not a fixed-size image. Accept compatible
+// kaiHEN rebuilds whose size fits the loader's NRO segment and whose content
+// still targets /kaihen rather than another environment.
+function validateBootstrap(bytes) {
+    if (!bytes || !Number.isSafeInteger(bytes.length) || bytes.length < 128 ||
+        bytes.length > BOOTSTRAP_MAX_BYTES)
+        throw Error('unsupported bootstrap size: ' +
+            (bytes ? bytes.length : 'missing'));
+    if (!hasAscii(bytes, '/kaihen/') || hasAscii(bytes, '/iz2s/'))
+        throw Error('unexpected bootstrap content');
+    return true;
+}
 
 function compatibilityContract(records) {
     const anchors = {};
@@ -81,4 +108,5 @@ function validateMutable(name, header, fileSize) {
     return true;
 }
 
-module.exports = {BOOT_POLICY, FIXED_FILES, HEADER_BYTES, LIMITS, compatibilityContract, validateMutable};
+module.exports = {BOOT_POLICY, FIXED_FILES, BOOTSTRAP_PATHS, BOOTSTRAP_MAX_BYTES,
+    HEADER_BYTES, LIMITS, compatibilityContract, validateBootstrap, validateMutable};

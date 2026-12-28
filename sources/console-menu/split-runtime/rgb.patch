@@ -1,0 +1,134 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_fill.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_fill.hpp
+@@ -59,4 +59,104 @@
+     void WriteXRegister(unsigned i, Wide val) { x[i]=val;dirty|=Word(1)<<i; }
+ };
++// Two common RGB loops have a shared UMULL / LSR / pack tail. Decode once
++// per bounded burst. Constants are copied only from registers the loop
++// cannot overwrite. All intermediate W writes wrap before widening.
++struct RgbProgram {
++    unsigned r{},g{},b{},weight{},phase{};
++    Word changed{},mul[3]{},add[3]{},scale[3]{},advance{},ratio{},unit{};
++    unsigned shift{};
++
++    static constexpr Word dst(Word w){return w&31;}
++    static constexpr Word src(Word w){return (w>>5)&31;}
++    static constexpr Word rhs(Word w){return (w>>16)&31;}
++    static constexpr Word acc(Word w){return (w>>10)&31;}
++    static constexpr Word op(Word base,unsigned d,unsigned n,unsigned m=0){
++        return base | d | (n<<5) | (m<<16);
++    }
++    bool independent(unsigned i) {
++        if(i==31 || (changed&(1u<<i)))return false;
++        changed|=1u<<i;
++        return true;
++    }
++    bool constant(const Scratch& s,unsigned i,Word& value) const {
++        if(changed&(1u<<i))return false;
++        value=Word(s.ReadXRegister(i));
++        return true;
++    }
++    bool tail(const Scratch& s,const Word* p,unsigned out) {
++        const unsigned channels[]={r,g,b};
++        for(unsigned i=0;i<3;i++){
++            const auto c=channels[i],k=rhs(p[i]);
++            if(p[i]!=op(0x9ba07c00u,c,c,k) || !constant(s,k,scale[i]))return false;
++        }
++        return p[3]==op(0xd367fc00u,r,r) && p[4]==op(0xd367fc00u,g,g) &&
++               p[5]==op(0x53103c00u,r,r) && p[6]==op(0x2a002000u,g,r,g) &&
++               p[7]==op(0xd367fc00u,b,b) && p[8]==op(0x32081c00u,b,b) &&
++               p[9]==op(0x2a000000u,out,g,b);
++    }
++    bool gradient(const Scratch& s,const Word* p,unsigned length,unsigned idx,unsigned base) {
++        if(length!=20)return false;
++        weight=dst(p[0]); phase=src(p[0]); b=dst(p[3]); r=dst(p[4]); g=dst(p[5]);
++        for(unsigned i:{weight,phase,b,r,g})if(!independent(i))return false;
++        if(changed&((1u<<idx)|(1u<<base)))return false;
++        // The index changes between iterations. Never fold it into a constant.
++        changed|=1u<<idx;
++        advance=(p[1]>>10)&4095u;
++        shift=(p[2]>>16)&63u;
++        if(p[0]!=op(0x9ba07c00u,weight,phase,rhs(p[0])) || !constant(s,rhs(p[0]),ratio) ||
++           p[1]!=op(0x11000000u|(advance<<10),phase,phase) ||
++           p[2]!=op(0xd340fc00u|(shift<<16),weight,weight) ||
++           p[3]!=op(0x4b000000u,b,src(p[3]),weight) || !constant(s,src(p[3]),unit))return false;
++        const unsigned products[]={r,g,weight},channels[]={r,g,b};
++        for(unsigned i=0;i<3;i++){
++            Word a=p[4+i],z=p[7+i];
++            if(a!=op(0x1b007c00u,products[i],weight,rhs(a)) ||
++               z!=op(0x1b000000u|(products[i]<<10),channels[i],b,rhs(z)) ||
++               !constant(s,rhs(a),mul[i]) || !constant(s,rhs(z),add[i]))return false;
++        }
++        const bool ok=tail(s,p+10,g);
++        changed&=~(1u<<idx);
++        return ok;
++    }
++    bool filter(const Scratch& s,const Word* p,unsigned length,unsigned idx,unsigned base,
++                unsigned offset,unsigned input) {
++        if(length!=16)return false;
++        r=dst(p[0]); g=dst(p[1]); b=input;
++        for(unsigned i:{r,g,b})if(!independent(i))return false;
++        if(changed&((1u<<idx)|(1u<<offset)|(1u<<base)))return false;
++        changed|=(1u<<idx)|(1u<<offset);
++        if(p[0]!=op(0xd3505c00u,r,b) || p[1]!=op(0xd3483c00u,g,b) ||
++           p[2]!=op(0x12001c00u,b,b))return false;
++        const unsigned channels[]={r,g,b};
++        for(unsigned i=0;i<3;i++){
++            Word a=p[3+i];
++            if(a!=op(0x1b000000u|(acc(a)<<10),channels[i],channels[i],rhs(a)) ||
++               !constant(s,rhs(a),mul[i]) || !constant(s,acc(a),add[i]))return false;
++        }
++        const bool ok=tail(s,p+6,b);
++        changed&=~((1u<<idx)|(1u<<offset));
++        return ok;
++    }
++    void pack(Scratch& s,Word red,Word green,Word blue,unsigned out) const {
++        s.x[r]=Word((Wide(red)*scale[0])>>39)<<16;
++        s.x[g]=Word(s.x[r]) | (Word((Wide(green)*scale[1])>>39)<<8);
++        s.x[b]=Word((Wide(blue)*scale[2])>>39)|0xff000000u;
++        s.x[out]=s.x[g]|s.x[b];
++        s.dirty|=changed;
++    }
++    void shade(Scratch& s) const {
++        const Word x=Word(s.x[phase]);
++        const Word t=Word((Wide(x)*ratio)>>shift),u=unit-t;
++        s.x[phase]=x+advance;
++        s.x[weight]=t*mul[2];
++        pack(s,t*mul[0]+u*add[0],t*mul[1]+u*add[1],t*mul[2]+u*add[2],g);
++    }
++    void tint(Scratch& s) const {
++        const Word x=Word(s.x[b]);
++        pack(s,((x>>16)&255)*mul[0]+add[0],((x>>8)&255)*mul[1]+add[1],
++             (x&255)*mul[2]+add[2],b);
++    }
++};
++
+ template<class Registers,class Writer,class Cancel>
+ unsigned pixels(Registers& r, Wide pc, const Word* code,unsigned length,unsigned budget,
+@@ -84,7 +184,10 @@
+     if(times<2 || address>UINT64_MAX-4*times || initial>UINT32_MAX-times)return 0;
+     Word data[64];
++    RgbProgram program;
++    const bool gradient=program.gradient(state,code,store,idx,base);
+     for(unsigned j=0;j<times;j++){
+         if(cancel())return 0;
+-        for(unsigned n=0;n<store;n++)if(!SplitScalar::execute(state,code[n]))return 0;
++        if(gradient)program.shade(state);
++        else for(unsigned n=0;n<store;n++)if(!SplitScalar::execute(state,code[n]))return 0;
+         if(state.dirty&((1u<<idx)|(1u<<base)))return 0;
+         data[j]=Word(state.ReadXRegister(color));
+@@ -158,4 +261,6 @@
+     if(cancel() || !read(address,data,4*times))return 0;
+     Word left{},right{};
++    RgbProgram program;
++    const bool filter=program.filter(state,code+3,store-3,idx,base,offset,input);
+     for(unsigned j=0;j<times;j++){
+         if(cancel())return 0;
+@@ -163,5 +268,6 @@
+         state.x[idx]=initial+j+1;
+         state.x[input]=data[j];
+-        for(unsigned n=3;n<store;n++)if(!SplitScalar::execute(state,code[n]))return 0;
++        if(filter)program.tint(state);
++        else for(unsigned n=3;n<store;n++)if(!SplitScalar::execute(state,code[n]))return 0;
+         if(state.dirty&((1u<<idx)|(1u<<base)|(1u<<offset)))return 0;
+         data[j]=Word(state.ReadXRegister(code[store]&31));

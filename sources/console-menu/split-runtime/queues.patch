@@ -1,0 +1,406 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_branch.hpp
+@@ -2,4 +2,5 @@
+ #pragma once
+ #include "split_scalar.hpp"
++#include "split_zero.hpp"
+ #include <cstring>
+ namespace Ns1::SplitBranch {
+@@ -100,5 +101,9 @@
+     while (count<budget && next-first<4*words && !(next&3) && !pending()) {
+         const Wide here=next;
+-        const Word current=code[(here-first)/4];
++        const auto index=(here-first)/4;
++        const Word current=code[index];
++        // Leave ADD + DC ZVA intact for the page-aware bulk zero decoder.
++        if (current==SplitZero::loop[0] && index+1<words &&
++            code[index+1]==SplitZero::loop[1]) break;
+         // Give the existing packed pixel paths first refusal on a loop
+         // back-edge. Consuming their opening ALU op here would break the
+@@ -123,4 +128,24 @@
+ bool copy(Registers& r,std::uint32_t op) {
+     static_assert(sizeof(Vector)==16);
++    // TBL/TBX use 1..4 consecutive 16-byte vectors, wrapping at V31.
++    // All reads precede writeback, including for an aliased destination.
++    if((op&0xbfe08c00u)==0x0e000000u) {
++        const unsigned d=op&31,n=(op>>5)&31,m=(op>>16)&31;
++        const unsigned bytes=16*(1+((op>>13)&3)),lanes=(op&(1u<<30))?16:8;
++        std::uint8_t out[16]{};
++        const auto& indices=r.ReadVRegister(m);
++        const auto& previous=r.ReadVRegister(d);
++        for(unsigned i=0;i<lanes;++i) {
++            unsigned key=indices.GetBytes()[i];
++            if(key<bytes) {
++                const auto& table=r.ReadVRegister((n+key/16)&31);
++                out[i]=table.GetBytes()[key%16];
++            } else if(op&0x1000u)out[i]=previous.GetBytes()[i];
++        }
++        Vector result{};
++        std::memcpy(&result,out,sizeof(out));
++        r.WriteVRegister(d,result);
++        return true;
++    }
+     if((op&0xffe0fc00u)!=0x5e000400u) return false;
+     const unsigned imm=(op>>16)&31;
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -5,4 +5,5 @@
+ #include <cstring>
+ #include <memory>
++#include <new>
+ #include <mutex>
+ #include "split_runtime_mailbox.h"
+@@ -10,4 +11,158 @@
+ namespace Ns1 {
+ using PanePixels = std::array<uint8_t,NS1_SPLIT_FRAME_BYTES>;
++
++// State owned by one virtual channel. No host device or driver method is
++// called by this decoder. A failed submission discards the staged copy.
++struct SplitQueue {
++    static constexpr unsigned max_words=8192;
++    struct State {
++        std::array<uint32_t,0xe00> graphics{};
++        std::array<uint32_t,0x200> compute{};
++        std::array<uint32_t,8192> code{};
++        std::array<uint32_t,128> start{},length{};
++        std::array<std::array<uint32_t,256>,8> roots{};
++        std::array<std::array<uint32_t,16>,5> bindings{};
++        unsigned cursor=0;
++        // Only passive render state. Launch, draw, indirect and DMA methods
++        // must have specific handlers; never interpret them as register writes.
++        bool Set(unsigned method,uint32_t value) {
++            if(method==0x40 || method==0x44 || method==0x451 || method==0x3e0)
++                return value==0;
++            if(method==0x5aa || method==0x5e5){
++                const unsigned version=method==0x5aa?3:2;
++                if((value>>16)>version || (value&65535)<version)return false;
++            } else if(method>=0x904 && method<=0x924 && (method-0x904)%8==0){
++                const unsigned group=(method-0x904)/8,slot=(value>>4)&31;
++                if(slot>=16)return false;
++                bindings[group][slot]=value;
++            } else if((method>=0x90 && method<0x98) || (method>=0xa0 && method<0xad) ||
++                      (method>=0x380 && method<=0x3bc && method%4==0) ||
++                      (method>=0x438 && method<=0x43c) || (method>=0x678 && method<0x680) ||
++                      (method>=0x700 && method<=0x77c && method%4==0) ||
++                      (method>=0x8e0 && method<=0x8e2) ||
++                      (method>=0xd00 && method<0xe00)) {
++                // Tables, scissor, thresholds, compression, vertex streams,
++                // constant buffer selector and per-channel scratch words.
++            } else switch(method) {
++            case 0x83: case 0x86: case 0xb4: case 0xc0: case 0xc3: case 0xc8:
++            case 0x15d: case 0x1df: case 0x359: case 0x35a: case 0x365:
++            case 0x367: case 0x36d: case 0x37a: case 0x37e: case 0x37f:
++            case 0x3e1: case 0x3e2: case 0x3e4: case 0x3eb: case 0x3f7:
++            case 0x400: case 0x433: case 0x43f: case 0x44e: case 0x44f:
++            case 0x450: case 0x47c: case 0x487: case 0x48d: case 0x4a4:
++            case 0x4b5: case 0x4b6: case 0x4b7: case 0x4b9: case 0x4bb:
++            case 0x4cf: case 0x4d7: case 0x4ea: case 0x4eb: case 0x50e:
++            case 0x514: case 0x515: case 0x545: case 0x546: case 0x547:
++            case 0x548: case 0x54d: case 0x556: case 0x565: case 0x573:
++            case 0x579: case 0x581: case 0x584: case 0x593: case 0x596:
++            case 0x597: case 0x5a2: case 0x5ad: case 0x644: case 0x649:
++            case 0x64b: case 0x64f: case 0x652: case 0x653: case 0x65a:
++            case 0x65b: case 0x65f: case 0x670: case 0x673: case 0x980:
++                break;
++            default:return false;
++            }
++            graphics[method]=value;
++            return true;
++        }
++        // MME state is entirely virtual. The emulated configuration mailbox
++        // handles masked updates locally. Its keys are never host addresses.
++        struct Setting {uint32_t key{},bits{};bool used{};};
++        std::array<Setting,16> settings{};
++        bool Emit(unsigned m,uint32_t v) {
++            if(m!=0x2310/4)return Set(m,v);
++            for(auto& s:settings)if(!s.used || s.key==v) {
++                s.key=v;s.used=true;
++                s.bits=(s.bits&~graphics[0xd02])|(graphics[0xd01]&graphics[0xd02]);
++                graphics[0xd00]=1;
++                return true;
++            }
++            return false;
++        }
++        // A bounded TU104-style state macro. Decode only the register,
++        // control and output operations used for context initialization.
++        bool Run(unsigned id,const uint32_t* args,unsigned argc,unsigned& budget) {
++            if(id>=start.size() || !length[id] || !args ||
++               start[id]>code.size() || length[id]>code.size()-start[id])return false;
++            uint32_t r[24]{};
++            unsigned method=0,inc=0,used=0;
++            int pc=0;
++            bool end=false;
++            while(budget && pc>=0 && unsigned(pc)<length[id]/3) {
++                --budget;
++                const auto* p=code.data()+start[id]+pc*3;
++                const auto ins=(__uint128_t(p[0])<<64)|(uint64_t(p[1])<<32)|p[2];
++                auto field=[&](unsigned at,unsigned size){
++                    return unsigned(ins>>at)&((1u<<size)-1);
++                };
++                if(field(1,4))return false; // Predicated operations are unsupported.
++                const unsigned imm[]={field(30,16),field(66,16)};
++                const unsigned output[]={field(82,3),field(85,4),field(89,3),field(92,4)};
++                const unsigned src[]={field(20,5),field(25,5),field(56,5),field(61,5)};
++                bool load[2]{};
++                for(auto x:src)if(x==28 || x==29)load[x-28]=true;
++                for(auto x:output)if(x==3 || x==4)load[x-3]=true;
++                if(load[1] && !load[0])return false;
++                const unsigned take=load[0]+load[1];
++                if(take>argc-used)return false;
++                const uint32_t pair=(imm[0]<<16)|imm[1];
++                uint32_t value[11]={0,0,0,load[0]?args[used]:0,load[1]?args[used+1]:0,
++                    imm[0],imm[1],0,imm[0]>>12,imm[1]>>12,pair};
++                used+=take;
++                int next=pc+1;
++                for(unsigned i=0;i<2;++i) {
++                    unsigned op=field(10+36*i,5),dst=field(15+36*i,5);
++                    if(dst>24 || src[2*i]>29 || src[2*i+1]>29)return false;
++                    auto reg=[&](unsigned n)->uint32_t{
++                        if(n<24)return r[n];
++                        if(n==24)return 0;
++                        if(n<=26)return static_cast<int16_t>(imm[i^(n-25)]);
++                        if(n==27)return pair;
++                        return value[n-25];
++                    };
++                    const uint32_t a=reg(src[2*i]),b=reg(src[2*i+1]);
++                    auto& result=value[1+i];
++                    switch(op) {
++                    case 0:result=a+b;break;
++                    case 2:result=a-b;break;
++                    case 12:result=a&b;break;
++                    case 14:result=a|b;break;
++                    case 15:result=a^b;break;
++                    case 22:
++                        if(a+b>=graphics.size())return false;
++                        result=graphics[a+b];break;
++                    case 24:
++                        if(dst!=24 || !(imm[i]&0x8000))return false;
++                        next=pc+int(imm[i]&32767);break;
++                    case 29:
++                        if(dst!=24)return false;
++                        if((a==b)==bool(imm[i]&0x8000))
++                            next=pc+int((imm[i]&0x1fff)^0x1000)-4096;
++                        break;
++                    default:return false;
++                    }
++                    if(dst<24)r[dst]=result;
++                }
++                for(unsigned i=0;i<4;i++) {
++                    const auto index=output[i];
++                    if(!index)continue;
++                    if(index==7 || index>=11)return false;
++                    if(i&1) {
++                        if(!Emit(method,value[index]))return false;
++                        method+=inc;
++                    } else {
++                        method=value[index]&4095;
++                        inc=(value[index]>>12)&15;
++                    }
++                }
++                // A parameterless NVK invocation still carries one zero word.
++                if(end)return used==argc || (!used && argc==1 && !args[0]);
++                end=field(0,1);
++                pc=next;
++            }
++            return false;
++        }
++    };
++    std::unique_ptr<State> state;
++};
+
+ // One imported address space per emulated guest. The service holds no
+@@ -43,9 +198,9 @@
+         return true;
+     }
+-    // CPU-side C797 semaphore releases. Decode an entire bounded batch
+-    // before writing any guest memory. Never send unsupported methods to
+-    // the Maxwell renderer. Only an owned linear mapping is addressable.
++    // Decode an entire bounded batch before writing any guest memory.
++    // Commands outside this subset never reach the Maxwell renderer.
+     template<class Memory>
+-    bool ExecuteReleases(Memory& memory,const uint32_t* entries,size_t count) {
++    bool ExecuteReleases(Memory& memory,const uint32_t* entries,size_t count,
++                         SplitQueue* queue=nullptr) {
+         if(!entries || !count || count>16)return false;
+         std::scoped_lock lk{guard};
+@@ -58,46 +213,104 @@
+             return 0;
+         };
+-        struct Release {uint64_t address;uint32_t value;};
+-        std::array<Release,32> releases{};
+-        size_t n=0;
+-        bool selected=false;
+-        uint32_t regs[3]{},written=0;
++        struct Pending {uint64_t address;unsigned offset,words;};
++        std::array<Pending,64> writes{};
++        std::array<uint32_t,256> small;
++        std::unique_ptr<uint32_t[]> large;
++        unsigned total=0;
++        for(size_t e=0;e<count;++e) {
++            const uint32_t high=entries[2*e+1];
++            const unsigned size=(high>>10)&0x1fffff;
++            if((high&0x300)!=0x200 || !size || size>SplitQueue::max_words-total)return false;
++            total+=size;
++        }
++        if(total>small.size()) {
++            large.reset(new(std::nothrow) uint32_t[total]);
++            if(!large)return false;
++        }
++        auto* words=large?large.get():small.data();
++        std::unique_ptr<SplitQueue::State> staged;
++        unsigned offset=0,n=0,budget=2048;
++        bool selected[2]{},released=false;
+         for(size_t e=0;e<count;++e) {
+             const auto low=entries[e*2],high=entries[e*2+1];
+             const uint64_t va=(uint64_t(high&255)<<32)|low;
+-            const size_t length=(high>>10)&0x1fffff;
+-            std::array<uint32_t,256> words;
+-            if(!length || length>words.size() || (high&0x300)!=0x200)return false;
++            const unsigned length=(high>>10)&0x1fffff;
+             const auto address=translate(va,length*4);
+-            if(!address || !memory.ReadBlock(address,words.data(),length*4))return false;
+-            for(size_t pos=0;pos<length;) {
+-                const auto header=words[pos++];
++            if(!address || !memory.ReadBlock(address,words+offset,length*4))return false;
++            const auto limit=offset+length;
++            while(offset<limit) {
++                const auto header=words[offset++];
+                 const unsigned opcode=header>>29, payload=(header>>16)&8191;
+-                if((header&0xe000) || (opcode!=1 && opcode!=4))return false;
+-                unsigned method=header&8191;
++                const unsigned sub=(header>>13)&7,method=header&8191;
++                if(sub>1 || (opcode!=1 && opcode!=4 && opcode!=5))return false;
+                 const unsigned num=opcode==4?1:payload;
+-                if(!num || (opcode==1 && num>length-pos))return false;
+-                for(unsigned j=0;j<num;++j,++method) {
+-                    const uint32_t value=opcode==4?payload:words[pos++];
+-                    if(method==0 && value==0xc797 && !written){selected=true;continue;}
+-                    if(!selected)return false;
+-                    if((method==0x451 || method==0x3e0) && !value)continue;
+-                    if(method>=0x6c0 && method<=0x6c2) {
+-                        regs[method-0x6c0]=value;
+-                        written|=1u<<(method-0x6c0);
+-                        continue;
+-                    }
+-                    if(method!=0x6c3 || value!=0x1000f010 || written!=7 || n==releases.size())
+-                        return false;
+-                    const auto dest=translate((uint64_t(regs[0])<<32)|regs[1],4);
++                if(!num || (opcode!=4 && num>limit-offset))return false;
++                const auto pos=offset;
++                const uint32_t* data=opcode==4?&payload:words+pos;
++                if(opcode!=4)offset+=num;
++                if(method==0) {
++                    if(opcode!=1 || num!=1 || *data!=(sub?0xc7c0u:0xc797u))return false;
++                    selected[sub]=true;
++                    continue;
++                }
++                if(!selected[sub])return false;
++                if(!sub && (method==0x451 || method==0x3e0)) {
++                    if(num!=1 || *data || opcode==5)return false;
++                    continue;
++                }
++                if(!sub && method==0x6c0) {
++                    if(opcode!=1 || num!=4 || data[3]!=0x1000f010 || n>=writes.size())return false;
++                    auto dest=translate((uint64_t(data[0])<<32)|data[1],4);
+                     if(!dest)return false;
+-                    releases[n++]={dest,regs[2]};
+-                    written=0;
++                    writes[n++]={dest,pos+2,1};
++                    released=true;
++                    continue;
++                }
++                if(!queue || released)return false;
++                if(!staged) {
++                    staged.reset(new(std::nothrow) SplitQueue::State{});
++                    if(!staged)return false;
++                    if(queue->state)*staged=*queue->state;
++                }
++                auto& s=*staged;
++                if(sub) {
++                    if(opcode!=1 || num!=2 || (method!=0xa8 && method!=0x1ec))return false;
++                    s.compute[method]=data[0];s.compute[method+1]=data[1];
++                } else if(opcode==1 && method==0x47 && num==2) {
++                    if(data[0]>=s.start.size() || data[1]>=s.code.size())return false;
++                    s.cursor=data[0];
++                    s.start[s.cursor]=data[1];
++                    s.length[s.cursor]=0;
++                } else if(opcode==5 && method==0x45) {
++                    if(data[0]!=s.start[s.cursor] || num<4 || (num-1)%3 ||
++                       num-1>s.code.size()-data[0])return false;
++                    s.length[s.cursor]=num-1;
++                    std::memcpy(s.code.data()+data[0],data+1,4*(num-1));
++                } else if(opcode==5 && method>=0xe00 && !(method&1)) {
++                    if(!s.Run((method-0xe00)/2,data,num,budget))return false;
++                } else if(opcode==5 && method==0x141) {
++                    unsigned at=data[0]>>8;
++                    if((data[0]&~0xff07u) || num<2 || num-1>256-at)return false;
++                    std::memcpy(s.roots[data[0]&7].data()+at,data+1,4*(num-1));
++                } else if(opcode==5 && method==0x8e3) {
++                    const unsigned size=s.graphics[0x8e0],at=data[0],bytes=4*(num-1);
++                    if(size>0x1ffff || !bytes || (at&3) || at>size || bytes>size-at ||
++                       n>=writes.size() || s.graphics[0x8e1]>255)return false;
++                    auto cb=(uint64_t(s.graphics[0x8e1])<<32)|s.graphics[0x8e2];
++                    auto dest=translate(cb+at,bytes);
++                    if(!dest)return false;
++                    writes[n++]={dest,pos+1,num-1};
++                } else {
++                    if(opcode==5)return false;
++                    for(unsigned j=0;j<num;++j)
++                        if(!s.Set(method+j,data[j]))return false;
+                 }
+             }
+         }
+-        if(!n || written)return false;
+-        for(size_t j=0;j<n;++j)
+-            if(!memory.WriteBlock(releases[j].address,&releases[j].value,4))return false;
++        if(!released)return false;
++        for(unsigned j=0;j<n;++j)
++            if(!memory.WriteBlock(writes[j].address,words+writes[j].offset,writes[j].words*4))
++                return false;
++        if(staged)queue->state=std::move(staged);
+         return true;
+     }
+@@ -159,4 +372,5 @@
+         uint32_t producer{};
+         bool semaphore_class{}, queue_error{};
++        std::shared_ptr<SplitQueue> queue{};
+     };
+     std::array<Channel,32> channels{};
+@@ -235,5 +449,5 @@
+     }
+     static std::shared_ptr<SplitSpace> SemaphoreSpace(const void* key,int fd,const void* gpu,
+-                                                      bool bind=false) {
++                                                      bool bind=false,std::shared_ptr<SplitQueue>* out=nullptr) {
+         std::scoped_lock guard{registry_lock};
+         auto* p=Find(key);
+@@ -241,5 +455,9 @@
+         if(!ch || !gpu || !ch->producer || ch->group<0 || ch->address_space!=gpu ||
+            p->gpu!=gpu || !p->space || ch->semaphore_class==bind)return {};
+-        if(bind)ch->semaphore_class=true;
++        if(bind) {
++            ch->queue=std::make_shared<SplitQueue>();
++            ch->semaphore_class=true;
++        }
++        if(out)*out=ch->queue;
+         return p->space;
+     }
+--- a/platform/horizon-arm64/native-portable-v1/split-services.patch
++++ b/platform/horizon-arm64/native-portable-v1/split-services.patch
+@@ -703,0 +704,17 @@
++--- nvdrv/devices/nvhost_gpu.cpp
+++++ nvdrv/devices/nvhost_gpu.cpp
++@@ -175,5 +175,6 @@
++         std::memcpy(entries.data(),inline_input.data(),inline_input.size());
++         std::scoped_lock lock{channel_mutex};
++-        auto space=D::SemaphoreSpace(&system,fd,channel_state->memory_manager.get());
+++        std::shared_ptr<Ns1::SplitQueue> queue;
+++        auto space=D::SemaphoreSpace(&system,fd,channel_state->memory_manager.get(),false,&queue);
++         const auto found=sessions.find(fd);
++         if(!space || D::QueueStatus(&system,fd) || found==sessions.end())return NvResult::InvalidState;
++@@ -184,5 +185,5 @@
++         if(timeline.GetGuestSyncpointValue(channel_syncpoint)!=start ||
++            timeline.GetHostSyncpointValue(channel_syncpoint)!=start)return NvResult::Busy;
++-        if(!space->ExecuteReleases(session->process->GetMemory(),entries.data(),ctrl[2])) {
+++        if(!space->ExecuteReleases(session->process->GetMemory(),entries.data(),ctrl[2],queue.get())) {
++             D::QueueStatus(&system,fd,true);
++             error_notifier_event->Signal();

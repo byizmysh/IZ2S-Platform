@@ -1,0 +1,19 @@
+--- a/platform/horizon-arm64/native-portable-v1/split_pad_delivery.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_pad_delivery.hpp
+@@ -74,5 +74,7 @@
+                         window_start=last_frame;
+                         extra=interval+MaxDelay;
+-                        if (extra>SlowLimit) extra=SlowLimit;
++                        // Cadence is bounded above. Preserve the 250 ms
++                        // jitter allowance even near that boundary. Bound
++                        // the released pulse separately from the frame.
+                     }
+                 }
+@@ -84,5 +86,6 @@
+         }
+         if (released && (now<release || (now-release>=MaxDelay &&
+-            (extra<=MaxDelay || now<window_start || now-window_start>=extra)))) cancel();
++            (now-release>=SlowLimit || extra<=MaxDelay ||
++             now<window_start || now-window_start>=extra)))) cancel();
+         if (pending) {
+             published[current]=slot;

@@ -1,0 +1,240 @@
+--- a/platform/horizon-arm64/native-portable-v1/source/core/reservation_coherence.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/core/reservation_coherence.cpp
+@@ -27,5 +27,53 @@
+     Detail::Resolver quantum_resolver;
+     std::atomic<bool> registered{true};
++#if defined(NS1_SPLIT_TRACE_DISPLAY)
++    // Host diagnostic only. Track all recent NPad button field locations,
++    // including neutral publications. Do not consume events in this trace.
++    using TraceSlot=SplitPad::Delivery::Slot;
++    std::array<TraceSlot,SplitPad::Delivery::Slots> trace_slots{};
++    unsigned trace_at{}, trace_count{};
++    std::uint64_t trace_low=UINT64_MAX, trace_high{}, trace_poll{}, trace_buttons{};
++    std::uint32_t trace_route{};
++    long long trace_last{-1};
++    static long long trace_time() {
++        return std::chrono::duration_cast<std::chrono::milliseconds>(
++            SplitPad::Delivery::Clock::now().time_since_epoch()).count();
++    }
++    void trace_sample(TraceSlot slot,std::uint64_t poll,std::uint64_t buttons,
++                      std::uint32_t route,std::uint64_t effective) {
++        trace_slots[trace_at]=slot;
++        if (++trace_at==trace_slots.size()) trace_at=0;
++        if (trace_count<trace_slots.size()) ++trace_count;
++        trace_low=std::min({trace_low,slot.full,slot.legacy});
++        trace_high=std::max({trace_high,slot.full,slot.legacy});
++        if (trace_buttons!=effective || trace_route!=route || delivery.released!=trace_release)
++            std::fprintf(stderr,"split-pad-publish owner=%p ms=%lld poll=%llu raw=%llu buttons=%llu released=%d route=%x\n",
++                static_cast<void*>(this),trace_time(),(unsigned long long)poll,
++                (unsigned long long)buttons,(unsigned long long)effective,int(delivery.released),route);
++        trace_buttons=effective;
++        trace_poll=poll;
++        trace_route=route;
++        trace_release=delivery.released;
++    }
++    bool trace_release{};
++    void trace_read(std::uint64_t start,std::size_t bytes) {
++        if (bytes<2 || start>trace_high || (start<trace_low && trace_low-start>bytes-2)) return;
++        auto covers=[&](std::uint64_t field) {return field>=start && field-start<=bytes-2;};
++        for(unsigned i=0;i<trace_count;++i) {
++            if (!covers(trace_slots[i].full) && !covers(trace_slots[i].legacy)) continue;
++            auto ms=trace_time();
++            if(ms!=trace_last || delivery.pending)
++                std::fprintf(stderr,"split-pad-read owner=%p ms=%lld poll=%llu buttons=%llu pending=%llu released=%d\n",
++                    static_cast<void*>(this),ms,(unsigned long long)trace_poll,(unsigned long long)trace_buttons,
++                    (unsigned long long)delivery.pending,int(delivery.released));
++            trace_last=ms;
++            break;
++        }
++    }
++#endif
+     void note(std::uint64_t offset, std::size_t bytes) {
++#if defined(NS1_SPLIT_TRACE_DISPLAY)
++        trace_read(offset,bytes);
++#endif
+         if (!delivery.pending) return;
+         const bool deferred=delivery.released;
+@@ -765,7 +813,9 @@
+     }
+     const auto route=sample.attributes&NS1_SPLIT_PAD_ROUTE;
++#if !defined(NS1_SPLIT_TRACE_DISPLAY)
+     if (!(route&NS1_SPLIT_PAD_ACTIVE) || (!buttons && !id->delivery.pending)) {
+         return id->delivery.sample(buttons,route,{},Delivery::Clock::now());
+     }
++#endif
+     const auto a=owner->storage.ReverseLookup(full,8);
+     const auto b=owner->storage.ReverseLookup(legacy,8);
+@@ -774,7 +824,11 @@
+         return buttons;
+     }
+-    return id->delivery.sample(buttons,route,{a.physical_offset,b.physical_offset},
+-                               Delivery::Clock::now());
+-}
+-}
+-#endif
++    const Delivery::Slot slot{a.physical_offset,b.physical_offset};
++    const auto result=id->delivery.sample(buttons,route,slot,Delivery::Clock::now());
++#if defined(NS1_SPLIT_TRACE_DISPLAY)
++    id->trace_sample(slot,sample.samples,buttons,route,result);
++#endif
++    return result;
++}
++}
++#endif
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/arm_vixl.cpp
+@@ -493,4 +493,34 @@
+     const auto pending=[&]{return p->interrupt.load(std::memory_order_acquire);};
+ #if defined(NS1_DUAL_NRO_PROFILE) || defined(NS1_SPLIT_TERMINAL_FAULTS)
++    // Packed copies and repeated word stores use the same guarded I/O
++    // as ordinary Split bursts. Failed attempts resume in the decoder.
++    if(batch && (w&0xffc00000u)==0xb9400000u && budget>=8) {
++     const auto* head=snapshot.data()+window.index;
++     const auto available=window.words-window.index;
++     const auto load=[&](u64 addr,u32* data,unsigned bytes){
++           auto r=GuestAccessRetry::Read(p->memory,*p->bus,addr,data,bytes,false,
++               GuestAccessRetry::Boundary::BeforeInstruction,pending);
++           return r.status && *r.status==CoreReservations::Status::Ok;};
++     const auto save=[&](u64 addr,const u32* data,unsigned bytes){
++           auto r=GuestAccessRetry::Write(p->memory,*p->bus,addr,data,bytes,
++               GuestAccessRetry::Boundary::BeforeInstruction,pending);
++           return r.status && *r.status==CoreReservations::Status::Ok;
++        };
++     u64 after=pc;
++     unsigned last=3;
++     auto steps=SplitFill::words(p->sim,pc,head,available,unsigned(budget),load,save,pending,after);
++     if(!steps && available>=15 && budget>=15 &&
++        (w&0xfffffc00u)==0xb9400000u && (w&31)==((w>>5)&31)) {
++      const unsigned first=(head[3]&0xfffffc00u)==0x32081c00u ? 7u : 6u;
++      steps=SplitCopy::run(p->sim,pc,head,available,unsigned(budget),load,save,pending,after,first);
++      last=2*first+2;
++     }
++     if(steps){
++      p->lastPc=pc+4*last;p->lastWord=head[last];
++      p->sim.WritePc(reinterpret_cast<const Instruction*>(after),Simulator::NoBranchLog);
++      p->retired+=steps;i+=steps-1;
++      continue;
++     }
++    }
+     // Only the read/register decoder may run under the CPU bus. Stores,
+     // services, barriers and the full simulator always regain control
+@@ -672,5 +702,11 @@
+ #if defined(NS1_DUAL_NRO_PROFILE) || defined(NS1_SPLIT_TERMINAL_FAULTS)
+      if(batch && consumed<budget && !(next&3) && next-window.first<4*window.words) {
+-      if(const auto steps=series(snapshot[(next-window.first)/4],next,unsigned(budget-consumed))){
++      const auto idx=unsigned((next-window.first)/4);
++      const auto op=snapshot[idx];
++      if((op&0xffc00000u)==0xb9400000u && idx+1<window.words &&
++         (snapshot[idx+1]&0xfffffc00u)==0xb8004400u)continue;
++      if((op&0xfffffc00u)==0xb9400000u && (op&31)==((op>>5)&31) &&
++         idx+1<window.words && (snapshot[idx+1]&0xffe0fc00u)==0x8b000800u)continue;
++      if(const auto steps=series(op,next,unsigned(budget-consumed))){
+        p->sim.WritePc(reinterpret_cast<const Instruction*>(next),Simulator::NoBranchLog);
+        p->retired+=steps;i+=steps;
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_copy.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_copy.hpp
+@@ -61,5 +61,14 @@
+ template<class Registers,class Reader,class Writer,class Cancel>
+ unsigned run(Registers& r, Wide pc, const Word* code, unsigned words, unsigned budget,
+-             Reader&& read, Writer&& write, Cancel&& cancel, Wide& next) {
++             Reader&& read, Writer&& write, Cancel&& cancel, Wide& next, unsigned first=0) {
++    // A peeled first pixel has the same load, address, optional alpha,
++    // store and compare as the loop body. It skips the offset increment.
++    const auto* head=code;
++    if(first) {
++        if(budget>1536 || (first!=6 && first!=7) || words<first+9 || (pc&3) ||
++           (pc&4095)+4*(2*first+3)>4096)return 0;
++        code+=first;
++        words-=first;
++    }
+     if(words<9 || (code[0]&0xffe0fc00u)!=0x0b000000u) return 0;
+     const auto offset=code[0]&31, stride=(code[0]>>16)&31;
+@@ -74,4 +83,11 @@
+     const bool alpha=code[6]==(0x32081c00u|(pixel<<5)|pixel);
+     const unsigned body=9+unsigned(alpha);
++    if(first) {
++        if(first+3!=body || budget<first+body ||
++           !std::equal(head,head+first-1,code+3) ||
++           (head[first-1]&0xff00001fu)!=0x54000000u)return 0;
++        // There are at least two pixels. The first B.EQ cannot be taken.
++        budget+=3;
++    }
+     if(words<body || budget<2*body ||
+        code[body-3]!=(0xb81fc000u|(tmp<<5)|pixel) ||
+@@ -92,10 +108,13 @@
+     const unsigned times=unsigned(std::min<Wide>({64,budget/body,end-pos}));
+     const unsigned bytes=4*times;
+-    if(times<2 || delta>UINT32_MAX-bytes || x(source)+x(row)>UINT64_MAX-delta-4 ||
++    const unsigned increment=first ? 0 : 4;
++    const unsigned advance=bytes-4+increment;
++    if(times<2 || delta>UINT32_MAX-advance || x(source)+x(row)>UINT64_MAX-delta-increment ||
+        x(dst)>UINT64_MAX-4*pos)return 0;
+     // ADD forms the end pointer for each pixel. STUR uses [tmp,#-4].
+     const Wide first_end=x(dst)+4*pos;
+     if(first_end<4)return 0;
+-    const Wide from=x(source)+x(row)+delta+4, to=first_end-4;
++    const Wide from=x(source)+x(row)+delta+increment, to=first_end-4;
++    if(first && x(pixel)!=from)return 0;
+     if(((from|to)&3) || from>UINT64_MAX-bytes || to>UINT64_MAX-bytes ||
+        (from&4095)+bytes>4096 || (to&4095)+bytes>4096 ||
+@@ -106,10 +125,10 @@
+     if(cancel() || !write(to,data.data(),bytes))return 0;
+     r.WriteXRegister(index,pos+times);
+-    r.WriteXRegister(offset,delta+bytes);
++    r.WriteXRegister(offset,delta+advance);
+     r.WriteXRegister(pixel,data[times-1]);
+     r.WriteXRegister(tmp,to+bytes);
+     r.ReadNzcv().SetRawValue(SplitBranch::compare(x(left),x(right)));
+-    next=pos+times==end ? pc+4*body : pc;
+-    return times*body;
++    next=pc+4*first+(pos+times==end?4*body:0);
++    return times*body-(first?3:0);
+ }
+ }
+--- a/platform/horizon-arm64/native-portable-v1/source/cpu/split_fill.hpp
++++ b/platform/horizon-arm64/native-portable-v1/source/cpu/split_fill.hpp
+@@ -5,4 +5,5 @@
+ #include <cstdint>
+ #include "split_scalar.hpp"
++#include "split_branch.hpp"
+
+ namespace Ns1::SplitFill {
+@@ -287,2 +288,38 @@
+ }
+ }
++
++namespace Ns1::SplitFill {
++// LDR Wt,[Xn,#off] / STR Wt,[Xd],#4 / CMP Xd,Xend / B.NE.
++// Preserve every source load even when the address is constant. Accept
++// only independent operands and aligned, disjoint, single-page ranges.
++template<class Registers,class Read,class Write,class Pending>
++unsigned words(Registers& r,Wide pc,const Word* code,unsigned length,unsigned budget,
++               Read&& read,Write&& write,Pending&& stop,Wide& next) {
++    if(length<4 || budget<8 || budget>64 || (pc&3) || (pc&4095)>4080 ||
++       (code[0]&0xffc00000u)!=0xb9400000u ||
++       (code[1]&0xfffffc00u)!=0xb8004400u ||
++       (code[2]&0xffe0fc1fu)!=0xeb00001fu || code[3]!=0x54ffffa1u)return 0;
++    const unsigned t=code[0]&31, n=(code[0]>>5)&31,d=(code[1]>>5)&31,end=(code[2]>>16)&31;
++    if((code[1]&31)!=t || ((code[2]>>5)&31)!=d || t==31 || n==31 || d==31 || end==31 ||
++       t==n || t==d || t==end || n==d || d==end)return 0;
++    const Wide base=r.ReadXRegister(n), offset=((code[0]>>10)&4095u)*4;
++    const Wide dest=r.ReadXRegister(d), limit=r.ReadXRegister(end);
++    if(base>UINT64_MAX-offset-4 || dest>=limit || ((base|dest|limit)&3))return 0;
++    const Wide src=base+offset;
++    const unsigned count=unsigned(std::min<Wide>({(limit-dest)/4,budget/4,(4096-(dest&4095))/4}));
++    // Comparing in-page offsets also excludes aliases of the physical page.
++    if(count<2 || ((src&4095)-(dest&4095))<4*count ||
++        ((pc&4095)<(dest&4095)+4*count && (dest&4095)<(pc&4095)+16))return 0;
++    std::array<Word,16> staging;
++    for(unsigned i=0;i<count;++i) {
++        if(stop() || !read(src,&staging[i],4))return 0;
++    }
++    if(stop() || !write(dest,staging.data(),4*count))return 0;
++    const Wide after=dest+4*count;
++    r.WriteXRegister(t,staging[count-1]);
++    r.WriteXRegister(d,after);
++    r.ReadNzcv().SetRawValue(SplitBranch::compare(after,limit));
++    next=after==limit?pc+16:pc;
++    return count*4;
++}
++}

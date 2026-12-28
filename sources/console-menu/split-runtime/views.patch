@@ -1,0 +1,98 @@
+--- a/platform/horizon-arm64/native-portable-v1/split-graphics.inc
++++ b/platform/horizon-arm64/native-portable-v1/split-graphics.inc
+@@ -362,6 +362,7 @@
+             const u64 bytes=last-va+1;
+             bool ok=false;
++            u32 selected=0;
+             if(cmd==211 && w[5] && w[5]<img.ranges.size() && !w[8] && w[9]<=1 &&
+-               w[10]==6 && w[11]==6 && !w[12] && w[13] && w[13]<state->clients.size() &&
++               (selected=Ns1::SplitSpace::ViewKind(w[10],w[11])) && !w[12] && w[13] && w[13]<state->clients.size() &&
+                state->clients[w[13]]) {
+                 const auto& r=img.ranges[w[5]];
+@@ -370,12 +371,15 @@
+                    c.GetThread().GetOwnerProcess()->GetMemory().IsValidVirtualAddressRange(r.address+offset,bytes) &&
+                    D::HasBacking(state->owner,r.address+offset,bytes))
+-                    ok=space->Map(va,r.address+offset,bytes,w[5]);
+-            } else if(cmd==213 || (cmd==212 && w[5]==6 && w[6]==6)) {
+-                ok=space->Exact(va,bytes,cmd==213);
++                    ok=space->Map(va,r.address+offset,bytes,w[5],selected);
++            } else if(cmd==212) {
++                selected=space->ChangeKind(va,bytes,Ns1::SplitSpace::ViewKind(w[5],w[6]));
++                ok=selected!=0;
++            } else if(cmd==213) {
++                ok=space->Exact(va,bytes,true);
+             }
+             if(!ok)return Finish(c,Kernel::ResultInvalidArgument);
+             const auto rc=state->mapping->Signal();
+             if(R_FAILED(rc) || cmd==213)return Finish(c,rc);
+-            return Value(c,6u);
++            return Value(c,selected);
+         }
+         if(c.GetCommand()==101 && w.size()==6 && !w[4] && w[5]<state->clients.size() &&
+--- a/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
++++ b/platform/horizon-arm64/native-portable-v1/split_vi2.hpp
+@@ -1289,5 +1289,12 @@
+     std::weak_ptr<const void> release_owner;
+     uint64_t release_value{};
+-    struct PageRange {uint64_t va{},cpu{},bytes{},device{}; uint32_t range{};};
++    // A depth/stencil view shares uncompressed backing bytes with a color
++    // view. Keep its interpretation local to the VA, never to the backing.
++    struct PageRange {
++        uint64_t va{},cpu{},bytes{},device{};
++        uint32_t range{};
++        uint8_t kind{};
++        std::unique_ptr<uint8_t[]> kinds;
++    };
+     std::array<PageRange,max_ranges> pages{};
+     std::mutex guard;
+@@ -1328,5 +1335,11 @@
+     explicit SplitSpace(uint64_t end=legacy_end):limit(end<user_limit ? end : user_limit) {}
+     virtual ~SplitSpace()=default;
+-    bool Map(uint64_t va,uint64_t cpu,uint64_t size,uint32_t range) {
++    // OunceVK maps ordinary memory (6) and uncompressed depth/stencil
++    // views (1..5). Both fields must agree. No compressed fallback.
++    static constexpr uint32_t ViewKind(uint32_t requested,uint32_t fallback) {
++        return requested==fallback && requested>=1 && requested<=6 ? requested : 0;
++    }
++    bool Map(uint64_t va,uint64_t cpu,uint64_t size,uint32_t range,uint32_t kind=6) {
++        if(!ViewKind(kind,kind))return false;
+         if(!range || !size || !cpu || size>capacity || cpu>UINT64_MAX-size ||
+            ((va|cpu|size)&4095) || va<0x08000000ULL || va>=limit || size>limit-va)return false;
+@@ -1343,5 +1356,5 @@
+         auto device=Attach(Aperture(*empty),cpu,size);
+         if(!device)return false;
+-        *empty={va,cpu,size,device,range};
++        *empty={va,cpu,size,device,range,uint8_t(kind),{}};
+         return true;
+     }
+@@ -1639,4 +1652,30 @@
+         return true;
+     }
++    // Worker 212 changes page interpretation within one live view. The
++    // software copy path transfers raw bytes and needs no retile. Allocate
++    // per-page state only for mixed views (16 KiB at the largest mapping).
++    uint32_t ChangeKind(uint64_t va,uint64_t size,uint32_t kind) {
++        if(!ViewKind(kind,kind) || !size || ((va|size)&4095))return 0;
++        std::scoped_lock lk{guard};
++        if(closed)return 0;
++        for(auto& p:pages)if(va>=p.va && size<=p.bytes && va-p.va<=p.bytes-size) {
++            if(size==p.bytes) {
++                p.kinds.reset();
++                p.kind=uint8_t(kind);
++                return p.kind;
++            }
++            if(!p.kinds) {
++                if(p.kind==kind)return p.kind;
++                auto tmp=std::unique_ptr<uint8_t[]>(new(std::nothrow) uint8_t[p.bytes>>12]);
++                if(!tmp)return 0;
++                std::memset(tmp.get(),p.kind,p.bytes>>12);
++                p.kinds=std::move(tmp);
++            }
++            auto* first=p.kinds.get()+((va-p.va)>>12);
++            std::memset(first,int(kind),size>>12);
++            return *first;
++        }
++        return 0;
++    }
+     bool Exact(uint64_t va,uint64_t size,bool remove) {
+         std::scoped_lock lk{guard};
