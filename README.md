@@ -1,6 +1,6 @@
 # IZ2S
 
-[Installation](#installation) · [IZ2S 0.7.1](https://github.com/byizmysh/IZ2S-Platform/releases/tag/v0.7.1) · [KaiHEN compatibility](#kaihen-compatibility) · [Requirements](#requirements) · [Controls](#applications-and-controls)
+[Installation](#installation) · [Requirements](#requirements) · [Controls](#applications-and-controls)
 
 <p align="center">
   ☕ <strong>If you like my work, you can buy me a coffee.</strong> Thank you for your support!
@@ -23,13 +23,6 @@ IZ2S combines a PC setup panel and a console application launcher for **Nintendo
 
 The panel guides SD preparation, PC preparation, connection with automatic save installation, and launch. Once IZ2S is running, the panel uses FTP to manage files and applications on the microSD card.
 
-## KaiHEN compatibility
-
-- **[KaiHEN 1.0.0](https://github.com/ouncebrew/kaihen/releases/tag/1.0.0) from ouncebrew** — IZ2S 0.7.1 includes the updated loader for [Linux](https://github.com/byizmysh/IZ2S-Platform/releases/tag/v0.7.1#downloads) and M5Stack [Cardputer ADV](https://github.com/byizmysh/IZ2S-Cardputer-ADV/releases/tag/v0.7.1) (ESP32-S3FN8).
-- **[KaiHEN 20261219.1](https://github.com/SeanHeuc/kaihen/releases/tag/20261219.1) from SeanHeuc’s fork** — You can stay on [IZ2S 0.7.0](https://github.com/byizmysh/IZ2S-Platform/releases/tag/v0.7.0). No update is required.
-
-The 0.7.1 loader validates the KaiHEN bootstrap and the `ro/main` and `core/main` NSO files structurally, so compatible KaiHEN rebuilds do not require a matching new save. The panel and launcher still display **0.7.0**. This is expected. The combined microSD package includes both menus and defaults to **DualBoot** on a fresh card.
-
 ![IZ2S 0.6.0 console launcher with the Mountains theme](docs/images/iz2s-launcher-0.6.0.jpg)
 
 ## Requirements
@@ -44,10 +37,15 @@ Firmware, game edition and version are specific requirements; this release does 
 
 ## Installation
 
-**Updating from the combined 0.7.0 package?** Back up your card and use **Update via card reader** in the panel to keep your apps and startup preference. The steps below are for a fresh installation or migration from a legacy standalone setup.
+Choose the IZ2S version that matches your KaiHEN build.
 
-1. Back up your personal files. If you have a legacy standalone IZ2S installation, remove only its old installation files. Keep the `Nintendo` folder, personal apps and saves.
-2. From the [0.7.1 release](https://github.com/byizmysh/IZ2S-Platform/releases/tag/v0.7.1), download one Linux package (**Full** or **Lite**) and the shared `iz2sciv-core-sd.zip`. Both editions include support for x86_64 and ARM64.
+- For ouncebrew’s [KaiHEN 1.0.0](https://github.com/ouncebrew/kaihen/releases/tag/1.0.0), use **IZ2S 0.7.1** for [Linux](https://github.com/byizmysh/IZ2S-Platform/releases/tag/v0.7.1) or M5Stack [Cardputer ADV](https://github.com/byizmysh/IZ2S-Cardputer-ADV/releases/tag/v0.7.1).
+- For SeanHeuc’s [KaiHEN 20261219.1](https://github.com/SeanHeuc/kaihen/releases/tag/20261219.1), use **[IZ2S 0.7.0](https://github.com/byizmysh/IZ2S-Platform/releases/tag/v0.7.0)**.
+
+**Linux installation**
+
+1. Back up your personal files before preparing the microSD card.
+2. Download the Linux package (**Full** or **Lite**) and `iz2sciv-core-sd.zip` from the IZ2S release you selected above. Both editions include support for x86_64 and ARM64.
 3. **Extract the contents of `iz2sciv-core-sd.zip` directly into the root of your microSD card.** The resulting paths must include `SD:/iz2s/`, `SD:/kaihen/`, `SD:/switch/` and `SD:/hbmenu.nro`. Do not leave the ZIP itself on the card or put its contents inside an extra enclosing folder. Keep the existing `Nintendo` folder and personal files.
 4. Extract the **Linux Full or Lite ZIP on your PC**. Open a normal desktop terminal in the extracted folder containing `install.sh` and run:
 
@@ -78,11 +76,11 @@ Open **L3 → Connection** and press **Y** to toggle USB MTP. Use **L** or **R**
 
 **NX2 BreRun 1.3** provides game shortcuts in the IZ2S library and is installed at `SD:/switch/nx2-brerun/nx2-brerun.nro`. See the [NX2 BreRun project](https://github.com/byizmysh/nx2-brerun) for supported games and formats.
 
-Application companions, manifests and license files must stay with their launchers. The two menus share compatible NRO applications in `SD:/switch/`.
+Application companions, manifests and license files must stay with their launchers. On a fresh card, **DualBoot** lets you choose between IZ2S and KaiHEN at startup. Both menus share compatible NRO applications in `SD:/switch/`.
 
 ## Documentation and support
 
-- See the [0.7.1 release](https://github.com/byizmysh/IZ2S-Platform/releases/tag/v0.7.1) for package details and [0.7.0](https://github.com/byizmysh/IZ2S-Platform/releases/tag/v0.7.0) for the USB MTP, Tools and Game Saves changes.
+- See the [release notes](https://github.com/byizmysh/IZ2S-Platform/releases) for package details and changes.
 - Open **FAQ** in the PC panel for help. Keep private keys and session tokens out of support requests.
 
 ## Authors, upstream work and licenses
@@ -97,7 +95,7 @@ Application companions, manifests and license files must stay with their launche
 - **misshexa66 and OunceCake contributors**: [filesystem tools](https://github.com/misshexa66/OunceCake).
 - **PCSX-ReARMed and contributors** wrote the emulator used by IZPSX. **Olmectron** authored the nx2-relink and nx2-flow code used by NX2 BreRun. **TotalJustice** authored the [ftpsrv code used by NX2 BreRun](https://github.com/TotalJustice/ftpsrv).
 
-The 0.7.1 SD package includes license notices for KaiHEN, hpak and OunceShell under `licenses/`, and component notices for IZ2S Cheese and NX2 BreRun under `switch/iz2s-cheese/licenses/` and `switch/nx2-brerun/licenses/`.
+The SD package includes license notices for KaiHEN, hpak and OunceShell under `licenses/`, and component notices for IZ2S Cheese and NX2 BreRun under `switch/iz2s-cheese/licenses/` and `switch/nx2-brerun/licenses/`.
 - **DejaVu/Bitstream, Monocypher, GitHub Octicons, Terser, Acorn and their dependencies' authors**: fonts, signature verification, icons and JavaScript processing. **Node.js, Python, Pillow, uv, OpenSSH, FFmpeg and other host-tool contributors** retain their own notices and terms.
 
 See the [license index](LICENSES/INDEX.md) and [third-party inventory](THIRD_PARTY.json) for additional credits.
