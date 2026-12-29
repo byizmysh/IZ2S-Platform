@@ -1,13 +1,13 @@
 {
-  "targetVersion": "0.7.0",
-  "kaihenVersion": "20261219.1",
-  "releaseUrl": "https://github.com/SeanHeuc/kaihen/releases/tag/20261219.1",
+  "targetVersion": "0.7.1",
+  "kaihenVersion": "1.0.0",
+  "releaseUrl": "https://github.com/ouncebrew/kaihen/releases/tag/1.0.0",
   "archive": {
-    "path": "data/cache/stock-kaihen/kaiHEN-20261219.1.zip",
-    "bytes": 21005617,
-    "sha256": "8ca005f6e496b94eed6293eba591dc8fcd667289fcc6f699f90019db43a3cd68"
+    "path": "data/cache/stock-kaihen/kaihen_1_0_0.zip",
+    "bytes": 21482550,
+    "sha256": "2b4d5c658fa0eff3858076c1e8fc7012b65b37c5ca6e5a94824433876a552e43"
   },
   "downloadVerified": true,
-  "integrationComplete": true,
+  "integrationComplete": false,
   "consoleVerified": false
 }

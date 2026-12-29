@@ -5,7 +5,8 @@
 // separately against a tested profile.
 const SYSTEM_PATH = '/kaihen/system.json';
 const MAX_BYTES = 16 * 1024;
-const VERSION = /^[0-9]{8}(?:\.[0-9]{1,4}|[a-z])?$/;
+const DATE_VERSION = /^[0-9]{8}(?:\.[0-9]{1,4}|[a-z])?$/;
+const RELEASE_VERSION = /^(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)$/;
 
 function parse(bytes) {
   if (!Buffer.isBuffer(bytes) || !bytes.length || bytes.length > MAX_BYTES)
@@ -14,7 +15,8 @@ function parse(bytes) {
   try { data = JSON.parse(bytes.toString('utf8')); }
   catch { return {status: 'invalid'}; }
   if (!data || typeof data !== 'object' || Array.isArray(data) ||
-      typeof data.version !== 'string' || !VERSION.test(data.version))
+      typeof data.version !== 'string' || data.version.length > 32 ||
+      !(DATE_VERSION.test(data.version) || RELEASE_VERSION.test(data.version)))
     return {status: 'invalid'};
   return {status: 'detected', version: data.version};
 }

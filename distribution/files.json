@@ -211,14 +211,9 @@
       "sha256": "97a1a4ac4f4922f84f7fda45b85357010832a42ec6f69b3608bf004ae8ab4b6f"
     },
     "README.md": {
-      "bytes": 4185,
+      "bytes": 8537,
       "executable": false,
-      "sha256": "8ed3e47c0eba3ffcfe410c275f6d820236782b75ac123af7912ee2a3b9e6d119"
-    },
-    "README.ru.md": {
-      "bytes": 4849,
-      "executable": false,
-      "sha256": "7093cd4690d2ae6525f468f0117fcd678648936aea78add2498dc853a04a7bf1"
+      "sha256": "a386666085403a32dedf23ba78d2368fda1e1f40032309d0f0069a8a66b8adba"
     },
     "THIRD_PARTY.json": {
       "bytes": 6001,
@@ -1696,9 +1691,9 @@
       "sha256": "8c7f9442a79d8dc74d91a1cdcbdde4e474c6c4498d5dd08a94acb7af6a895aad"
     },
     "core/packages/bundled-sd.cjs": {
-      "bytes": 3823,
+      "bytes": 11009,
       "executable": false,
-      "sha256": "0d0ecd5b7c2128a00784cc837eb1da4af2b779be76bce088931f878e389b107d"
+      "sha256": "7e5610a49e779fd69149977ef877bf0a9040f6b37311352d23385e581b75bd31"
     },
     "core/packages/capsule.cjs": {
       "bytes": 5793,
@@ -6288,7 +6283,7 @@
     "distribution/external-files.json": {
       "bytes": 164,
       "executable": false,
-      "sha256": "97cd2a6ff0307b1622a63345f7db3df6e031ac5d37670ecfec2d4f38147986e9"
+      "sha256": "2266895282d41a94039a4bc02dd820b00daed95981def5ad34ec080b1fa544a3"
     },
     "distribution/profile.json": {
       "bytes": 894,
@@ -7276,9 +7271,9 @@
       "sha256": "761dfa09a6ef544e963ac19289e0f70bd5a6a261c68c733fd2ce0edab51b6cbd"
     },
     "panel/kaihen-version.cjs": {
-      "bytes": 1308,
+      "bytes": 1477,
       "executable": false,
-      "sha256": "d7e493a509bd53f497a544d110ba9fa30ab90b0c72583f7c91cf6c82dbe4bdfc"
+      "sha256": "8482aa0c55e0578999af0554866b1195b881087919ded63c2f77cb0f851cac1c"
     },
     "panel/menu-addon.cjs": {
       "bytes": 4256,
