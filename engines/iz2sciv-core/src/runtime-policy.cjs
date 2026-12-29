@@ -7,8 +7,10 @@ const BOOTSTRAP_PATHS = Object.freeze(['/kaihen/bin/bootstrap.bin', '/kaihen/boo
 // buildNroImage places text at 0x80 in a 0x12000 NRO with a 64 KiB text
 // segment. Leave room for 16-byte alignment and the 20-byte tryWait adapter.
 const BOOTSTRAP_MAX_BYTES = 0xff80 - 32;
-const HEADER_BYTES = {game: 256, launcher: 512, resources: 80};
-const LIMITS = {game: 512 * 1024 * 1024, launcher: 32 * 1024 * 1024, resources: 1024 * 1024 * 1024};
+const HEADER_BYTES = {game: 256, ro: 256, core: 256, launcher: 512, resources: 80};
+const LIMITS = {game: 512 * 1024 * 1024, ro: 16 * 1024 * 1024,
+    core: 512 * 1024 * 1024, launcher: 32 * 1024 * 1024,
+    resources: 1024 * 1024 * 1024};
 
 function hasAscii(bytes, text) {
     const needle = Array.from(text, character => character.charCodeAt(0));
@@ -60,7 +62,7 @@ function validateMutable(name, header, fileSize) {
         return n;
     };
     const text = (at, length) => String.fromCharCode(...header.slice(at, at + length));
-    if (name === 'game') {
+    if (name === 'game' || name === 'ro' || name === 'core') {
         if (text(0, 4) !== 'NSO0' || u32(4) !== 0 || u32(8) !== 0) fail('unsupported NSO header');
         const flags = u32(12);
         if ((flags & ~0x3f) || (flags & 0x38) !== 0x38) fail('NSO segment hashes must be enabled');

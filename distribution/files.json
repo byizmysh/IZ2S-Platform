@@ -211,9 +211,9 @@
       "sha256": "97a1a4ac4f4922f84f7fda45b85357010832a42ec6f69b3608bf004ae8ab4b6f"
     },
     "README.md": {
-      "bytes": 8537,
+      "bytes": 8703,
       "executable": false,
-      "sha256": "a386666085403a32dedf23ba78d2368fda1e1f40032309d0f0069a8a66b8adba"
+      "sha256": "ff63833a8ed3d240e205f11d5d45327dbdbe3bb75a0fbcb3bc7363c81395060f"
     },
     "THIRD_PARTY.json": {
       "bytes": 6001,
@@ -6346,9 +6346,9 @@
       "sha256": "91089b0830ac0a4be129ec2c209caf631ccdeb87c18c88e33e56583a21eae24c"
     },
     "engines/iz2sciv-core/README.md": {
-      "bytes": 4494,
+      "bytes": 4593,
       "executable": false,
-      "sha256": "876fd837f4f80deca0580d559dc2f8fa99badcd10100d41a5efa77ab7bf986ed"
+      "sha256": "a8a85a74a5e982fd08fbdce8df605c244f4eeaad74891b08b0e4c041f3462bbb"
     },
     "engines/iz2sciv-core/THIRD_PARTY_NOTICES.md": {
       "bytes": 2635,
@@ -6518,12 +6518,12 @@
     "engines/iz2sciv-core/dist/persist/install-image.json": {
       "bytes": 495,
       "executable": false,
-      "sha256": "894c7b5dbededfb786adf62b4a3f04ac407894ec0e880237c9ff084e6ce9d55e"
+      "sha256": "3313f11768c50315edf7752d2e24c3f4e202fb62243ef875a434bd2f546a1f4e"
     },
     "engines/iz2sciv-core/dist/persist/persist-bootstrap.js": {
-      "bytes": 213977,
+      "bytes": 212413,
       "executable": false,
-      "sha256": "b1a05b61fc31652602d95c091e212cc23ca69578149d5570b7f774a549feec20"
+      "sha256": "731f3d8fbf11c34b6e27c32bf8f71439279c5de731f948f55bff52c51a058350"
     },
     "engines/iz2sciv-core/dist/persist/save-template.bin": {
       "bytes": 1159730,
@@ -6531,14 +6531,14 @@
       "sha256": "32fa8a0d6dd0a480d8e541e63ea44c4619bc6f7be4282cfc3cb6a4f6d305dfae"
     },
     "engines/iz2sciv-core/dist/persist/stage-probe.js": {
-      "bytes": 172423,
+      "bytes": 170859,
       "executable": false,
-      "sha256": "e2a2926f193c5e46e470ceb79c612e462fd5bcfef582984a6bf8a2767efc51d6"
+      "sha256": "5a0d2306197294b3130bff529ed7234d1822d619994e37b00976f679205f3889"
     },
     "engines/iz2sciv-core/dist/persist/standalone.js": {
-      "bytes": 191580,
+      "bytes": 190016,
       "executable": false,
-      "sha256": "0a6b5e2a9a99f79fa5497236e794065d9ce29a58fc79c8167e55c1decdce8263"
+      "sha256": "9405ec4609a95ebcc9442d1fa70d098740584e6ca5e621b8c26c1ff9389c6e01"
     },
     "engines/iz2sciv-core/engine.json": {
       "bytes": 361,
@@ -6986,14 +6986,14 @@
       "sha256": "b246097c3a207ebc168ade23ec5baacfe203f7927864494f5351745ed8b989d1"
     },
     "engines/iz2sciv-core/src/runtime-policy.cjs": {
-      "bytes": 5906,
+      "bytes": 6017,
       "executable": false,
-      "sha256": "eafb9868dfe07c875284d36d43156619566ed3440a5249097304e335869cf3ba"
+      "sha256": "0b1ebc8fd672d5892db618c112ad887862f486bddf220b7392c988c6afe61513"
     },
     "engines/iz2sciv-core/src/sd-verify.mjs": {
-      "bytes": 4332,
+      "bytes": 4853,
       "executable": false,
-      "sha256": "125850364dd3b74b504e83953d2f7082b61e1f73a5f70bc0cb4cc5336aac2dc1"
+      "sha256": "32aff45cd939e2bf8e8a7c22cbadf4be69aad32575caee7eb0c273da704dd796"
     },
     "engines/iz2sciv-core/src/version.mjs": {
       "bytes": 642,

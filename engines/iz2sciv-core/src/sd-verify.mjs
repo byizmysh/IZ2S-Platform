@@ -1,7 +1,6 @@
 import runtime from './core/runtime.mjs';
 import {openSdCard, sdOpenFile, sdFileSize, sdReadFileChunk, sdReadOpenedFile}
     from './kaihen/sdcard.mjs';
-import {sha256} from './kaihen/sha256.mjs';
 import policy from './runtime-policy.cjs';
 
 function openRuntimeFile(context, sd, name, item) {
@@ -44,17 +43,23 @@ export function verifySdRuntime(context, manifest) {
                 policy.validateBootstrap(bytes);
                 status[name] = 'format';
                 verified[name] = {path, sha256: item.sha256, bytes};
-            } else if (Object.prototype.hasOwnProperty.call(policy.FIXED_FILES, name)) {
-                if (size !== BigInt(item.size))
-                    throw Error('boot core size mismatch; install its matching launch save');
-                const bytes = sdReadOpenedFile(context, handle, Number(size));
-                if (sha256(bytes) !== item.sha256)
-                    throw Error('differs from the boot core SHA-256; install its matching launch save');
-                status[name] = 'sha256';
-                // RO is consumed by JS later in this same run. Core is read by
-                // the native bootstrap, so do not retain it.
-                if (name === 'ro')
-                    verified[name] = {path, sha256: item.sha256, bytes};
+            } else if (name === 'ro' || name === 'core') {
+                // Official KaiHEN rebuilds can change the RO/HEN NSO sizes
+                // and hashes while keeping the boot ABI. Validate the NSO
+                // structure and use the exact bytes present on SD.
+                const length = policy.HEADER_BYTES[name];
+                if (!length || size < BigInt(length) || size > BigInt(policy.LIMITS[name]))
+                    throw Error('invalid file size');
+                if (name === 'ro') {
+                    const bytes = sdReadOpenedFile(context, handle, Number(size));
+                    policy.validateMutable(name, bytes.slice(0, length), size);
+                    status[name] = 'format';
+                    verified[name] = {path, bytes};
+                } else {
+                    const header = sdReadFileChunk(context, handle, 0, length);
+                    policy.validateMutable(name, header, size);
+                    status[name] = 'format';
+                }
             } else {
                 const length = policy.HEADER_BYTES[name];
                 if (!length || size < BigInt(length) || size > BigInt(policy.LIMITS[name]))
@@ -82,6 +87,11 @@ export function takeVerifiedBootFile(context, manifest, name) {
         if (!policy.BOOTSTRAP_PATHS.includes(file.path))
             throw Error('Verified boot file unavailable: ' + name);
         policy.validateBootstrap(file.bytes);
+    } else if (name === 'ro') {
+        const length = policy.HEADER_BYTES.ro;
+        if (!length || file.path !== item.path || file.bytes.length < length)
+            throw Error('Verified boot file unavailable: ' + name);
+        policy.validateMutable(name, file.bytes.slice(0, length), file.bytes.length);
     } else if (file.path !== item.path || file.sha256 !== item.sha256 ||
         file.bytes.length !== item.size) {
         throw Error('Verified boot file unavailable: ' + name);

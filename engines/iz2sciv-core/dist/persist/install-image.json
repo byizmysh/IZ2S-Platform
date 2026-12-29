@@ -2,11 +2,11 @@
   "profile": "civ7-sdk-19f22ec5",
   "bootRevision": "iz2s-0.7.0-stock-kaihen-20261219.1-console2",
   "version": "iz2sciv-0.3.2+iz2s",
-  "bytes": 191580,
+  "bytes": 190016,
   "hideTriggerText": true,
   "debugPayload": false,
   "minifyPayload": false,
-  "stageSha256": "0a6b5e2a9a99f79fa5497236e794065d9ce29a58fc79c8167e55c1decdce8263",
-  "installerSha256": "b1a05b61fc31652602d95c091e212cc23ca69578149d5570b7f774a549feec20",
+  "stageSha256": "9405ec4609a95ebcc9442d1fa70d098740584e6ca5e621b8c26c1ff9389c6e01",
+  "installerSha256": "731f3d8fbf11c34b6e27c32bf8f71439279c5de731f948f55bff52c51a058350",
   "runtimeSha256": "3b3e6da9f3ecbe4a79153aafa3fae66f32b2fcf6f624a32bcc9ca8da73002503"
 }

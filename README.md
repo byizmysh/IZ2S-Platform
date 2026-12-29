@@ -23,7 +23,7 @@ IZ2S combines a PC setup panel and a console application launcher for **Nintendo
 
 The panel guides SD preparation, PC preparation, connection with automatic save installation, and launch. Once IZ2S is running, the panel uses FTP to manage files and applications on the microSD card.
 
-**IZ2S 0.7.1** updates the loader for [KaiHEN 1.0.0](https://github.com/ouncebrew/kaihen/releases/tag/1.0.0). The panel and launcher still display **0.7.0**. This is expected. The combined microSD package includes both menus and defaults to **DualBoot** on a fresh card.
+**IZ2S 0.7.1** updates the loader for [KaiHEN 1.0.0](https://github.com/ouncebrew/kaihen/releases/tag/1.0.0). The loader validates the kaiHEN bootstrap and the `ro/main` and `core/main` NSO files structurally, so compatible KaiHEN rebuilds do not require a matching new save. The panel and launcher still display **0.7.0**. This is expected. The combined microSD package includes both menus and defaults to **DualBoot** on a fresh card.
 
 ![IZ2S 0.6.0 console launcher with the Mountains theme](docs/images/iz2s-launcher-0.6.0.jpg)
 

@@ -22,7 +22,7 @@ This is the native installer from IZ2S Panel, adapted to start unchanged officia
 
 `load-game-runtime/package-manifest.json` records the four official activation inputs and their upstream paths. The current reference is KaiHEN 20261219.1. The native bootstrap contract is 432 bytes and HEN protocol 14. Generated ExeFS packages are not prerequisites in the downloaded SD ZIP.
 
-The `iz2s.stock-kaihen.v1` save retains full SHA-256 checks for RO and HEN. The bootstrap is validated structurally instead of by fixed size or hash: any kaiHEN bootstrap that fits the NRO segment and targets `/kaihen` is accepted, so compatible upstream rebuilds do not require a new save. It structurally validates the game loader NSO; all distributed files are fully hashed on the PC. There is no bypass of the activation checks. Launcher menu updates do not inherently require a new save, but boot-system or ABI changes require a matching handoff and save.
+The `iz2s.stock-kaihen.v1` save validates the bootstrap structurally instead of by fixed size or hash: any kaiHEN bootstrap that fits the NRO segment and targets `/kaihen` is accepted. `ro/main` and `core/main` (hen) are also validated as NSO images with bounded segment checks instead of fixed sizes and SHA-256, so compatible upstream rebuilds, including KaiHEN 1.0.0, do not require a new save. `game/main` uses its NSO header check; all distributed files are fully hashed on the PC. There is no bypass of the activation checks. Launcher menu updates do not inherently require a new save, but boot-system or ABI changes require a matching handoff and save.
 
 ## Installation and verification
 
