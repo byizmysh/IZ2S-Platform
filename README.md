@@ -1,6 +1,6 @@
 # IZ2S
 
-[Installation](#installation) · [IZ2S 0.7.1 release](https://github.com/byizmysh/IZ2S-Platform/releases/tag/v0.7.1) · [Requirements](#requirements) · [Applications and controls](#applications-and-controls)
+[Installation](#installation) · [IZ2S 0.7.1](https://github.com/byizmysh/IZ2S-Platform/releases/tag/v0.7.1) · [KaiHEN compatibility](#kaihen-compatibility) · [Requirements](#requirements) · [Controls](#applications-and-controls)
 
 <p align="center">
   ☕ <strong>If you like my work, you can buy me a coffee.</strong> Thank you for your support!
@@ -23,7 +23,12 @@ IZ2S combines a PC setup panel and a console application launcher for **Nintendo
 
 The panel guides SD preparation, PC preparation, connection with automatic save installation, and launch. Once IZ2S is running, the panel uses FTP to manage files and applications on the microSD card.
 
-**IZ2S 0.7.1** updates the loader for [KaiHEN 1.0.0](https://github.com/ouncebrew/kaihen/releases/tag/1.0.0). The loader validates the kaiHEN bootstrap and the `ro/main` and `core/main` NSO files structurally, so compatible KaiHEN rebuilds do not require a matching new save. The panel and launcher still display **0.7.0**. This is expected. The combined microSD package includes both menus and defaults to **DualBoot** on a fresh card.
+## KaiHEN compatibility
+
+- **[KaiHEN 1.0.0](https://github.com/ouncebrew/kaihen/releases/tag/1.0.0) from ouncebrew** — IZ2S 0.7.1 includes the updated loader for [Linux](https://github.com/byizmysh/IZ2S-Platform/releases/tag/v0.7.1#downloads) and M5Stack [Cardputer ADV](https://github.com/byizmysh/IZ2S-Cardputer-ADV/releases/tag/v0.7.1) (ESP32-S3FN8).
+- **[KaiHEN 20261219.1](https://github.com/SeanHeuc/kaihen/releases/tag/20261219.1) from SeanHeuc’s fork** — You can stay on [IZ2S 0.7.0](https://github.com/byizmysh/IZ2S-Platform/releases/tag/v0.7.0). No update is required.
+
+The 0.7.1 loader validates the KaiHEN bootstrap and the `ro/main` and `core/main` NSO files structurally, so compatible KaiHEN rebuilds do not require a matching new save. The panel and launcher still display **0.7.0**. This is expected. The combined microSD package includes both menus and defaults to **DualBoot** on a fresh card.
 
 ![IZ2S 0.6.0 console launcher with the Mountains theme](docs/images/iz2s-launcher-0.6.0.jpg)
 
@@ -77,7 +82,7 @@ Application companions, manifests and license files must stay with their launche
 
 ## Documentation and support
 
-- See the [0.7.1 release notes](https://github.com/byizmysh/IZ2S-Platform/releases/tag/v0.7.1) for package details and [0.7.0](https://github.com/byizmysh/IZ2S-Platform/releases/tag/v0.7.0) for the USB MTP, Tools and Game Saves changes.
+- See the [0.7.1 release](https://github.com/byizmysh/IZ2S-Platform/releases/tag/v0.7.1) for package details and [0.7.0](https://github.com/byizmysh/IZ2S-Platform/releases/tag/v0.7.0) for the USB MTP, Tools and Game Saves changes.
 - Open **FAQ** in the PC panel for help. Keep private keys and session tokens out of support requests.
 
 ## Authors, upstream work and licenses
